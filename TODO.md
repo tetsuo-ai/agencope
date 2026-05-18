@@ -484,7 +484,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add draft autosave, clear draft, restore last draft, and paste-large-text
   handling.
 - [x] Add `/btw` behavior if ACP exposes it; otherwise record as unsupported.
-- [ ] Add `/theme`, `/mcps`, `/hooks`, `/plugins`, `/memory`, `/plan`, and
+- [x] Add `/theme`, `/mcps`, `/hooks`, `/plugins`, `/memory`, `/plan`, and
   `/terminal-setup` palette actions that open AgentScope panels.
 - [x] Add tests for autocomplete, command routing, unsupported commands, and
   keyboard behavior.

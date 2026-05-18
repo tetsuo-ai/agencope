@@ -31,6 +31,11 @@ describe("slash command parsing", () => {
     expect(parsePromptInput("/copy-session")).toEqual({ kind: "copySession" });
     expect(parsePromptInput("/stop")).toEqual({ kind: "cancelPrompt" });
     expect(parsePromptInput("/cancel")).toEqual({ kind: "cancelPrompt" });
+    expect(parsePromptInput("/memory")).toEqual({ kind: "openPanel", panel: "memory" });
+    expect(parsePromptInput("/terminal-setup")).toEqual({
+      kind: "openPanel",
+      panel: "terminal-setup"
+    });
   });
 
   it("fails closed for malformed and unsupported slash commands", () => {
@@ -81,7 +86,14 @@ describe("slash command parsing", () => {
       "load",
       "doctor",
       "copy-session",
-      "stop"
+      "stop",
+      "theme",
+      "mcps",
+      "hooks",
+      "plugins",
+      "memory",
+      "plan",
+      "terminal-setup"
     ]);
     expect(slashCommandHints("/load")[0]).toMatchObject({
       argumentHint: "<session-id>",

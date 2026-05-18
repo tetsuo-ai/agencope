@@ -303,6 +303,12 @@ h3 {
   gap: 10px;
 }
 
+[data-panel-target]:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
 .panel.safety {
   border-color: #245f58;
 }

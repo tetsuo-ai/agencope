@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   clearCommandRegistryForTests,
   createCoreCommandPaletteItems,
+  createPanelCommandPaletteItems,
   createSkillCommandPaletteItems,
   getRegisteredCommandItems,
   registerCommandItem
@@ -88,6 +89,28 @@ describe("command registry", () => {
     expect(items[1].description).toContain("Conflicts: skill:local:review.");
     expect(invokeSkill).toHaveBeenNthCalledWith(1, activeSkill);
     expect(invokeSkill).toHaveBeenNthCalledWith(2, blockedSkill);
+  });
+
+  it("creates panel command palette items for cockpit surfaces", () => {
+    const openPanel = vi.fn();
+    const items = createPanelCommandPaletteItems({ openPanel });
+    const memory = items.find((item) => item.id === "open-panel:memory");
+
+    expect(items.map((item) => item.shortcut)).toEqual([
+      "/theme",
+      "/mcps",
+      "/hooks",
+      "/plugins",
+      "/memory",
+      "/plan",
+      "/terminal-setup"
+    ]);
+    expect(memory).toMatchObject({
+      label: "Open memory browser",
+      source: "panel"
+    });
+    memory?.onRun();
+    expect(openPanel).toHaveBeenCalledWith("memory");
   });
 });
 

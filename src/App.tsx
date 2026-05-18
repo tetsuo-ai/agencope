@@ -56,8 +56,10 @@ import {
 } from "./lib/dashboardState";
 import {
   createCoreCommandPaletteItems,
+  createPanelCommandPaletteItems,
   createSkillCommandPaletteItems
 } from "./lib/commandRegistry";
+import type { PanelCommandTarget } from "./lib/commandRegistry";
 import { dadUnavailable } from "./lib/featureFixtures";
 import { fetchConfigOverviewSnapshot } from "./lib/configOverview";
 import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
@@ -631,6 +633,12 @@ export function App() {
     void navigator.clipboard?.writeText(value);
   };
 
+  const openPanel = (target: PanelCommandTarget) => {
+    const panel = document.querySelector<HTMLElement>(`[data-panel-target~="${target}"]`);
+    panel?.scrollIntoView?.({ block: "start" });
+    panel?.focus({ preventScroll: true });
+  };
+
   const submitPromptText = (text: string) => {
     const parsed = parsePromptInput(text, slashCommands);
     switch (parsed.kind) {
@@ -652,6 +660,9 @@ export function App() {
         return;
       case "cancelPrompt":
         connectionRef.current?.send({ type: "cancelPrompt" });
+        return;
+      case "openPanel":
+        openPanel(parsed.panel);
         return;
       case "unsupported":
         dispatch({
@@ -749,9 +760,11 @@ export function App() {
     newSession: () => connectionRef.current?.send({ type: "resetSession" }),
     refreshDoctor: () => void loadDoctor(),
     copySession
-  }).concat(createSkillCommandPaletteItems(skillsAgentsSnapshot?.skills ?? [], {
-    invokeSkill: (skill) => blockUnsupportedSkillsAgentsAction("invoke-skill", skill)
-  }));
+  })
+    .concat(createPanelCommandPaletteItems({ openPanel }))
+    .concat(createSkillCommandPaletteItems(skillsAgentsSnapshot?.skills ?? [], {
+      invokeSkill: (skill) => blockUnsupportedSkillsAgentsAction("invoke-skill", skill)
+    }));
 
   const errors = [
     ...state.server.errors,
@@ -828,7 +841,9 @@ export function App() {
             debugRaw={state.server.debugRaw}
             onCopy={copySelectedEvent}
           />
-          <PlanPanel entries={state.plan} />
+          <div data-panel-target="plan" tabIndex={-1}>
+            <PlanPanel entries={state.plan} />
+          </div>
           <ToolCallTimeline
             tools={state.tools}
             debugRaw={state.server.debugRaw}
@@ -850,20 +865,24 @@ export function App() {
                 );
               }}
             />
-            <McpExplorer
-              servers={mcpSnapshot?.servers ?? []}
-              loading={mcpLoading}
-              error={mcpError}
-              onRefresh={() => void loadMcpServers()}
-              onUnsupportedAction={blockUnsupportedMcpAction}
-            />
-            <ConfigPanel
-              snapshot={configOverviewSnapshot}
-              loading={configOverviewLoading}
-              error={configOverviewError}
-              onRefresh={() => void loadConfigOverview()}
-              onUnsupportedAction={blockUnsupportedConfigAction}
-            />
+            <div data-panel-target="mcps" tabIndex={-1}>
+              <McpExplorer
+                servers={mcpSnapshot?.servers ?? []}
+                loading={mcpLoading}
+                error={mcpError}
+                onRefresh={() => void loadMcpServers()}
+                onUnsupportedAction={blockUnsupportedMcpAction}
+              />
+            </div>
+            <div data-panel-target="theme terminal-setup" tabIndex={-1}>
+              <ConfigPanel
+                snapshot={configOverviewSnapshot}
+                loading={configOverviewLoading}
+                error={configOverviewError}
+                onRefresh={() => void loadConfigOverview()}
+                onUnsupportedAction={blockUnsupportedConfigAction}
+              />
+            </div>
             <HeadlessLab
               onCopyCommand={copyHeadlessCommand}
               onUnsupportedAction={blockUnsupportedHeadlessAction}
@@ -875,20 +894,24 @@ export function App() {
               onRefresh={() => void loadDiagnostics()}
               onResetBrowserState={resetBrowserState}
             />
-            <MemoryBrowser
-              snapshot={memorySnapshot}
-              loading={memoryLoading}
-              error={memoryError}
-              onRefresh={() => void loadMemory()}
-              onUnsupportedAction={blockUnsupportedMemoryAction}
-            />
-            <HookPluginInspector
-              snapshot={hookPluginSnapshot}
-              loading={hookPluginLoading}
-              error={hookPluginError}
-              onRefresh={() => void loadHookPlugins()}
-              onUnsupportedAction={blockUnsupportedHookPluginAction}
-            />
+            <div data-panel-target="memory" tabIndex={-1}>
+              <MemoryBrowser
+                snapshot={memorySnapshot}
+                loading={memoryLoading}
+                error={memoryError}
+                onRefresh={() => void loadMemory()}
+                onUnsupportedAction={blockUnsupportedMemoryAction}
+              />
+            </div>
+            <div data-panel-target="hooks plugins" tabIndex={-1}>
+              <HookPluginInspector
+                snapshot={hookPluginSnapshot}
+                loading={hookPluginLoading}
+                error={hookPluginError}
+                onRefresh={() => void loadHookPlugins()}
+                onUnsupportedAction={blockUnsupportedHookPluginAction}
+              />
+            </div>
             <SubagentsPanel
               snapshot={skillsAgentsSnapshot}
               tools={state.tools}

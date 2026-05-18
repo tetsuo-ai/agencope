@@ -202,6 +202,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   fail-closed unsupported command errors before text is sent to Grok. Built-in
   and skill command suggestions include argument hints, sources, conflict
   warnings, and qualified skill names such as `/local:name` and `/user:name`.
+- Panel commands such as `/theme`, `/mcps`, `/hooks`, `/plugins`, `/memory`,
+  `/plan`, and `/terminal-setup` focus the corresponding cockpit panel from the
+  command palette or prompt parser without invoking Grok.
 - `src/components/CommandPalette.tsx`: exposes keyboard and mouse command
   paths for session, setup, copy, and discovered user-invocable skill actions;
   skill invocation stays fail-closed and auditable until Grok exposes a safe

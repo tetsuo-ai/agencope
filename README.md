@@ -312,7 +312,9 @@ are in [Demo and screenshots](docs/demo.md).
   dock safety preview shows workspace, local mode, raw-debug state, yolo state,
   likely tool risk, and whether read-only mode is guidance or enforced policy.
   The prompt dock can insert text-only `@file` references for future attachment
-  support without reading files or uploading content.
+  support without reading files or uploading content. `/theme`, `/mcps`,
+  `/hooks`, `/plugins`, `/memory`, `/plan`, and `/terminal-setup` focus the
+  matching cockpit panels from the command palette or prompt.
 - React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.

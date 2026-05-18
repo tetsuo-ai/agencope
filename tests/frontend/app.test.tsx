@@ -358,6 +358,20 @@ describe("App", () => {
     });
     fireEvent.click(within(palette).getByRole("button", { name: /Copy session ID/i }));
     expect(writeText).toHaveBeenCalledWith("session-1");
+
+    fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
+    palette = screen.getByRole("dialog", { name: /command palette/i });
+    fireEvent.change(within(palette).getByLabelText(/command search/i), {
+      target: { value: "memory" }
+    });
+    fireEvent.click(within(palette).getByRole("button", { name: /Open memory browser/i }));
+    expect(document.activeElement).toHaveAttribute("data-panel-target", "memory");
+
+    fireEvent.change(screen.getByLabelText(/prompt text/i), {
+      target: { value: "/mcps" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
+    expect(document.activeElement).toHaveAttribute("data-panel-target", "mcps");
   });
 
   it("does not copy when there is no active session", () => {

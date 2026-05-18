@@ -1,4 +1,5 @@
 import type { SkillMetadata } from "../../server/skillsAgents";
+import type { PanelCommandTarget } from "./commandRegistry";
 
 export const AGENTSCOPE_SLASH_COMMAND_SCHEMA_VERSION = 1;
 export const SLASH_COMMAND_NAME_MAX_CHARS = 64;
@@ -21,6 +22,7 @@ export type ParsedPromptInput =
   | { kind: "refreshDoctor" }
   | { kind: "copySession" }
   | { kind: "cancelPrompt" }
+  | { kind: "openPanel"; panel: PanelCommandTarget }
   | { kind: "unsupported"; command: string; reason: string };
 
 export const SLASH_COMMANDS: SlashCommandDefinition[] = [
@@ -60,6 +62,62 @@ export const SLASH_COMMANDS: SlashCommandDefinition[] = [
     name: "stop",
     description: "Cancel the active prompt turn.",
     usage: "/stop",
+    argumentHint: "No arguments",
+    source: "agentscope",
+    sourceLabel: "AgentScope"
+  },
+  {
+    name: "theme",
+    description: "Open theme settings.",
+    usage: "/theme",
+    argumentHint: "No arguments",
+    source: "agentscope",
+    sourceLabel: "AgentScope"
+  },
+  {
+    name: "mcps",
+    description: "Open the MCP explorer.",
+    usage: "/mcps",
+    argumentHint: "No arguments",
+    source: "agentscope",
+    sourceLabel: "AgentScope"
+  },
+  {
+    name: "hooks",
+    description: "Open hook metadata.",
+    usage: "/hooks",
+    argumentHint: "No arguments",
+    source: "agentscope",
+    sourceLabel: "AgentScope"
+  },
+  {
+    name: "plugins",
+    description: "Open plugin metadata.",
+    usage: "/plugins",
+    argumentHint: "No arguments",
+    source: "agentscope",
+    sourceLabel: "AgentScope"
+  },
+  {
+    name: "memory",
+    description: "Open the memory browser.",
+    usage: "/memory",
+    argumentHint: "No arguments",
+    source: "agentscope",
+    sourceLabel: "AgentScope"
+  },
+  {
+    name: "plan",
+    description: "Open the plan panel.",
+    usage: "/plan",
+    argumentHint: "No arguments",
+    source: "agentscope",
+    sourceLabel: "AgentScope"
+  },
+  {
+    name: "terminal-setup",
+    description: "Open terminal setup diagnostics.",
+    usage: "/terminal-setup",
     argumentHint: "No arguments",
     source: "agentscope",
     sourceLabel: "AgentScope"
@@ -104,6 +162,14 @@ export function parsePromptInput(
     case "stop":
     case "cancel":
       return noArgs(command, args) ?? { kind: "cancelPrompt" };
+    case "theme":
+    case "mcps":
+    case "hooks":
+    case "plugins":
+    case "memory":
+    case "plan":
+    case "terminal-setup":
+      return noArgs(command, args) ?? { kind: "openPanel", panel: command };
     default:
       return skillCommandUnsupported(command, commands) ??
         unsupported(`/${command}`, `/${command} is not supported by AgentScope.`);

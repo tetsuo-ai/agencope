@@ -15,6 +15,19 @@ export interface CoreCommandActions {
   copySession: () => void;
 }
 
+export type PanelCommandTarget =
+  | "theme"
+  | "mcps"
+  | "hooks"
+  | "plugins"
+  | "memory"
+  | "plan"
+  | "terminal-setup";
+
+export interface PanelCommandActions {
+  openPanel: (target: PanelCommandTarget) => void;
+}
+
 export type CommandRegistrationResult =
   | { ok: true; item: CommandPaletteItem }
   | { ok: false; error: string; conflictId: string };
@@ -45,6 +58,17 @@ export function createCoreCommandPaletteItems(actions: CoreCommandActions): Comm
       onRun: actions.copySession
     }
   ];
+}
+
+export function createPanelCommandPaletteItems(actions: PanelCommandActions): CommandPaletteItem[] {
+  return PANEL_COMMANDS.map((command) => ({
+    id: `open-panel:${command.target}`,
+    label: command.label,
+    description: command.description,
+    shortcut: `/${command.target}`,
+    source: "panel",
+    onRun: () => actions.openPanel(command.target)
+  }));
 }
 
 export interface SkillCommandActions {
@@ -107,3 +131,45 @@ function skillCommandDescription(skill: SkillMetadata): string {
 function skillCommandSource(skill: SkillMetadata): string {
   return skill.pluginName ? `${skill.scope} plugin` : skill.scope;
 }
+
+const PANEL_COMMANDS: Array<{
+  target: PanelCommandTarget;
+  label: string;
+  description: string;
+}> = [
+  {
+    target: "theme",
+    label: "Open theme settings",
+    description: "Focus the config panel theme controls"
+  },
+  {
+    target: "mcps",
+    label: "Open MCP explorer",
+    description: "Focus MCP servers, tools, resources, and status"
+  },
+  {
+    target: "hooks",
+    label: "Open hooks",
+    description: "Focus hook metadata and fail-closed hook actions"
+  },
+  {
+    target: "plugins",
+    label: "Open plugins",
+    description: "Focus plugin metadata and fail-closed plugin actions"
+  },
+  {
+    target: "memory",
+    label: "Open memory browser",
+    description: "Focus redacted memory metadata and actions"
+  },
+  {
+    target: "plan",
+    label: "Open plan panel",
+    description: "Focus current plan entries"
+  },
+  {
+    target: "terminal-setup",
+    label: "Open terminal setup",
+    description: "Focus terminal support and diagnostics metadata"
+  }
+];
