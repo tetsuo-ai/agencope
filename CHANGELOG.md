@@ -110,6 +110,8 @@ All notable changes to AgentScope will be documented in this file.
   and command palette across desktop, tablet, and mobile viewports.
 - Added browser smoke coverage that enforces accessible labels and tooltip
   titles for every icon-only button.
+- Added browser smoke coverage for visible focus outlines on keyboard-reachable
+  command controls.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

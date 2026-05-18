@@ -104,6 +104,15 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   const commandSearchButton = page.getByRole("button", { name: /search commands/i });
   await commandSearchButton.focus();
   await expect(commandSearchButton).toBeFocused();
+  const focusOutline = await commandSearchButton.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      style: style.outlineStyle,
+      width: Number.parseFloat(style.outlineWidth)
+    };
+  });
+  expect(focusOutline.style).not.toBe("none");
+  expect(focusOutline.width).toBeGreaterThan(0);
   await page.keyboard.press("Enter");
   const palette = page.getByRole("dialog", { name: /command palette/i });
   await expect(palette).toBeVisible();

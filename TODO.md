@@ -791,7 +791,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add landmarks for header, nav, main, aside, and footer.
 - [x] Give every icon button an accessible label and tooltip.
 - [ ] Support keyboard-only operation for every command.
-- [ ] Add visible focus states.
+- [x] Add visible focus states.
 - [x] Use `aria-live` for high-level streaming status, not every token.
 - [ ] Ensure color is never the only risk indicator.
 - [ ] Make tables/logs navigable and copyable.
