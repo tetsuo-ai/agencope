@@ -629,7 +629,7 @@ side panels explain, steer, and audit the timeline.
   with confirmation and redaction.
 - [ ] Add memory retention, clear, export, import, stale-index rebuild, and
   disabled-by-policy states.
-- [ ] Add tests for disabled memory, missing files, malformed session logs,
+- [x] Add tests for disabled memory, missing files, malformed session logs,
   stale entries, redaction, search scoring display, and delete confirmation.
 
 ## Configuration, Auth, Models, Rules, And Themes

@@ -296,8 +296,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   post-compaction search events, `/flush` and `/dream` output paths,
   metadata-only search results with source/score/recency/snippet,
   global/workspace/session/index file metadata, stale warnings, redacted labels,
-  explicit bounded redacted previews, loading/error/empty states, and
-  fail-closed delete controls.
+  malformed session-log metadata warnings, explicit bounded redacted previews,
+  loading/error/empty states, and confirmed fail-closed delete controls.
 - `src/components/HookPluginInspector.tsx`: renders the browser-validated
   hooks/plugins snapshot with plugin trust, enablement, component summaries,
   conflicts, marketplace source labels, hook source/transport/status/result

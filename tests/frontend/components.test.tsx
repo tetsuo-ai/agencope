@@ -2010,6 +2010,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("cli enabled")).toBeInTheDocument();
     expect(screen.getByText("config enabled")).toBeInTheDocument();
     expect(screen.getByText("runtime enabled")).toBeInTheDocument();
+    expect(screen.getByText("Malformed session log metadata in project: broken.tmp")).toBeInTheDocument();
     expect(screen.getByText("Runtime Events")).toBeInTheDocument();
     expect(screen.getByText("Runtime status")).toBeInTheDocument();
     expect(screen.getByText("First-turn injection")).toBeInTheDocument();
@@ -2040,6 +2041,8 @@ describe("dashboard components", () => {
       .find((item) => within(item).queryByRole("button", { name: /reveal preview/i })) as HTMLElement;
     fireEvent.click(within(memoryItem).getByRole("button", { name: /reveal preview/i }));
     fireEvent.click(within(memoryItem).getByRole("button", { name: /^delete$/i }));
+    expect(within(memoryItem).getByText("Delete requires confirmation.")).toBeInTheDocument();
+    fireEvent.click(within(memoryItem).getByRole("button", { name: /^confirm delete$/i }));
     expect(onMemoryAction).toHaveBeenCalledWith(
       expect.objectContaining({ title: "project session summaries" }),
       "reveal"
@@ -3227,7 +3230,7 @@ function memoryApiResponse() {
     root: "~/.grok/memory",
     enabledReasons: ["--experimental-memory", "GROK_MEMORY=1"],
     disabledReasons: [],
-    warnings: [],
+    warnings: ["Malformed session log metadata in project: broken.tmp"],
     settings: {
       env: "enabled" as const,
       cli: "enabled" as const,

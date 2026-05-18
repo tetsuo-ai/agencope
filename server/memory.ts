@@ -105,6 +105,7 @@ export function inspectMemory(
   } else if (!existsSync(root)) {
     warnings.push("Grok memory directory is not present.");
   }
+  const itemSources = root ? discoverMemoryItemSources(root, home, warnings) : [];
 
   return {
     schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
@@ -125,7 +126,7 @@ export function inspectMemory(
       searchMaxResults: toml.searchMaxResults,
       configSources: toml.sources.map((source) => displayPath(source, home))
     },
-    items: root ? discoverMemoryItems(root, home) : [],
+    items: itemSources.map((source) => source.item),
     actions: {
       preview: "redacted-preview",
       delete: "fail-closed",
@@ -218,7 +219,7 @@ function discoverMemoryItems(root: string, home: string): MemoryMetadataItem[] {
   return discoverMemoryItemSources(root, home).map((source) => source.item);
 }
 
-function discoverMemoryItemSources(root: string, home: string): MemoryItemSource[] {
+function discoverMemoryItemSources(root: string, home: string, warnings: string[] = []): MemoryItemSource[] {
   if (!existsSync(root)) {
     return [];
   }
@@ -250,12 +251,20 @@ function discoverMemoryItemSources(root: string, home: string): MemoryItemSource
           home
         )
       );
+      warnings.push(...malformedSessionLogWarnings(join(entryPath, "sessions"), entry.name));
     } else if (/\.(?:db|sqlite|sqlite3)$/i.test(entry.name)) {
       items.push(memoryItemSource(`index-${entry.name}`, "index", "global", entry.name, entryPath, home));
     }
   }
 
   return items;
+}
+
+function malformedSessionLogWarnings(path: string, scope: string): string[] {
+  const entries = safeReadDir(path);
+  return entries
+    .filter((entry) => !entry.isFile() || !/\.(?:md|markdown|json)$/i.test(entry.name))
+    .map((entry) => `Malformed session log metadata in ${scope}: ${entry.name}`);
 }
 
 function memoryItemSource(

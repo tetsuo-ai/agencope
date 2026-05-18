@@ -29,6 +29,7 @@ export function MemoryBrowser({
   runtimeEvents?: MemoryRuntimeEvent[];
 }) {
   const [query, setQuery] = useState("");
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const items = snapshot?.items ?? [];
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -97,6 +98,13 @@ export function MemoryBrowser({
           )}
           {snapshot.enabledReasons.length > 0 && (
             <p className="muted">Enabled by {snapshot.enabledReasons.join(", ")}.</p>
+          )}
+          {snapshot.warnings.length > 0 && (
+            <ul className="compact-list" aria-label="Memory warnings">
+              {snapshot.warnings.map((warning) => (
+                <li key={warning} className="inline-error">{warning}</li>
+              ))}
+            </ul>
           )}
           {runtimeEvents.length > 0 && (
             <div>
@@ -170,12 +178,28 @@ export function MemoryBrowser({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onUnsupportedAction?.(item, "delete")}
+                    onClick={() => setPendingDeleteId(item.id)}
                   >
                     <Trash2 size={14} aria-hidden="true" />
                     Delete
                   </button>
                 </div>
+                {pendingDeleteId === item.id && (
+                  <div className="button-row" aria-label={`${item.title} delete confirmation`}>
+                    <span className="inline-error">Delete requires confirmation.</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPendingDeleteId(null);
+                        onUnsupportedAction?.(item, "delete");
+                      }}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                      Confirm delete
+                    </button>
+                    <button type="button" onClick={() => setPendingDeleteId(null)}>Cancel</button>
+                  </div>
+                )}
                 {previewLoadingId === item.id && <p className="muted">Loading redacted preview...</p>}
                 {previewErrors[item.id] && <p className="inline-error">{previewErrors[item.id]}</p>}
                 {previews[item.id] && (

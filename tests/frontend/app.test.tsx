@@ -889,6 +889,8 @@ describe("App", () => {
     fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /reveal preview/i }));
     expect(await screen.findAllByText(/Memory reveal is unsupported for project session summaries/i)).not.toHaveLength(0);
     fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /^delete$/i }));
+    expect(within(sessionMemoryItem).getByText("Delete requires confirmation.")).toBeInTheDocument();
+    fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /^confirm delete$/i }));
     expect(await screen.findAllByText(/Memory delete is unsupported for project session summaries/i)).not.toHaveLength(0);
 
     refreshed = true;

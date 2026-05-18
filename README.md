@@ -128,8 +128,10 @@ first-turn injection, post-compaction search, `/flush` and `/dream` output
 paths, redacted stale-file warnings, and no automatic content previews. Search
 results show query matches with metadata source, score, recency, and a
 metadata-only snippet. File previews require an explicit click and return a
-bounded redacted preview for discovered memory item IDs only. Delete actions
-remain visible but fail closed until a safe trust workflow is implemented.
+bounded redacted preview for discovered memory item IDs only. Malformed
+session-log metadata appears as a warning without reading file bodies. Delete
+actions require confirmation and remain fail-closed until a safe trust workflow
+is implemented.
 
 Hooks and plugins are metadata-only. AgentScope discovers global and project
 hook JSON, Claude-compatible settings hooks, user/project/CLI/config plugin

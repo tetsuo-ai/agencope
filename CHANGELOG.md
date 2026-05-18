@@ -147,6 +147,8 @@ All notable changes to AgentScope will be documented in this file.
   post-compaction search, `/flush`, and `/dream` output paths.
 - Added explicit bounded redacted previews for discovered memory file metadata
   items without adding arbitrary file-read endpoints.
+- Added malformed memory session-log metadata warnings and explicit delete
+  confirmation coverage.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
   coverage for read-only precedence, redaction, auth metadata, model catalog,
   project rules, dedicated rules inspection, `.grok/` features, themes,

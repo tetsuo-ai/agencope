@@ -40,6 +40,7 @@ describe("memory metadata inspection", () => {
     writeFileSync(join(memoryRoot, "MEMORY.md"), "token=secret global memory");
     writeFileSync(join(projectMemory, "MEMORY.md"), "secret workspace memory");
     writeFileSync(join(sessions, "2026-05-18.md"), "secret session memory");
+    writeFileSync(join(sessions, "broken.tmp"), "not parsed");
     writeFileSync(join(memoryRoot, "memory.sqlite"), "index");
     utimesSync(join(projectMemory, "MEMORY.md"), new Date("2026-01-01T00:00:00.000Z"), new Date("2026-01-01T00:00:00.000Z"));
 
@@ -62,6 +63,7 @@ describe("memory metadata inspection", () => {
         root: "~/.grok/memory",
         enabledReasons: ["--experimental-memory", "GROK_MEMORY=1", "config.toml [memory].enabled"],
         disabledReasons: [],
+        warnings: ["Malformed session log metadata in project-12345678: broken.tmp"],
         settings: {
           env: "enabled",
           cli: "enabled",
@@ -89,7 +91,7 @@ describe("memory metadata inspection", () => {
         expect.objectContaining({
           id: "sessions-project-12345678",
           title: "project-12345678 session summaries",
-          entries: 1
+          entries: 2
         }),
         expect.objectContaining({
           id: "index-memory.sqlite",

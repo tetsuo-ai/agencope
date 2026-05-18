@@ -175,8 +175,10 @@ memory enablement and file metadata only by default: CLI flags, `GROK_MEMORY`,
 `[memory]` config, `~/.grok/memory/MEMORY.md`, workspace memory directories,
 session-log counts, and index file stats. Memory previews require an explicit
 user click, are limited to discovered memory item IDs, and return bounded
-redacted content. Delete controls emit recoverable blocked errors until an
-explicit trust workflow, confirmation, tests, and docs exist.
+redacted content. Malformed session-log metadata is reported as a warning
+without reading session file bodies. Delete controls require explicit
+confirmation and then emit recoverable blocked errors until a safe trust
+workflow exists.
 
 ## Hooks And Plugins
 
