@@ -141,6 +141,11 @@ All notable changes to AgentScope will be documented in this file.
   gates, cockpit UI evidence, setup doctor remediation, schema/docs drift
   checks, accessibility/visual testing, 100% coverage enforcement, real-Grok
   smoke, and committed-main hygiene.
+- Reconciled completed Non-Negotiables coverage for local-main workflow,
+  attribution hygiene, MIT/npm/Node/React/Vite/Express/ws/Vitest/Playwright
+  invariants, localhost/raw/yolo/Grok defaults, fail-closed unsupported
+  requests, E2E mapping, credential metadata-only handling, schema versioning,
+  and API validation.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

@@ -10,38 +10,38 @@ as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgentScope
 
 ## Non-Negotiables
 
-- [ ] Work only on local `main`; do not create branches or worktrees for this
+- [x] Work only on local `main`; do not create branches or worktrees for this
   repository.
-- [ ] Commit each completed section locally to `main`.
-- [ ] Do not add AI attribution to commits, docs, comments, PR text, issues, or
+- [x] Commit each completed section locally to `main`.
+- [x] Do not add AI attribution to commits, docs, comments, PR text, issues, or
   generated files.
-- [ ] Keep the project MIT licensed.
-- [ ] Keep npm, Node 20 LTS, Express, `ws`, Vite, React, TypeScript, plain CSS,
+- [x] Keep the project MIT licensed.
+- [x] Keep npm, Node 20 LTS, Express, `ws`, Vite, React, TypeScript, plain CSS,
   Vitest, and Playwright.
-- [ ] Keep local-only binding by default.
-- [ ] Start Grok with `grok agent stdio`.
-- [ ] Never enable `--yolo` by default.
-- [ ] Keep raw ACP payloads disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
-- [ ] Fail closed on every unsupported ACP or Grok extension request and render
+- [x] Keep local-only binding by default.
+- [x] Start Grok with `grok agent stdio`.
+- [x] Never enable `--yolo` by default.
+- [x] Keep raw ACP payloads disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] Fail closed on every unsupported ACP or Grok extension request and render
   the denial visibly in the UI.
-- [ ] Keep 100% statements, branches, functions, and lines coverage thresholds.
-- [ ] Never lower coverage thresholds, exclude app code to pass coverage, or add
+- [x] Keep 100% statements, branches, functions, and lines coverage thresholds.
+- [x] Never lower coverage thresholds, exclude app code to pass coverage, or add
   test-only production paths.
-- [ ] Keep 100% end-to-end user-flow coverage: every user-visible workflow,
+- [x] Keep 100% end-to-end user-flow coverage: every user-visible workflow,
   state, safety boundary, failure mode, and responsive layout must be mapped to
   Playwright coverage or an explicit non-browser contract test.
 - [ ] Redact secrets everywhere: config, env, headers, MCP credentials, auth
   state, tool args, logs, raw payloads, exports, screenshots, and test fixtures.
-- [ ] Do not read or expose private Grok credential files such as
+- [x] Do not read or expose private Grok credential files such as
   `~/.grok/auth.json` or `~/.grok/mcp_credentials.json`; only show presence,
   health, and redacted metadata.
-- [ ] Do not silently defer any item in this TODO. If Grok changes or a behavior
+- [x] Do not silently defer any item in this TODO. If Grok changes or a behavior
   cannot be implemented, add a failing contract row with the reason and tests.
 - [ ] Every user-visible surface must define loading, empty, success, error,
   disconnected, permission-denied, unsupported, and raw-debug-off states.
-- [ ] Every persisted, imported, exported, cached, or replayed data shape must
+- [x] Every persisted, imported, exported, cached, or replayed data shape must
   be schema-versioned, redacted, validated, migratable, and deletable.
-- [ ] Every browser/server API boundary must validate input shape, reject
+- [x] Every browser/server API boundary must validate input shape, reject
   unknown fields safely where appropriate, and fail closed on unsupported
   commands.
 
