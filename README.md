@@ -106,6 +106,15 @@ states. Live MCP enable, disable, status refresh, and tool-use controls are
 visible but fail closed with recoverable UI errors until a safe ACP-backed
 control surface is implemented.
 
+Configuration metadata is read-only. AgentScope inspects local Grok config
+precedence, effective settings, auth metadata, model catalog, project rules,
+`.grok/` features, theme settings, notifications, terminal support, and browser
+support defaults through `/api/config-overview`. It never reads private Grok
+credential contents, redacts secret-like values, and validates the response in
+`src/lib/configOverview.ts` before rendering the Config panel. Model and theme
+switch controls are visible but fail closed until Grok exposes a safe control
+surface.
+
 Memory metadata is read-only. AgentScope inspects `--experimental-memory`,
 `--no-memory`, `GROK_MEMORY`, `[memory]` config, and `~/.grok/memory/` file
 metadata without reading memory file bodies. The Memory panel shows global,
@@ -194,6 +203,10 @@ surface.
   `src/components/SubagentsPanel.tsx` expose validated skill, agent, persona,
   and subagent task metadata with explicit redacted previews and fail-closed
   invocation/spawn/worktree controls.
+- Config overview: `server/configOverview.ts`, `/api/config-overview`,
+  `src/lib/configOverview.ts`, and `src/components/ConfigPanel.tsx` expose
+  validated read-only Grok config/auth/model/rules/theme metadata with
+  fail-closed mutation controls.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

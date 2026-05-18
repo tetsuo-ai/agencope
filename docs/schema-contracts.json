@@ -52,6 +52,16 @@
       "expectedExports": ["AGENTSCOPE_MCP_API_SCHEMA_VERSION", "McpApiSnapshot", "fetchMcpSnapshot", "validateMcpApiResponse"]
     },
     {
+      "id": "config-overview-api",
+      "versioned": true,
+      "sources": ["server/configOverview.ts", "server/routes/health.ts", "src/lib/configOverview.ts"],
+      "consumers": ["src/App.tsx", "src/components/ConfigPanel.tsx"],
+      "tests": ["tests/server/configOverview.test.ts", "tests/server/routes.test.ts", "tests/frontend/configOverview.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "migrations": "Config overview API responses carry AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION/schemaVersion 1 through the local HTTP bridge. Server inspection reports config source precedence, effective settings, auth method/freshness metadata without credential contents, model catalog, project rule metadata, project .grok features, themes, notifications, terminal support, browser support defaults, and fail-closed action policies. Browser validation rejects unsupported schemas and malformed config/auth/model/rule/theme metadata before React renders the Config panel.",
+      "validation": "Config overview server tests, browser API tests, app refresh/action tests, component state tests, route tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION", "PROJECT_RULE_MAX_CHARS", "ConfigOverviewSnapshot", "ConfigSourceMetadata", "EffectiveConfigSetting", "AuthOverview", "ModelMetadata", "ProjectRuleMetadata", "ThemeMetadata", "inspectConfigOverview", "parseConfigOverviewToml", "fetchConfigOverviewSnapshot", "validateConfigOverviewApiResponse"]
+    },
+    {
       "id": "memory-api",
       "versioned": true,
       "sources": ["server/memory.ts", "server/routes/health.ts", "src/lib/memory.ts"],

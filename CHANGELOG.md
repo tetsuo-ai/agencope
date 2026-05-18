@@ -87,6 +87,10 @@ All notable changes to AgentScope will be documented in this file.
   priority, `.gitignore` filtering, redacted explicit skill previews,
   built-in/custom agents and personas, subagent task lineage, and fail-closed
   skill/spawn/worktree controls.
+- Added browser-validated config overview loading with read-only Grok config
+  precedence, effective settings, auth freshness, model catalog, project rules,
+  `.grok/` features, themes, notifications, terminal support, and fail-closed
+  model/theme controls.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

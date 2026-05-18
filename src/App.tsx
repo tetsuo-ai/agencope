@@ -2,6 +2,10 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { AppShell } from "./components/AppShell";
 import { BackgroundTasksPanel } from "./components/BackgroundTasksPanel";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
+import {
+  ConfigPanel,
+  type ConfigOverviewUnsupportedAction
+} from "./components/ConfigPanel";
 import { DadPanel } from "./components/DadPanel";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { EventLog } from "./components/EventLog";
@@ -44,9 +48,11 @@ import {
   type DashboardState
 } from "./lib/dashboardState";
 import { dadUnavailable } from "./lib/featureFixtures";
+import { fetchConfigOverviewSnapshot } from "./lib/configOverview";
 import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
+import type { ConfigOverviewSnapshot, ModelMetadata, ThemeMetadata } from "../server/configOverview";
 import type { HookMetadata, HookPluginApiSnapshot, PluginMetadata } from "../server/hooksPlugins";
 import {
   deleteLocalStateSnapshot,
@@ -110,6 +116,9 @@ export function App() {
   const [mcpSnapshot, setMcpSnapshot] = useState<McpApiSnapshot | null>(null);
   const [mcpLoading, setMcpLoading] = useState(false);
   const [mcpError, setMcpError] = useState("");
+  const [configOverviewSnapshot, setConfigOverviewSnapshot] = useState<ConfigOverviewSnapshot | null>(null);
+  const [configOverviewLoading, setConfigOverviewLoading] = useState(false);
+  const [configOverviewError, setConfigOverviewError] = useState("");
   const [memorySnapshot, setMemorySnapshot] = useState<MemoryApiSnapshot | null>(null);
   const [memoryLoading, setMemoryLoading] = useState(false);
   const [memoryError, setMemoryError] = useState("");
@@ -244,6 +253,18 @@ export function App() {
     }
   };
 
+  const loadConfigOverview = async () => {
+    setConfigOverviewLoading(true);
+    setConfigOverviewError("");
+    try {
+      setConfigOverviewSnapshot(await fetchConfigOverviewSnapshot());
+    } catch (error) {
+      setConfigOverviewError(error instanceof Error ? error.message : "Config overview could not be loaded.");
+    } finally {
+      setConfigOverviewLoading(false);
+    }
+  };
+
   const loadMemory = async () => {
     setMemoryLoading(true);
     setMemoryError("");
@@ -310,6 +331,23 @@ export function App() {
         timestamp: new Date().toISOString(),
         message: `MCP ${formatMcpAction(action)} is unsupported for ${target}. AgentScope keeps live MCP actions fail-closed until ACP exposes a safe control surface.`,
         code: "MCP_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+  };
+
+  const blockUnsupportedConfigAction = (
+    action: ConfigOverviewUnsupportedAction,
+    target: ModelMetadata | ThemeMetadata
+  ) => {
+    dispatch({
+      type: "event",
+      event: {
+        id: `config-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: `Config ${formatConfigAction(action)} is unsupported for ${target.label}. AgentScope keeps model and theme mutation fail-closed until Grok exposes a safe control surface.`,
+        code: "CONFIG_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
@@ -383,6 +421,7 @@ export function App() {
     void loadDoctor();
     void loadLocalState();
     void loadMcpServers();
+    void loadConfigOverview();
     void loadMemory();
     void loadHookPlugins();
     void loadSkillsAgents();
@@ -602,6 +641,13 @@ export function App() {
               onRefresh={() => void loadMcpServers()}
               onUnsupportedAction={blockUnsupportedMcpAction}
             />
+            <ConfigPanel
+              snapshot={configOverviewSnapshot}
+              loading={configOverviewLoading}
+              error={configOverviewError}
+              onRefresh={() => void loadConfigOverview()}
+              onUnsupportedAction={blockUnsupportedConfigAction}
+            />
             <MemoryBrowser
               snapshot={memorySnapshot}
               loading={memoryLoading}
@@ -665,6 +711,10 @@ export function App() {
 }
 
 function formatMcpAction(action: McpUnsupportedAction): string {
+  return action.replace("-", " ");
+}
+
+function formatConfigAction(action: ConfigOverviewUnsupportedAction): string {
   return action.replace("-", " ");
 }
 

@@ -62,6 +62,17 @@ MCP actions allowlist-oriented; AgentScope ships visible fail-closed controls
 for live enable/disable, status refresh, and tool execution until a fork
 deliberately implements and tests that trust workflow.
 
+## Add Config, Auth, Model, Or Theme Workflows
+
+Use `/api/config-overview`, `src/lib/configOverview.ts`, and
+`ConfigPanel.tsx` to render read-only Grok configuration metadata. The server
+surface reports config precedence, effective settings, auth freshness without
+credential contents, model catalog, project rule discovery order, `.grok/`
+feature presence, themes, notifications, terminal support, and browser support
+defaults. Keep model switching, theme switching, auth changes, and rule edits
+fail-closed unless the fork adds a versioned backend contract, redaction,
+confirmation/audit behavior, and tests.
+
 ## Add Skill, Subagent, Or Plugin Workflows
 
 Use `/api/skills-agents`, `/api/skills-agents/skill-preview`,

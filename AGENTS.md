@@ -89,6 +89,7 @@ server/
   index.ts                  # entrypoint, startup, port errors, shutdown
   runtime.ts                # connection/session/prompt state and event fanout
   config.ts                 # env/local defaults, MCP JSON/TOML discovery, redaction
+  configOverview.ts         # read-only Grok config/auth/model/rules/theme metadata
   memory.ts                 # read-only Grok memory metadata inspection
   hooksPlugins.ts           # read-only hook/plugin metadata inspection
   skillsAgents.ts           # read-only skill/agent/persona metadata inspection
@@ -98,7 +99,7 @@ server/
     JsonRpcStream.ts        # child process stdio JSON-RPC transport
     normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
   routes/
-    health.ts               # /health, /api/session, /api/mcp, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
+    health.ts               # /health, /api/session, /api/mcp, /api/config-overview, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
     websocket.ts            # /ws browser bridge
 src/
   main.tsx
@@ -114,6 +115,7 @@ src/
     featureFixtures.ts      # temporary DAD placeholder data for future surfaces
     localState.ts           # browser local-state API validation/client
     mcp.ts                  # browser MCP API validation/client
+    configOverview.ts       # browser config overview API validation/client
     memory.ts               # browser memory API validation/client
     hooksPlugins.ts         # browser hook/plugin API validation/client
     skillsAgents.ts         # browser skills/agents API validation/client
@@ -159,7 +161,7 @@ with real backend/store data when implementing those features.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
 - Current HTTP surface is `/health`, `/api/session`, `/api/mcp`,
-  `/api/memory`, `/api/hooks-plugins`, `/api/skills-agents`,
+  `/api/config-overview`, `/api/memory`, `/api/hooks-plugins`, `/api/skills-agents`,
   `POST /api/skills-agents/skill-preview`, `/api/local-state`, `/api/doctor`,
   `DELETE /api/local-state`, and `POST /api/session/load`. HTTP responses carry
   `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session and skill-preview bodies are
@@ -247,6 +249,10 @@ errors; update tests before changing those caps.
 - Do not read or expose private Grok credential files such as
   `~/.grok/auth.json` or `~/.grok/mcp_credentials.json`; only show presence,
   health, and redacted metadata.
+- Config/auth/model/rules/theme discovery must stay read-only. Do not render
+  project rule contents, do not read private Grok credential contents, and keep
+  model/theme mutation controls fail-closed unless a versioned backend command
+  contract, tests, docs, and safety workflow are added together.
 - If raw debug payload capture is enabled, keep it explicitly gated, redact
   obvious secrets where practical, and apply display size limits with
   truncation metadata before exposing payloads.
@@ -300,8 +306,8 @@ errors; update tests before changing those caps.
   templates and event handlers are wired into `App.tsx`. Do not imply the panel
   registry UI is complete until it is rendered and tested.
 - `src/lib/featureFixtures.ts` is temporary/demo fixture data for the
-  placeholder DAD panel. Memory, MCP, Hooks & Plugins, and Skills/Subagents
-  panels use backend/store data with redaction and tests.
+  placeholder DAD panel. MCP, Config, Memory, Hooks & Plugins, and
+  Skills/Subagents panels use backend/store data with redaction and tests.
 
 ## Documentation And Foundation Files
 
@@ -361,9 +367,9 @@ Current scripts:
   mapping.
 - `npm run check:e2e-coverage`: verifies every TODO row has E2E or non-browser
   contract coverage.
-- `npm run check:schemas`: verifies event, WebSocket, config, export/replay,
-  local-state, setup-doctor, MCP, memory, hooks/plugins, skills/agents, and
-  extension schema contracts.
+- `npm run check:schemas`: verifies event, WebSocket, config, config overview,
+  export/replay, local-state, setup-doctor, MCP, memory, hooks/plugins,
+  skills/agents, and extension schema contracts.
 - `npm run check:docs`: verifies docs, env vars, package scripts, and safety
   claims do not drift.
 - `npm run snapshot:grok-docs`: refreshes the local Grok docs inventory and

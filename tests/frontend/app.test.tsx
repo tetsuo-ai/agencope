@@ -444,6 +444,9 @@ describe("App", () => {
       if (String(input) === "/api/mcp") {
         return Promise.resolve(jsonResponse(mcpApiResponse(refreshed ? "refreshed-mcp" : "project-mcp")));
       }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
+      }
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse()));
       }
@@ -466,6 +469,49 @@ describe("App", () => {
     expect(await within(mcpPanel).findAllByText("refreshed-mcp")).not.toHaveLength(0);
   });
 
+  it("loads and refreshes config overview metadata and blocks live mutations", async () => {
+    let refreshed = false;
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse(refreshed ? "Refreshed Grok Build" : "Grok Build")));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const configPanel = screen.getByRole("heading", { name: "Config" }).closest("section") as HTMLElement;
+    expect(await within(configPanel).findByText("Grok Build")).toBeInTheDocument();
+    expect(within(configPanel).getByText("AGENTS.md")).toBeInTheDocument();
+    expect(within(configPanel).getByText("GrokNight")).toBeInTheDocument();
+    fireEvent.click(within(configPanel).getByRole("button", { name: /switch model/i }));
+    expect(await screen.findAllByText(/Config switch model is unsupported for Grok Build/i)).not.toHaveLength(0);
+    fireEvent.click(within(configPanel).getByRole("button", { name: /switch theme/i }));
+    expect(await screen.findAllByText(/Config switch theme is unsupported for GrokNight/i)).not.toHaveLength(0);
+
+    refreshed = true;
+    fireEvent.click(within(configPanel).getByRole("button", { name: /^refresh$/i }));
+    expect(await within(configPanel).findByText("Refreshed Grok Build")).toBeInTheDocument();
+  });
+
   it("loads memory metadata and blocks memory content actions", async () => {
     let refreshed = false;
     vi.mocked(window.fetch).mockImplementation((input) => {
@@ -477,6 +523,9 @@ describe("App", () => {
       }
       if (String(input) === "/api/mcp") {
         return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
       }
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse(refreshed ? "refreshed session summaries" : "project session summaries")));
@@ -512,6 +561,9 @@ describe("App", () => {
       }
       if (String(input) === "/api/mcp") {
         return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
       }
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse()));
@@ -549,6 +601,9 @@ describe("App", () => {
       }
       if (String(input) === "/api/mcp") {
         return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
       }
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse()));
@@ -698,6 +753,9 @@ describe("App", () => {
       if (String(input) === "/api/mcp") {
         return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
       }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
+      }
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse()));
       }
@@ -739,6 +797,9 @@ describe("App", () => {
       }
       if (String(input) === "/api/mcp") {
         return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
       }
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse()));
@@ -873,6 +934,153 @@ function mcpApiResponse(name: string) {
         status: "unknown"
       }
     ]
+  };
+}
+
+function configOverviewApiResponse(modelLabel = "Grok Build") {
+  return {
+    schemaVersion: 1,
+    sources: [
+      {
+        id: "defaults",
+        label: "Defaults",
+        kind: "default",
+        path: null,
+        status: "active",
+        precedence: 0,
+        redacted: true,
+        message: "Built-in defaults"
+      }
+    ],
+    effectiveSettings: [
+      {
+        id: "model.active",
+        label: "Active model",
+        category: "model",
+        value: "grok-build",
+        source: "default",
+        precedence: 0,
+        redacted: true,
+        details: ["CLI, env, config, default"]
+      }
+    ],
+    auth: {
+      methods: [
+        {
+          id: "browser",
+          label: "Browser login",
+          status: "active",
+          source: "~/.grok/auth.json",
+          redacted: true,
+          details: ["Credential file contents were not read."]
+        }
+      ],
+      freshness: {
+        authFilePath: "~/.grok/auth.json",
+        exists: true,
+        modifiedAt: "2026-05-18T00:00:00.000Z",
+        ageDays: 1,
+        reauthNeeded: false,
+        tokenContentsRead: false,
+        sourcePrecedence: ["API key", "Browser login"]
+      },
+      providerMetadata: {
+        providerLabel: "Acme",
+        tokenTtlSeconds: 3600
+      },
+      failureStates: []
+    },
+    models: [
+      {
+        id: "grok-build",
+        label: modelLabel,
+        provider: "xAI",
+        model: "grok-build",
+        builtIn: true,
+        active: true,
+        source: "built-in",
+        contextWindow: 256000,
+        redacted: true,
+        supportsSwitch: false,
+        switchAction: "fail-closed",
+        details: { baseUrl: null }
+      }
+    ],
+    projectRules: [
+      {
+        id: "rule:global:~/.grok/AGENTS.md",
+        filename: "AGENTS.md",
+        path: "~/.grok/AGENTS.md",
+        scope: "global",
+        precedence: 10,
+        exists: true,
+        ignored: false,
+        bytes: 120,
+        tokenEstimate: 30,
+        truncated: false,
+        maxChars: 10000,
+        redacted: true
+      }
+    ],
+    projectFeatures: [
+      {
+        id: "config",
+        label: "Grok config",
+        path: "/repo/.grok/config.toml",
+        exists: true,
+        source: "project .grok",
+        redacted: true,
+        details: ["120 bytes"]
+      }
+    ],
+    themes: [
+      {
+        id: "groknight",
+        label: "GrokNight",
+        builtIn: true,
+        active: true,
+        source: "built-in",
+        compact: false,
+        density: "normal",
+        syntaxStyle: "grok-night.tmTheme",
+        redacted: true
+      }
+    ],
+    notifications: [
+      {
+        id: "terminal-notifications",
+        label: "Terminal notifications",
+        enabled: true,
+        source: "config.toml",
+        events: ["turn_complete"],
+        redacted: true
+      }
+    ],
+    terminal: [
+      {
+        id: "truecolor",
+        label: "Truecolor",
+        status: "supported",
+        source: "COLORTERM",
+        details: ["truecolor"]
+      }
+    ],
+    browser: {
+      density: "normal",
+      theme: "groknight",
+      reducedMotion: "browser-managed",
+      rawDebugVisible: false,
+      defaultPanelLayout: "cockpit",
+      localStateReset: "available",
+      source: "AgentScope browser defaults",
+      redacted: true
+    },
+    actions: {
+      switchModel: "fail-closed",
+      switchTheme: "fail-closed",
+      resetLocalState: "local-api"
+    },
+    warnings: []
   };
 }
 

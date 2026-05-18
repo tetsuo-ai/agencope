@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AppShell } from "../../src/components/AppShell";
 import { BackgroundTasksPanel } from "../../src/components/BackgroundTasksPanel";
 import { CommandPalette } from "../../src/components/CommandPalette";
+import { ConfigPanel } from "../../src/components/ConfigPanel";
 import { DadPanel } from "../../src/components/DadPanel";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { EventLog } from "../../src/components/EventLog";
@@ -914,6 +915,35 @@ describe("dashboard components", () => {
     expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "refresh-status");
     expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "use-tool", "read_repo");
 
+    const onConfigAction = vi.fn();
+    const configRender = render(
+      <ConfigPanel
+        snapshot={configOverviewResponse()}
+        onUnsupportedAction={onConfigAction}
+      />
+    );
+    const configPanel = configRender.container.querySelector("section") as HTMLElement;
+    expect(within(configPanel).getByText("Active model")).toBeInTheDocument();
+    expect(within(configPanel).getByText("Browser login")).toBeInTheDocument();
+    expect(within(configPanel).getByText(/auth metadata present/i)).toBeInTheDocument();
+    expect(within(configPanel).getByText(/providerLabel: Acme/i)).toBeInTheDocument();
+    expect(within(configPanel).getByText("Grok Build")).toBeInTheDocument();
+    expect(within(configPanel).getByText("AGENTS.md")).toBeInTheDocument();
+    expect(within(configPanel).getByText("Grok config")).toBeInTheDocument();
+    expect(within(configPanel).getByText("GrokNight")).toBeInTheDocument();
+    expect(within(configPanel).getByText(/notifications enabled/i)).toBeInTheDocument();
+    expect(within(configPanel).getAllByText(/Truecolor/i)).not.toHaveLength(0);
+    expect(within(configPanel).getByText("Config warning.")).toBeInTheDocument();
+    expect(within(configPanel).getByText("No auth source detected.")).toBeInTheDocument();
+    fireEvent.click(within(configPanel).getByRole("button", { name: /switch model/i }));
+    fireEvent.click(within(configPanel).getByRole("button", { name: /switch theme/i }));
+    expect(onConfigAction).toHaveBeenCalledWith("switch-model", expect.objectContaining({ label: "Grok Build" }));
+    expect(onConfigAction).toHaveBeenCalledWith("switch-theme", expect.objectContaining({ label: "GrokNight" }));
+    fireEvent.change(within(configPanel).getByLabelText(/search config metadata/i), {
+      target: { value: "AGENTS" }
+    });
+    expect(within(configPanel).getByText("AGENTS.md")).toBeInTheDocument();
+
     const onMemoryAction = vi.fn();
     render(<MemoryBrowser snapshot={memoryApiResponse()} onUnsupportedAction={onMemoryAction} />);
     expect(screen.getByText("Global MEMORY.md")).toBeInTheDocument();
@@ -1122,6 +1152,165 @@ describe("dashboard components", () => {
     });
     expect(within(noMatchPanel).getByText(/No hook or plugin metadata matches this search/i)).toBeInTheDocument();
 
+    render(<ConfigPanel snapshot={null} />);
+    expect(screen.getByText(/Configuration metadata has not loaded yet/i)).toBeInTheDocument();
+    render(<ConfigPanel snapshot={configOverviewResponse()} loading={true} />);
+    expect(screen.getByText(/Loading configuration metadata/i)).toBeInTheDocument();
+    render(<ConfigPanel snapshot={configOverviewResponse()} error="Config scan failed." />);
+    expect(screen.getByText("Config scan failed.")).toBeInTheDocument();
+    const configVariant = render(
+      <ConfigPanel
+        snapshot={{
+          ...configOverviewResponse(),
+          sources: [
+            ...configOverviewResponse().sources,
+            {
+              id: "project-config",
+              label: "Project config",
+              kind: "project-config" as const,
+              path: "/repo/.grok/config.toml",
+              status: "active" as const,
+              precedence: 80,
+              redacted: true as const,
+              message: "Project config loaded"
+            }
+          ],
+          warnings: [],
+          auth: {
+            ...configOverviewResponse().auth,
+            methods: [
+              ...configOverviewResponse().auth.methods,
+              {
+                ...configOverviewResponse().auth.methods[0],
+                id: "configured-api-key",
+                label: "API key",
+                status: "configured" as const
+              },
+              {
+                ...configOverviewResponse().auth.methods[0],
+                id: "missing-oidc",
+                label: "OIDC",
+                status: "missing" as const
+              },
+              {
+                ...configOverviewResponse().auth.methods[0],
+                id: "stale-device",
+                label: "Device code",
+                status: "stale" as const
+              },
+              {
+                ...configOverviewResponse().auth.methods[0],
+                id: "available-external",
+                label: "External provider",
+                status: "available" as const
+              }
+            ],
+            failureStates: [],
+            providerMetadata: {},
+            freshness: {
+              ...configOverviewResponse().auth.freshness,
+              authFilePath: null,
+              exists: false,
+              modifiedAt: null,
+              ageDays: null,
+              reauthNeeded: true
+            }
+          },
+          effectiveSettings: [
+            {
+              ...configOverviewResponse().effectiveSettings[0],
+              id: "unset",
+              value: null,
+              details: []
+            }
+          ],
+          models: [
+            {
+              ...configOverviewResponse().models[0],
+              active: false,
+              builtIn: false,
+              provider: "custom",
+              contextWindow: null
+            }
+          ],
+          projectRules: [
+            {
+              ...configOverviewResponse().projectRules[0],
+              tokenEstimate: null,
+              ignored: true,
+              truncated: true
+            }
+          ],
+          projectFeatures: [
+            {
+              ...configOverviewResponse().projectFeatures[0],
+              exists: false,
+              details: ["not configured"]
+            }
+          ],
+          themes: [
+            {
+              ...configOverviewResponse().themes[0],
+              active: false,
+              builtIn: false
+            },
+            {
+              ...configOverviewResponse().themes[0],
+              id: "tokyo-night",
+              label: "TokyoNight",
+              active: false,
+              builtIn: true
+            }
+          ],
+          notifications: [
+            {
+              ...configOverviewResponse().notifications[0],
+              enabled: null,
+              events: []
+            },
+            {
+              ...configOverviewResponse().notifications[0],
+              id: "disabled-notifications",
+              enabled: false
+            }
+          ],
+          browser: {
+            ...configOverviewResponse().browser,
+            rawDebugVisible: true,
+            localStateReset: "disabled" as const
+          }
+        }}
+      />
+    );
+    expect(screen.getAllByText("not configured")).not.toHaveLength(0);
+    expect(screen.getAllByText("ignored")).not.toHaveLength(0);
+    expect(screen.getAllByText("truncated")).not.toHaveLength(0);
+    expect(screen.getAllByText("custom")).not.toHaveLength(0);
+    expect(screen.getByText(/notifications unknown/i)).toBeInTheDocument();
+    expect(screen.getByText(/notifications disabled/i)).toBeInTheDocument();
+    const configVariantPanel = configVariant.container.querySelector("section") as HTMLElement;
+    fireEvent.change(within(configVariantPanel).getByLabelText(/search config metadata/i), {
+      target: { value: "not configured" }
+    });
+    expect(within(configVariantPanel).getByText("Grok config")).toBeInTheDocument();
+    const configNoMatch = render(
+      <ConfigPanel
+        snapshot={{
+          ...configOverviewResponse(),
+          effectiveSettings: [],
+          models: [],
+          projectRules: [],
+          projectFeatures: [],
+          themes: []
+        }}
+      />
+    );
+    const configNoMatchPanel = configNoMatch.container.querySelector("section") as HTMLElement;
+    fireEvent.change(within(configNoMatchPanel).getByLabelText(/search config metadata/i), {
+      target: { value: "no-match" }
+    });
+    expect(within(configNoMatchPanel).getByText(/No configuration metadata matches this search/i)).toBeInTheDocument();
+
     render(
       <SubagentsPanel
         snapshot={skillsAgentsApiResponse({ skills: [], agents: [], personas: [] })}
@@ -1232,7 +1421,7 @@ describe("dashboard components", () => {
       />
     );
     expect(screen.getAllByText("no memory root").length).toBeGreaterThan(0);
-    expect(screen.getByText("missing")).toBeInTheDocument();
+    expect(screen.getAllByText("missing").length).toBeGreaterThan(0);
     expect(screen.getAllByText("unknown").length).toBeGreaterThan(1);
     expect(screen.getAllByText("n/a").length).toBeGreaterThan(0);
     render(<MemoryBrowser snapshot={memoryApiResponse()} loading={true} />);
@@ -1973,6 +2162,156 @@ function skillsAgentsApiResponse(overrides: Record<string, unknown> = {}) {
       applyWorktree: "fail-closed" as const
     },
     warnings: ["Skill warning."],
+    ...overrides
+  };
+}
+
+function configOverviewResponse(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: 1,
+    sources: [
+      {
+        id: "defaults",
+        label: "Defaults",
+        kind: "default" as const,
+        path: null,
+        status: "active" as const,
+        precedence: 0,
+        redacted: true as const,
+        message: "Built-in defaults"
+      }
+    ],
+    effectiveSettings: [
+      {
+        id: "model.active",
+        label: "Active model",
+        category: "model" as const,
+        value: "grok-build",
+        source: "default",
+        precedence: 0,
+        redacted: true as const,
+        details: ["CLI, env, config, default"]
+      }
+    ],
+    auth: {
+      methods: [
+        {
+          id: "browser",
+          label: "Browser login",
+          status: "active" as const,
+          source: "~/.grok/auth.json",
+          redacted: true as const,
+          details: ["Credential file contents were not read."]
+        }
+      ],
+      freshness: {
+        authFilePath: "~/.grok/auth.json",
+        exists: true,
+        modifiedAt: "2026-05-18T00:00:00.000Z",
+        ageDays: 1,
+        reauthNeeded: false,
+        tokenContentsRead: false as const,
+        sourcePrecedence: ["API key", "Browser login"]
+      },
+      providerMetadata: {
+        providerLabel: "Acme",
+        tokenTtlSeconds: 3600,
+        hotReload: true,
+        empty: null
+      },
+      failureStates: ["No auth source detected."]
+    },
+    models: [
+      {
+        id: "grok-build",
+        label: "Grok Build",
+        provider: "xAI",
+        model: "grok-build",
+        builtIn: true,
+        active: true,
+        source: "built-in",
+        contextWindow: 256000,
+        redacted: true as const,
+        supportsSwitch: false,
+        switchAction: "fail-closed" as const,
+        details: { baseUrl: null }
+      }
+    ],
+    projectRules: [
+      {
+        id: "rule:global:~/.grok/AGENTS.md",
+        filename: "AGENTS.md",
+        path: "~/.grok/AGENTS.md",
+        scope: "global" as const,
+        precedence: 10,
+        exists: true,
+        ignored: false,
+        bytes: 120,
+        tokenEstimate: 30,
+        truncated: false,
+        maxChars: 10000,
+        redacted: true as const
+      }
+    ],
+    projectFeatures: [
+      {
+        id: "config",
+        label: "Grok config",
+        path: "/repo/.grok/config.toml",
+        exists: true,
+        source: "project .grok",
+        redacted: true as const,
+        details: ["120 bytes"]
+      }
+    ],
+    themes: [
+      {
+        id: "groknight",
+        label: "GrokNight",
+        builtIn: true,
+        active: true,
+        source: "built-in",
+        compact: false,
+        density: "normal",
+        syntaxStyle: "grok-night.tmTheme",
+        redacted: true as const
+      }
+    ],
+    notifications: [
+      {
+        id: "terminal-notifications",
+        label: "Terminal notifications",
+        enabled: true,
+        source: "config.toml",
+        events: ["turn_complete"],
+        redacted: true as const
+      }
+    ],
+    terminal: [
+      {
+        id: "truecolor",
+        label: "Truecolor",
+        status: "supported" as const,
+        source: "COLORTERM",
+        details: ["truecolor"]
+      }
+    ],
+    browser: {
+      density: "normal",
+      theme: "groknight",
+      reducedMotion: "browser-managed",
+      rawDebugVisible: false,
+      defaultPanelLayout: "cockpit",
+      localStateReset: "available" as const,
+      source: "AgentScope browser defaults",
+      redacted: true as const
+    },
+    actions: {
+      switchModel: "fail-closed" as const,
+      switchTheme: "fail-closed" as const,
+      resetLocalState: "local-api" as const
+    },
+    warnings: ["Config warning."],
     ...overrides
   };
 }

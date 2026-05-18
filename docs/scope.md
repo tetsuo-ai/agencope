@@ -39,6 +39,8 @@ minimal label.
 - Memory browser.
 - Hook/plugin inspector.
 - Skills, agents, personas, and subagent task inspector.
+- Config overview for read-only Grok config, auth, model, rules, theme,
+  notification, terminal, and browser-support metadata.
 - Optional DAD panel/example.
 
 ## Stable Fork Points

@@ -36,6 +36,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   JSON, project `.mcp.json`, global `~/.grok/config.toml`, and project
   `.grok/config.toml`. Native Grok TOML entries preserve documented source
   priority and expose redacted source, transport, timeout, and OAuth metadata.
+- `server/configOverview.ts`: read-only Grok configuration overview. It
+  reports config source precedence, effective settings, auth freshness without
+  reading private credential contents, model metadata, project rule discovery,
+  `.grok/` feature presence, theme settings, notifications, terminal support,
+  browser support defaults, and fail-closed mutation policies.
 - `server/app.ts`: Express app construction and local-only HTTP CORS guard for
   browser calls to the bridge API.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
@@ -49,8 +54,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   expose task IDs when terminal, background, scheduler, or task updates provide
   them.
 - `server/routes/health.ts`: health, session, local-state, setup-doctor, MCP,
-  memory metadata, hooks/plugins metadata, and skills/agents metadata
-  endpoints.
+  config overview, memory metadata, hooks/plugins metadata, and skills/agents
+  metadata endpoints.
 - `server/memory.ts`: read-only Grok memory metadata inspection for
   `--experimental-memory`, `--no-memory`, `GROK_MEMORY`, `[memory]` config, and
   `~/.grok/memory/` file stats without reading memory file bodies.
@@ -94,6 +99,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   or status values, malformed timeout/OAuth metadata, and malformed
   env/header/tool schema/resource/prompt/capability metadata before MCP config
   reaches React panels.
+- `src/lib/configOverview.ts`: browser-side validator and local API client for
+  `/api/config-overview`. It rejects unsupported response schemas, malformed
+  source/effective-setting/auth/model/rule/feature/theme/notification/terminal
+  metadata, and unsupported action policies before configuration metadata
+  reaches React panels.
 - `src/lib/memory.ts`: browser-side validator and local API client for
   `/api/memory`. It rejects unsupported response schemas, malformed settings,
   malformed metadata items, and unsupported action policies before memory
@@ -125,8 +135,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 ## Frontend Modules
 
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
-  runs setup-doctor, local-state, MCP, memory, hooks/plugins, and
-  skills/agents refreshes,
+  runs setup-doctor, local-state, MCP, config overview, memory, hooks/plugins,
+  and skills/agents refreshes,
   stores safe browser draft/session/timeline metadata, and wires prompt,
   session, permission, inspector-copy, timeline-control, and command-palette
   actions.
@@ -162,6 +172,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   env/header counts, timeout, OAuth, tool schema, resource, prompt, capability,
   and tool summary states. Live enable, disable, status refresh, and tool-use
   controls dispatch fail-closed errors instead of executing MCP actions.
+- `src/components/ConfigPanel.tsx`: renders the browser-validated config
+  overview snapshot with loading/error/empty/search states, config source
+  precedence, effective settings, auth freshness and methods, model catalog,
+  project rules, `.grok/` feature presence, themes, notifications, terminal
+  support, browser support defaults, and fail-closed model/theme controls.
 - `server/acp/AcpClient.ts`: strips UI-only MCP metadata before `session/new`
   and sends only Grok-compatible stdio launch descriptors so source paths,
   status labels, transport summaries, and fail-closed action state do not leak

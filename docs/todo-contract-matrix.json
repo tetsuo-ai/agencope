@@ -196,11 +196,11 @@
       "section": "Configuration, Auth, Models, Rules, And Themes",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/config.ts", "src/components/SessionHeader.tsx", "src/styles.css"],
-      "testFiles": ["tests/server/config.test.ts", "tests/frontend/components.test.tsx"],
-      "docs": ["README.md", ".env.example", "docs/safety.md"],
-      "manualVerification": ["Inspect config precedence, auth status without tokens, model metadata, project rules, and theme/density states."],
-      "notes": "Read-only configuration/auth/model/rules/theme surfaces."
+      "targetFiles": ["server/configOverview.ts", "server/config.ts", "server/routes/health.ts", "src/lib/configOverview.ts", "src/App.tsx", "src/components/ConfigPanel.tsx", "src/components/SessionHeader.tsx", "src/styles.css"],
+      "testFiles": ["tests/server/configOverview.test.ts", "tests/server/config.test.ts", "tests/server/routes.test.ts", "tests/frontend/configOverview.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "docs": ["README.md", ".env.example", "docs/architecture.md", "docs/extending.md", "docs/safety.md", "docs/scope.md", "docs/schema-contracts.json", "docs/e2e-coverage.md"],
+      "manualVerification": ["Verify config source precedence across defaults, CLI, env, user config, project config, remote-unavailable state, and invalid TOML.", "Verify auth method/freshness metadata for browser, API key, OIDC, external provider, and device code without reading private credential contents.", "Verify model catalog, custom model metadata, context window, active model state, and fail-closed model switch controls.", "Verify project rule discovery order, `.gitignore` filtering, token estimates, truncation metadata, and no rule body rendering.", "Verify `.grok/` config, skills, plugins, agents, hooks, LSP, and sandbox feature presence states.", "Verify GrokNight, GrokDay, TokyoNight, RosePineMoon, custom theme, compact/density, notification, terminal support, browser raw-debug, reduced-motion, loading, empty, error, search, and fail-closed theme switch states."],
+      "notes": "Config panel now uses browser-validated /api/config-overview metadata for read-only config source precedence, effective settings, auth freshness, model catalog, project rules, .grok features, themes, notifications, terminal support, browser support defaults, and fail-closed model/theme controls; remaining row scope includes runtime ACP-backed model/theme switching only if Grok exposes a safe control surface."
     },
     {
       "section": "Headless Lab And Automation",

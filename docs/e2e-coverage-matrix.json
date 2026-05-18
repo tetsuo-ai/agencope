@@ -161,8 +161,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify config, auth, model, rules, theme, compact, and local reset states."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/configOverview.test.ts", "tests/server/routes.test.ts", "tests/frontend/configOverview.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify config precedence, auth method/freshness metadata without token reads, model catalog, fail-closed model switch, project rule order/token/truncation/ignore states without rule body display, .grok feature presence, theme/compact/density/custom states, notifications, terminal support, browser raw-debug/reduced-motion/local-reset states, browser schema rejection, refresh/error/loading/empty/search states, and fail-closed theme switch controls."]
     },
     {
       "section": "Headless Lab And Automation",

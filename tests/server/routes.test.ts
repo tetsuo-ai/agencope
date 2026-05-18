@@ -81,6 +81,13 @@ describe("routes", () => {
           uninstallPlugin: "fail-closed"
         }
       });
+      await expect(fetchJson(`${baseUrl}/api/config-overview`)).resolves.toMatchObject({
+        schemaVersion: 1,
+        actions: {
+          switchModel: "fail-closed",
+          switchTheme: "fail-closed"
+        }
+      });
       await expect(fetchJson(`${baseUrl}/api/skills-agents`)).resolves.toMatchObject({
         schemaVersion: 1,
         actions: {

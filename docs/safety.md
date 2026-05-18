@@ -22,6 +22,8 @@ tool, not a hosted service.
 - Skill content previews require explicit user action, are redacted and
   size-limited, and are never loaded automatically during skills/subagents
   metadata discovery.
+- Config/auth/model/rules/theme metadata is read-only, redacted, and validated
+  before rendering. Private Grok credential contents are not read.
 - The Setup Doctor runs as both `npm run doctor` and `/api/doctor`, then renders
   persistently in the UI so unsafe local configuration is visible before prompts
   are sent.
@@ -67,6 +69,21 @@ capability summaries before rendering them, and treats MCP as an
 allowlist/trust surface. Live MCP enable, disable, status refresh, and tool-use
 controls emit recoverable blocked errors in the UI and do not execute backend
 actions until a safe ACP control surface is mapped and tested.
+
+## Config, Auth, Rules, And Themes
+
+Grok configuration can reference credentials, providers, local paths, and
+project instructions. AgentScope exposes only a read-only overview through
+`/api/config-overview`: config source precedence, effective settings, auth
+method/freshness metadata, model catalog, project rule discovery order, `.grok/`
+feature presence, themes, notifications, terminal support, and browser support
+defaults. Values are redacted before display, project rule contents are not
+rendered, and private Grok credential files such as `~/.grok/auth.json` are not
+read.
+
+Model and theme switch controls are visible as product affordances but emit
+recoverable blocked errors until Grok exposes a safe mutation surface with
+schema validation, tests, confirmation/audit behavior, and docs.
 
 ## Memory
 
