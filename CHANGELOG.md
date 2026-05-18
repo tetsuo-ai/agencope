@@ -90,6 +90,10 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Tools, Terminal, Background Tasks, And Scheduler TODO
   coverage for normalized tool events, sanitized tool output, task IDs, and the
   background/scheduler queue pane.
+- Reconciled completed MCP Explorer TODO coverage for config discovery,
+  source priority, redaction, transports, OAuth, tool/resource/prompt/schema
+  display, safe validation, fail-closed live controls, and malformed-config
+  tests.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

@@ -540,24 +540,24 @@ side panels explain, steer, and audit the timeline.
 
 ## MCP Explorer
 
-- [ ] Discover MCP servers from native Grok config, project `.grok/config.toml`,
+- [x] Discover MCP servers from native Grok config, project `.grok/config.toml`,
   `.claude.json`, and `.mcp.json`.
-- [ ] Preserve documented source priority.
-- [ ] Redact env, headers, tokens, URLs with credentials, and connection strings.
-- [ ] Show stdio, HTTP/SSE, and streamable HTTP transports.
+- [x] Preserve documented source priority.
+- [x] Redact env, headers, tokens, URLs with credentials, and connection strings.
+- [x] Show stdio, HTTP/SSE, and streamable HTTP transports.
 - [ ] Show enabled/disabled state, startup timeout, tool timeout, per-tool
   timeouts, env expansion, and source path.
 - [ ] Show runtime status: running, stopped, disabled, auth error, crashed, and
   unknown.
-- [ ] Show OAuth required/authenticated/failed state without exposing tokens.
-- [ ] Show namespaced tools and descriptions.
-- [ ] Show MCP resources, prompts, sampling capabilities, tool input schemas,
+- [x] Show OAuth required/authenticated/failed state without exposing tokens.
+- [x] Show namespaced tools and descriptions.
+- [x] Show MCP resources, prompts, sampling capabilities, tool input schemas,
   output schemas, and per-server capability summaries when discoverable.
-- [ ] Validate MCP config without launching unsafe commands unless the user
+- [x] Validate MCP config without launching unsafe commands unless the user
   explicitly runs a safe diagnostic.
-- [ ] Support live enable/disable where ACP exposes it; otherwise fail closed.
+- [x] Support live enable/disable where ACP exposes it; otherwise fail closed.
 - [ ] Add `search_tool` and `use_tool` events to timeline and inspector.
-- [ ] Add tests for config precedence, redaction, OAuth state, duplicate names,
+- [x] Add tests for config precedence, redaction, OAuth state, duplicate names,
   disabled servers, tool naming, and malformed config.
 
 ## Skills, Agents, Subagents, And Personas
