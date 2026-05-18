@@ -98,6 +98,8 @@ All notable changes to AgentScope will be documented in this file.
   metadata, raw-debug-gated details, runtime diagnostics, redacted Markdown
   transcripts, JSON replay bundles, static replay HTML, replay import
   validation, and deterministic all-event fixtures.
+- Added performance and reliability diagnostics with shared retention limits,
+  event-memory estimates, diagnostics validation, and browser-state reset.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

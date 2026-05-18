@@ -1,6 +1,7 @@
 import { ListFilter, Pause, Play, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, type UIEvent } from "react";
 import type { AgentScopeEvent } from "../lib/events";
+import { PERFORMANCE_LIMITS } from "../lib/performance";
 import {
   TIMELINE_FILTER_KEYS,
   timelineFilterKeyForType,
@@ -22,8 +23,6 @@ interface RunTimelineProps {
   onFollowStreamChange: (enabled: boolean) => void;
   onScrollAnchorChange: (entryId: string | null) => void;
 }
-
-const TIMELINE_LIMIT = 150;
 
 export function RunTimeline({
   events,
@@ -144,7 +143,7 @@ export function RunTimeline({
 }
 
 export function timelineEntriesFromEvents(events: AgentScopeEvent[]): TimelineEntry[] {
-  return events.slice(-TIMELINE_LIMIT).map((event) => ({
+  return events.slice(-PERFORMANCE_LIMITS.renderedTimelineItems).map((event) => ({
     id: event.id,
     type: event.type,
     title: eventTitle(event),

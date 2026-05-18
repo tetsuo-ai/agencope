@@ -114,6 +114,7 @@ src/
     backgroundTasks.ts      # terminal/background/scheduler task summaries
     featureFixtures.ts      # temporary DAD placeholder data for future surfaces
     observability.ts        # diagnostics, event log, export, replay, redaction
+    performance.ts          # dashboard budgets, retention, local-data diagnostics
     localState.ts           # browser local-state API validation/client
     mcp.ts                  # browser MCP API validation/client
     configOverview.ts       # browser config overview API validation/client
@@ -313,6 +314,10 @@ errors; update tests before changing those caps.
   placeholder DAD panel. MCP, Config, Headless Lab, Memory, Hooks & Plugins,
   and Skills/Subagents panels use backend/store data or structured local
   command-builder data with redaction and tests.
+- Performance/reliability/local-data work must use `src/lib/performance.ts`
+  for shared budgets, retention limits, render-strategy hints, event-memory
+  estimates, and browser/local-state diagnostics. Do not add new hardcoded
+  dashboard retention limits in components.
 - Headless Lab must stay command-builder driven. Do not add arbitrary shell
   execution; future run support needs structured args, explicit confirmation
   for write/execute/yolo commands, output redaction, nonzero-exit handling,
@@ -381,8 +386,9 @@ Current scripts:
 - `npm run check:e2e-coverage`: verifies every TODO row has E2E or non-browser
   contract coverage.
 - `npm run check:schemas`: verifies event, WebSocket, config, config overview,
-  headless lab, export/replay, local-state, setup-doctor, MCP, memory,
-  hooks/plugins, skills/agents, and extension schema contracts.
+  headless lab, export/replay, performance/reliability, local-state,
+  setup-doctor, MCP, memory, hooks/plugins, skills/agents, and extension schema
+  contracts.
 - `npm run check:docs`: verifies docs, env vars, package scripts, and safety
   claims do not drift.
 - `npm run snapshot:grok-docs`: refreshes the local Grok docs inventory and

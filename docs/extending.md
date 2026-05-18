@@ -120,6 +120,14 @@ are omitted or redacted. Keep replay viewers local/static unless a fork adds a
 separate sharing threat model, user confirmation, redaction tests, and
 unsupported-version handling.
 
+## Add Performance Or Local Data Workflows
+
+Use `src/lib/performance.ts` and `PerformanceDiagnosticsPanel.tsx` for shared
+dashboard budgets, retention limits, render-strategy hints, and reliability
+diagnostics. New cached, imported, exported, or replayed data shapes should
+stay schema-versioned, bounded, redacted where needed, validated before
+rendering, and deletable through an explicit local control.
+
 ## Swap Transport
 
 The browser-facing transport is isolated in `src/lib/client.ts`. The ACP stdio

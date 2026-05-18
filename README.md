@@ -157,6 +157,12 @@ JSON replay bundle, or static replay HTML. Replay imports are validated before
 rendering, raw payloads are omitted by default, and `/api/diagnostics` exposes
 bounded process, WebSocket, HTTP, and local-state diagnostics.
 
+Performance diagnostics are visible in the cockpit. AgentScope defines shared
+dashboard retention limits and performance budgets, uses those limits for
+timeline/event-log state, validates `/api/diagnostics` before rendering, and
+offers a browser-state reset control for prompt drafts, recent sessions, demo
+state, and persisted timeline controls.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal
@@ -231,6 +237,10 @@ surface.
   `src/components/EventLog.tsx`, and `/api/diagnostics` expose searchable event
   metadata, redacted Markdown/JSON/static replay exports, replay-bundle import
   validation, deterministic fixtures, and bounded diagnostics.
+- Performance and reliability: `src/lib/performance.ts` and
+  `src/components/PerformanceDiagnosticsPanel.tsx` expose shared budgets,
+  retention limits, render-strategy hints, local/browser state counters,
+  reliability counters, and browser-state reset controls.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

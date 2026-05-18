@@ -366,7 +366,7 @@ describe("App", () => {
 
     const stored = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
     expect(stored.promptDraft).toBeNull();
-    expect(screen.getByText(/looks sensitive/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/looks sensitive/i).length).toBeGreaterThan(0);
   });
 
   it("loads and refreshes setup doctor diagnostics", async () => {
@@ -553,6 +553,79 @@ describe("App", () => {
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("grok -p"));
     fireEvent.click(within(headlessPanel).getByRole("button", { name: /^run command$/i }));
     expect(await screen.findAllByText(/Headless run command is unsupported for copy-only/i)).not.toHaveLength(0);
+  });
+
+  it("renders performance diagnostics and resets browser state", async () => {
+    testLocalStorage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
+      schemaVersion: 2,
+      promptDraft: { templateId: "repo", text: "draft", updatedAt: "now" },
+      ui: {
+        density: "compact",
+        selectedPanel: "events",
+        timeline: {
+          query: "persisted",
+          filters: {
+            messages: true,
+            thoughts: true,
+            tools: true,
+            plans: true,
+            permissions: true,
+            terminal: true,
+            mcp: true,
+            memory: true,
+            hooks: true,
+            plugins: true,
+            sessions: true,
+            background: true,
+            raw: true,
+            errors: true
+          },
+          followStream: false,
+          selectedEventId: "old",
+          scrollAnchorId: "old"
+        }
+      },
+      recentSessions: ["old-session"],
+      demoFixtures: true
+    }));
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/diagnostics") {
+        return Promise.resolve(jsonResponse(diagnosticsResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+    const performancePanel = screen.getByRole("heading", { name: "Performance" }).closest("section") as HTMLElement;
+    expect(await within(performancePanel).findByText(/1 clients \/ 0 dropped sends/i)).toBeInTheDocument();
+    fireEvent.click(within(performancePanel).getByRole("button", { name: /refresh diagnostics/i }));
+    expect(window.fetch).toHaveBeenCalledWith("/api/diagnostics", {
+      headers: { accept: "application/json" }
+    });
+    fireEvent.click(within(performancePanel).getByRole("button", { name: /reset browser state/i }));
+    expect(testLocalStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY)).toBeNull();
+    expect(await within(performancePanel).findByText("Browser AgentScope state was reset.")).toBeInTheDocument();
   });
 
   it("loads memory metadata and blocks memory content actions", async () => {
@@ -1331,6 +1404,35 @@ function skillPreviewApiResponse() {
     truncated: false,
     originalBytes: 19,
     maxBytes: 12288
+  };
+}
+
+function diagnosticsResponse() {
+  return {
+    schemaVersion: 1,
+    generatedAt: "2026-05-18T00:00:00.000Z",
+    startedAt: "2026-05-18T00:00:00.000Z",
+    process: {
+      connection: "connected",
+      promptStatus: "idle",
+      sessionId: "session-1",
+      eventSequence: 1,
+      errorCount: 0,
+      reconnectAttempts: 0
+    },
+    websocket: {
+      activeClients: 1,
+      listenerCount: 1,
+      rejectedMessages: 0,
+      droppedMessages: 0
+    },
+    http: {
+      localOnly: true,
+      debugRaw: false
+    },
+    localState: {
+      enabled: false
+    }
   };
 }
 

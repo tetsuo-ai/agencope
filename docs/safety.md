@@ -19,6 +19,10 @@ tool, not a hosted service.
 - Optional `.agentscope/` local state is schema-versioned, redacted, retained
   within fixed limits, backed up before corruption reset, and deletable through
   the local API.
+- Dashboard event, Event Log, timeline, permission, audit, process, and error
+  histories use shared retention limits from `src/lib/performance.ts`.
+- Browser state can be reset from the Performance panel; the reset clears only
+  local browser prompt drafts, recent sessions, demo state, and UI preferences.
 - Skill content previews require explicit user action, are redacted and
   size-limited, and are never loaded automatically during skills/subagents
   metadata discovery.
@@ -115,6 +119,18 @@ bound exported event counts, and validate imports before replaying events.
 local-state counters. Static replay HTML is generated from the redacted
 transcript and should still be treated as local data unless reviewed for
 project-specific sensitive content.
+
+## Performance And Local Data
+
+The Performance panel is a diagnostic surface, not a telemetry exporter. It
+combines local event counts, estimated event-memory size, shared retention
+limits, browser-storage counters, optional local-state counters, and bounded
+WebSocket reliability counters. It does not upload diagnostics or reveal raw
+ACP payloads.
+
+Browser-state reset is intentionally scoped to `localStorage` data owned by
+AgentScope. It does not delete `.agentscope/`, Grok sessions, workspace files,
+or user/project configuration.
 
 ## Memory
 

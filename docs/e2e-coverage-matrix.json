@@ -188,8 +188,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify huge data, local state, retention, crash, reconnect, and multi-tab flows."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/performance.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/dashboardState.test.ts", "tests/frontend/timeline.test.ts", "tests/frontend/observability.test.ts", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/server/localState.test.ts", "tests/integration/backend.test.ts"],
+      "manualVerification": ["Verify huge data, local state, shared retention limits, Performance panel warnings, diagnostics refresh, browser-state reset, crash, reconnect, and multi-tab flows."]
     },
     {
       "section": "Security, Privacy, And Abuse Resistance",

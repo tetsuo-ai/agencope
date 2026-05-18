@@ -20,6 +20,7 @@ import {
 import { InspectorRail } from "./components/InspectorRail";
 import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
 import { MemoryBrowser, type MemoryUnsupportedAction } from "./components/MemoryBrowser";
+import { PerformanceDiagnosticsPanel } from "./components/PerformanceDiagnosticsPanel";
 import { PermissionPanel } from "./components/PermissionPanel";
 import { PlanPanel } from "./components/PlanPanel";
 import { PromptDock } from "./components/PromptDock";
@@ -42,6 +43,8 @@ import type { TimelineEntry } from "./components/TimelineItem";
 import { connectAgentScope, httpApiUrl, type AgentScopeConnection } from "./lib/client";
 import {
   addRecentSession,
+  defaultBrowserStorageState,
+  deleteBrowserStorage,
   loadBrowserStorage,
   saveBrowserStorage,
   type BrowserStorageState
@@ -60,12 +63,20 @@ import type { ConfigOverviewSnapshot, ModelMetadata, ThemeMetadata } from "../se
 import type { HeadlessCommandPreview } from "./lib/headlessLab";
 import type { HookMetadata, HookPluginApiSnapshot, PluginMetadata } from "../server/hooksPlugins";
 import {
+  createPerformanceSnapshot,
+  type PerformanceSnapshot
+} from "./lib/performance";
+import {
   deleteLocalStateSnapshot,
   fetchLocalStateSnapshot,
   type LocalStateApiSnapshot
 } from "./lib/localState";
 import { fetchMcpSnapshot, type McpApiSnapshot } from "./lib/mcp";
 import { fetchMemorySnapshot } from "./lib/memory";
+import {
+  fetchDiagnosticsSnapshot,
+  type AgentScopeDiagnosticsSnapshot
+} from "./lib/observability";
 import type { MemoryApiSnapshot, MemoryMetadataItem } from "../server/memory";
 import { parsePromptInput } from "./lib/slashCommands";
 import {
@@ -118,6 +129,9 @@ export function App() {
   const [localStateSnapshot, setLocalStateSnapshot] = useState<LocalStateApiSnapshot | null>(null);
   const [localStateLoading, setLocalStateLoading] = useState(false);
   const [localStateError, setLocalStateError] = useState("");
+  const [diagnosticsSnapshot, setDiagnosticsSnapshot] = useState<AgentScopeDiagnosticsSnapshot | null>(null);
+  const [diagnosticsLoading, setDiagnosticsLoading] = useState(false);
+  const [diagnosticsError, setDiagnosticsError] = useState("");
   const [mcpSnapshot, setMcpSnapshot] = useState<McpApiSnapshot | null>(null);
   const [mcpLoading, setMcpLoading] = useState(false);
   const [mcpError, setMcpError] = useState("");
@@ -160,6 +174,16 @@ export function App() {
     timelineEntries.find((entry) => entry.id === selectedTimelineId) ??
     timelineEntries.at(-1) ??
     null;
+  const performanceSnapshot: PerformanceSnapshot = useMemo(
+    () => createPerformanceSnapshot({
+      events: state.events,
+      localState: localStateSnapshot,
+      browserStorage: browserStorageState,
+      diagnostics: diagnosticsSnapshot,
+      storageWarning
+    }),
+    [state.events, localStateSnapshot, browserStorageState, diagnosticsSnapshot, storageWarning]
+  );
 
   const commitBrowserStorage = (next: BrowserStorageState) => {
     const result = saveBrowserStorage(next);
@@ -243,6 +267,18 @@ export function App() {
       setLocalStateError(error instanceof Error ? error.message : "Local state could not be loaded.");
     } finally {
       setLocalStateLoading(false);
+    }
+  };
+
+  const loadDiagnostics = async () => {
+    setDiagnosticsLoading(true);
+    setDiagnosticsError("");
+    try {
+      setDiagnosticsSnapshot(await fetchDiagnosticsSnapshot());
+    } catch (error) {
+      setDiagnosticsError(error instanceof Error ? error.message : "Diagnostics could not be loaded.");
+    } finally {
+      setDiagnosticsLoading(false);
     }
   };
 
@@ -439,9 +475,23 @@ export function App() {
     }
   };
 
+  const resetBrowserState = () => {
+    deleteBrowserStorage();
+    const next = defaultBrowserStorageState();
+    browserStorageRef.current = next;
+    setBrowserStorageState(next);
+    setStorageWarning("Browser AgentScope state was reset.");
+    setSelectedTimelineId(next.ui.timeline.selectedEventId);
+    setTimelineQuery(next.ui.timeline.query);
+    setTimelineFilters(next.ui.timeline.filters);
+    setFollowStream(next.ui.timeline.followStream);
+    setScrollAnchorId(next.ui.timeline.scrollAnchorId);
+  };
+
   useEffect(() => {
     void loadDoctor();
     void loadLocalState();
+    void loadDiagnostics();
     void loadMcpServers();
     void loadConfigOverview();
     void loadMemory();
@@ -681,6 +731,13 @@ export function App() {
             <HeadlessLab
               onCopyCommand={copyHeadlessCommand}
               onUnsupportedAction={blockUnsupportedHeadlessAction}
+            />
+            <PerformanceDiagnosticsPanel
+              snapshot={performanceSnapshot}
+              loading={diagnosticsLoading}
+              error={diagnosticsError}
+              onRefresh={() => void loadDiagnostics()}
+              onResetBrowserState={resetBrowserState}
             />
             <MemoryBrowser
               snapshot={memorySnapshot}

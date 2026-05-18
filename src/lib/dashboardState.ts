@@ -10,6 +10,7 @@ import type {
   ProcessLifecycleEvent,
   ToolCallEvent
 } from "./events";
+import { PERFORMANCE_LIMITS, appendBoundedEvents } from "./performance";
 
 export interface DashboardState {
   server: AgentScopeState;
@@ -51,7 +52,7 @@ export const initialDashboardState: DashboardState = {
 };
 
 export function reduceEvent(state: DashboardState, event: AgentScopeEvent): DashboardState {
-  const events = [...state.events, event].slice(-200);
+  const events = appendBoundedEvents(state.events, event, PERFORMANCE_LIMITS.dashboardEvents);
 
   switch (event.type) {
     case "session_ready":
@@ -69,17 +70,17 @@ export function reduceEvent(state: DashboardState, event: AgentScopeEvent): Dash
     case "plan_updated":
       return { ...state, plan: event.entries, events };
     case "permission_requested":
-      return { ...state, permissions: [event, ...state.permissions].slice(0, 25), events };
+      return { ...state, permissions: [event, ...state.permissions].slice(0, PERFORMANCE_LIMITS.permissionEvents), events };
     case "unsupported_request":
       return { ...state, events };
     case "permission_audit":
-      return { ...state, audit: [event, ...state.audit].slice(0, 50), events };
+      return { ...state, audit: [event, ...state.audit].slice(0, PERFORMANCE_LIMITS.auditEvents), events };
     case "process_lifecycle":
-      return { ...state, process: [event, ...state.process].slice(0, 50), events };
+      return { ...state, process: [event, ...state.process].slice(0, PERFORMANCE_LIMITS.processEvents), events };
     case "error":
       return {
         ...state,
-        errors: [event, ...state.errors].slice(0, 20),
+        errors: [event, ...state.errors].slice(0, PERFORMANCE_LIMITS.errorEvents),
         events
       };
     default:

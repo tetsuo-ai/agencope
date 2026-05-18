@@ -47,6 +47,9 @@ minimal label.
 - Observability and export controls for searchable normalized event metadata,
   raw-debug-gated details, redacted Markdown transcripts, schema-versioned JSON
   replay bundles, local static replay HTML, and replay import validation.
+- Performance diagnostics for shared retention limits, render-strategy hints,
+  event-memory estimates, local/browser state counters, reliability counters,
+  diagnostics refresh, and browser-state reset.
 - Optional DAD panel/example.
 
 ## Stable Fork Points
@@ -54,6 +57,8 @@ minimal label.
 - `src/lib/events.ts` for normalized events.
 - `src/lib/observability.ts` for diagnostics, transcript, export, replay, and
   event-log helpers.
+- `src/lib/performance.ts` for dashboard budgets, retention limits,
+  render-strategy hints, and reliability/local-data snapshots.
 - `server/acp/*` for ACP lifecycle and transport.
 - `src/lib/extensions.tsx` for panels, event handlers, and prompt templates.
 - `examples/prompts/*` for workflow prompts.

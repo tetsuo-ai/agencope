@@ -6,6 +6,7 @@ import {
   type AgentScopeState,
   type SessionMetadata
 } from "./events";
+import { httpApiUrl } from "./client";
 import type { TimelineFilterState } from "./timeline";
 
 export const AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION = 1;
@@ -87,6 +88,59 @@ export interface ReplayBundle {
 export type ReplayValidationResult =
   | { ok: true; bundle: ReplayBundle; warnings: string[] }
   | { ok: false; error: string };
+
+export type DiagnosticsApiResult =
+  | { ok: true; snapshot: AgentScopeDiagnosticsSnapshot }
+  | { ok: false; error: string };
+
+export async function fetchDiagnosticsSnapshot(
+  fetchImpl: typeof fetch = fetch,
+  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+): Promise<AgentScopeDiagnosticsSnapshot> {
+  const response = await fetchImpl(httpApiUrl("/api/diagnostics", configuredWebSocketUrl), {
+    headers: { accept: "application/json" }
+  });
+  if (!response.ok) {
+    throw new Error(`Diagnostics request failed with HTTP ${response.status}.`);
+  }
+
+  const parsed = validateDiagnosticsSnapshot(await response.json() as unknown);
+  if (!parsed.ok) {
+    throw new Error(parsed.error);
+  }
+  return parsed.snapshot;
+}
+
+export function validateDiagnosticsSnapshot(value: unknown): DiagnosticsApiResult {
+  if (!isRecord(value) || !hasOnlyKeys(value, [
+    "schemaVersion",
+    "generatedAt",
+    "startedAt",
+    "process",
+    "websocket",
+    "http",
+    "localState"
+  ])) {
+    return { ok: false, error: "Diagnostics response has an unsupported shape." };
+  }
+  if (value.schemaVersion !== AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION) {
+    return { ok: false, error: "Diagnostics response schema is unsupported." };
+  }
+  if (
+    typeof value.generatedAt !== "string" ||
+    typeof value.startedAt !== "string" ||
+    !diagnosticProcess(value.process) ||
+    !diagnosticWebSocket(value.websocket) ||
+    !diagnosticHttp(value.http) ||
+    !diagnosticLocalState(value.localState)
+  ) {
+    return { ok: false, error: "Diagnostics response is malformed." };
+  }
+  return {
+    ok: true,
+    snapshot: value as unknown as AgentScopeDiagnosticsSnapshot
+  };
+}
 
 export function buildEventLogEntries(events: AgentScopeEvent[]): EventLogEntry[] {
   return events.map((event, index) => {
@@ -418,6 +472,39 @@ function secretText(value: string): boolean {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {
+  return Object.keys(value).every((key) => keys.includes(key));
+}
+
+function diagnosticProcess(value: unknown): value is AgentScopeDiagnosticsSnapshot["process"] {
+  return isRecord(value) &&
+    typeof value.connection === "string" &&
+    typeof value.promptStatus === "string" &&
+    (typeof value.sessionId === "string" || value.sessionId === null) &&
+    typeof value.eventSequence === "number" &&
+    typeof value.errorCount === "number" &&
+    typeof value.reconnectAttempts === "number";
+}
+
+function diagnosticWebSocket(value: unknown): value is AgentScopeDiagnosticsSnapshot["websocket"] {
+  return isRecord(value) &&
+    typeof value.activeClients === "number" &&
+    typeof value.listenerCount === "number" &&
+    typeof value.rejectedMessages === "number" &&
+    typeof value.droppedMessages === "number";
+}
+
+function diagnosticHttp(value: unknown): value is AgentScopeDiagnosticsSnapshot["http"] {
+  return isRecord(value) &&
+    typeof value.localOnly === "boolean" &&
+    typeof value.debugRaw === "boolean";
+}
+
+function diagnosticLocalState(value: unknown): value is AgentScopeDiagnosticsSnapshot["localState"] {
+  return isRecord(value) &&
+    typeof value.enabled === "boolean";
 }
 
 function isSession(value: unknown): value is SessionMetadata {

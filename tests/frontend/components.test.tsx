@@ -13,6 +13,7 @@ import { InspectorRail } from "../../src/components/InspectorRail";
 import { McpExplorer } from "../../src/components/McpExplorer";
 import { MemoryBrowser } from "../../src/components/MemoryBrowser";
 import { MessageStream } from "../../src/components/MessageStream";
+import { PerformanceDiagnosticsPanel } from "../../src/components/PerformanceDiagnosticsPanel";
 import { PermissionPanel } from "../../src/components/PermissionPanel";
 import { PlanPanel } from "../../src/components/PlanPanel";
 import { PromptComposer } from "../../src/components/PromptComposer";
@@ -38,6 +39,7 @@ import { initialServerState } from "../../src/lib/dashboardState";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
 import { createReplayBundle } from "../../src/lib/observability";
+import { createPerformanceSnapshot } from "../../src/lib/performance";
 import { promptTemplates } from "../../src/lib/promptTemplates";
 import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
@@ -680,6 +682,71 @@ describe("dashboard components", () => {
 
     rerender(<EventLog debugRaw={false} state={initialServerState} events={[]} />);
     expect(screen.getByText(/Normalized events appear here/i)).toBeInTheDocument();
+  });
+
+  it("renders performance diagnostics and reset controls", () => {
+    const onRefresh = vi.fn();
+    const onReset = vi.fn();
+    const snapshot = createPerformanceSnapshot({
+      events: allTimelineEvents(),
+      localState: localStateSnapshot(),
+      browserStorage: {
+        schemaVersion: 2,
+        promptDraft: { templateId: "repo", text: "draft", updatedAt: "now" },
+        ui: defaultBrowserStorageUi(),
+        recentSessions: ["s1", "s2"],
+        demoFixtures: true
+      },
+      diagnostics: {
+        schemaVersion: 1,
+        generatedAt: "2026-05-18T00:00:00.000Z",
+        startedAt: "2026-05-18T00:00:00.000Z",
+        process: {
+          connection: "connected",
+          promptStatus: "idle",
+          sessionId: "s1",
+          eventSequence: 7,
+          errorCount: 0,
+          reconnectAttempts: 1
+        },
+        websocket: {
+          activeClients: 1,
+          listenerCount: 1,
+          rejectedMessages: 2,
+          droppedMessages: 3
+        },
+        http: {
+          localOnly: true,
+          debugRaw: false
+        },
+        localState: {
+          enabled: true
+        }
+      },
+      storageWarning: "Browser storage warning.",
+      now: "2026-05-18T00:00:00.000Z"
+    });
+
+    render(
+      <PerformanceDiagnosticsPanel
+        snapshot={snapshot}
+        loading={false}
+        error="Diagnostics stale."
+        onRefresh={onRefresh}
+        onResetBrowserState={onReset}
+      />
+    );
+
+    expect(screen.getByText("Performance")).toBeInTheDocument();
+    expect(screen.getByText(/11 retained \/ 11 observed/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
+    expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
+    expect(screen.getByText("Diagnostics stale.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /refresh diagnostics/i }));
+    fireEvent.click(screen.getByRole("button", { name: /reset browser state/i }));
+    expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onReset).toHaveBeenCalledOnce();
   });
 
   it("renders empty streams and scrolls when the DOM supports it", () => {
@@ -2464,6 +2531,46 @@ function defaultTimelineProps(onSelect = vi.fn()) {
     onFilterChange: vi.fn(),
     onFollowStreamChange: vi.fn(),
     onScrollAnchorChange: vi.fn()
+  };
+}
+
+function defaultBrowserStorageUi() {
+  return {
+    density: "comfortable" as const,
+    selectedPanel: "timeline" as const,
+    timeline: defaultTimelineControlsState()
+  };
+}
+
+function localStateSnapshot() {
+  return {
+    schemaVersion: 1,
+    enabled: true,
+    state: {
+      schemaVersion: 1,
+      updatedAt: "2026-05-18T00:00:00.000Z",
+      retention: {
+        maxRecentSessions: 50,
+        maxReplayEvents: 500
+      },
+      recentSessions: [
+        {
+          sessionId: "s1",
+          workspace: "/repo",
+          updatedAt: "2026-05-18T00:00:00.000Z",
+          model: "grok-build"
+        }
+      ],
+      replayEvents: [
+        {
+          id: "event-1",
+          type: "agent_message_chunk",
+          timestamp: "2026-05-18T00:00:02.000Z",
+          event: { text: "safe" }
+        }
+      ]
+    },
+    warnings: []
   };
 }
 

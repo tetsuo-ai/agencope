@@ -141,6 +141,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   secret-looking values, bounds exported events, validates replay bundles
   against the current event schema, and produces local static replay HTML
   without network calls.
+- `src/lib/performance.ts`: versioned performance and reliability budget
+  contract for dashboard retention, timeline render strategy, preview
+  truncation, estimated event memory, local/browser state counters, and
+  `/api/diagnostics` reliability counters.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
   `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
@@ -149,8 +153,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
   runs setup-doctor, local-state, MCP, config overview, memory, hooks/plugins,
   and skills/agents refreshes, stores safe browser draft/session/timeline
-  metadata, and wires prompt, session, permission, inspector-copy,
-  event-export, timeline-control, and command-palette actions.
+  metadata, fetches versioned diagnostics, and wires prompt, session,
+  permission, inspector-copy, event-export, timeline-control,
+  browser-state-reset, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
   center run stage, right inspector rail, sticky prompt dock, and status row.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
@@ -177,6 +182,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   timestamps, durations, sequence/source/correlation metadata, severity filters,
   raw-debug details only when enabled, redacted transcript/replay/static HTML
   copy actions, and replay-bundle import validation before rendering.
+- `src/components/PerformanceDiagnosticsPanel.tsx`: renders shared budget and
+  retention state, estimated event memory, local-state and browser-storage
+  counters, WebSocket reliability counters, diagnostics refresh, warnings, and
+  a browser-state reset control.
 - `src/components/BackgroundTasksPanel.tsx`: renders active and completed
   terminal/background/scheduler task summaries from normalized tool events,
   including event counts, task IDs, next fire times, and sanitized output

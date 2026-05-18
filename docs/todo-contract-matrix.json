@@ -226,11 +226,11 @@
       "section": "Performance, Reliability, And Local Data",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/lib/dashboardState.ts", "server/runtime.ts", "server/localState.ts", ".gitignore"],
-      "testFiles": ["tests/frontend/dashboardState.test.ts", "tests/server/runtime.test.ts", "tests/server/localState.test.ts"],
-      "docs": ["docs/architecture.md", "docs/safety.md"],
-      "manualVerification": ["Exercise huge timelines, bursty streams, storage reset, reconnect storms, local state deletion, and crash recovery."],
-      "notes": "Performance budgets, virtualization, bounded in-memory and local-state retention, local state deletion, and reliability."
+      "targetFiles": ["src/lib/performance.ts", "src/components/PerformanceDiagnosticsPanel.tsx", "src/App.tsx", "src/lib/observability.ts", "src/lib/dashboardState.ts", "src/components/RunTimeline.tsx", "src/components/EventLog.tsx", "server/runtime.ts", "server/localState.ts", ".gitignore"],
+      "testFiles": ["tests/frontend/performance.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/dashboardState.test.ts", "tests/frontend/timeline.test.ts", "tests/frontend/observability.test.ts", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/server/localState.test.ts", "tests/integration/backend.test.ts", "tests/smoke/app.spec.ts"],
+      "docs": ["README.md", "AGENTS.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md", "docs/scope.md", "docs/schema-contracts.json", "docs/e2e-coverage.md"],
+      "manualVerification": ["Exercise huge timelines, bursty streams, retention-limit warnings, diagnostics refresh, browser-state reset, reconnect storms, multi-tab diagnostics, local-state deletion, and crash recovery."],
+      "notes": "Performance slice now defines shared dashboard budgets and retention limits, applies those limits to dashboard state, timeline, and Event Log rendering, validates /api/diagnostics before rendering, surfaces local/browser state and WebSocket reliability counters in the Performance panel, and resets only browser-owned AgentScope state."
     },
     {
       "section": "Security, Privacy, And Abuse Resistance",

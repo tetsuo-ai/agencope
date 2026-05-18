@@ -109,7 +109,17 @@
       "tests": ["tests/frontend/observability.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
       "migrations": "Observability, diagnostics, transcript, JSON replay, and static replay exports carry AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION. Replay bundles also carry AGENTSCOPE_EVENT_SCHEMA_VERSION and must validate imports through the current AgentScope event boundary before replay. Future schema versions must migrate or reject unsupported bundles visibly, preserve redaction policy metadata, keep raw payloads omitted by default, and update tests/docs together.",
       "validation": "Observability/export unit tests, EventLog component/app tests, runtime/route/integration diagnostics tests, docs drift checks, and check:schemas.",
-      "expectedExports": ["AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION", "OBSERVABILITY_EXPORT_EVENT_LIMIT", "AgentScopeDiagnosticsSnapshot", "ReplayBundle", "buildEventLogEntries", "createClientDiagnostics", "createMarkdownTranscript", "createReplayBundle", "validateReplayBundle", "replayEventsFromBundle", "createStaticReplayHtml", "deterministicReplayFixture"]
+      "expectedExports": ["AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION", "OBSERVABILITY_EXPORT_EVENT_LIMIT", "AgentScopeDiagnosticsSnapshot", "ReplayBundle", "buildEventLogEntries", "createClientDiagnostics", "fetchDiagnosticsSnapshot", "validateDiagnosticsSnapshot", "createMarkdownTranscript", "createReplayBundle", "validateReplayBundle", "replayEventsFromBundle", "createStaticReplayHtml", "deterministicReplayFixture"]
+    },
+    {
+      "id": "performance-reliability-local-data",
+      "versioned": true,
+      "sources": ["src/lib/performance.ts", "src/components/PerformanceDiagnosticsPanel.tsx", "src/lib/observability.ts"],
+      "consumers": ["src/App.tsx", "src/lib/dashboardState.ts", "src/components/RunTimeline.tsx", "src/components/EventLog.tsx", "README.md", "docs/safety.md"],
+      "tests": ["tests/frontend/performance.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/dashboardState.test.ts", "tests/frontend/timeline.test.ts", "tests/frontend/observability.test.ts", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
+      "migrations": "Performance snapshots carry AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION. Shared budgets and retention limits must remain centralized in src/lib/performance.ts, /api/diagnostics responses must validate before rendering reliability counters, browser-state reset must stay scoped to AgentScope-owned localStorage data, and future cached/imported/exported performance data must be versioned, bounded, redacted where needed, and deletable.",
+      "validation": "Performance helper tests, Performance panel component/app tests, dashboard/timeline/EventLog retention tests, diagnostics validation tests, runtime/route/integration diagnostics tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION", "PERFORMANCE_BUDGETS", "PERFORMANCE_LIMITS", "PerformanceSnapshot", "createPerformanceSnapshot", "appendBoundedEvents", "truncatePreviewText", "renderStrategyForEventCount", "estimateJsonBytes", "PerformanceDiagnosticsPanel", "fetchDiagnosticsSnapshot", "validateDiagnosticsSnapshot"]
     },
     {
       "id": "local-state",

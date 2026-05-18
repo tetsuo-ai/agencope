@@ -11,6 +11,7 @@ import {
   validateReplayBundle,
   type ObservabilitySeverity
 } from "../lib/observability";
+import { PERFORMANCE_LIMITS } from "../lib/performance";
 
 export function EventLog({
   events,
@@ -104,7 +105,7 @@ export function EventLog({
         <p className="empty-state">No events match the current filters.</p>
       ) : (
         <ol className="event-log">
-          {visibleEntries.slice(-50).map((entry) => (
+          {visibleEntries.slice(-PERFORMANCE_LIMITS.eventLogRows).map((entry) => (
             <li key={entry.id}>
               <span>{entry.label}</span>
               <time>{new Date(entry.timestamp).toLocaleTimeString()}</time>
