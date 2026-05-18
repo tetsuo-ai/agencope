@@ -155,6 +155,7 @@ describe("AgentScopeRuntime failure modes", () => {
     (runtime as unknown as {
       acp: {
         prompt: () => Promise<void>;
+        negotiation: () => null;
         dispose: () => void;
       };
       session: { sessionId: string; workspace: string };
@@ -162,6 +163,7 @@ describe("AgentScopeRuntime failure modes", () => {
       prompt: () => new Promise<void>((resolve) => {
         finishPrompt = resolve;
       }),
+      negotiation: () => null,
       dispose: () => undefined
     };
     (runtime as unknown as { session: { sessionId: string; workspace: string } }).session = {
@@ -274,6 +276,7 @@ describe("AgentScopeRuntime failure modes", () => {
     (runtime as unknown as {
       acp: {
         prompt: () => Promise<void>;
+        negotiation: () => null;
         dispose: () => void;
       };
       session: { sessionId: string; workspace: string };
@@ -307,6 +310,7 @@ describe("AgentScopeRuntime failure modes", () => {
           correlationId: "source-turn"
         });
       },
+      negotiation: () => null,
       dispose: () => undefined
     };
     (runtime as unknown as { session: { sessionId: string; workspace: string } }).session = {
@@ -335,6 +339,7 @@ describe("AgentScopeRuntime failure modes", () => {
       acp: {
         newSession: () => Promise<never>;
         loadSession: () => Promise<never>;
+        negotiation: () => null;
         dispose: () => void;
       };
     }).acp = {
@@ -344,6 +349,7 @@ describe("AgentScopeRuntime failure modes", () => {
       loadSession: async () => {
         throw new Error("load failed");
       },
+      negotiation: () => null,
       dispose: () => undefined
     };
 

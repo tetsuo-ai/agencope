@@ -1,4 +1,4 @@
-import type { AgentScopeEvent } from "../../src/lib/events";
+import type { AcpConnectionMetadata, AgentScopeEvent } from "../../src/lib/events";
 
 export type JsonRpcId = string | number | null;
 
@@ -62,6 +62,8 @@ export interface AcpSession {
   cwd: string;
   createdAt: string;
 }
+
+export type AcpNegotiation = AcpConnectionMetadata;
 
 export interface CreateOrLoadSessionOptions {
   cwd: string;

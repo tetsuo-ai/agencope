@@ -131,7 +131,8 @@ features.
   response correlation, timeouts, cancellation, stdin backpressure, max-line
   guards, stderr capture, parse errors, exit handling, and shutdown.
 - `AcpClient` owns ACP methods, session lifecycle, prompts, known permission
-  requests, and fail-closed host request handling.
+  requests, initialize negotiation metadata, compatibility warnings, and
+  fail-closed host request handling.
 - `normalizeUpdate.ts` owns conversion from raw ACP notifications/requests to
   `AgentScopeEvent` values.
 - `runtime.ts` owns connection state, current session metadata, prompt running

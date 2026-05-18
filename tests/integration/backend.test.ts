@@ -27,7 +27,13 @@ describe("backend integration", () => {
       ok: true,
       connection: "connected",
       grokConnected: true,
-      debugRaw: false
+      debugRaw: false,
+      acp: {
+        protocolVersion: "1",
+        serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
+        capabilities: { session: true, streaming: true, permissions: true },
+        warnings: []
+      }
     });
     expect(session).toMatchObject({
       schemaVersion: 1,

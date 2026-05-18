@@ -35,10 +35,21 @@ export interface SessionMetadata {
   model?: string;
 }
 
+export interface AcpConnectionMetadata {
+  protocolVersion: string | null;
+  serverInfo: {
+    name?: string;
+    version?: string;
+  };
+  capabilities: Record<string, unknown>;
+  warnings: string[];
+}
+
 export interface AgentScopeState {
   connection: ConnectionState;
   promptStatus: PromptStatus;
   session: SessionMetadata;
+  acp?: AcpConnectionMetadata | null;
   debugRaw: boolean;
   localOnly: boolean;
   yoloWarning: boolean;
@@ -350,11 +361,25 @@ function isAgentScopeState(value: unknown): value is AgentScopeState {
     isConnectionState(value.connection) &&
     isPromptStatus(value.promptStatus) &&
     isSessionMetadata(value.session) &&
+    isOptionalAcpConnectionMetadata(value.acp) &&
     typeof value.debugRaw === "boolean" &&
     typeof value.localOnly === "boolean" &&
     typeof value.yoloWarning === "boolean" &&
     Array.isArray(value.errors) &&
     value.errors.every((entry) => typeof entry === "string");
+}
+
+function isOptionalAcpConnectionMetadata(value: unknown): value is AcpConnectionMetadata | null | undefined {
+  return value === undefined ||
+    value === null ||
+    (
+      isRecord(value) &&
+      (typeof value.protocolVersion === "string" || value.protocolVersion === null) &&
+      isRecord(value.serverInfo) &&
+      isRecord(value.capabilities) &&
+      Array.isArray(value.warnings) &&
+      value.warnings.every((entry) => typeof entry === "string")
+    );
 }
 
 function isSessionMetadata(value: unknown): value is SessionMetadata {

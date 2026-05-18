@@ -101,6 +101,8 @@ surface.
   fanout adds sequence/source/correlation metadata and target-client routing.
 - HTTP API: `server/routes/httpSchemas.ts` versions HTTP envelopes and fails
   closed for malformed, oversized, unknown-field, or unsupported-version input.
+- ACP compatibility: initialize negotiation metadata is exposed through runtime
+  state and `/health` without exposing local credentials.
 - React panels: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.

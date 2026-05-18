@@ -19,10 +19,20 @@ describe("AcpClient", () => {
     expect(client.isConnected()).toBe(false);
     expect(client.currentSession()).toBeNull();
     const initialized = client.initialize();
-    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { ok: true } }) + "\n");
+    child.stdout.write(JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      result: initializeResult()
+    }) + "\n");
     await initialized;
     await expect(client.authenticate()).resolves.toBeUndefined();
     expect(client.isConnected()).toBe(true);
+    expect(client.negotiation()).toEqual({
+      protocolVersion: "1",
+      serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
+      capabilities: { session: true, streaming: true, permissions: true },
+      warnings: []
+    });
 
     const session = client.newSession(process.cwd(), [
       {
@@ -67,6 +77,66 @@ describe("AcpClient", () => {
       JSON.stringify({ jsonrpc: "2.0", id: 2, result: { session: { id: "nested" } } }) + "\n"
     );
     await expect(nested).resolves.toMatchObject({ sessionId: "nested" });
+  });
+
+  it("records initialize compatibility warnings without failing setup", async () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+
+    const initialized = client.initialize();
+    child.stdout.write(JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      result: {
+        protocolVersion: "2",
+        serverInfo: { name: "future-grok" },
+        capabilities: { session: true }
+      }
+    }) + "\n");
+
+    await initialized;
+
+    expect(client.isConnected()).toBe(true);
+    expect(client.negotiation()).toMatchObject({
+      protocolVersion: "2",
+      serverInfo: { name: "future-grok" },
+      capabilities: { session: true },
+      warnings: [
+        "Expected ACP protocol version 1 but received 2.",
+        "ACP server did not confirm required capability: streaming.",
+        "ACP server did not confirm required capability: permissions."
+      ]
+    });
+
+    const sparseChild = fakeChild();
+    const sparseClient = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => sparseChild
+      }
+    });
+    const sparseInitialized = sparseClient.initialize();
+    sparseChild.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }) + "\n");
+    await sparseInitialized;
+
+    expect(sparseClient.negotiation()).toMatchObject({
+      protocolVersion: null,
+      serverInfo: {},
+      capabilities: {},
+      warnings: [
+        "Expected ACP protocol version 1 but received unknown.",
+        "ACP server did not report capabilities.",
+        "ACP server did not confirm required capability: session.",
+        "ACP server did not confirm required capability: streaming.",
+        "ACP server did not confirm required capability: permissions."
+      ]
+    });
+    sparseClient.dispose();
   });
 
   it("rejects session responses that omit a session id", async () => {
@@ -332,4 +402,16 @@ function fakeChild(): RpcChild & {
     }
   };
   return child;
+}
+
+function initializeResult() {
+  return {
+    protocolVersion: "1",
+    serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
+    capabilities: {
+      session: true,
+      streaming: true,
+      permissions: true
+    }
+  };
 }

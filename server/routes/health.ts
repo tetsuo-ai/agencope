@@ -16,6 +16,7 @@ export function registerHealthRoutes(app: Express, runtime: AgentScopeRuntime): 
       connection: state.connection,
       grokConnected: state.connection === "connected",
       session: state.session,
+      acp: state.acp,
       localOnly: state.localOnly,
       debugRaw: state.debugRaw,
       errors: state.errors

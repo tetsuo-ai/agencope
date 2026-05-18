@@ -27,3 +27,5 @@ All notable changes to AgentScope will be documented in this file.
   bodies.
 - Added JSON-RPC transport cancellation, max-line protection, and stdin
   backpressure queuing.
+- Added persisted ACP initialize negotiation metadata with protocol, server,
+  capability, and compatibility-warning state.

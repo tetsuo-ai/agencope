@@ -66,5 +66,8 @@ AgentScope creates a fresh session by default. `AGENTSCOPE_SESSION_ID` loads an
 existing session on startup, and the UI can load another session ID through the
 WebSocket bridge.
 
+The ACP `initialize` result is retained in runtime state and health output as
+protocol version, server info, capability flags, and compatibility warnings.
+
 Session persistence is owned by Grok Build. AgentScope may track local recent
 sessions in `.agentscope/` only when explicit local state is enabled.

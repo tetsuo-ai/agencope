@@ -8,6 +8,7 @@ import { makeEventId } from "../../src/lib/events";
 import { redactSecrets, type AgentScopeConfig } from "../config";
 import type {
   AcpSession,
+  AcpNegotiation,
   AgentScopeEventCallback,
   CreateOrLoadSessionOptions,
   JsonRpcRequest,
@@ -29,6 +30,7 @@ export class AcpClient {
     PermissionRequestedEvent
   >();
   private session: AcpSession | null = null;
+  private negotiated: AcpNegotiation | null = null;
   private connected = false;
 
   constructor(private readonly options: AcpClientOptions) {
@@ -67,8 +69,12 @@ export class AcpClient {
     return this.session;
   }
 
+  negotiation(): AcpNegotiation | null {
+    return this.negotiated;
+  }
+
   async initialize(): Promise<void> {
-    await this.stream.request("initialize", {
+    const result = await this.stream.request("initialize", {
       protocolVersion: "1",
       clientInfo: {
         name: "AgentScope",
@@ -80,6 +86,7 @@ export class AcpClient {
         permissions: true
       }
     });
+    this.negotiated = parseInitializeResult(result);
     this.connected = true;
   }
 
@@ -314,8 +321,42 @@ function isKnownPermissionRequest(method: string): boolean {
   ].includes(method);
 }
 
+function parseInitializeResult(result: unknown): AcpNegotiation {
+  const record = asRecord(result);
+  const protocolVersion = stringOrNull(record.protocolVersion);
+  const serverInfo = asRecord(record.serverInfo);
+  const capabilities = asRecord(record.capabilities);
+  const warnings: string[] = [];
+
+  if (protocolVersion !== "1") {
+    warnings.push(`Expected ACP protocol version 1 but received ${protocolVersion ?? "unknown"}.`);
+  }
+  if (Object.keys(capabilities).length === 0) {
+    warnings.push("ACP server did not report capabilities.");
+  }
+  for (const capability of ["session", "streaming", "permissions"]) {
+    if (capabilities[capability] !== true) {
+      warnings.push(`ACP server did not confirm required capability: ${capability}.`);
+    }
+  }
+
+  return {
+    protocolVersion,
+    serverInfo: {
+      name: stringOrUndefined(serverInfo.name),
+      version: stringOrUndefined(serverInfo.version)
+    },
+    capabilities,
+    warnings
+  };
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 ? value : null;
 }
 
 function stringOrUndefined(value: unknown): string | undefined {

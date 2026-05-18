@@ -38,7 +38,12 @@ rl.on("line", (line) => {
       }
       respond(message.id, {
         protocolVersion: "1",
-        serverInfo: { name: "mock-grok-agent", version: "0.0.0" }
+        serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
+        capabilities: {
+          session: true,
+          streaming: true,
+          permissions: true
+        }
       });
       if (mode === "invalid-json") {
         process.stdout.write("not json\n");

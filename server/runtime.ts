@@ -56,6 +56,7 @@ export class AgentScopeRuntime {
       connection: this.connection,
       promptStatus: this.promptRunning ? "running" : "idle",
       session: this.session,
+      acp: this.acp?.negotiation() ?? null,
       debugRaw: this.config.debugRaw,
       localOnly: this.config.host === "127.0.0.1",
       yoloWarning: this.config.yoloWarning,

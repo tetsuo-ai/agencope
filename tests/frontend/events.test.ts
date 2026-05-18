@@ -145,7 +145,11 @@ describe("message and event schema contracts", () => {
       { ...connectedState(), localOnly: "true" },
       { ...connectedState(), yoloWarning: "false" },
       { ...connectedState(), errors: "none" },
-      { ...connectedState(), errors: ["ok", 1] }
+      { ...connectedState(), errors: ["ok", 1] },
+      { ...connectedState(), acp: { protocolVersion: 1, serverInfo: {}, capabilities: {}, warnings: [] } },
+      { ...connectedState(), acp: { protocolVersion: "1", serverInfo: null, capabilities: {}, warnings: [] } },
+      { ...connectedState(), acp: { protocolVersion: "1", serverInfo: {}, capabilities: null, warnings: [] } },
+      { ...connectedState(), acp: { protocolVersion: "1", serverInfo: {}, capabilities: {}, warnings: [1] } }
     ];
 
     for (const invalidState of invalidStates) {
@@ -283,6 +287,12 @@ function connectedState(): AgentScopeState {
     connection: "connected",
     promptStatus: "idle",
     session: { sessionId: "s1", workspace: "/repo" },
+    acp: {
+      protocolVersion: "1",
+      serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
+      capabilities: { session: true, streaming: true, permissions: true },
+      warnings: []
+    },
     debugRaw: false,
     localOnly: true,
     yoloWarning: false,
