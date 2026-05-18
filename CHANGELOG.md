@@ -78,6 +78,8 @@ All notable changes to AgentScope will be documented in this file.
   headless, and event-log panels.
 - Reconciled completed Interaction Model TODO coverage for timeline selection,
   filters, search, follow-scroll behavior, transcript export, stop, and retry.
+- Reconciled completed Sessions And Replay TODO coverage for ACP session load
+  by ID and browser load-session failure states.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

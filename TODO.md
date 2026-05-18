@@ -445,8 +445,8 @@ side panels explain, steer, and audit the timeline.
 - [ ] Read session summaries from `~/.grok/sessions/` without exposing secrets.
 - [ ] List recent sessions across workspaces.
 - [ ] Filter sessions by workspace, title, model, date, status, and parent.
-- [ ] Load a session by ID through ACP.
-- [ ] Load a session from the browser UI with clear failure states.
+- [x] Load a session by ID through ACP.
+- [x] Load a session from the browser UI with clear failure states.
 - [ ] Render session metadata: title, model, timestamps, message count, parent,
   turn count, token usage, and disk footprint.
 - [ ] Replay `updates.jsonl` into the AgentScope timeline.
