@@ -170,9 +170,14 @@ describe("observability and replay exports", () => {
 
     expect(validated).toMatchObject({ ok: true, warnings: [] });
     if (validated.ok) {
+      const staticReplay = createStaticReplayHtml(validated.bundle);
       expect(replayEventsFromBundle(validated.bundle)).toEqual(validated.bundle.events);
       expect(replayEventsFromBundle(validated.bundle)).not.toBe(validated.bundle.events);
-      expect(createStaticReplayHtml(validated.bundle)).toContain("AgentScope Transcript");
+      expect(staticReplay).toContain("AgentScope Transcript");
+      expect(staticReplay).toContain("class=\"static-replay\"");
+      expect(staticReplay).toContain("class=\"markdown-transcript transcript-export\"");
+      expect(staticReplay).toContain("@media print");
+      expect(staticReplay).toContain("white-space:pre-wrap");
     }
 
     expect(validateReplayBundle(null)).toEqual({ ok: false, error: "Replay bundle must be an object." });

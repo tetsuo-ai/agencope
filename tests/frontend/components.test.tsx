@@ -691,7 +691,7 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /copy static replay/i }));
     expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("# AgentScope Transcript"));
     expect(onCopyExport).toHaveBeenCalledWith("JSON replay bundle", expect.stringContaining("\"schemaVersion\""));
-    expect(onCopyExport).toHaveBeenCalledWith("static replay HTML", expect.stringContaining("<!doctype html>"));
+    expect(onCopyExport).toHaveBeenCalledWith("static replay HTML", expect.stringContaining("markdown-transcript"));
     expect(onAudit).toHaveBeenCalledWith("export", "markdown transcript", "copied", "Copied Markdown transcript export.", "read");
     expect(onAudit).toHaveBeenCalledWith("export", "JSON replay bundle", "copied", "Copied JSON replay bundle export.", "read");
     expect(onAudit).toHaveBeenCalledWith("export", "static replay HTML", "copied", "Copied static replay HTML export.", "read");

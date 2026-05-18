@@ -141,6 +141,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added visual accessibility CSS for forced colors, coarse-pointer touch
   targets, reduced transparency, zoom-equivalent reflow, and small-screen code
   wrapping, with browser smoke coverage.
+- Added print/export transcript styles for Markdown transcripts, JSON previews,
+  and local static replay HTML, with unit and browser smoke coverage.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

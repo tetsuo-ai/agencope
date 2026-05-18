@@ -790,6 +790,15 @@ kbd {
   padding: 10px;
 }
 
+.markdown-transcript,
+.transcript-export,
+.static-replay pre {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+}
+
 .stream-panel {
   min-height: 260px;
 }
@@ -1246,13 +1255,81 @@ summary {
     color: #111827;
   }
 
+  .app-frame {
+    min-height: auto;
+    display: block;
+    background: #ffffff;
+    color: #111827;
+  }
+
+  .top-bar,
+  .run-stage,
+  .inspector-rail,
+  .panel,
+  .inspector-panel,
+  .timeline-item,
+  .code-block,
+  .json-preview,
+  .tool-output {
+    background: #ffffff;
+    color: #111827;
+    box-shadow: none;
+  }
+
+  .top-bar {
+    border-bottom: 1px solid #d1d5db;
+  }
+
   .left-rail,
   .prompt-dock,
-  .status-row {
+  .status-row,
+  .button-row,
+  .event-log-controls,
+  label[for="replay-import"],
+  #replay-import {
     display: none;
   }
 
   .cockpit-grid {
     display: block;
+  }
+
+  .run-stage,
+  .inspector-rail {
+    overflow: visible;
+    border: 0;
+    padding: 0;
+  }
+
+  .inspector-rail {
+    margin-top: 16px;
+  }
+
+  .panel,
+  .inspector-panel,
+  .timeline-item,
+  .event-log li {
+    break-inside: avoid;
+    border-color: #d1d5db;
+  }
+
+  .event-log li {
+    grid-template-columns: 1fr;
+    color: #111827;
+  }
+
+  .markdown-transcript,
+  .transcript-export,
+  .static-replay pre,
+  .json-preview,
+  .code-block,
+  .tool-output,
+  .event-log pre {
+    max-height: none;
+    overflow: visible;
+    background: #ffffff;
+    color: #111827;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 }

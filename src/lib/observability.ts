@@ -363,15 +363,30 @@ export function createStaticReplayHtml(bundle: ReplayBundle): string {
     "<!doctype html>",
     "<html lang=\"en\">",
     "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
     "<title>AgentScope Replay</title>",
-    "<body>",
-    "<main>",
-    "<pre>",
+    "<style>",
+    staticReplayStyles(),
+    "</style>",
+    "<body class=\"static-replay\">",
+    "<main class=\"static-replay-shell\" aria-label=\"AgentScope static replay\">",
+    "<pre class=\"markdown-transcript transcript-export\">",
     escapeHtml(transcript),
     "</pre>",
     "</main>",
     "</body>",
     "</html>"
+  ].join("");
+}
+
+function staticReplayStyles(): string {
+  return [
+    ":root{color-scheme:light;}",
+    "body.static-replay{margin:0;background:#f8fafc;color:#111827;font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;}",
+    ".static-replay-shell{max-width:960px;margin:0 auto;padding:32px;}",
+    ".markdown-transcript{margin:0;border:1px solid #d1d5db;border-radius:8px;background:#ffffff;padding:24px;color:#111827;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;}",
+    "@media (max-width:640px){.static-replay-shell{padding:12px;}.markdown-transcript{padding:12px;border-radius:6px;}}",
+    "@media print{body.static-replay{background:#ffffff;color:#111827;}.static-replay-shell{max-width:none;padding:0;}.markdown-transcript{border:0;border-radius:0;padding:0;background:#ffffff;color:#111827;white-space:pre-wrap;overflow:visible;break-inside:auto;}}"
   ].join("");
 }
 

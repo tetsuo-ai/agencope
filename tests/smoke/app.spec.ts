@@ -73,6 +73,26 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return requiredMedia.filter((media) => !cssText.includes(media));
   });
   expect(visualAccessibilityMediaIssues).toEqual([]);
+  const printExportStyleIssues = await page.evaluate(() => {
+    const cssText = [...document.styleSheets].flatMap((sheet) => {
+      try {
+        return [...sheet.cssRules].map((rule) => rule.cssText);
+      } catch {
+        return [];
+      }
+    }).join("\n");
+    const requiredPrintExportStyles = [
+      "@media print",
+      ".markdown-transcript",
+      ".transcript-export",
+      ".static-replay pre",
+      ".json-preview",
+      "break-inside: avoid",
+      "white-space: pre-wrap"
+    ];
+    return requiredPrintExportStyles.filter((style) => !cssText.includes(style));
+  });
+  expect(printExportStyleIssues).toEqual([]);
   await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
   expect(await page.evaluate(() => window.matchMedia("(forced-colors: active)").matches)).toBe(true);
   const forcedColorIssues = await page.evaluate(() => {

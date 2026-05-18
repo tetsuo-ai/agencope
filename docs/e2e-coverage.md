@@ -67,6 +67,10 @@ states, and error states.
 Compact-density coverage verifies persisted browser density and Grok compact-mode
 metadata both map onto the cockpit shell, and the smoke flow asserts the compact
 shell reduces panel spacing and control height from the comfortable baseline.
+Print/export coverage verifies the app stylesheet defines print rules for
+Markdown transcripts, transcript exports, JSON previews, static replay views,
+and page-break-safe event surfaces, while unit coverage asserts copied static
+replay HTML carries local transcript and print styles.
 
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be
