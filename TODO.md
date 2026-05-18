@@ -562,24 +562,24 @@ side panels explain, steer, and audit the timeline.
 
 ## Skills, Agents, Subagents, And Personas
 
-- [ ] Discover skills from local, repo, user, Claude-compatible, and plugin
+- [x] Discover skills from local, repo, user, Claude-compatible, and plugin
   locations.
-- [ ] Respect documented priority and `.gitignore` filtering.
-- [ ] Parse skill frontmatter and render name, description, path, scope,
+- [x] Respect documented priority and `.gitignore` filtering.
+- [x] Parse skill frontmatter and render name, description, path, scope,
   arguments, allowed tools, user-invocable state, and plugin source.
-- [ ] Render skill content previews only after explicit user action and with
+- [x] Render skill content previews only after explicit user action and with
   secret/path redaction.
-- [ ] Render `/skillify` and `/create-skill` flows when observable.
-- [ ] Render bundled and plugin skills.
-- [ ] Discover built-in agents and roles.
-- [ ] Discover custom roles and personas from config and `.grok/` files.
-- [ ] Render subagent task tree with parent/child lineage.
-- [ ] Render subagent capability mode, model, persona, fork context, resume
+- [x] Render `/skillify` and `/create-skill` flows when observable.
+- [x] Render bundled and plugin skills.
+- [x] Discover built-in agents and roles.
+- [x] Discover custom roles and personas from config and `.grok/` files.
+- [x] Render subagent task tree with parent/child lineage.
+- [x] Render subagent capability mode, model, persona, fork context, resume
   source, status, output, and child session link.
-- [ ] Render subagent depth warnings.
-- [ ] Represent worktree-isolated subagent sessions without creating worktrees
+- [x] Render subagent depth warnings.
+- [x] Represent worktree-isolated subagent sessions without creating worktrees
   from AgentScope by default.
-- [ ] Add tests for priority, conflicts, missing persona fail-closed behavior,
+- [x] Add tests for priority, conflicts, missing persona fail-closed behavior,
   task completion, task failure, and nested task display.
 
 ## Hooks, Plugins, Marketplace, And DAD

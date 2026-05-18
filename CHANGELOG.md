@@ -94,6 +94,10 @@ All notable changes to AgentScope will be documented in this file.
   source priority, redaction, transports, OAuth, tool/resource/prompt/schema
   display, safe validation, fail-closed live controls, and malformed-config
   tests.
+- Reconciled completed Skills, Agents, Subagents, And Personas TODO coverage
+  for skill discovery, priority, metadata rendering, redacted previews,
+  bundled/plugin skills, roles, personas, subagent task lineage, depth warnings,
+  child sessions, worktree fail-closed controls, and coverage tests.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
