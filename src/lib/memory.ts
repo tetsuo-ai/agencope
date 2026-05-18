@@ -93,7 +93,9 @@ function memoryItems(value: unknown): value is MemoryMetadataItem[] {
       "modifiedAt",
       "entries",
       "redacted",
-      "previewAvailable"
+      "previewAvailable",
+      "stale",
+      "staleReason"
     ]) &&
     typeof item.id === "string" &&
     memoryKind(item.kind) &&
@@ -105,7 +107,9 @@ function memoryItems(value: unknown): value is MemoryMetadataItem[] {
     nullableString(item.modifiedAt) &&
     nullableNumber(item.entries) &&
     item.redacted === true &&
-    item.previewAvailable === false
+    item.previewAvailable === false &&
+    typeof item.stale === "boolean" &&
+    nullableString(item.staleReason)
   );
 }
 

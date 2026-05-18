@@ -623,7 +623,7 @@ side panels explain, steer, and audit the timeline.
   redaction, and clear source labeling.
 - [ ] Render first-turn injection and post-compaction memory events.
 - [ ] Render `/flush` and `/dream` events and output paths.
-- [ ] Render staleness warnings.
+- [x] Render staleness warnings.
 - [ ] Render file watcher state.
 - [ ] Support opening/editing/deleting memory only through explicit safe actions
   with confirmation and redaction.

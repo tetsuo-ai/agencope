@@ -21,6 +21,8 @@ export interface MemoryMetadataItem {
   entries: number | null;
   redacted: true;
   previewAvailable: false;
+  stale: boolean;
+  staleReason: string | null;
 }
 
 export interface MemorySettingsSnapshot {
@@ -65,6 +67,7 @@ const EMPTY_TOML_SETTINGS: MemoryTomlSettings = {
   searchMaxResults: null,
   sources: []
 };
+const MEMORY_STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function inspectMemory(
   config: AgentScopeConfig,
@@ -180,6 +183,7 @@ function metadataItem(
   home: string
 ): MemoryMetadataItem {
   const stats = safeStat(path);
+  const stale = isStale(stats);
   return {
     id,
     kind,
@@ -191,8 +195,17 @@ function metadataItem(
     modifiedAt: stats?.mtime.toISOString() ?? null,
     entries: stats?.isDirectory() ? safeReadDir(path).length : null,
     redacted: true,
-    previewAvailable: false
+    previewAvailable: false,
+    stale,
+    staleReason: stale ? "Memory metadata is older than 30 days." : null
   };
+}
+
+function isStale(stats: Stats | null): boolean {
+  if (!stats) {
+    return false;
+  }
+  return Date.now() - stats.mtime.getTime() > MEMORY_STALE_AFTER_MS;
 }
 
 function discoverMemoryTomlSettings(home: string, workspace: string): MemoryTomlSettings {

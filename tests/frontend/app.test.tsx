@@ -1502,7 +1502,9 @@ function memoryApiResponse(title = "project session summaries") {
         modifiedAt: "2026-05-18T00:00:01.000Z",
         entries: 2,
         redacted: true,
-        previewAvailable: false
+        previewAvailable: false,
+        stale: true,
+        staleReason: "Memory metadata is older than 30 days."
       }
     ]
   };

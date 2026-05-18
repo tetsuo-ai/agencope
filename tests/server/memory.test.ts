@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -41,6 +41,7 @@ describe("memory metadata inspection", () => {
     writeFileSync(join(projectMemory, "MEMORY.md"), "secret workspace memory");
     writeFileSync(join(sessions, "2026-05-18.md"), "secret session memory");
     writeFileSync(join(memoryRoot, "memory.sqlite"), "index");
+    utimesSync(join(projectMemory, "MEMORY.md"), new Date("2026-01-01T00:00:00.000Z"), new Date("2026-01-01T00:00:00.000Z"));
 
     try {
       const config = loadConfig(
@@ -81,7 +82,9 @@ describe("memory metadata inspection", () => {
         expect.objectContaining({
           id: "workspace-project-12345678",
           title: "project-12345678 MEMORY.md",
-          exists: true
+          exists: true,
+          stale: true,
+          staleReason: "Memory metadata is older than 30 days."
         }),
         expect.objectContaining({
           id: "sessions-project-12345678",

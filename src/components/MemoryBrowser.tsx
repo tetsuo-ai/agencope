@@ -85,7 +85,9 @@ export function MemoryBrowser({
                   <span>{item.kind}</span>
                   <span>{item.scope}</span>
                   <span>redacted</span>
+                  {item.stale && <span>stale</span>}
                 </div>
+                {item.staleReason && <p className="inline-error">{item.staleReason}</p>}
                 <dl className="meta-list">
                   <dt>Path</dt>
                   <dd>{item.path}</dd>

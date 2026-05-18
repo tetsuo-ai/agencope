@@ -50,6 +50,8 @@ describe("memory browser API", () => {
       { ...valid, items: [{ ...valid.items[0], entries: -1 }] },
       { ...valid, items: [{ ...valid.items[0], redacted: false }] },
       { ...valid, items: [{ ...valid.items[0], previewAvailable: true }] },
+      { ...valid, items: [{ ...valid.items[0], stale: "yes" }] },
+      { ...valid, items: [{ ...valid.items[0], staleReason: 1 }] },
       { ...valid, actions: { ...valid.actions, preview: "allow" } },
       { ...valid, actions: { ...valid.actions, delete: "allow" } },
       { ...valid, actions: { ...valid.actions, search: "content" } }
@@ -106,7 +108,9 @@ function memorySnapshot() {
         modifiedAt: "2026-05-18T00:00:00.000Z",
         entries: null,
         redacted: true,
-        previewAvailable: false
+        previewAvailable: false,
+        stale: false,
+        staleReason: null
       }
     ]
   };

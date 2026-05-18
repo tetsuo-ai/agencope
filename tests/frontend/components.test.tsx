@@ -1989,6 +1989,8 @@ describe("dashboard components", () => {
     const onMemoryAction = vi.fn();
     render(<MemoryBrowser snapshot={memoryApiResponse()} onUnsupportedAction={onMemoryAction} />);
     expect(screen.getByText("Global MEMORY.md")).toBeInTheDocument();
+    expect(screen.getByText("stale")).toBeInTheDocument();
+    expect(screen.getByText("Memory metadata is older than 30 days.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search memory metadata/i), {
       target: { value: "sessions" }
     });
@@ -3210,7 +3212,9 @@ function memoryApiResponse() {
         modifiedAt: "2026-05-18T00:00:00.000Z",
         entries: null,
         redacted: true as const,
-        previewAvailable: false as const
+        previewAvailable: false as const,
+        stale: false,
+        staleReason: null
       },
       {
         id: "sessions-project",
@@ -3223,7 +3227,9 @@ function memoryApiResponse() {
         modifiedAt: "2026-05-18T00:00:01.000Z",
         entries: 2,
         redacted: true as const,
-        previewAvailable: false as const
+        previewAvailable: false as const,
+        stale: true,
+        staleReason: "Memory metadata is older than 30 days."
       }
     ]
   };
