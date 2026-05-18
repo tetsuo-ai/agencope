@@ -77,8 +77,8 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Core UI Component TODO coverage for the implemented
   cockpit timeline, inspector rail, event inspector, prompt dock, command
   palette, setup doctor, diagnostics, MCP, memory, hook/plugin, background
-  task, session browser, local-state manager, permission cockpit, subagent,
-  config, headless, and event-log panels.
+  task, session browser, local-state manager, permission cockpit, rules
+  inspector, subagent, config, headless, and event-log panels.
 - Reconciled completed Interaction Model TODO coverage for timeline selection,
   filters, search, follow-scroll behavior, transcript export, stop, and retry.
 - Reconciled completed Sessions And Replay TODO coverage for ACP session load
@@ -117,9 +117,9 @@ All notable changes to AgentScope will be documented in this file.
   redacted global/workspace/session metadata, and no automatic memory previews.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
   coverage for read-only precedence, redaction, auth metadata, model catalog,
-  project rules, `.grok/` features, themes, dedicated theme settings,
-  notifications, terminal support, browser settings, fail-closed model/theme
-  controls, and coverage tests.
+  project rules, dedicated rules inspection, `.grok/` features, themes,
+  dedicated theme settings, notifications, terminal support, browser settings,
+  fail-closed model/theme controls, and coverage tests.
 - Reconciled completed Headless Lab And Automation TODO coverage for the
   structured command builder, plain/JSON/streaming output display, session and
   CI examples, tool/permission controls, yolo warnings, copy/dry-run modes,

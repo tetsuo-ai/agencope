@@ -26,6 +26,7 @@ import {
   filterTimelineEntries,
   timelineEntriesFromEvents
 } from "../../src/components/RunTimeline";
+import { RulesInspector } from "../../src/components/RulesInspector";
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
 import { SessionBrowser } from "../../src/components/SessionBrowser";
@@ -2107,6 +2108,34 @@ describe("dashboard components", () => {
     expect(screen.getByText(/Loading theme settings/i)).toBeInTheDocument();
     render(<ThemeSettings snapshot={configOverviewResponse()} error="Theme scan failed." />);
     expect(screen.getByText("Theme scan failed.")).toBeInTheDocument();
+
+    const rulesRender = render(<RulesInspector rules={configOverviewResponse().projectRules} />);
+    const rulesPanel = rulesRender.container.querySelector("section") as HTMLElement;
+    expect(within(rulesPanel).getByText("Rules inspector")).toBeInTheDocument();
+    expect(within(rulesPanel).getByText("AGENTS.md")).toBeInTheDocument();
+    expect(within(rulesPanel).getByText(/30 tokens/)).toBeInTheDocument();
+    const rulesVariant = render(
+      <RulesInspector
+        rules={[{
+          ...configOverviewResponse().projectRules[0],
+          id: "truncated-rule",
+          tokenEstimate: null,
+          bytes: null,
+          ignored: true,
+          truncated: true
+        }]}
+      />
+    );
+    const rulesVariantPanel = rulesVariant.container.querySelector("section") as HTMLElement;
+    expect(within(rulesVariantPanel).getByText(/unknown tokens/)).toBeInTheDocument();
+    expect(within(rulesVariantPanel).getByText("ignored")).toBeInTheDocument();
+    expect(within(rulesVariantPanel).getByText(/truncated at/i)).toBeInTheDocument();
+    render(<RulesInspector rules={[]} loading={true} />);
+    expect(screen.getByText(/Loading rule metadata/i)).toBeInTheDocument();
+    render(<RulesInspector rules={[]} error="Rules scan failed." />);
+    expect(screen.getByText("Rules scan failed.")).toBeInTheDocument();
+    render(<RulesInspector rules={[]} />);
+    expect(screen.getByText(/No project rule metadata/i)).toBeInTheDocument();
 
     render(
       <SubagentsPanel

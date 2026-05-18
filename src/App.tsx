@@ -27,6 +27,7 @@ import { PlanPanel } from "./components/PlanPanel";
 import { PromptDock } from "./components/PromptDock";
 import { PromptComposer } from "./components/PromptComposer";
 import { RunTimeline, timelineEntriesFromEvents } from "./components/RunTimeline";
+import { RulesInspector } from "./components/RulesInspector";
 import { SafetyBanner } from "./components/SafetyBanner";
 import { SessionControls } from "./components/SessionControls";
 import { SessionHeader } from "./components/SessionHeader";
@@ -895,6 +896,12 @@ export function App() {
               error={configOverviewError}
               onRefresh={() => void loadConfigOverview()}
               onUnsupportedAction={blockUnsupportedConfigAction}
+            />
+            <RulesInspector
+              rules={configOverviewSnapshot?.projectRules ?? []}
+              loading={configOverviewLoading}
+              error={configOverviewError}
+              onRefresh={() => void loadConfigOverview()}
             />
             <div data-panel-target="theme" tabIndex={-1}>
               <ThemeSettings

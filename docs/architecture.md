@@ -254,6 +254,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   precedence, effective settings, auth freshness and methods, model catalog,
   project rules, `.grok/` feature presence, themes, notifications, terminal
   support, browser support defaults, and fail-closed model/theme controls.
+- `src/components/RulesInspector.tsx`: renders project rule discovery metadata,
+  precedence, token/byte counts, ignored/truncated states, and source paths
+  without showing rule file bodies.
 - `src/components/TerminalDiagnosticsPanel.tsx`: renders validated terminal
   support metadata for truecolor, tmux, SSH, clipboard, OSC 52, alternate
   screen, Zellij, Byobu, detected terminal brands, and `TERM`.

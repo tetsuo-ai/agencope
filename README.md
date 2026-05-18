@@ -185,6 +185,9 @@ Theme settings are also split into a dedicated panel that renders active,
 built-in, custom-web, compact, density, reduced-motion, and syntax-style
 metadata from the validated config overview. Browser theme switching stays
 fail-closed unless Grok exposes a safe mutation surface.
+Project rule metadata is split into `RulesInspector.tsx`, which shows
+discovery order, precedence, ignored/truncated state, token and byte estimates,
+and source paths without rendering private rule file bodies.
 
 Release metadata is visible in health output and the cockpit header. AgentScope
 reports its package version, build mode, raw-debug state, negotiated ACP
