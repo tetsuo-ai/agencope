@@ -215,6 +215,29 @@ describe("JsonRpcStream", () => {
     expect(errors[1]).toBe("Unsupported JSON-RPC message shape");
   });
 
+  it("handles split JSON lines and non-UTF-looking stdout without crashing", async () => {
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child
+    });
+    const errors: string[] = [];
+    stream.onError((error) => errors.push(error.message));
+
+    const resultPromise = stream.request("initialize");
+    const response = JSON.stringify({ jsonrpc: "2.0", id: 1, result: { ready: true } });
+    child.stdout.write(response.slice(0, 12));
+    expect(errors).toEqual([]);
+    child.stdout.write(`${response.slice(12)}\n`);
+
+    await expect(resultPromise).resolves.toEqual({ ready: true });
+    child.stdout.write(Buffer.from([0xff, 0xfe, 0xfd, 0x0a]));
+
+    expect(errors[0]).toContain("Malformed JSON-RPC line");
+  });
+
   it("rejects oversized JSON-RPC lines before parsing", () => {
     const child = fakeChild();
     const stream = new JsonRpcStream({

@@ -251,7 +251,7 @@ so new Grok docs cannot be ignored.
 - [x] Implement a complete JSON-RPC 2.0 transport with request IDs,
   notifications, response correlation, parse failures, stderr capture,
   shutdown, restart, timeouts, cancellation, and backpressure.
-- [ ] Handle huge lines, split lines, non-UTF-8-looking output, invalid JSON,
+- [x] Handle huge lines, split lines, non-UTF-8-looking output, invalid JSON,
   duplicate IDs, late responses, unknown responses, process spawn errors, and
   child stdin backpressure without crashing.
 - [x] Implement `initialize` capability negotiation and persist negotiated

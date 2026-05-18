@@ -29,7 +29,9 @@ All notable changes to AgentScope will be documented in this file.
   validation for malformed, oversized, unknown-field, and unsupported-version
   bodies.
 - Added JSON-RPC transport cancellation, max-line protection, and stdin
-  backpressure queuing.
+  backpressure queuing, with regression coverage for split stdout lines,
+  non-UTF-looking output, duplicate IDs, late responses, unknown responses, and
+  spawn errors.
 - Added persisted ACP initialize negotiation metadata with protocol, server,
   capability, and compatibility-warning state.
 - Added prompt duplicate-submit prevention and `cancelPrompt` stop handling

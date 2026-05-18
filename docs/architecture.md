@@ -46,7 +46,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   bridge API.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
   response, notification, timeout, cancellation, stdin backpressure, max-line,
-  stderr, and shutdown handling.
+  split-line, malformed/non-UTF-looking stdout, unknown response, stderr, and
+  shutdown handling.
 - `server/acp/AcpClient.ts`: ACP lifecycle, sanitized stderr handling, process
   lifecycle events, and session methods.
 - `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping
@@ -259,8 +260,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   and bridge ports, package/lockfile integrity, browser/Playwright readiness,
   sandbox status, stale auth, and unsafe env values. `/api/doctor` reuses
   runtime ACP metadata and does not spawn an additional Grok process.
-- Malformed JSON-RPC line: emitted as a stream error without crashing the
-  process.
+- Malformed, split, oversized, or non-UTF-looking JSON-RPC stdout: emitted as a
+  stream error or buffered until complete without crashing the process.
 - Grok process exit: pending requests reject and the UI receives disconnected
   state.
 - Unknown host request: blocked and rendered as unsupported permission/request
