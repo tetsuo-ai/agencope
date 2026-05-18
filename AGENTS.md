@@ -301,9 +301,11 @@ Current scripts:
   and authenticated Grok Build.
 
 Do not lower coverage thresholds, exclude app code to pass coverage, add
-test-only production paths, or commit skipped/focused tests. `npm run doctor`
-and `npm run check:grok-docs` are TODO-required future gates, but they are not
-current package scripts until implemented.
+test-only production paths, or commit skipped/focused tests. `npm run doctor`,
+`npm run check:grok-docs`, `npm run check:todo`, `npm run check:schemas`,
+`npm run check:docs`, `npm run test:a11y`, `npm run test:visual`,
+`npm run test:performance`, and `npm run test:security` are TODO-required
+future gates, but they are not current package scripts until implemented.
 
 Use targeted tests while developing, then run the appropriate gate before
 committing:
