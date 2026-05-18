@@ -27,6 +27,7 @@ export function registerHealthRoutes(
       grokConnected: state.connection === "connected",
       session: state.session,
       acp: state.acp,
+      release: state.release,
       localOnly: state.localOnly,
       debugRaw: state.debugRaw,
       errors: state.errors,

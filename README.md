@@ -166,6 +166,11 @@ timeline/event-log state, validates `/api/diagnostics` before rendering, and
 offers a browser-state reset control for prompt drafts, recent sessions, demo
 state, and persisted timeline controls.
 
+Release metadata is visible in health output and the cockpit header. AgentScope
+reports its package version, build mode, raw-debug state, negotiated ACP
+protocol version, and Grok ACP server version through the shared WebSocket state
+contract.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal
@@ -251,6 +256,9 @@ surface.
   `src/components/PerformanceDiagnosticsPanel.tsx` expose shared budgets,
   retention limits, render-strategy hints, local/browser state counters,
   reliability counters, and browser-state reset controls.
+- Release compatibility: `server/release.ts`, `/health`, `src/lib/events.ts`,
+  and `src/components/SessionHeader.tsx` expose AgentScope version, build mode,
+  raw-debug state, ACP protocol, and Grok ACP server version.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

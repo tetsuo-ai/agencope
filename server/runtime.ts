@@ -14,6 +14,7 @@ import { AcpClient } from "./acp/AcpClient";
 import type { McpServerConfig } from "./acp/AcpTypes";
 import type { AgentScopeConfig } from "./config";
 import { LocalStateStore, type LocalStateResult } from "./localState";
+import { createReleaseMetadata } from "./release";
 
 type RuntimeListener = (event: AgentScopeEvent) => void;
 
@@ -67,11 +68,13 @@ export class AgentScopeRuntime {
   }
 
   state(): AgentScopeState {
+    const acp = this.acp?.negotiation() ?? null;
     return {
       connection: this.connection,
       promptStatus: this.promptRunning ? "running" : "idle",
       session: this.session,
-      acp: this.acp?.negotiation() ?? null,
+      acp,
+      release: createReleaseMetadata(this.config, acp),
       debugRaw: this.config.debugRaw,
       localOnly: this.config.host === "127.0.0.1",
       yoloWarning: this.config.yoloWarning,

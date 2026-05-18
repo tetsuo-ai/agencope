@@ -2035,6 +2035,10 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /copy session id/i }));
     expect(onCopy).toHaveBeenCalled();
     expect(screen.getByText("prompt running")).toBeInTheDocument();
+    expect(screen.getByText("AgentScope v0.0.0")).toBeInTheDocument();
+    expect(screen.getByText("build test")).toBeInTheDocument();
+    expect(screen.getByText("ACP unknown")).toBeInTheDocument();
+    expect(screen.getByText("Grok unknown")).toBeInTheDocument();
   });
 });
 

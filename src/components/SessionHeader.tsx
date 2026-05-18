@@ -36,6 +36,18 @@ export function SessionHeader({ state, copied, onCopySession }: SessionHeaderPro
         <span className={`badge ${state.debugRaw ? "warn" : ""}`}>
           raw {state.debugRaw ? "on" : "off"}
         </span>
+        <span className="badge">
+          AgentScope v{state.release.version}
+        </span>
+        <span className="badge">
+          build {state.release.buildMode}
+        </span>
+        <span className="badge">
+          ACP {state.release.acpProtocolVersion ?? "unknown"}
+        </span>
+        <span className="badge">
+          Grok {state.release.grokVersion ?? "unknown"}
+        </span>
         <span className={`badge ${state.yoloWarning ? "warn" : "good"}`}>
           {state.yoloWarning ? "yolo" : "guarded"}
         </span>

@@ -1,3 +1,4 @@
+import { AGENTSCOPE_RELEASE_SCHEMA_VERSION } from "./events";
 import type {
   AgentMessageChunkEvent,
   AgentScopeEvent,
@@ -32,6 +33,15 @@ export const initialServerState: AgentScopeState = {
   session: {
     sessionId: null,
     workspace: "unknown"
+  },
+  release: {
+    schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
+    name: "AgentScope",
+    version: "0.0.0",
+    buildMode: "test",
+    debugRaw: false,
+    acpProtocolVersion: null,
+    grokVersion: null
   },
   debugRaw: false,
   localOnly: true,

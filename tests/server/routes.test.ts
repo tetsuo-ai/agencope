@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp, handleServerError, shutdownServer, startServer, app, runtime } from "../../server/index";
 import { loadConfig } from "../../server/config";
 import { AGENTSCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
+import packageJson from "../../package.json";
 
 describe("routes", () => {
   it("returns health without starting Grok in tests", async () => {
@@ -15,6 +16,12 @@ describe("routes", () => {
 
     expect(body.name).toBe("AgentScope");
     expect(body.schemaVersion).toBe(1);
+    expect(body.release).toMatchObject({
+      name: "AgentScope",
+      version: packageJson.version,
+      buildMode: "test",
+      debugRaw: false
+    });
     expect(response.headers.get("content-security-policy")).toBe(AGENTSCOPE_CONTENT_SECURITY_POLICY);
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
@@ -376,7 +383,12 @@ Token sk-secret in ${workspace}
       await waitFor(() => created.runtime.state().connection === "connected");
       expect(created.runtime.state()).toMatchObject({
         connection: "connected",
-        session: { sessionId: "mock-session-001" }
+        session: { sessionId: "mock-session-001" },
+        release: {
+          version: packageJson.version,
+          acpProtocolVersion: "1",
+          grokVersion: "0.0.0"
+        }
       });
       expect(() => created.server.emit("error", new Error("generic failure"))).toThrow("generic failure");
       expect(signalHandlers.has("SIGINT")).toBe(true);

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App, copySessionToClipboard } from "../../src/App";
 import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
 import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
-import type { AgentScopeEvent, AgentScopeState } from "../../src/lib/events";
+import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
 import type { DoctorReport } from "../../src/lib/setupDoctor";
 
 const client = vi.hoisted(() => ({
@@ -973,6 +973,15 @@ function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeSta
       sessionId: "session-1",
       workspace: "/repo",
       createdAt: new Date().toISOString()
+    },
+    release: {
+      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgentScope",
+      version: "0.0.0",
+      buildMode: "test",
+      debugRaw: false,
+      acpProtocolVersion: "1",
+      grokVersion: "0.0.0"
     },
     debugRaw: false,
     localOnly: true,

@@ -1,6 +1,7 @@
 import {
   AGENTSCOPE_EVENT_SCHEMA_VERSION,
   AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+  AGENTSCOPE_RELEASE_SCHEMA_VERSION,
   validateServerMessage,
   type AgentScopeEvent,
   type AgentScopeState,
@@ -344,6 +345,15 @@ export function createStaticReplayHtml(bundle: ReplayBundle): string {
     connection: "idle",
     promptStatus: "idle",
     session: bundle.session,
+    release: {
+      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgentScope",
+      version: "0.0.0",
+      buildMode: "test",
+      debugRaw: false,
+      acpProtocolVersion: null,
+      grokVersion: null
+    },
     debugRaw: false,
     localOnly: true,
     yoloWarning: false,

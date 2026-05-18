@@ -103,6 +103,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added browser security hardening with CSP/security headers, HTTP/WebSocket and
   replay-import payload limits, and `safety_audit` events for safety-sensitive
   browser actions.
+- Added release and compatibility metadata for health output and the cockpit
+  header, including AgentScope version, build mode, raw-debug state, ACP
+  protocol, and Grok ACP server version.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

@@ -29,6 +29,13 @@ describe("backend integration", () => {
       connection: "connected",
       grokConnected: true,
       debugRaw: false,
+      release: {
+        name: "AgentScope",
+        buildMode: "test",
+        debugRaw: false,
+        acpProtocolVersion: "1",
+        grokVersion: "0.0.0"
+      },
       acp: {
         protocolVersion: "1",
         serverInfo: { name: "mock-grok-agent", version: "0.0.0" },

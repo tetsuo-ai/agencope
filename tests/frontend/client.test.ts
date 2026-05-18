@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { connectAgentScope, httpApiUrl, websocketUrl } from "../../src/lib/client";
-import type { AgentScopeState } from "../../src/lib/events";
+import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeState } from "../../src/lib/events";
 
 describe("client websocketUrl", () => {
   it("connects directly to the backend port during local Vite development", () => {
@@ -155,6 +155,15 @@ function connectedState(): AgentScopeState {
     connection: "connected",
     promptStatus: "idle",
     session: { sessionId: "s1", workspace: "/repo" },
+    release: {
+      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgentScope",
+      version: "0.0.0",
+      buildMode: "test",
+      debugRaw: false,
+      acpProtocolVersion: null,
+      grokVersion: null
+    },
     debugRaw: false,
     localOnly: true,
     yoloWarning: false,

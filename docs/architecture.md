@@ -77,6 +77,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   keep direct Grok process probes scoped to the CLI doctor.
 - `server/routes/httpSchemas.ts`: versioned HTTP request/response envelopes,
   request validators, and JSON body parser error handling.
+- `server/release.ts`: release and compatibility metadata for health output and
+  WebSocket state, including AgentScope package version, build mode, raw-debug
+  state, ACP protocol version, and Grok ACP server version.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
   messages and streamed events. It uses the shared validators in
   `src/lib/events.ts` so unsupported message or event schema versions fail
@@ -158,7 +161,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
   runs setup-doctor, local-state, MCP, config overview, memory, hooks/plugins,
   and skills/agents refreshes, stores safe browser draft/session/timeline
-  metadata, fetches versioned diagnostics, and wires prompt, session,
+  metadata, displays release/compatibility metadata, fetches versioned
+  diagnostics, and wires prompt, session,
   permission, safety-audit, inspector-copy, event-export, timeline-control,
   browser-state-reset, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,

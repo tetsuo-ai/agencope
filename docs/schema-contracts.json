@@ -9,7 +9,7 @@
       "tests": ["tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/integration/backend.test.ts", "tests/frontend/dashboardState.test.ts", "tests/frontend/events.test.ts", "tests/frontend/security.test.ts", "tests/frontend/components.test.tsx"],
       "migrations": "Future replay/export schema migrations must translate older AgentScopeEvent bundles into the current src/lib/events.ts contract. Event envelopes carry AGENTSCOPE_EVENT_SCHEMA_VERSION, runtime fanout assigns sequence/source/correlation/target metadata, ACP initialize metadata is represented by AcpConnectionMetadata, process lifecycle transitions are represented by ProcessLifecycleEvent, SafetyAuditEvent records browser-side safety actions, ToolCallEvent carries ToolCategory plus optional taskId/output fields with sanitized output, and boundary validators reject unsupported event versions.",
       "validation": "TypeScript compilation plus normalizeUpdate/runtime/integration/dashboardState/events tests and this schema contract gate.",
-      "expectedExports": ["AGENTSCOPE_EVENT_SCHEMA_VERSION", "AcpConnectionMetadata", "AgentScopeEvent", "AgentScopeClientMessage", "AgentScopeServerMessage", "ToolCallEvent", "ToolCategory", "PermissionAuditEvent", "SafetyAuditEvent", "SafetyAuditAction", "ProcessLifecycleEvent", "ProcessLifecyclePhase", "versionAgentScopeEvent", "validateServerMessage"]
+      "expectedExports": ["AGENTSCOPE_EVENT_SCHEMA_VERSION", "AGENTSCOPE_RELEASE_SCHEMA_VERSION", "AcpConnectionMetadata", "AgentScopeReleaseMetadata", "AgentScopeEvent", "AgentScopeClientMessage", "AgentScopeServerMessage", "ToolCallEvent", "ToolCategory", "PermissionAuditEvent", "SafetyAuditEvent", "SafetyAuditAction", "ProcessLifecycleEvent", "ProcessLifecyclePhase", "versionAgentScopeEvent", "validateServerMessage"]
     },
     {
       "id": "websocket-client-server-messages",
@@ -130,6 +130,16 @@
       "migrations": "Security and privacy boundaries carry AGENTSCOPE_SECURITY_SCHEMA_VERSION. Future changes must preserve local browser hardening headers, localhost-only origin behavior, bounded HTTP/WebSocket/replay inputs, SafetyAuditEvent validation, redacted exports/imports, and fail-closed unsupported action accounting, or add a new schema migration with tests and docs.",
       "validation": "Security helper tests, event validation tests, observability import tests, component/app audit tests, route/header/origin tests, backend oversized-message tests, docs drift checks, and check:schemas.",
       "expectedExports": ["AGENTSCOPE_SECURITY_SCHEMA_VERSION", "AGENTSCOPE_HTTP_JSON_LIMIT_BYTES", "AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES", "AGENTSCOPE_WS_MAX_PAYLOAD_BYTES", "AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES", "AGENTSCOPE_CONTENT_SECURITY_POLICY", "SafetyAuditAction", "SafetyAuditStatus", "SecurityHeaders", "securityHeaders", "encodedBytes", "safetyAuditRisk", "SafetyAuditEvent", "validateReplayBundleText"]
+    },
+    {
+      "id": "release-compatibility-metadata",
+      "versioned": true,
+      "sources": ["server/release.ts", "server/runtime.ts", "server/routes/health.ts", "src/lib/events.ts", "src/components/SessionHeader.tsx"],
+      "consumers": ["README.md", "docs/release.md", "docs/architecture.md"],
+      "tests": ["tests/server/release.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts", "tests/frontend/events.test.ts", "tests/frontend/components.test.tsx"],
+      "migrations": "Release metadata carries AGENTSCOPE_RELEASE_SCHEMA_VERSION through AgentScopeState and /health. Future version/build/protocol fields must remain visible in health output and the cockpit header, reject malformed WebSocket state payloads at the event boundary, and update release docs/tests together.",
+      "validation": "Release helper tests, health route tests, backend integration health tests, state schema tests, SessionHeader component tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_RELEASE_SCHEMA_VERSION", "AgentScopeReleaseMetadata", "agentScopePackageVersion", "buildModeFromEnv", "createReleaseMetadata", "SessionHeader"]
     },
     {
       "id": "local-state",

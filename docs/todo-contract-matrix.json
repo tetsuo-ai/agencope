@@ -256,11 +256,11 @@
       "section": "Release, Distribution, And Compatibility",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["package.json", "docs/release.md", "CHANGELOG.md"],
-      "testFiles": ["tests/foundation.test.ts"],
-      "docs": ["docs/release.md", "CHANGELOG.md"],
-      "manualVerification": ["Run release checklist, compatibility matrix, smoke tests, audit, screenshots, and post-release verification."],
-      "notes": "Versioning, release artifacts, compatibility, dependency update workflow, and upgrade guidance."
+      "targetFiles": ["package.json", "server/release.ts", "server/runtime.ts", "server/routes/health.ts", "src/lib/events.ts", "src/components/SessionHeader.tsx", "docs/release.md", "CHANGELOG.md"],
+      "testFiles": ["tests/foundation.test.ts", "tests/server/release.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts", "tests/frontend/events.test.ts", "tests/frontend/components.test.tsx"],
+      "docs": ["README.md", "docs/architecture.md", "docs/release.md", "CHANGELOG.md", "docs/schema-contracts.json"],
+      "manualVerification": ["Run release checklist, compatibility matrix, smoke tests, audit, screenshots, and post-release verification.", "Verify health output and cockpit header show AgentScope version, build mode, raw-debug state, ACP protocol version, and Grok ACP server version."],
+      "notes": "Versioning, health/UI release metadata, release artifacts, compatibility, dependency update workflow, and upgrade guidance."
     },
     {
       "section": "Accessibility",

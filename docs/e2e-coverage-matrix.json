@@ -207,7 +207,7 @@
       "section": "Release, Distribution, And Compatibility",
       "userFacing": false,
       "nonBrowserContractTest": "tests/foundation.test.ts",
-      "manualVerification": ["Run release checklist, compatibility, artifacts, and post-release verification."]
+      "manualVerification": ["Run release checklist, compatibility, artifacts, and post-release verification; verify health output and cockpit header show AgentScope version, build mode, raw-debug state, ACP protocol, and Grok ACP server version."]
     },
     {
       "section": "Accessibility",

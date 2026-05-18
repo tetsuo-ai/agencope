@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AGENTSCOPE_EVENT_SCHEMA_VERSION,
   AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+  AGENTSCOPE_RELEASE_SCHEMA_VERSION,
   parseClientMessageJson,
   parseServerMessageJson,
   serializeClientMessage,
@@ -156,6 +157,8 @@ describe("message and event schema contracts", () => {
       { ...connectedState(), yoloWarning: "false" },
       { ...connectedState(), errors: "none" },
       { ...connectedState(), errors: ["ok", 1] },
+      { ...connectedState(), release: { ...connectedState().release, schemaVersion: 2 } },
+      { ...connectedState(), release: { ...connectedState().release, buildMode: "staging" } },
       { ...connectedState(), acp: { protocolVersion: 1, serverInfo: {}, capabilities: {}, warnings: [] } },
       { ...connectedState(), acp: { protocolVersion: "1", serverInfo: null, capabilities: {}, warnings: [] } },
       { ...connectedState(), acp: { protocolVersion: "1", serverInfo: {}, capabilities: null, warnings: [] } },
@@ -312,6 +315,15 @@ function connectedState(): AgentScopeState {
       serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
       capabilities: { session: true, streaming: true, permissions: true },
       warnings: []
+    },
+    release: {
+      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgentScope",
+      version: "0.0.0",
+      buildMode: "test",
+      debugRaw: false,
+      acpProtocolVersion: "1",
+      grokVersion: "0.0.0"
     },
     debugRaw: false,
     localOnly: true,

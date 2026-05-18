@@ -2,6 +2,7 @@ import { AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES, encodedBytes, type SafetyAuditAction
 
 export const AGENTSCOPE_EVENT_SCHEMA_VERSION = 1;
 export const AGENTSCOPE_MESSAGE_SCHEMA_VERSION = 1;
+export const AGENTSCOPE_RELEASE_SCHEMA_VERSION = 1;
 
 export type ConnectionState =
   | "idle"
@@ -69,11 +70,24 @@ export interface AcpConnectionMetadata {
   warnings: string[];
 }
 
+export type AgentScopeBuildMode = "development" | "production" | "test";
+
+export interface AgentScopeReleaseMetadata {
+  schemaVersion: typeof AGENTSCOPE_RELEASE_SCHEMA_VERSION;
+  name: "AgentScope";
+  version: string;
+  buildMode: AgentScopeBuildMode;
+  debugRaw: boolean;
+  acpProtocolVersion: string | null;
+  grokVersion: string | null;
+}
+
 export interface AgentScopeState {
   connection: ConnectionState;
   promptStatus: PromptStatus;
   session: SessionMetadata;
   acp?: AcpConnectionMetadata | null;
+  release: AgentScopeReleaseMetadata;
   debugRaw: boolean;
   localOnly: boolean;
   yoloWarning: boolean;
@@ -420,11 +434,24 @@ function isAgentScopeState(value: unknown): value is AgentScopeState {
     isPromptStatus(value.promptStatus) &&
     isSessionMetadata(value.session) &&
     isOptionalAcpConnectionMetadata(value.acp) &&
+    isAgentScopeReleaseMetadata(value.release) &&
     typeof value.debugRaw === "boolean" &&
     typeof value.localOnly === "boolean" &&
     typeof value.yoloWarning === "boolean" &&
     Array.isArray(value.errors) &&
     value.errors.every((entry) => typeof entry === "string");
+}
+
+function isAgentScopeReleaseMetadata(value: unknown): value is AgentScopeReleaseMetadata {
+  return isRecord(value) &&
+    hasOnlyKeys(value, ["schemaVersion", "name", "version", "buildMode", "debugRaw", "acpProtocolVersion", "grokVersion"]) &&
+    value.schemaVersion === AGENTSCOPE_RELEASE_SCHEMA_VERSION &&
+    value.name === "AgentScope" &&
+    typeof value.version === "string" &&
+    ["development", "production", "test"].includes(String(value.buildMode)) &&
+    typeof value.debugRaw === "boolean" &&
+    (typeof value.acpProtocolVersion === "string" || value.acpProtocolVersion === null) &&
+    (typeof value.grokVersion === "string" || value.grokVersion === null);
 }
 
 function isOptionalAcpConnectionMetadata(value: unknown): value is AcpConnectionMetadata | null | undefined {

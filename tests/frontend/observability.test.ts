@@ -16,7 +16,7 @@ import {
   validateReplayBundle
 } from "../../src/lib/observability";
 import { defaultTimelineFilters } from "../../src/lib/timeline";
-import type { AgentScopeEvent, AgentScopeState } from "../../src/lib/events";
+import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
 
 describe("observability and replay exports", () => {
   it("builds searchable event log entries with severity, duration, and metadata", () => {
@@ -271,6 +271,15 @@ function state(): AgentScopeState {
     connection: "connected",
     promptStatus: "idle",
     session: { sessionId: "fixture", workspace: "/repo" },
+    release: {
+      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgentScope",
+      version: "0.0.0",
+      buildMode: "test",
+      debugRaw: false,
+      acpProtocolVersion: null,
+      grokVersion: null
+    },
     debugRaw: false,
     localOnly: true,
     yoloWarning: false,

@@ -59,6 +59,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(page.getByLabel("Prompt dock")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
   await expect(page.getByText("connected").first()).toBeVisible();
+  await expect(page.getByText("AgentScope v0.0.0").first()).toBeVisible();
+  await expect(page.getByText("build development").first()).toBeVisible();
+  await expect(page.getByText("ACP 1").first()).toBeVisible();
+  await expect(page.getByText("Grok 0.0.0").first()).toBeVisible();
   await expect(page.getByText("normalized", { exact: true })).toBeVisible();
   await expect(page.getByText(/Local history disabled/i)).toBeVisible();
   await expect
