@@ -112,105 +112,105 @@ so new Grok docs cannot be ignored.
 
 ### Required Local Grok Sources
 
-- [ ] Cover `~/.grok/README.md`: install, auth, TUI, headless mode, ACP SDK,
+- [x] Cover `~/.grok/README.md`: install, auth, TUI, headless mode, ACP SDK,
   config, AGENTS.md, skills, agent profiles, subagents, plugins, hooks, custom
   models, MCP, memory, sandbox, introspection, compatibility, built-in tools,
   sessions, file locations, env vars, completions, and troubleshooting.
-- [ ] Cover `~/.grok/CHANGELOG.md`: version notes and compatibility checks.
-- [ ] Cover `~/.grok/docs/user-guide/01-getting-started.md`: install, first
+- [x] Cover `~/.grok/CHANGELOG.md`: version notes and compatibility checks.
+- [x] Cover `~/.grok/docs/user-guide/01-getting-started.md`: install, first
   launch, prompt use, file references, permissions, sessions, scrollback, tools,
   slash commands, headless mode, and project rules.
-- [ ] Cover `~/.grok/docs/user-guide/02-authentication.md`: browser login,
+- [x] Cover `~/.grok/docs/user-guide/02-authentication.md`: browser login,
   reauth, API key, OIDC, external auth provider, device code, token refresh,
   hot reload, auth precedence, debug logging, and common fixes.
-- [ ] Cover `~/.grok/docs/user-guide/03-keyboard-shortcuts.md`: simple mode,
+- [x] Cover `~/.grok/docs/user-guide/03-keyboard-shortcuts.md`: simple mode,
   Vim mode, scrollback navigation, folding, copying, focus, model picker,
   cancel, auto-approve, session picker, command palette, welcome screen,
   shortcuts bar, mouse support, and destructive double-confirmation.
-- [ ] Cover `~/.grok/docs/user-guide/04-slash-commands.md`: `/new`, `/load`,
+- [x] Cover `~/.grok/docs/user-guide/04-slash-commands.md`: `/new`, `/load`,
   `/compact`, `/context`, `/session-info`, `/exit`, `/home`, `/share`,
   `/rename`, `/model`, `/always-approve`, `/yolo`, `/multiline`,
   `/compact-mode`, `/plan`, `/flush`, `/dream`, `/hooks`, `/plugins`,
   `/imagine`, `/imagine-video`, `/loop`, `/theme`, `/feedback`, `/btw`,
   `/mcps`, `/terminal-setup`, skill commands, qualified skill names, and
   autocomplete.
-- [ ] Cover `~/.grok/docs/user-guide/05-configuration.md`: precedence, CLI
+- [x] Cover `~/.grok/docs/user-guide/05-configuration.md`: precedence, CLI
   flags, env vars, `config.toml`, `pager.toml`, tool timeouts, auth, custom
   models, MCP, memory, subagents, skills, plugins, notifications, telemetry,
   enterprise config, keyboard limitations, file locations, and project-scoped
   config.
-- [ ] Cover `~/.grok/docs/user-guide/06-theming.md`: built-in themes, live
+- [x] Cover `~/.grok/docs/user-guide/06-theming.md`: built-in themes, live
   theme switching, truecolor detection, quantization, cursor color, compact
   mode, syntax highlighting, scrollback layout, scrollbars, folding, animation,
   block styling, prompt styling, todo badges, terminal behavior, and plugin UI.
-- [ ] Cover `~/.grok/docs/user-guide/07-mcp-servers.md`: stdio MCP, HTTP/SSE
+- [x] Cover `~/.grok/docs/user-guide/07-mcp-servers.md`: stdio MCP, HTTP/SSE
   MCP, streamable HTTP session headers, CLI management, project-scoped MCP,
   source priority, tool naming, live enable/disable, tool discovery, OAuth,
   env expansion, static bearer headers, timeouts, troubleshooting, and debug
   logging.
-- [ ] Cover `~/.grok/docs/user-guide/08-skills.md`: skill discovery order,
+- [x] Cover `~/.grok/docs/user-guide/08-skills.md`: skill discovery order,
   `.gitignore` filtering, extra paths, `SKILL.md` frontmatter, `/skillify`,
   `/create-skill`, skill slash commands, automatic invocation, `grok inspect`,
   bundled/plugin skills, and best practices.
-- [ ] Cover `~/.grok/docs/user-guide/09-plugins.md`: plugin layout, locations,
+- [x] Cover `~/.grok/docs/user-guide/09-plugins.md`: plugin layout, locations,
   modal tabs, marketplace sources, install/update/uninstall/reload,
   enable/disable, conflicts, trust model, disabled plugins UI, `grok inspect`,
   and keyboard controls.
-- [ ] Cover `~/.grok/docs/user-guide/10-hooks.md`: hook locations, trust,
+- [x] Cover `~/.grok/docs/user-guide/10-hooks.md`: hook locations, trust,
   events, JSON format, matchers, command hooks, HTTP hooks, stdin envelope,
   stdout decisions, exit codes, fail-open hook errors, env vars, modal
   management, slash commands, annotations, reload, security notes, and
   troubleshooting.
-- [ ] Cover `~/.grok/docs/user-guide/11-project-rules.md`: supported rule
+- [x] Cover `~/.grok/docs/user-guide/11-project-rules.md`: supported rule
   filenames, discovery order, precedence, auto-loading, directory scoping,
   `--rules`, size limits, `.gitignore` behavior, `.grok/` project directory,
   and `grok inspect`.
-- [ ] Cover `~/.grok/docs/user-guide/12-memory.md`: enable/disable priority,
+- [x] Cover `~/.grok/docs/user-guide/12-memory.md`: enable/disable priority,
   memory file locations, SQLite index, automatic saves, `/flush`, remember,
   forget, recall, direct editing, `/memory` modal, notifications, `/dream`,
   first-turn injection, post-compaction search, memory tools, hybrid scoring,
   temporal decay, MMR, CLI commands, config reference, staleness warnings, file
   watcher, and troubleshooting.
-- [ ] Cover `~/.grok/docs/user-guide/13-headless-mode.md`: `-p`, model, cwd,
+- [x] Cover `~/.grok/docs/user-guide/13-headless-mode.md`: `-p`, model, cwd,
   sessions, output formats, tool allowlists, disallowed tools, max turns,
   effort, permission mode, allow/deny rules, JSON, streaming JSON, stdin,
   CI patterns, exit codes, env vars, and yolo risk.
-- [ ] Cover `~/.grok/docs/user-guide/14-agent-mode.md`: ACP lifecycle,
+- [x] Cover `~/.grok/docs/user-guide/14-agent-mode.md`: ACP lifecycle,
   `initialize`, `session/new`, `session/load`, `session/prompt`,
   `session/update`, permissions, rich updates, multi-client routing, stdio
   transport, server mode, relay mode, SDK references, compatible clients, and
   every documented `x.ai/*` extension category.
-- [ ] Cover `~/.grok/docs/user-guide/15-subagents.md`: enable/disable,
+- [x] Cover `~/.grok/docs/user-guide/15-subagents.md`: enable/disable,
   `task` tool, built-in types, personas, IO contracts, capability modes,
   context inheritance, resume, worktree isolation, config, task pane, catalog,
   depth limits, and appropriate use.
-- [ ] Cover `~/.grok/docs/user-guide/16-sessions.md`: storage layout, session
+- [x] Cover `~/.grok/docs/user-guide/16-sessions.md`: storage layout, session
   metadata, updates JSONL, chat history, plan state, rewind points, signals,
   feedback, compaction checkpoints, subagent sessions, `/new`, `/exit`, `/load`,
   `/rewind`, `/compact`, `/session-info`, headless session flags, ACP session
   methods, `grok sessions`, sharing, worktree sessions, disk usage, and tips.
-- [ ] Cover `~/.grok/docs/user-guide/17-sandbox.md`: built-in profiles,
+- [x] Cover `~/.grok/docs/user-guide/17-sandbox.md`: built-in profiles,
   sensitive path protection, custom profiles, platform support, network
   restrictions, irreversible startup enforcement, event logs, trade-offs, and
   when each profile is appropriate.
-- [ ] Cover `~/.grok/docs/user-guide/18-plan-mode.md`: plan mode entry,
+- [x] Cover `~/.grok/docs/user-guide/18-plan-mode.md`: plan mode entry,
   plan-only write constraints, plan file location, approval dialog, review
   comments, lifecycle states, auto-approval of plan edits, compaction behavior,
   and when plan mode applies.
-- [ ] Cover `~/.grok/docs/user-guide/19-background-tasks.md`: background
+- [x] Cover `~/.grok/docs/user-guide/19-background-tasks.md`: background
   commands, task IDs, output polling, blocking waits, kill, Ctrl+G demotion,
   `/loop`, monitor tool, persistent monitors, volume control, scheduler create,
   scheduler list, scheduler delete, queue pane, and best practices.
-- [ ] Cover `~/.grok/docs/user-guide/20-terminal-support.md`: truecolor
+- [x] Cover `~/.grok/docs/user-guide/20-terminal-support.md`: truecolor
   checks, tmux settings, terminal diagnostics, detected terminals, clipboard
   behavior, OSC 52, SSH, alternate screen, Zellij conflicts, Byobu limitations,
   and terminal setup guidance.
-- [ ] Cover `~/.grok/hooks/README.md`: installed hooks, reload behavior,
+- [x] Cover `~/.grok/hooks/README.md`: installed hooks, reload behavior,
   extension guidance, logs, markers, and hook philosophy.
-- [ ] Cover `~/.grok/bundled/agents/general-purpose.md`,
+- [x] Cover `~/.grok/bundled/agents/general-purpose.md`,
   `~/.grok/bundled/agents/explore.md`, and `~/.grok/bundled/agents/plan.md`:
   built-in role descriptions, capabilities, and how they appear in AgentScope.
-- [ ] Cover `~/.grok/installed-plugins/dad-c158600c/README.md`: DAD install,
+- [x] Cover `~/.grok/installed-plugins/dad-c158600c/README.md`: DAD install,
   commands, modes, runtime data, safety boundaries, doctor checks, validation,
   and evidence-gated supervision.
 
