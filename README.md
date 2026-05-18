@@ -158,8 +158,9 @@ normalized entries with timestamps, durations, sequence numbers, source labels,
 severity, correlation IDs, and raw-debug details only when
 `AGENTSCOPE_DEBUG_RAW=1`. It can copy a Markdown transcript, a schema-versioned
 JSON replay bundle, or static replay HTML. Replay imports are validated before
-rendering, raw payloads are omitted by default, and `/api/diagnostics` exposes
-bounded process, WebSocket, HTTP, and local-state diagnostics.
+the imported events are replayed into the live timeline, raw payloads are
+omitted by default, and `/api/diagnostics` exposes bounded process, WebSocket,
+HTTP, and local-state diagnostics.
 Browser-side safety decisions emit `safety_audit` events for permission
 decisions, session loads, exports, replay imports, fail-closed metadata actions,
 Headless Lab copies, browser-state reset, and local-state deletion.

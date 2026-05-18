@@ -871,6 +871,7 @@ describe("dashboard components", () => {
 
   it("renders searchable event log metadata, raw details, exports, and replay import states", () => {
     const onCopyExport = vi.fn();
+    const onReplayImport = vi.fn();
     const onAudit = vi.fn();
     const first = "2026-01-01T00:00:00.000Z";
     const second = "2026-01-01T00:00:00.010Z";
@@ -879,6 +880,7 @@ describe("dashboard components", () => {
         debugRaw={true}
         state={initialServerState}
         onCopyExport={onCopyExport}
+        onReplayImport={onReplayImport}
         onAudit={onAudit}
         events={[
           {
@@ -940,29 +942,32 @@ describe("dashboard components", () => {
     fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
       target: { value: JSON.stringify(replay) }
     });
-    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
-    expect(screen.getByText(/Replay bundle valid: 1 events$/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /import replay/i }));
+    expect(screen.getByText(/Replay bundle imported: 1 events$/i)).toBeInTheDocument();
+    expect(onReplayImport).toHaveBeenCalledWith(expect.arrayContaining([
+      expect.objectContaining({ type: "agent_message_chunk", text: "hello" })
+    ]));
     expect(onAudit).toHaveBeenCalledWith(
       "replay_import",
       "JSON replay bundle",
       "validated",
-      "Replay bundle valid: 1 events",
+      "Replay bundle imported: 1 events",
       "read"
     );
     fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
       target: { value: JSON.stringify({ ...replay, warnings: ["Imported with warnings."] }) }
     });
-    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
-    expect(screen.getByText(/Replay bundle valid: 1 events \/ Imported with warnings/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /import replay/i }));
+    expect(screen.getByText(/Replay bundle imported: 1 events \/ Imported with warnings/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
       target: { value: JSON.stringify({ ...replay, schemaVersion: 2 }) }
     });
-    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
+    fireEvent.click(screen.getByRole("button", { name: /import replay/i }));
     expect(screen.getByText(/Unsupported replay bundle schema version/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
       target: { value: "{bad" }
     });
-    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
+    fireEvent.click(screen.getByRole("button", { name: /import replay/i }));
     expect(screen.getByText(/Replay bundle JSON is malformed/i)).toBeInTheDocument();
     expect(onAudit).toHaveBeenCalledWith(
       "replay_import",

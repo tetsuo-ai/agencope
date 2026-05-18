@@ -116,7 +116,8 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Observability, Debugging, And Export TODO coverage for
   searchable normalized logs, raw-debug gating, redaction tests, diagnostics,
   bounded retention, Markdown and JSON exports, versioned import validation,
-  static replay HTML, and deterministic event fixtures.
+  replay import into the live timeline, static replay HTML, and deterministic
+  event fixtures.
 - Reconciled completed Performance, Reliability, And Local Data TODO coverage
   for shared performance budgets and `.agentscope/` corruption recovery,
   schema migration, unsupported-version fallback, and safe deletion.

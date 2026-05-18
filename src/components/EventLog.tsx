@@ -19,12 +19,14 @@ export function EventLog({
   debugRaw,
   state,
   onCopyExport,
+  onReplayImport,
   onAudit
 }: {
   events: AgentScopeEvent[];
   debugRaw: boolean;
   state: AgentScopeState;
   onCopyExport?: (label: string, value: string) => void;
+  onReplayImport?: (events: AgentScopeEvent[]) => void;
   onAudit?: (
     action: SafetyAuditAction,
     target: string,
@@ -63,7 +65,8 @@ export function EventLog({
       return;
     }
     const replayEvents = replayEventsFromBundle(parsed.bundle);
-    const summary = `Replay bundle valid: ${replayEvents.length} events${parsed.warnings.length ? ` / ${parsed.warnings.join(", ")}` : ""}`;
+    onReplayImport?.(replayEvents);
+    const summary = `${onReplayImport ? "Replay bundle imported" : "Replay bundle valid"}: ${replayEvents.length} events${parsed.warnings.length ? ` / ${parsed.warnings.join(", ")}` : ""}`;
     setImportMessage(summary);
     onAudit?.("replay_import", "JSON replay bundle", "validated", summary, "read");
   };
@@ -142,7 +145,7 @@ export function EventLog({
         onChange={(event) => setImportText(event.target.value)}
         placeholder="Paste AgentScope replay JSON"
       />
-      <button type="button" onClick={validateImport}>Validate replay</button>
+      <button type="button" onClick={validateImport}>Import replay</button>
       {importMessage && <p className="muted">{importMessage}</p>}
     </section>
   );

@@ -82,9 +82,9 @@ hooks/plugins, skills/subagents, config overview, Headless Lab, Event Log
 export/replay controls, and Performance diagnostics, add focused non-Playwright
 tests for browser schema rejection, loading/error/empty/success states,
 redaction, MCP `search_tool` and `use_tool` timeline/inspector rendering,
-import validation, retention limits, local-data reset, and fail-closed controls,
-then keep the full smoke suite mapped for desktop and mobile end-to-end
-coverage.
+replay-bundle import into the timeline, retention limits, local-data reset, and
+fail-closed controls, then keep the full smoke suite mapped for desktop and
+mobile end-to-end coverage.
 
 Security/privacy rows are non-user-facing contract coverage until a dedicated
 browser security workflow exists. The current evidence is the integration

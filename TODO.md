@@ -690,7 +690,7 @@ side panels explain, steer, and audit the timeline.
   leak or retain private content indefinitely.
 - [x] Add export to Markdown transcript.
 - [x] Add export to JSON replay bundle.
-- [ ] Add import/replay of JSON replay bundle.
+- [x] Add import/replay of JSON replay bundle.
 - [x] Version exported bundles, validate imports before rendering, redact
   secrets by default, and show warnings for unsupported bundle versions.
 - [x] Add shareable local static replay viewer if feasible without secrets.

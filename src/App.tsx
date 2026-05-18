@@ -713,6 +713,31 @@ export function App() {
     updateTimelineState({ scrollAnchorId: entryId });
   };
 
+  const importReplayEvents = (events: AgentScopeEvent[]) => {
+    if (events.length === 0) {
+      return;
+    }
+
+    const batchId = makeEventId("replay-import");
+    const replayedEvents: AgentScopeEvent[] = events.map((event, index) => ({
+      ...event,
+      id: `${batchId}-${index}-${event.id}`
+    }));
+
+    for (const event of replayedEvents) {
+      dispatch({ type: "event", event });
+    }
+
+    const lastEventId = replayedEvents.at(-1)?.id ?? null;
+    if (lastEventId) {
+      setSelectedTimelineId(lastEventId);
+      updateTimelineState({
+        selectedEventId: lastEventId,
+        scrollAnchorId: lastEventId
+      });
+    }
+  };
+
   const commandItems = createCoreCommandPaletteItems({
     newSession: () => connectionRef.current?.send({ type: "resetSession" }),
     refreshDoctor: () => void loadDoctor(),
@@ -875,6 +900,7 @@ export function App() {
             debugRaw={state.server.debugRaw}
             state={state.server}
             onCopyExport={copyEventExport}
+            onReplayImport={importReplayEvents}
             onAudit={emitSafetyAudit}
           />
         </ErrorBoundary>

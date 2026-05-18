@@ -4,6 +4,7 @@ import { App, copySessionToClipboard } from "../../src/App";
 import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
 import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
 import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
+import { createReplayBundle } from "../../src/lib/observability";
 import type { DoctorReport } from "../../src/lib/setupDoctor";
 
 const client = vi.hoisted(() => ({
@@ -146,6 +147,29 @@ describe("App", () => {
     expect(screen.getAllByText("Request blocked").length).toBeGreaterThan(0);
     expect(screen.getByText("Errors: 1")).toBeInTheDocument();
     expect(screen.getByText("raw allowed")).toBeInTheDocument();
+  });
+
+  it("imports replay bundles into the app timeline", () => {
+    const serverState = connectedState();
+    const replayBundle = createReplayBundle([
+      {
+        id: "replay-message",
+        type: "agent_message_chunk",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        text: "Imported replay message"
+      }
+    ], serverState);
+
+    render(<App />);
+    emitState(serverState);
+
+    fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
+      target: { value: JSON.stringify(replayBundle) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /import replay/i }));
+
+    expect(screen.getAllByText(/Replay bundle imported: 1 events/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Imported replay message").length).toBeGreaterThan(0);
   });
 
   it("sends session load commands and records WebSocket errors", () => {

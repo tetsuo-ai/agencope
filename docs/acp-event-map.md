@@ -111,4 +111,4 @@ schema-versioned JSON replay bundles, and local static replay HTML from
 normalized AgentScope events. Replay bundles carry the observability schema
 version, event schema version, session metadata, redaction policy, diagnostics,
 and warnings. Imports are validated through the same event boundary validators
-before events can be replayed.
+before copied events are replayed into the live timeline.

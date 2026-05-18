@@ -145,11 +145,12 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   shell previews, yolo/confirmation warnings, CI/session examples, and parsers
   for plain, JSON, and streaming-JSON output without adding shell execution.
 - `src/lib/observability.ts`: versioned event-log, diagnostics, transcript,
-  replay-bundle, import-validation, static replay, deterministic fixture, and
+  replay-bundle, import/replay, static replay, deterministic fixture, and
   redaction helpers. It omits raw payloads from exports by default, redacts
   secret-looking values, bounds exported events, validates replay bundles
-  against the current event schema and shared replay import byte limit, and
-  produces local static replay HTML without network calls.
+  against the current event schema and shared replay import byte limit, returns
+  replayable event copies, and produces local static replay HTML without
+  network calls.
 - `src/lib/performance.ts`: versioned performance and reliability budget
   contract for dashboard retention, timeline render strategy, preview
   truncation, estimated event memory, local/browser state counters, and
