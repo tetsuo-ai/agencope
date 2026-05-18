@@ -54,6 +54,8 @@ errors, search, copy, stop, retry, settings, and export.
 It also checks font semantics so code, commands, paths, JSON, logs, keyboard
 shortcuts, and tool output use monospace while headings, buttons, body copy, and
 assistant prose streams remain sans-serif.
+Syntax style coverage verifies distinct token colors for keywords, properties,
+numbers, strings, comments, and distinct diff add/remove/context treatments.
 Interactive state coverage checks visible focus rings, hover border changes,
 selected timeline styling, disabled affordances, loading text/spinners, empty
 states, and error states.

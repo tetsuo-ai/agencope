@@ -374,7 +374,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Use monospace only for code, commands, paths, IDs, JSON, logs, and diffs.
 - [ ] Add light theme support if the Grok theme matrix requires it.
 - [ ] Add compact density mode mapped to Grok compact-mode behavior.
-- [ ] Add syntax highlighting styles for code blocks and diffs.
+- [x] Add syntax highlighting styles for code blocks and diffs.
 - [x] Add accessible focus rings, hover states, selected states, disabled states,
   loading states, empty states, and error states.
 - [x] Respect `prefers-reduced-motion`.

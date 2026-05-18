@@ -337,6 +337,55 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return issues;
   });
   expect(monospaceIssues).toEqual([]);
+  const syntaxHighlightIssues = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;visibility:hidden;";
+    probe.innerHTML = `
+      <div class="code-block syntax-block" data-syntax-probe="code">
+        <span class="syntax-keyword">const</span>
+        <span class="syntax-property">schemaVersion</span>
+        <span class="syntax-number">1</span>
+        <span class="syntax-string">"ready"</span>
+        <span class="syntax-comment"># redacted</span>
+      </div>
+      <div class="code-block diff-block" data-syntax-probe="diff">
+        <span class="diff-line diff-add" data-syntax-probe="diff-add">+ added line</span>
+        <span class="diff-line diff-remove" data-syntax-probe="diff-remove">- removed line</span>
+        <span class="diff-line diff-context" data-syntax-probe="diff-context">  context line</span>
+      </div>
+    `;
+    document.body.append(probe);
+    const issues: string[] = [];
+    const color = (selector: string) =>
+      getComputedStyle(document.querySelector(selector) as Element).color;
+    const background = (selector: string) =>
+      getComputedStyle(document.querySelector(selector) as Element).backgroundColor;
+    const border = (selector: string) =>
+      getComputedStyle(document.querySelector(selector) as Element).borderLeftColor;
+
+    const keyword = color(".syntax-keyword");
+    if (new Set([
+      keyword,
+      color(".syntax-property"),
+      color(".syntax-number"),
+      color(".syntax-string"),
+      color(".syntax-comment")
+    ]).size < 5) {
+      issues.push("syntax token colors are not distinct");
+    }
+    if (background("[data-syntax-probe='diff-add']") === background("[data-syntax-probe='diff-remove']")) {
+      issues.push("diff add/remove backgrounds are not distinct");
+    }
+    if (border("[data-syntax-probe='diff-add']") === border("[data-syntax-probe='diff-remove']")) {
+      issues.push("diff add/remove borders are not distinct");
+    }
+    if (color("[data-syntax-probe='diff-context']") === color("[data-syntax-probe='diff-add']")) {
+      issues.push("diff context is not visually separate from additions");
+    }
+    probe.remove();
+    return issues;
+  });
+  expect(syntaxHighlightIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();
