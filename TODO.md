@@ -495,17 +495,17 @@ side panels explain, steer, and audit the timeline.
   network, MCP, terminal, filesystem, git, worktree, memory, hook, plugin, and
   unknown operations.
 - [ ] Render risk labels with icon, text, and color.
-- [ ] Approve/deny supported permission requests.
-- [ ] Fail closed on unsupported permission requests.
-- [ ] Record every permission request and decision in an audit trail.
+- [x] Approve/deny supported permission requests.
+- [x] Fail closed on unsupported permission requests.
+- [x] Record every permission request and decision in an audit trail.
 - [ ] Add permission policy editor for allow/deny rules when Grok exposes safe
   support; otherwise render policy editing as unsupported and blocked.
 - [ ] Support one-time, session-scoped, workspace-scoped, and time-bounded
   approvals only when the underlying permission model supports them.
 - [ ] Export the permission audit trail with redaction and correlation IDs.
 - [ ] Show permission rules from `--allow` and `--deny` when available.
-- [ ] Detect and warn on yolo mode.
-- [ ] Keep yolo off by default.
+- [x] Detect and warn on yolo mode.
+- [x] Keep yolo off by default.
 - [ ] Show sandbox profile, profile fields, sensitive path protection, network
   restrictions, platform support, and event log status.
 - [ ] Read sandbox events from `~/.grok/sandbox-events.jsonl` when present.

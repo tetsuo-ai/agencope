@@ -84,6 +84,9 @@ All notable changes to AgentScope will be documented in this file.
   completed prompt/slash-command TODO coverage for backend routing,
   unsupported commands, multiline prompts, `/btw` fail-closed behavior, and
   command tests.
+- Reconciled completed Permissions, Safety, And Sandbox TODO coverage for
+  supported permission decisions, unsupported request fail-closed handling,
+  permission/safety audit events, yolo warnings, and yolo-off defaults.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
