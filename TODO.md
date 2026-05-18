@@ -478,7 +478,7 @@ side panels explain, steer, and audit the timeline.
   migration plan, release checklist, test repair, and docs update.
 - [x] Add multiline mode.
 - [ ] Add attachments/file reference UI for future `@file` support.
-- [ ] Add prompt safety preview that shows workspace, mode, raw-debug state,
+- [x] Add prompt safety preview that shows workspace, mode, raw-debug state,
   yolo state, likely tool risk, and whether the prompt is read-only guidance or
   enforced policy.
 - [x] Add draft autosave, clear draft, restore last draft, and paste-large-text

@@ -192,7 +192,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   suggestions, plan-first and safety-profile controls, send, stop, retry, and
   load-plan actions. `Ctrl+Enter` submits the focused prompt, `/` focuses an
   empty prompt into slash-command autocomplete, and `Esc` closes the command
-  palette dialog through the palette boundary.
+  palette dialog through the palette boundary. The prompt safety preview shows
+  workspace, bind mode, raw-debug/yolo state, likely risk, and whether
+  read-only mode is guidance rather than an enforced policy.
 - `src/lib/slashCommands.ts`: versioned local slash-command contract for
   prompt-dock suggestions, command routing, argument validation, and
   fail-closed unsupported command errors before text is sent to Grok. Built-in

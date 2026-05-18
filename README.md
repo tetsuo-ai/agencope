@@ -308,7 +308,9 @@ are in [Demo and screenshots](docs/demo.md).
   actions with discovered user-invocable Grok skills and keeps skill invocation
   fail-closed until Grok exposes a safe control surface. Slash autocomplete
   shows command names, argument hints, sources, and conflict warnings, including
-  qualified skill commands such as `/local:name` and `/user:name`.
+  qualified skill commands such as `/local:name` and `/user:name`. The prompt
+  dock safety preview shows workspace, local mode, raw-debug state, yolo state,
+  likely tool risk, and whether read-only mode is guidance or enforced policy.
 - React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.

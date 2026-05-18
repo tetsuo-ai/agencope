@@ -590,6 +590,20 @@ kbd {
   gap: 8px;
 }
 
+.safety-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.safety-preview span {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  padding: 3px 7px;
+  font-size: 0.78rem;
+}
+
 .slash-hints {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

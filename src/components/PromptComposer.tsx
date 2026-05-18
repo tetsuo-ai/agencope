@@ -8,6 +8,7 @@ interface PromptComposerProps {
   templates: PromptTemplate[];
   disabled: boolean;
   running: boolean;
+  safetyContext?: PromptSafetyContext;
   initialTemplateId?: string;
   initialText?: string;
   slashCommands?: SlashCommandDefinition[];
@@ -20,10 +21,23 @@ interface PromptComposerProps {
   onRetry?: () => void;
 }
 
+export interface PromptSafetyContext {
+  workspace: string;
+  localOnly: boolean;
+  debugRaw: boolean;
+  yoloWarning: boolean;
+}
+
 export function PromptComposer({
   templates,
   disabled,
   running,
+  safetyContext = {
+    workspace: "unknown",
+    localOnly: true,
+    debugRaw: false,
+    yoloWarning: false
+  },
   initialTemplateId,
   initialText,
   slashCommands = SLASH_COMMANDS,
@@ -220,6 +234,18 @@ export function PromptComposer({
       )}
       {draftPersistenceWarning && <p className="inline-error">{draftPersistenceWarning}</p>}
       {pasteWarning && <p className="inline-error">{pasteWarning}</p>}
+      <div className="safety-preview" aria-label="Prompt safety preview">
+        <span>Workspace: {safetyContext.workspace || "unknown"}</span>
+        <span>Mode: {safetyContext.localOnly ? "local bridge" : "review bind"}</span>
+        <span>Raw debug: {safetyContext.debugRaw ? "on" : "off"}</span>
+        <span>Yolo: {safetyContext.yoloWarning ? "configured" : "off"}</span>
+        <span>Likely risk: {readOnlyProfile && selected?.readOnly ? "read" : "write/tool caution"}</span>
+        <span>
+          Policy: {readOnlyProfile && selected?.readOnly
+            ? "read-only guidance, not enforced"
+            : "guarded local default, not enforced"}
+        </span>
+      </div>
       <div className="button-row">
         <button
           className="primary"
@@ -255,9 +281,6 @@ export function PromptComposer({
           Restore draft
         </button>
       </div>
-      <p className="muted">
-        Safety profile: {readOnlyProfile ? "read-only prompt guidance" : "guarded local default"}.
-      </p>
     </section>
   );
 }

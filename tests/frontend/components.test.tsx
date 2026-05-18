@@ -806,6 +806,12 @@ describe("dashboard components", () => {
         ]}
         disabled={false}
         running={false}
+        safetyContext={{
+          workspace: "/repo",
+          localOnly: false,
+          debugRaw: true,
+          yoloWarning: true
+        }}
         initialText="Saved draft"
         lastPrompt="Previous prompt"
         onDraftChange={onDraftChange}
@@ -817,10 +823,18 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Saved draft");
+    const safetyPreview = screen.getByLabelText(/prompt safety preview/i);
+    expect(within(safetyPreview).getByText("Workspace: /repo")).toBeInTheDocument();
+    expect(within(safetyPreview).getByText("Mode: review bind")).toBeInTheDocument();
+    expect(within(safetyPreview).getByText("Raw debug: on")).toBeInTheDocument();
+    expect(within(safetyPreview).getByText("Yolo: configured")).toBeInTheDocument();
+    expect(within(safetyPreview).getByText("Policy: guarded local default, not enforced")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/prompt template/i), {
       target: { value: "read" }
     });
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Read code");
+    expect(within(safetyPreview).getByText("Likely risk: read")).toBeInTheDocument();
+    expect(within(safetyPreview).getByText("Policy: read-only guidance, not enforced")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/prompt text/i), {
       target: { value: "Changed draft" }
     });
@@ -843,7 +857,7 @@ describe("dashboard components", () => {
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("");
     expect(screen.getByRole("button", { name: /send prompt/i })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /read-only profile/i }));
-    expect(screen.getByText(/Safety profile: guarded local default/i)).toBeInTheDocument();
+    expect(within(safetyPreview).getByText("Policy: guarded local default, not enforced")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /read-only profile/i }));
     fireEvent.click(screen.getByRole("button", { name: /plan first/i }));
     fireEvent.click(screen.getByRole("button", { name: /plan first/i }));
@@ -853,7 +867,7 @@ describe("dashboard components", () => {
     expect(onSubmit).toHaveBeenLastCalledWith(expect.stringContaining("Plan first:"));
     fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
     expect(onRetry).toHaveBeenCalledOnce();
-    expect(screen.getByText(/Safety profile: read-only prompt guidance/i)).toBeInTheDocument();
+    expect(within(safetyPreview).getByText("Policy: read-only guidance, not enforced")).toBeInTheDocument();
 
     const { unmount: unmountFallback } = render(
       <PromptComposer

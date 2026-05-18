@@ -921,6 +921,12 @@ export function App() {
               templates={templates}
               disabled={state.server.connection !== "connected"}
               running={state.server.promptStatus === "running"}
+              safetyContext={{
+                workspace: state.server.session.workspace,
+                localOnly: state.server.localOnly,
+                debugRaw: state.server.debugRaw,
+                yoloWarning: state.server.yoloWarning
+              }}
               initialTemplateId={browserStorageState.promptDraft?.templateId}
               initialText={browserStorageState.promptDraft?.text}
               slashCommands={slashCommands}
