@@ -37,6 +37,24 @@ export function registerHealthRoutes(app: Express, runtime: AgentScopeRuntime): 
     });
   });
 
+  app.get("/api/local-state", (_request, response) => {
+    const snapshot = runtime.localStateSnapshot();
+    response.json({
+      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      enabled: runtime.localStateEnabled(),
+      state: snapshot.state,
+      warnings: snapshot.warnings
+    });
+  });
+
+  app.delete("/api/local-state", (_request, response) => {
+    runtime.deleteLocalState();
+    response.json({
+      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      ok: true
+    });
+  });
+
   app.post("/api/session/load", async (request, response) => {
     const parsed = validateLoadSessionRequest(request.body);
     if (!parsed.ok) {

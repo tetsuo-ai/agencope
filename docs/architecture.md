@@ -52,6 +52,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   scoped to the matching WebSocket connection. Prompt lifecycle policy rejects
   duplicate submissions while running and exposes `cancelPrompt` for stop
   actions.
+- `server/localState.ts`: optional `.agentscope/state.json` persistence for
+  redacted replay metadata and recent sessions. It owns schema migrations,
+  retention limits, corrupt-state backups, JSON export, and deletion of only the
+  workspace `.agentscope/` directory.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
   drafts, UI preferences, selected panel state, demo fixture state, and recent
   session IDs. It rejects unsupported versions, malformed payloads,
@@ -81,5 +85,11 @@ protocol version, server info, capability flags, and compatibility warnings.
 Session persistence is owned by Grok Build. The browser keeps a bounded recent
 session list in versioned local storage so forks can build local navigation
 without server-side persistence. Secret-like or malformed stored values are
-dropped during normalization. AgentScope may track richer local recent sessions
-in `.agentscope/` only when explicit local state is enabled.
+dropped during normalization.
+
+When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope writes
+`.agentscope/state.json` under the active workspace. That file stores schema
+version `1`, retention policy, redacted replay event metadata, and recent ACP
+sessions. Schema version `0` is migrated, unsupported versions reset to
+defaults, corrupt files are copied to `.agentscope/backups/` before reset, and
+`DELETE /api/local-state` removes only the workspace `.agentscope/` directory.

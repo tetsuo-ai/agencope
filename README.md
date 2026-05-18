@@ -86,6 +86,11 @@ preview. Browser storage is schema-versioned and only keeps safe prompt drafts,
 UI preferences, selected panel state, demo fixture state, and recent session IDs;
 secret-looking or oversized drafts are refused.
 
+Workspace-local `.agentscope/state.json` persistence is disabled by default.
+When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope stores redacted replay
+metadata and recent ACP sessions with retention limits, corrupt-state backups,
+schema migration, JSON export support, and a local delete route.
+
 For first runs, use a disposable repo or a read-only prompt:
 
 ```text

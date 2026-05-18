@@ -37,3 +37,6 @@ All notable changes to AgentScope will be documented in this file.
   and shutdown transitions with sanitized stderr display.
 - Added schema-versioned browser storage for safe prompt drafts, UI
   preferences, selected panel state, demo fixture state, and recent sessions.
+- Added optional schema-versioned `.agentscope/` local state with redacted replay
+  metadata, retention limits, legacy migration, corruption backups, export, and
+  safe deletion through the local API.

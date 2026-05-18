@@ -15,6 +15,9 @@ tool, not a hosted service.
 - `.agentscope/` runtime data is ignored by git.
 - Browser storage is schema-versioned and refuses secret-looking or oversized
   prompt drafts.
+- Optional `.agentscope/` local state is schema-versioned, redacted, retained
+  within fixed limits, backed up before corruption reset, and deletable through
+  the local API.
 
 ## Permissions
 
@@ -47,6 +50,11 @@ Browser-local prompt drafts are convenience state, not a secret store.
 AgentScope refuses drafts that look like tokens, API keys, bearer values,
 passwords, or authorization headers, and drops malformed or unsupported stored
 payloads during normalization.
+
+Workspace-local `.agentscope/state.json` is disabled by default. When enabled,
+it stores recent sessions and replay event metadata only after normalization and
+redaction. Corrupt state is copied into `.agentscope/backups/` before reset, and
+the delete operation removes only the current workspace `.agentscope/` tree.
 
 Source basis: Grok Build sandbox docs, ACP permission handling, and plugin trust
 model in the local Grok docs.

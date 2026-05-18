@@ -1,5 +1,8 @@
 import http from "node:http";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createApp, handleServerError, shutdownServer, startServer, app, runtime } from "../../server/index";
 import { loadConfig } from "../../server/config";
@@ -107,6 +110,48 @@ describe("routes", () => {
       created.runtime.dispose();
       created.server.closeAllConnections();
       await new Promise<void>((resolve) => created.server.close(() => resolve()));
+    }
+  });
+
+  it("exposes and deletes enabled local state through HTTP routes", async () => {
+    const workspace = mkdtempSync(join(tmpdir(), "agentscope-route-local-state-"));
+    const config = loadConfig(
+      {
+        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENTSCOPE_WORKSPACE: workspace,
+        AGENTSCOPE_GROK_BIN: process.execPath,
+        AGENTSCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
+      },
+      process.cwd()
+    );
+    const created = createApp(config);
+    await new Promise<void>((resolve) => created.server.listen(0, "127.0.0.1", resolve));
+    await created.runtime.start();
+    const address = created.server.address() as AddressInfo;
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    try {
+      await expect(fetchJson(`${baseUrl}/api/local-state`)).resolves.toMatchObject({
+        schemaVersion: 1,
+        enabled: true,
+        state: {
+          schemaVersion: 1,
+          recentSessions: [{ sessionId: "mock-session-001", workspace }],
+          replayEvents: expect.any(Array)
+        },
+        warnings: []
+      });
+      const deleted = await fetch(`${baseUrl}/api/local-state`, { method: "DELETE" });
+      await expect(deleted.json()).resolves.toEqual({
+        schemaVersion: 1,
+        ok: true
+      });
+      expect(existsSync(join(workspace, ".agentscope"))).toBe(false);
+    } finally {
+      created.runtime.dispose();
+      created.server.closeAllConnections();
+      await new Promise<void>((resolve) => created.server.close(() => resolve()));
+      rmSync(workspace, { recursive: true, force: true });
     }
   });
 

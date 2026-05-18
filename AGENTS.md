@@ -233,6 +233,9 @@ errors; update tests before changing those caps.
 - Browser storage must be schema-versioned, bounded, and normalized before it
   reaches React state. Do not persist secret-looking or oversized prompt
   drafts.
+- `.agentscope/` local state must stay disabled by default, schema-versioned,
+  redacted before persistence, bounded by retention limits, recoverable from
+  corruption with backups, and deletable only within the active workspace.
 
 ## Frontend Rules
 

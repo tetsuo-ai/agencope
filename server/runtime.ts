@@ -9,6 +9,7 @@ import { makeEventId } from "../src/lib/events";
 import { AcpClient } from "./acp/AcpClient";
 import type { McpServerConfig } from "./acp/AcpTypes";
 import type { AgentScopeConfig } from "./config";
+import { LocalStateStore, type LocalStateResult } from "./localState";
 
 type RuntimeListener = (event: AgentScopeEvent) => void;
 
@@ -27,8 +28,13 @@ export class AgentScopeRuntime {
   private connection: AgentScopeState["connection"] = "idle";
   private eventSequence = 0;
   private activeActionContext: RuntimeActionContext | null = null;
+  private readonly localState: LocalStateStore;
 
   constructor(private readonly config: AgentScopeConfig) {
+    this.localState = new LocalStateStore({
+      workspace: config.workspace,
+      enabled: config.enableLocalState && config.workspaceExists
+    });
     this.session = {
       sessionId: null,
       workspace: config.workspace
@@ -209,6 +215,18 @@ export class AgentScopeRuntime {
     return this.config.mcpServers;
   }
 
+  localStateEnabled(): boolean {
+    return this.localState.enabled();
+  }
+
+  localStateSnapshot(): LocalStateResult {
+    return this.localState.load();
+  }
+
+  deleteLocalState(): void {
+    this.localState.deleteAll();
+  }
+
   dispose(): void {
     this.acp?.dispose();
   }
@@ -218,6 +236,7 @@ export class AgentScopeRuntime {
     if (enriched.type === "session_ready") {
       this.session = enriched.session;
       this.connection = "connected";
+      this.persistLocalSession(enriched.session);
     }
     if (enriched.type === "error") {
       this.errors.push(enriched.message);
@@ -245,6 +264,7 @@ export class AgentScopeRuntime {
   }
 
   private emit(event: AgentScopeEvent): void {
+    this.persistLocalEvent(event);
     for (const listener of this.listeners) {
       listener(event);
     }
@@ -281,6 +301,22 @@ export class AgentScopeRuntime {
   private nextSequence(): number {
     this.eventSequence += 1;
     return this.eventSequence;
+  }
+
+  private persistLocalSession(session: SessionMetadata): void {
+    try {
+      this.localState.recordSession(session);
+    } catch (error) {
+      this.errors.push(`Local state session write failed: ${(error as Error).message}`);
+    }
+  }
+
+  private persistLocalEvent(event: AgentScopeEvent): void {
+    try {
+      this.localState.recordEvent(event);
+    } catch (error) {
+      this.errors.push(`Local state event write failed: ${(error as Error).message}`);
+    }
   }
 }
 

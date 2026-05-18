@@ -416,6 +416,52 @@ describe("AgentScopeRuntime failure modes", () => {
     ]);
   });
 
+  it("records local state write failures without crashing runtime events", () => {
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+    (runtime as unknown as {
+      localState: {
+        recordSession: () => never;
+        recordEvent: () => never;
+      };
+    }).localState = {
+      recordSession: () => {
+        throw new Error("session disk full");
+      },
+      recordEvent: () => {
+        throw new Error("event disk full");
+      }
+    };
+
+    (runtime as unknown as {
+      persistLocalSession: (session: { sessionId: string; workspace: string }) => void;
+      persistLocalEvent: (event: {
+        id: string;
+        type: "agent_message_chunk";
+        timestamp: string;
+        text: string;
+      }) => void;
+    }).persistLocalSession({ sessionId: "s1", workspace: "/repo" });
+    (runtime as unknown as {
+      persistLocalEvent: (event: {
+        id: string;
+        type: "agent_message_chunk";
+        timestamp: string;
+        text: string;
+      }) => void;
+    }).persistLocalEvent({
+      id: "m1",
+      type: "agent_message_chunk",
+      timestamp: new Date().toISOString(),
+      text: "hello"
+    });
+
+    expect(runtime.state().errors).toEqual([
+      "Local state session write failed: session disk full",
+      "Local state event write failed: event disk full"
+    ]);
+  });
+
   it("falls back when setup errors have no message", () => {
     expect(setupErrorMessage(new Error(""))).toBe("Could not start Grok Build.");
   });

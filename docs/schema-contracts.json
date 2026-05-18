@@ -53,11 +53,12 @@
     {
       "id": "local-state",
       "versioned": true,
-      "sources": ["TODO.md", ".gitignore"],
-      "consumers": ["docs/safety.md", "docs/architecture.md"],
-      "tests": ["tests/foundation.test.ts"],
-      "migrations": ".agentscope/ state must define migrations, corruption recovery, retention, and deletion before local state features are marked complete.",
-      "validation": "TODO contract gate until local state implementation lands."
+      "sources": ["server/localState.ts", "server/runtime.ts", "server/routes/health.ts", ".gitignore"],
+      "consumers": ["docs/safety.md", "docs/architecture.md", "README.md"],
+      "tests": ["tests/server/localState.test.ts", "tests/server/runtime.test.ts", "tests/server/routes.test.ts"],
+      "migrations": ".agentscope/ state carries AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION. The local state store migrates schema version 0, rejects unsupported future/rollback versions, backs up corrupt state before reset, applies retention limits, redacts replay events before persistence, supports JSON export, and deletes only the workspace .agentscope directory.",
+      "validation": "Local state, runtime, route, docs, and schema contract checks.",
+      "expectedExports": ["AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION", "AgentScopeLocalState", "LocalStateStore", "defaultLocalState", "normalizeLocalState"]
     },
     {
       "id": "browser-storage",

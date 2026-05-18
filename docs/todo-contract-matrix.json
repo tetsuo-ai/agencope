@@ -46,11 +46,11 @@
       "section": "Product Architecture",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/app.ts", "server/runtime.ts", "server/routes/websocket.ts", "server/routes/httpSchemas.ts", "server/acp/normalizeUpdate.ts", "src/lib/events.ts", "src/lib/extensions.tsx", "src/lib/browserStorage.ts"],
-      "testFiles": ["tests/server/httpSchemas.test.ts", "tests/server/routes.test.ts", "tests/server/runtime.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/integration/backend.test.ts", "tests/frontend/extensions.test.tsx", "tests/frontend/browserStorage.test.ts"],
+      "targetFiles": ["server/app.ts", "server/runtime.ts", "server/routes/websocket.ts", "server/routes/httpSchemas.ts", "server/acp/normalizeUpdate.ts", "server/localState.ts", "src/lib/events.ts", "src/lib/extensions.tsx", "src/lib/browserStorage.ts"],
+      "testFiles": ["tests/server/httpSchemas.test.ts", "tests/server/routes.test.ts", "tests/server/runtime.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/localState.test.ts", "tests/integration/backend.test.ts", "tests/frontend/extensions.test.tsx", "tests/frontend/browserStorage.test.ts"],
       "docs": ["docs/architecture.md", "docs/extending.md"],
       "manualVerification": ["Review browser/server boundaries, event schema ownership, local state policy, and extension API versioning."],
-      "notes": "Architecture split, stable fork points, versioned event, HTTP, and browser-storage contracts, event sequence/source metadata, target-client routing, and fail-closed API boundary validation."
+      "notes": "Architecture split, stable fork points, versioned event, HTTP, local-state, and browser-storage contracts, event sequence/source metadata, target-client routing, and fail-closed API boundary validation."
     },
     {
       "section": "ACP And Grok Runtime",
@@ -116,11 +116,11 @@
       "section": "Sessions And Replay",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/runtime.ts", "src/components/SessionsPanel.tsx", "src/lib/dashboardState.ts"],
-      "testFiles": ["tests/server/runtime.test.ts", "tests/integration/backend.test.ts", "tests/frontend/components.test.tsx"],
+      "targetFiles": ["server/runtime.ts", "server/localState.ts", "server/routes/health.ts", "src/components/SessionsPanel.tsx", "src/lib/dashboardState.ts"],
+      "testFiles": ["tests/server/runtime.test.ts", "tests/server/localState.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts", "tests/frontend/components.test.tsx"],
       "docs": ["docs/architecture.md", "docs/safety.md"],
-      "manualVerification": ["Create, load, replay, export, corrupt, and recover sessions without exposing secrets."],
-      "notes": "Session lifecycle, replay, migration, and privacy controls."
+      "manualVerification": ["Create, load, replay, export, corrupt, recover, and delete sessions/local state without exposing secrets."],
+      "notes": "Session lifecycle, local-state replay metadata, migration, retention, corruption backup, safe deletion, and privacy controls."
     },
     {
       "section": "Prompt, Slash Commands, And Command Palette",
@@ -226,11 +226,11 @@
       "section": "Performance, Reliability, And Local Data",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/lib/dashboardState.ts", "server/runtime.ts", ".gitignore"],
-      "testFiles": ["tests/frontend/dashboardState.test.ts", "tests/server/runtime.test.ts"],
+      "targetFiles": ["src/lib/dashboardState.ts", "server/runtime.ts", "server/localState.ts", ".gitignore"],
+      "testFiles": ["tests/frontend/dashboardState.test.ts", "tests/server/runtime.test.ts", "tests/server/localState.test.ts"],
       "docs": ["docs/architecture.md", "docs/safety.md"],
       "manualVerification": ["Exercise huge timelines, bursty streams, storage reset, reconnect storms, local state deletion, and crash recovery."],
-      "notes": "Performance budgets, virtualization, retention, local state, and reliability."
+      "notes": "Performance budgets, virtualization, bounded in-memory and local-state retention, local state deletion, and reliability."
     },
     {
       "section": "Security, Privacy, And Abuse Resistance",
