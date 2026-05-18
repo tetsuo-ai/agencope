@@ -751,7 +751,7 @@ side panels explain, steer, and audit the timeline.
   yolo, hooks, plugins, MCP, memory, and headless runs.
 - [x] Update extending docs for panel registry, event handlers, prompt
   templates, and timeline renderers.
-- [ ] Add example fork recipes for code review console, migration assistant,
+- [x] Add example fork recipes for code review console, migration assistant,
   security audit dashboard, release checklist, and plugin demo shell.
 - [ ] Add screenshots and short demo script.
 - [x] Keep `AGENTS.md` aligned with local-main-only project rules.
@@ -760,7 +760,7 @@ side panels explain, steer, and audit the timeline.
   CI `npm ci` behavior aligned.
 - [x] Add release notes, upgrade notes, compatibility notes, and migration notes
   for every release.
-- [ ] Add dependency governance: npm audit triage, license review, stale
+- [x] Add dependency governance: npm audit triage, license review, stale
   dependency review, security update policy, and lockfile integrity checks.
 - [ ] Add repository governance docs for maintainers, issue triage, support
   boundaries, release ownership, and what data users should never share.
@@ -769,18 +769,18 @@ side panels explain, steer, and audit the timeline.
 
 ## Release, Distribution, And Compatibility
 
-- [ ] Define AgentScope versioning, release branch/tag policy, changelog format,
+- [x] Define AgentScope versioning, release branch/tag policy, changelog format,
   compatibility matrix, and rollback guidance.
-- [ ] Display AgentScope version, Grok version, ACP protocol version, build
+- [x] Display AgentScope version, Grok version, ACP protocol version, build
   mode, and debug/raw state in health output and the UI.
-- [ ] Add `docs/release.md` steps for deterministic validation, real-Grok
+- [x] Add `docs/release.md` steps for deterministic validation, real-Grok
   smoke, screenshots, audit, changelog, tags, GitHub release notes, and
   post-release verification.
-- [ ] Add release artifact policy for static build output, replay fixtures,
+- [x] Add release artifact policy for static build output, replay fixtures,
   screenshots, coverage, Playwright artifacts, and what must not be published.
-- [ ] Add upgrade guidance for forked apps, including stable extension APIs,
+- [x] Add upgrade guidance for forked apps, including stable extension APIs,
   event schema migrations, breaking changes, and deprecation windows.
-- [ ] Add dependency update workflow for React, Vite, Express, `ws`, Playwright,
+- [x] Add dependency update workflow for React, Vite, Express, `ws`, Playwright,
   Vitest, TypeScript, and Grok compatibility.
 - [ ] Add tests or checks that public docs, templates, package scripts, CI, and
   `AGENTS.md` do not reference removed commands or stale paths.

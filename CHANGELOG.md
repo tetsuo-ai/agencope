@@ -124,6 +124,10 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Open Source Reference App TODO coverage for architecture,
   event-map, safety, extending, AGENTS, changelog, npm/Node/CI, and release
   compatibility/migration documentation.
+- Added fork recipes plus release and dependency-governance details, then
+  reconciled completed release/distribution TODO coverage for versioning,
+  health/UI metadata, validation steps, artifact policy, fork upgrades, and
+  dependency update workflow.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
