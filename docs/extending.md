@@ -52,20 +52,26 @@ registerPromptTemplate({
 
 AgentScope discovers read-only MCP config from `AGENTSCOPE_MCP_SERVERS_JSON`,
 user/project Claude-compatible JSON, project `.mcp.json`, global
-`~/.grok/config.toml`, and project `.grok/config.toml`. The bridge passes the
-redacted server metadata into ACP session setup and the UI shows source,
+`~/.grok/config.toml`, and project `.grok/config.toml`. The UI shows source,
 transport, enabled state, timeout/OAuth metadata, tools, tool schema summaries,
 resources, prompts, capabilities, and redacted env/header counts through the
-browser validator in `src/lib/mcp.ts`. Keep MCP actions allowlist-oriented;
-AgentScope ships visible fail-closed controls for live enable/disable, status
-refresh, and tool execution until a fork deliberately implements and tests that
-trust workflow.
+browser validator in `src/lib/mcp.ts`. The ACP client sends only
+Grok-compatible minimal stdio launch descriptors during `session/new`; UI-only
+metadata and unsupported live-action state do not cross the ACP boundary. Keep
+MCP actions allowlist-oriented; AgentScope ships visible fail-closed controls
+for live enable/disable, status refresh, and tool execution until a fork
+deliberately implements and tests that trust workflow.
 
 ## Add Skill Or Plugin Workflows
 
-Use the hook/plugin inspector pattern to render plugin metadata and trust state.
-Do not execute, install, or trust plugins from the browser unless you build a
-deliberate trust workflow.
+Use `/api/hooks-plugins`, `src/lib/hooksPlugins.ts`, and
+`HookPluginInspector.tsx` to render hook/plugin metadata and trust state.
+AgentScope discovers global/project hooks, Claude-compatible settings hooks,
+user/project/CLI/config plugin directories, installed plugins, and marketplace
+sources without reading hook script bodies or running plugin code. Do not
+execute, install, reload, remove, or trust hooks/plugins from the browser unless
+you build a deliberate trust workflow with schema validation, redaction,
+confirmation, audit logging, and tests.
 
 ## Add Memory Workflows
 

@@ -90,13 +90,14 @@ server/
   runtime.ts                # connection/session/prompt state and event fanout
   config.ts                 # env/local defaults, MCP JSON/TOML discovery, redaction
   memory.ts                 # read-only Grok memory metadata inspection
+  hooksPlugins.ts           # read-only hook/plugin metadata inspection
   acp/
     AcpClient.ts            # ACP lifecycle, sessions, prompts, host requests
     AcpTypes.ts             # JSON-RPC and ACP support types
     JsonRpcStream.ts        # child process stdio JSON-RPC transport
     normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
   routes/
-    health.ts               # /health, /api/session, /api/mcp, /api/memory, session load
+    health.ts               # /health, /api/session, /api/mcp, /api/memory, /api/hooks-plugins, session load
     websocket.ts            # /ws browser bridge
 src/
   main.tsx
@@ -109,10 +110,11 @@ src/
     events.ts               # shared browser/server event and message contract
     extensions.tsx          # panel/event/prompt-template extension registry
     backgroundTasks.ts      # terminal/background/scheduler task summaries
-    featureFixtures.ts      # temporary placeholder data for future surfaces
+    featureFixtures.ts      # temporary DAD placeholder data for future surfaces
     localState.ts           # browser local-state API validation/client
     mcp.ts                  # browser MCP API validation/client
     memory.ts               # browser memory API validation/client
+    hooksPlugins.ts         # browser hook/plugin API validation/client
     promptTemplates.ts      # built-in prompt templates
     slashCommands.ts        # local slash-command parser and suggestions
     timeline.ts             # timeline control policy and filter mapping
@@ -127,10 +129,9 @@ scripts/                    # validation and real-Grok smoke helpers
 The UI now uses the target cockpit shell foundation: left setup rail, center
 `RunTimeline`, right `InspectorRail`, sticky `PromptDock`, `CommandPalette`,
 and app-level `ErrorBoundary` wrappers. It is still transitional because several
-advanced panels are fixture-backed or visibly blocked until real backend/store
-data exists. Keep `EventLog.tsx` as an advanced/debug view, and replace
-fixture-backed panels with real backend/store data when implementing those
-features.
+advanced panels are visibly blocked until real backend/store data exists. Keep
+`EventLog.tsx` as an advanced/debug view, and replace fixture-backed panels
+with real backend/store data when implementing those features.
 
 ## Backend Boundaries
 
@@ -156,8 +157,8 @@ features.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
 - Current HTTP surface is `/health`, `/api/session`, `/api/mcp`,
-  `/api/local-state`, `/api/doctor`, `DELETE /api/local-state`, and
-  `POST /api/session/load`. HTTP responses carry
+  `/api/memory`, `/api/hooks-plugins`, `/api/local-state`, `/api/doctor`,
+  `DELETE /api/local-state`, and `POST /api/session/load`. HTTP responses carry
   `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session bodies are validated in
   `server/routes/httpSchemas.ts` and reject unsupported schema versions,
   unknown fields, malformed JSON, and oversized JSON bodies.
@@ -289,9 +290,9 @@ errors; update tests before changing those caps.
   `registerEventHandler`, and `registerPromptTemplate`, but only prompt
   templates and event handlers are wired into `App.tsx`. Do not imply the panel
   registry UI is complete until it is rendered and tested.
-- `src/lib/featureFixtures.ts` is temporary/demo fixture data for placeholder
-  Plugin and DAD panels. Memory and MCP panels use backend/store data with
-  redaction and tests.
+- `src/lib/featureFixtures.ts` is temporary/demo fixture data for the
+  placeholder DAD panel. Memory, MCP, and Hooks & Plugins panels use
+  backend/store data with redaction and tests.
 
 ## Documentation And Foundation Files
 

@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import type { AgentScopeConfig } from "../config";
+import { inspectHooksPlugins } from "../hooksPlugins";
 import { inspectMemory } from "../memory";
 import type { AgentScopeRuntime } from "../runtime";
 import { runDoctor } from "../setupDoctor";
@@ -46,6 +47,10 @@ export function registerHealthRoutes(
 
   app.get("/api/memory", (_request, response) => {
     response.json(inspectMemory(config));
+  });
+
+  app.get("/api/hooks-plugins", (_request, response) => {
+    response.json(inspectHooksPlugins(config));
   });
 
   app.get("/api/local-state", (_request, response) => {

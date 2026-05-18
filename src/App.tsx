@@ -5,7 +5,10 @@ import { CommandPalette, type CommandPaletteItem } from "./components/CommandPal
 import { DadPanel } from "./components/DadPanel";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { EventLog } from "./components/EventLog";
-import { HookPluginInspector } from "./components/HookPluginInspector";
+import {
+  HookPluginInspector,
+  type HookPluginUnsupportedAction
+} from "./components/HookPluginInspector";
 import { InspectorRail } from "./components/InspectorRail";
 import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
 import { MemoryBrowser, type MemoryUnsupportedAction } from "./components/MemoryBrowser";
@@ -35,9 +38,11 @@ import {
   reduceEvent,
   type DashboardState
 } from "./lib/dashboardState";
-import { dadUnavailable, pluginFixtures } from "./lib/featureFixtures";
+import { dadUnavailable } from "./lib/featureFixtures";
+import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
+import type { HookMetadata, HookPluginApiSnapshot, PluginMetadata } from "../server/hooksPlugins";
 import {
   deleteLocalStateSnapshot,
   fetchLocalStateSnapshot,
@@ -92,6 +97,9 @@ export function App() {
   const [memorySnapshot, setMemorySnapshot] = useState<MemoryApiSnapshot | null>(null);
   const [memoryLoading, setMemoryLoading] = useState(false);
   const [memoryError, setMemoryError] = useState("");
+  const [hookPluginSnapshot, setHookPluginSnapshot] = useState<HookPluginApiSnapshot | null>(null);
+  const [hookPluginLoading, setHookPluginLoading] = useState(false);
+  const [hookPluginError, setHookPluginError] = useState("");
   const [selectedTimelineId, setSelectedTimelineId] = useState(
     browserStorageLoad.state.ui.timeline.selectedEventId
   );
@@ -226,6 +234,18 @@ export function App() {
     }
   };
 
+  const loadHookPlugins = async () => {
+    setHookPluginLoading(true);
+    setHookPluginError("");
+    try {
+      setHookPluginSnapshot(await fetchHookPluginSnapshot());
+    } catch (error) {
+      setHookPluginError(error instanceof Error ? error.message : "Hook and plugin metadata could not be loaded.");
+    } finally {
+      setHookPluginLoading(false);
+    }
+  };
+
   const blockUnsupportedMcpAction = (
     serverName: string,
     action: McpUnsupportedAction,
@@ -262,6 +282,23 @@ export function App() {
     });
   };
 
+  const blockUnsupportedHookPluginAction = (
+    action: HookPluginUnsupportedAction,
+    target: PluginMetadata | HookMetadata | null
+  ) => {
+    dispatch({
+      type: "event",
+      event: {
+        id: `hook-plugin-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: `Hook/plugin ${formatHookPluginAction(action)} is unsupported for ${formatHookPluginTarget(target)}. AgentScope keeps hook and plugin mutations fail-closed until a safe trust workflow is implemented.`,
+        code: "HOOK_PLUGIN_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+  };
+
   const clearLocalState = async () => {
     setLocalStateLoading(true);
     setLocalStateError("");
@@ -280,6 +317,7 @@ export function App() {
     void loadLocalState();
     void loadMcpServers();
     void loadMemory();
+    void loadHookPlugins();
   }, []);
 
   useEffect(() => {
@@ -503,7 +541,13 @@ export function App() {
               onRefresh={() => void loadMemory()}
               onUnsupportedAction={blockUnsupportedMemoryAction}
             />
-            <HookPluginInspector plugins={pluginFixtures} />
+            <HookPluginInspector
+              snapshot={hookPluginSnapshot}
+              loading={hookPluginLoading}
+              error={hookPluginError}
+              onRefresh={() => void loadHookPlugins()}
+              onUnsupportedAction={blockUnsupportedHookPluginAction}
+            />
             <DadPanel state={dadUnavailable} />
           </div>
           <EventLog events={state.events} debugRaw={state.server.debugRaw} />
@@ -539,4 +583,18 @@ export function App() {
 
 function formatMcpAction(action: McpUnsupportedAction): string {
   return action.replace("-", " ");
+}
+
+function formatHookPluginAction(action: HookPluginUnsupportedAction): string {
+  return action.replace("-", " ");
+}
+
+function formatHookPluginTarget(target: PluginMetadata | HookMetadata | null): string {
+  if (!target) {
+    return "global hook/plugin controls";
+  }
+  if ("name" in target) {
+    return target.name;
+  }
+  return target.pluginName ?? target.event;
 }

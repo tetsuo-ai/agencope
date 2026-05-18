@@ -74,6 +74,20 @@ counts, and index file stats. It does not read memory file bodies by default.
 Memory reveal and delete controls emit recoverable blocked errors until an
 explicit trust workflow, redaction, confirmation, tests, and docs exist.
 
+## Hooks And Plugins
+
+Hooks and plugins can execute local commands, call HTTP endpoints, and expose
+MCP servers. AgentScope only reads metadata from documented hook and plugin
+locations: hook JSON, plugin manifests, component directory names, config
+plugin paths, installed-plugin registry metadata, and marketplace source
+settings. It does not read hook script bodies, does not run plugin code, and
+redacts secret-looking commands or credential-bearing URLs before display.
+
+Project hooks and plugins are shown as trust-sensitive. Reload, add, remove,
+enable, disable, trust, untrust, install, update, and uninstall controls emit
+recoverable blocked errors until a safe trust workflow, confirmation, audit
+logging, tests, and docs exist.
+
 ## Read-Only Prompts
 
 Read-only prompts are useful demos, but they are not enforcement. Stronger

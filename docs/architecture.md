@@ -49,10 +49,15 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   expose task IDs when terminal, background, scheduler, or task updates provide
   them.
 - `server/routes/health.ts`: health, session, local-state, setup-doctor, MCP,
-  and memory metadata endpoints.
+  memory metadata, and hooks/plugins metadata endpoints.
 - `server/memory.ts`: read-only Grok memory metadata inspection for
   `--experimental-memory`, `--no-memory`, `GROK_MEMORY`, `[memory]` config, and
   `~/.grok/memory/` file stats without reading memory file bodies.
+- `server/hooksPlugins.ts`: read-only hook and plugin metadata inspection for
+  global/project hook JSON, Claude-compatible settings hooks, user/project/CLI
+  plugin directories, config plugin paths, installed plugins, marketplace
+  sources, trust requirements, and fail-closed mutation policies without
+  reading hook script bodies or running plugin code.
 - `server/setupDoctor.ts`: shared setup diagnostics for CLI, `/api/doctor`, and
   the React Setup Doctor panel. Reports are versioned, include remediation
   metadata, check Grok auth presence/freshness without reading credentials, and
@@ -86,6 +91,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   `/api/memory`. It rejects unsupported response schemas, malformed settings,
   malformed metadata items, and unsupported action policies before memory
   metadata reaches React panels.
+- `src/lib/hooksPlugins.ts`: browser-side validator and local API client for
+  `/api/hooks-plugins`. It rejects unsupported response schemas, malformed
+  hooks, plugins, marketplace sources, settings, warnings, and unsupported
+  action policies before hook/plugin metadata reaches React panels.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
   drafts, UI preferences, selected panel state, timeline controls, demo fixture
   state, and recent session IDs. It migrates v1 browser state to v2 timeline
@@ -104,9 +113,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 ## Frontend Modules
 
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
-  runs setup-doctor, local-state, MCP, and memory refreshes, stores safe browser
-  draft/session/timeline metadata, and wires prompt, session, permission,
-  inspector-copy, timeline-control, and command-palette actions.
+  runs setup-doctor, local-state, MCP, memory, and hooks/plugins refreshes,
+  stores safe browser draft/session/timeline metadata, and wires prompt,
+  session, permission, inspector-copy, timeline-control, and command-palette
+  actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
   center run stage, right inspector rail, sticky prompt dock, and status row.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
@@ -139,10 +149,18 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   env/header counts, timeout, OAuth, tool schema, resource, prompt, capability,
   and tool summary states. Live enable, disable, status refresh, and tool-use
   controls dispatch fail-closed errors instead of executing MCP actions.
+- `server/acp/AcpClient.ts`: strips UI-only MCP metadata before `session/new`
+  and sends only Grok-compatible stdio launch descriptors so source paths,
+  status labels, transport summaries, and fail-closed action state do not leak
+  across the ACP wire boundary.
 - `src/components/MemoryBrowser.tsx`: renders the browser-validated memory
   metadata snapshot with enabled/disabled/unknown state, source settings,
   metadata-only search, global/workspace/session/index file metadata, redacted
   labels, loading/error/empty states, and fail-closed reveal/delete controls.
+- `src/components/HookPluginInspector.tsx`: renders the browser-validated
+  hooks/plugins snapshot with plugin trust, enablement, component summaries,
+  hook source/transport/failure-policy metadata, marketplace sources,
+  loading/error/empty/search states, and fail-closed mutation controls.
 
 ## Failure Modes
 

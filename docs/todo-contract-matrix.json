@@ -176,11 +176,11 @@
       "section": "Hooks, Plugins, Marketplace, And DAD",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/components/HookPluginInspector.tsx", "src/components/DadPanel.tsx", "src/lib/featureFixtures.ts"],
-      "testFiles": ["tests/frontend/components.test.tsx"],
-      "docs": ["docs/extending.md", "docs/safety.md"],
-      "manualVerification": ["Verify hook/plugin trust, reload, marketplace, unavailable, DAD doctor, and fail-closed action states."],
-      "notes": "Hook, plugin, marketplace, and DAD visibility and trust controls."
+      "targetFiles": ["server/hooksPlugins.ts", "server/routes/health.ts", "src/lib/hooksPlugins.ts", "src/App.tsx", "src/components/HookPluginInspector.tsx", "src/components/DadPanel.tsx", "src/lib/featureFixtures.ts"],
+      "testFiles": ["tests/server/hooksPlugins.test.ts", "tests/server/routes.test.ts", "tests/frontend/hooksPlugins.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "docs": ["README.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md"],
+      "manualVerification": ["Verify hook/plugin trust, source, transport, failure policy, redaction, marketplace, loading/error/empty/search, refresh, unavailable, DAD doctor, and fail-closed mutation states."],
+      "notes": "Hook/plugin inspector now uses browser-validated /api/hooks-plugins metadata for global/project hooks, settings hooks, plugin directories, installed plugins, marketplace sources, trust requirements, and fail-closed mutation controls; remaining row scope includes runtime hook annotations, plugin install/update/uninstall/reload/trust workflows, marketplace network refresh, and full DAD runtime data."
     },
     {
       "section": "Memory Browser",

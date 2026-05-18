@@ -143,8 +143,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify hook/plugin trust, marketplace, DAD, and unavailable states."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/hooksPlugins.test.ts", "tests/server/routes.test.ts", "tests/frontend/hooksPlugins.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify hook/plugin trust, source, transport, failure policy, redaction, marketplace, browser schema rejection, refresh/error/loading/empty/search, DAD, unavailable, and fail-closed mutation states."]
     },
     {
       "section": "Memory Browser",

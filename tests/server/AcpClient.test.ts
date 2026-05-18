@@ -38,16 +38,47 @@ describe("AcpClient", () => {
       {
         name: "local",
         command: "node",
+        args: ["server.js"],
         enabled: true,
         env: { API_KEY: "sk-secret" },
-        headers: { Authorization: "Bearer secret" }
+        headers: { Authorization: "Bearer secret" },
+        source: "test",
+        sourcePath: "/tmp/mcp.json",
+        status: "unknown"
+      },
+      {
+        name: "no-env",
+        command: "printf",
+        enabled: true
+      },
+      {
+        name: "remote",
+        url: "https://docs.x.ai/api/mcp",
+        enabled: true
+      },
+      {
+        name: "disabled",
+        command: "node",
+        enabled: false
       }
     ]);
     const outbound = JSON.parse(child.writes[1]);
-    expect(outbound.params.mcpServers[0]).toMatchObject({
-      env: { API_KEY: "[redacted]" },
-      headers: { Authorization: "[redacted]" }
-    });
+    expect(outbound.params.mcpServers).toEqual([
+      {
+        name: "local",
+        command: "node",
+        args: ["server.js"],
+        env: [{ name: "API_KEY", value: "[redacted]" }]
+      },
+      {
+        name: "no-env",
+        command: "printf",
+        args: [],
+        env: []
+      }
+    ]);
+    expect(JSON.stringify(outbound.params.mcpServers)).not.toContain("sourcePath");
+    expect(JSON.stringify(outbound.params.mcpServers)).not.toContain("Authorization");
     child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 2, result: { sessionId: "s1" } }) + "\n");
 
     await expect(session).resolves.toMatchObject({ sessionId: "s1" });

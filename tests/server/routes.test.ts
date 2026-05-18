@@ -74,6 +74,13 @@ describe("routes", () => {
           search: "metadata-only"
         }
       });
+      await expect(fetchJson(`${baseUrl}/api/hooks-plugins`)).resolves.toMatchObject({
+        schemaVersion: 1,
+        actions: {
+          reloadHooks: "fail-closed",
+          uninstallPlugin: "fail-closed"
+        }
+      });
       await expect(fetchJson(`${baseUrl}/api/doctor`)).resolves.toMatchObject({
         schemaVersion: 1,
         ok: false,

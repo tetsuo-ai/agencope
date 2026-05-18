@@ -96,8 +96,10 @@ user/project Claude-compatible JSON, workspace `.mcp.json`, global
 `~/.grok/config.toml`, and workspace `.grok/config.toml`, redacts env/header
 values and credential-bearing URLs, preserves documented native TOML source
 priority, shows source/transport/timeout/OAuth/tool schema/resource/prompt and
-capability metadata in the MCP panel, and passes the sanitized server list into
-ACP session setup. The browser validates the `/api/mcp` response in
+capability metadata in the MCP panel, and passes only Grok-compatible minimal
+stdio launch descriptors into ACP session setup. UI metadata such as source
+paths, status labels, transport summaries, and live-action state is kept out of
+the ACP `session/new` payload. The browser validates the `/api/mcp` response in
 `src/lib/mcp.ts` before rendering refresh, loading, error, server, transport,
 status, timeout, OAuth, env/header, tool, resource, prompt, or capability
 states. Live MCP enable, disable, status refresh, and tool-use controls are
@@ -110,6 +112,15 @@ metadata without reading memory file bodies. The Memory panel shows global,
 workspace, session-summary, and index metadata with metadata-only search.
 Reveal and delete actions are visible but fail closed until a safe trust
 workflow is implemented.
+
+Hooks and plugins are metadata-only. AgentScope discovers global and project
+hook JSON, Claude-compatible settings hooks, user/project/CLI/config plugin
+directories, installed-plugin registry entries, and marketplace source config
+without reading hook script bodies or running plugin code. The Hooks & Plugins
+panel validates `/api/hooks-plugins` in the browser, shows trust requirements,
+plugin contents, hook failure policy, marketplace sources, redacted commands or
+URLs, and fail-closed controls for reload, add, remove, trust, install, update,
+and uninstall workflows.
 
 ## Safety Model
 
@@ -164,6 +175,10 @@ surface.
   `src/lib/localState.ts`, and `src/components/SessionsPanel.tsx` expose
   validated, schema-versioned recent-session and replay metadata with refresh,
   delete, and load controls.
+- Extension metadata: `server/hooksPlugins.ts`, `/api/hooks-plugins`,
+  `src/lib/hooksPlugins.ts`, and `src/components/HookPluginInspector.tsx`
+  expose validated, metadata-only hook/plugin discovery with trust labels,
+  redaction, marketplace sources, and fail-closed mutation controls.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

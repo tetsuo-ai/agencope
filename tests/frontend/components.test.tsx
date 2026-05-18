@@ -29,7 +29,7 @@ import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
-import { dadUnavailable, pluginFixtures } from "../../src/lib/featureFixtures";
+import { dadUnavailable } from "../../src/lib/featureFixtures";
 import { promptTemplates } from "../../src/lib/promptTemplates";
 import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
@@ -869,8 +869,33 @@ describe("dashboard components", () => {
       "delete"
     );
 
-    render(<HookPluginInspector plugins={pluginFixtures} />);
-    expect(screen.getByText("Core Grok Build plugins")).toBeInTheDocument();
+    const onHookPluginAction = vi.fn();
+    render(
+      <HookPluginInspector
+        snapshot={hookPluginApiResponse()}
+        onUnsupportedAction={onHookPluginAction}
+      />
+    );
+    expect(screen.getByText("Project Guard")).toBeInTheDocument();
+    expect(screen.getByText("PreToolUse")).toBeInTheDocument();
+    const pluginItem = screen.getByText("Project Guard").closest("li") as HTMLElement;
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^trust$/i }));
+    fireEvent.change(screen.getByLabelText(/search hooks and plugins/i), {
+      target: { value: "safe-shell" }
+    });
+    expect(screen.getByText("bin/safe-shell.sh")).toBeInTheDocument();
+    const hookItem = screen.getByText("PreToolUse").closest("li") as HTMLElement;
+    fireEvent.click(within(hookItem).getByRole("button", { name: /^remove hook$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^reload hooks$/i }));
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "trust-plugin",
+      expect.objectContaining({ name: "Project Guard" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "remove-hook",
+      expect.objectContaining({ event: "PreToolUse" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith("reload-hooks", null);
 
     render(<DadPanel state={dadUnavailable} />);
     expect(screen.getByText(/DAD plugin not detected/i)).toBeInTheDocument();
@@ -891,23 +916,39 @@ describe("dashboard components", () => {
     expect(screen.getByText("available")).toBeInTheDocument();
     expect(screen.getByText("plan")).toBeInTheDocument();
 
-    render(<HookPluginInspector plugins={[]} />);
-    expect(screen.getByText(/No plugin metadata loaded/i)).toBeInTheDocument();
+    render(<HookPluginInspector snapshot={hookPluginApiResponse({ plugins: [], hooks: [] })} />);
+    expect(screen.getByText(/No hook or plugin metadata discovered/i)).toBeInTheDocument();
     render(
       <HookPluginInspector
-        plugins={[
-          {
-            id: "trusted",
-            name: "Trusted",
-            trust: "trusted",
-            hooks: [],
-            skills: []
-          }
-        ]}
+        snapshot={hookPluginApiResponse({
+          plugins: [
+            {
+              ...hookPluginApiResponse().plugins[0],
+              id: "trusted",
+              name: "Trusted",
+              trust: "trusted",
+              hooks: [],
+              skills: []
+            }
+          ],
+          hooks: []
+        })}
       />
     );
     expect(screen.getByText("Trusted")).toBeInTheDocument();
     expect(screen.getAllByText(/none/i)).not.toHaveLength(0);
+    render(<HookPluginInspector snapshot={null} />);
+    expect(screen.getByText(/Hook and plugin metadata has not loaded yet/i)).toBeInTheDocument();
+    render(<HookPluginInspector snapshot={hookPluginApiResponse()} loading={true} />);
+    expect(screen.getByText(/Loading hook and plugin metadata/i)).toBeInTheDocument();
+    render(<HookPluginInspector snapshot={hookPluginApiResponse()} error="Hook scan failed." />);
+    expect(screen.getByText("Hook scan failed.")).toBeInTheDocument();
+    const noMatchRender = render(<HookPluginInspector snapshot={hookPluginApiResponse()} />);
+    const noMatchPanel = noMatchRender.container.querySelector("section") as HTMLElement;
+    fireEvent.change(within(noMatchPanel).getByLabelText(/search hooks and plugins/i), {
+      target: { value: "no-match" }
+    });
+    expect(within(noMatchPanel).getByText(/No hook or plugin metadata matches this search/i)).toBeInTheDocument();
 
     render(<MemoryBrowser snapshot={null} />);
     expect(screen.getByText(/Memory metadata has not loaded yet/i)).toBeInTheDocument();
@@ -944,6 +985,151 @@ describe("dashboard components", () => {
     expect(screen.getByText(/Loading memory metadata/i)).toBeInTheDocument();
     render(<MemoryBrowser snapshot={memoryApiResponse()} error="Memory failed." />);
     expect(screen.getByText("Memory failed.")).toBeInTheDocument();
+  });
+
+  it("renders hook/plugin fallback metadata branches and all fail-closed controls", () => {
+    const onHookPluginAction = vi.fn();
+    render(
+      <HookPluginInspector
+        snapshot={hookPluginApiResponse({
+          plugins: [
+            {
+              ...hookPluginApiResponse().plugins[0],
+              id: "cli:experimental",
+              name: "Experimental Plugin",
+              version: null,
+              description: null,
+              scope: "cli",
+              enabled: false,
+              trust: "unknown",
+              trustRequired: false,
+              skills: [],
+              agents: [],
+              hooks: [],
+              mcpServers: [],
+              lspServers: []
+            }
+          ],
+          hooks: [
+            {
+              ...hookPluginApiResponse().hooks[0],
+              id: "trusted-http-hook",
+              event: "PostToolUse",
+              matcher: null,
+              transport: "http",
+              command: null,
+              url: "https://hooks.example/post",
+              timeoutSec: null,
+              source: "plugin",
+              trusted: true,
+              enabled: false,
+              pluginName: "Experimental Plugin",
+              redacted: true
+            },
+            {
+              ...hookPluginApiResponse().hooks[0],
+              id: "unknown-hook",
+              event: "SessionStart",
+              matcher: null,
+              transport: "unknown",
+              command: null,
+              url: null,
+              timeoutSec: null,
+              source: "config",
+              enabled: true
+            }
+          ],
+          marketplaceSources: [
+            {
+              name: "Unconfigured",
+              type: "unknown",
+              location: "",
+              sourcePath: "~/.grok/settings.json",
+              autoUpdate: false
+            }
+          ],
+          settings: {
+            pluginsUiEnabled: false,
+            disabledPlugins: ["Experimental Plugin"],
+            extraPluginPaths: ["/opt/plugins"],
+            cliPluginDirs: ["/tmp/plugins"],
+            configSources: ["~/.grok/config.toml"]
+          },
+          warnings: ["Hook config warning."]
+        })}
+        onUnsupportedAction={onHookPluginAction}
+      />
+    );
+
+    const panel = screen.getByRole("heading", { name: "Hooks & Plugins" }).closest("section") as HTMLElement;
+    expect(within(panel).getByText("plugins UI disabled")).toBeInTheDocument();
+    expect(within(panel).getByText("1 disabled")).toBeInTheDocument();
+    expect(within(panel).getByText("Hook config warning.")).toBeInTheDocument();
+    expect(within(panel).getAllByText("unknown").length).toBeGreaterThan(1);
+    expect(within(panel).getAllByText(/none/i).length).toBeGreaterThan(0);
+    expect(within(panel).getByText("https://hooks.example/post")).toBeInTheDocument();
+    expect(within(panel).getByText("Hook target unavailable")).toBeInTheDocument();
+    expect(within(panel).getAllByText(/Timeout defaults/i).length).toBeGreaterThan(0);
+    expect(within(panel).getByText(/plugin Experimental Plugin/i)).toBeInTheDocument();
+    expect(within(panel).getByText(/unknown unconfigured/i)).toBeInTheDocument();
+
+    fireEvent.click(within(panel).getByRole("button", { name: /^add hook$/i }));
+    fireEvent.click(within(panel).getByRole("button", { name: /^install plugin$/i }));
+
+    const pluginItem = within(panel).getByText("Experimental Plugin").closest("li") as HTMLElement;
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^enable$/i }));
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^disable$/i }));
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^trust$/i }));
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^untrust$/i }));
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^update$/i }));
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^uninstall$/i }));
+
+    const httpHookItem = within(panel).getByText("PostToolUse").closest("li") as HTMLElement;
+    fireEvent.click(within(httpHookItem).getByRole("button", { name: /^remove hook$/i }));
+
+    fireEvent.change(within(panel).getByLabelText(/search hooks and plugins/i), {
+      target: { value: "cli" }
+    });
+    expect(within(panel).getByText("Experimental Plugin")).toBeInTheDocument();
+    fireEvent.change(within(panel).getByLabelText(/search hooks and plugins/i), {
+      target: { value: "https" }
+    });
+    expect(within(panel).getByText("PostToolUse")).toBeInTheDocument();
+    fireEvent.change(within(panel).getByLabelText(/search hooks and plugins/i), {
+      target: { value: "session" }
+    });
+    expect(within(panel).getByText("SessionStart")).toBeInTheDocument();
+
+    expect(onHookPluginAction).toHaveBeenCalledWith("add-hook", null);
+    expect(onHookPluginAction).toHaveBeenCalledWith("install-plugin", null);
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "enable-plugin",
+      expect.objectContaining({ name: "Experimental Plugin" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "disable-plugin",
+      expect.objectContaining({ name: "Experimental Plugin" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "trust-plugin",
+      expect.objectContaining({ name: "Experimental Plugin" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "untrust-plugin",
+      expect.objectContaining({ name: "Experimental Plugin" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "update-plugin",
+      expect.objectContaining({ name: "Experimental Plugin" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "uninstall-plugin",
+      expect.objectContaining({ name: "Experimental Plugin" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "remove-hook",
+      expect.objectContaining({ event: "PostToolUse" })
+    );
   });
 
   it("renders MCP fallback metadata branches", () => {
@@ -1307,6 +1493,80 @@ function memoryApiResponse() {
         previewAvailable: false as const
       }
     ]
+  };
+}
+
+function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: 1,
+    plugins: [
+      {
+        id: "project:guard:Project Guard",
+        name: "Project Guard",
+        version: "1.0.0",
+        description: "Blocks unsafe commands.",
+        scope: "project" as const,
+        path: "/repo/.grok/plugins/guard",
+        enabled: true,
+        trust: "untrusted" as const,
+        trustRequired: true,
+        skills: ["safe-review"],
+        agents: ["guard-agent"],
+        hooks: ["PreToolUse"],
+        mcpServers: ["guard-mcp"],
+        lspServers: [],
+        conflicts: [],
+        source: "project .grok/plugins"
+      }
+    ],
+    hooks: [
+      {
+        id: "/repo/.grok/hooks/pre-tool.json:PreToolUse:0:0",
+        event: "PreToolUse",
+        matcher: "Bash",
+        transport: "command" as const,
+        command: "bin/safe-shell.sh",
+        url: null,
+        timeoutSec: 5,
+        source: "project" as const,
+        sourcePath: "/repo/.grok/hooks/pre-tool.json",
+        trusted: false,
+        enabled: true,
+        pluginName: null,
+        redacted: false,
+        failurePolicy: "fail-open-except-explicit-deny" as const
+      }
+    ],
+    marketplaceSources: [
+      {
+        name: "Local Dev",
+        type: "path" as const,
+        location: "/repo/plugins",
+        sourcePath: "/repo/.grok/config.toml",
+        autoUpdate: null
+      }
+    ],
+    settings: {
+      pluginsUiEnabled: true,
+      disabledPlugins: [],
+      extraPluginPaths: [],
+      cliPluginDirs: [],
+      configSources: ["/repo/.grok/config.toml"]
+    },
+    actions: {
+      reloadHooks: "fail-closed" as const,
+      addHook: "fail-closed" as const,
+      removeHook: "fail-closed" as const,
+      enablePlugin: "fail-closed" as const,
+      disablePlugin: "fail-closed" as const,
+      trustPlugin: "fail-closed" as const,
+      untrustPlugin: "fail-closed" as const,
+      installPlugin: "fail-closed" as const,
+      updatePlugin: "fail-closed" as const,
+      uninstallPlugin: "fail-closed" as const
+    },
+    warnings: [],
+    ...overrides
   };
 }
 

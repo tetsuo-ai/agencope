@@ -362,12 +362,26 @@ function extractSessionId(result: unknown): string {
   throw new Error("ACP session response did not include a sessionId");
 }
 
-function sanitizeMcpServers(mcpServers: McpServerConfig[]): McpServerConfig[] {
-  return mcpServers.map((server) => ({
-    ...server,
-    env: server.env ? redactSecrets(server.env) : undefined,
-    headers: server.headers ? redactSecrets(server.headers) : undefined
-  }));
+type AcpMcpServerLaunchConfig = {
+  name: string;
+  command: string;
+  args: string[];
+  env: Array<{ name: string; value: string }>;
+};
+
+function sanitizeMcpServers(mcpServers: McpServerConfig[]): AcpMcpServerLaunchConfig[] {
+  return mcpServers.flatMap((server) => {
+    if (server.enabled === false || typeof server.command !== "string") {
+      return [];
+    }
+    return [{
+      name: server.name,
+      command: server.command,
+      args: server.args ?? [],
+      env: Object.entries(redactSecrets(server.env ?? {}))
+        .map(([name, value]) => ({ name, value: String(value) }))
+    }];
+  });
 }
 
 function isKnownPermissionRequest(method: string): boolean {

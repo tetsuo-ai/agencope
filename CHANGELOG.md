@@ -80,5 +80,11 @@ All notable changes to AgentScope will be documented in this file.
 - Added browser-validated Grok memory metadata loading with CLI/env/config
   enablement, redacted file stats, metadata-only search, and fail-closed
   reveal/delete controls.
+- Added browser-validated hook/plugin metadata loading with redacted hook
+  targets, plugin component summaries, marketplace sources, trust labels, and
+  fail-closed mutation controls.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
+- Tightened ACP MCP session setup so only Grok-compatible stdio launch
+  descriptors cross the `session/new` boundary while UI metadata remains in the
+  read-only browser API.

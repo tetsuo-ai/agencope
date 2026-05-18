@@ -447,6 +447,9 @@ describe("App", () => {
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse()));
       }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
 
@@ -478,6 +481,9 @@ describe("App", () => {
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse(refreshed ? "refreshed session summaries" : "project session summaries")));
       }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
 
@@ -493,6 +499,43 @@ describe("App", () => {
     refreshed = true;
     fireEvent.click(within(memoryPanel).getByRole("button", { name: /^refresh$/i }));
     expect(await within(memoryPanel).findByText("refreshed session summaries")).toBeInTheDocument();
+  });
+
+  it("loads hook and plugin metadata and blocks live mutations", async () => {
+    let refreshed = false;
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse(refreshed ? "Refreshed Guard" : "Project Guard")));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const hookPanel = screen.getByRole("heading", { name: "Hooks & Plugins" }).closest("section") as HTMLElement;
+    expect(await within(hookPanel).findByText("Project Guard")).toBeInTheDocument();
+    fireEvent.click(within(hookPanel).getByRole("button", { name: /^trust$/i }));
+    expect(await screen.findAllByText(/Hook\/plugin trust plugin is unsupported for Project Guard/i)).not.toHaveLength(0);
+    fireEvent.click(within(hookPanel).getByRole("button", { name: /^remove hook$/i }));
+    expect(await screen.findAllByText(/Hook\/plugin remove hook is unsupported for PreToolUse/i)).not.toHaveLength(0);
+    fireEvent.click(within(hookPanel).getByRole("button", { name: /^add hook$/i }));
+    expect(await screen.findAllByText(/Hook\/plugin add hook is unsupported for global hook\/plugin controls/i)).not.toHaveLength(0);
+
+    refreshed = true;
+    fireEvent.click(within(hookPanel).getByRole("button", { name: /^refresh$/i }));
+    expect(await within(hookPanel).findByText("Refreshed Guard")).toBeInTheDocument();
   });
 
   it("renders local state delete failures", async () => {
@@ -511,6 +554,9 @@ describe("App", () => {
       }
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
       }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
@@ -735,6 +781,71 @@ function memoryApiResponse(title = "project session summaries") {
         previewAvailable: false
       }
     ]
+  };
+}
+
+function hookPluginApiResponse(name = "Project Guard") {
+  return {
+    schemaVersion: 1,
+    plugins: [
+      {
+        id: `project:guard:${name}`,
+        name,
+        version: "1.0.0",
+        description: "Blocks unsafe commands.",
+        scope: "project",
+        path: "/repo/.grok/plugins/guard",
+        enabled: true,
+        trust: "untrusted",
+        trustRequired: true,
+        skills: ["safe-review"],
+        agents: ["guard-agent"],
+        hooks: ["PreToolUse"],
+        mcpServers: [],
+        lspServers: [],
+        conflicts: [],
+        source: "project .grok/plugins"
+      }
+    ],
+    hooks: [
+      {
+        id: "/repo/.grok/hooks/pre-tool.json:PreToolUse:0:0",
+        event: "PreToolUse",
+        matcher: "Bash",
+        transport: "command",
+        command: "bin/safe-shell.sh",
+        url: null,
+        timeoutSec: 5,
+        source: "project",
+        sourcePath: "/repo/.grok/hooks/pre-tool.json",
+        trusted: false,
+        enabled: true,
+        pluginName: null,
+        redacted: false,
+        failurePolicy: "fail-open-except-explicit-deny"
+      }
+    ],
+    marketplaceSources: [],
+    settings: {
+      pluginsUiEnabled: true,
+      disabledPlugins: [],
+      extraPluginPaths: [],
+      cliPluginDirs: [],
+      configSources: ["/repo/.grok/config.toml"]
+    },
+    actions: {
+      reloadHooks: "fail-closed",
+      addHook: "fail-closed",
+      removeHook: "fail-closed",
+      enablePlugin: "fail-closed",
+      disablePlugin: "fail-closed",
+      trustPlugin: "fail-closed",
+      untrustPlugin: "fail-closed",
+      installPlugin: "fail-closed",
+      updatePlugin: "fail-closed",
+      uninstallPlugin: "fail-closed"
+    },
+    warnings: []
   };
 }
 
