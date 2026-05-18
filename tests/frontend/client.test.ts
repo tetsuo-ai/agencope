@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { websocketUrl } from "../../src/lib/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { connectAgentScope, websocketUrl } from "../../src/lib/client";
+import type { AgentScopeState } from "../../src/lib/events";
 
 describe("client websocketUrl", () => {
   it("connects directly to the backend port during local Vite development", () => {
@@ -7,4 +8,125 @@ describe("client websocketUrl", () => {
 
     expect(websocketUrl(location)).toBe("ws://127.0.0.1:5179/ws");
   });
+
+  it("uses explicit configured WebSocket URLs", () => {
+    const location = new URL("https://example.test/app");
+
+    expect(websocketUrl(location, "ws://127.0.0.1:9999/ws")).toBe(
+      "ws://127.0.0.1:9999/ws"
+    );
+  });
 });
+
+describe("connectAgentScope", () => {
+  beforeEach(() => {
+    FakeWebSocket.instances = [];
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("routes server state, events, close, and error callbacks", () => {
+    const onState = vi.fn();
+    const onEvent = vi.fn();
+    const onOpen = vi.fn();
+    const onClose = vi.fn();
+    const onError = vi.fn();
+
+    connectAgentScope(
+      { onState, onEvent, onOpen, onClose, onError },
+      "ws://127.0.0.1:5179/ws"
+    );
+    const socket = FakeWebSocket.instances[0];
+    const state = connectedState();
+
+    socket.emit("open");
+    socket.emit("message", {
+      data: JSON.stringify({ type: "state", state })
+    });
+    socket.emit("message", {
+      data: JSON.stringify({
+        type: "event",
+        event: {
+          id: "m1",
+          type: "agent_message_chunk",
+          timestamp: new Date().toISOString(),
+          text: "hello"
+        }
+      })
+    });
+    socket.emit("message", { data: "not json" });
+    socket.emit("error");
+    socket.emit("close");
+
+    expect(socket.url).toBe("ws://127.0.0.1:5179/ws");
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(onState).toHaveBeenCalledWith(state);
+    expect(onEvent).toHaveBeenCalledWith(expect.objectContaining({ text: "hello" }));
+    expect(onError).toHaveBeenCalledWith("WebSocket connection failed.");
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("sends serialized client messages only while open", () => {
+    const connection = connectAgentScope(
+      { onState: vi.fn(), onEvent: vi.fn() },
+      "ws://127.0.0.1:5179/ws"
+    );
+    const socket = FakeWebSocket.instances[0];
+
+    connection.send({ type: "prompt", text: "hello" });
+    socket.readyState = FakeWebSocket.CLOSED;
+    connection.send({ type: "prompt", text: "ignored" });
+    connection.close();
+
+    expect(socket.sent).toEqual([JSON.stringify({ type: "prompt", text: "hello" })]);
+    expect(socket.closed).toBe(true);
+  });
+});
+
+class FakeWebSocket {
+  static readonly OPEN = 1;
+  static readonly CLOSED = 3;
+  static instances: FakeWebSocket[] = [];
+  readonly listeners = new Map<string, Array<(event: any) => void>>();
+  readonly sent: string[] = [];
+  readyState = FakeWebSocket.OPEN;
+  closed = false;
+
+  constructor(readonly url: string) {
+    FakeWebSocket.instances.push(this);
+  }
+
+  addEventListener(event: string, handler: (event: any) => void): void {
+    this.listeners.set(event, [...(this.listeners.get(event) ?? []), handler]);
+  }
+
+  send(message: string): void {
+    this.sent.push(message);
+  }
+
+  close(): void {
+    this.closed = true;
+    this.readyState = FakeWebSocket.CLOSED;
+  }
+
+  emit(event: string, payload: unknown = {}): void {
+    for (const handler of this.listeners.get(event) ?? []) {
+      handler(payload);
+    }
+  }
+}
+
+function connectedState(): AgentScopeState {
+  return {
+    connection: "connected",
+    promptStatus: "idle",
+    session: { sessionId: "s1", workspace: "/repo" },
+    debugRaw: false,
+    localOnly: true,
+    yoloWarning: false,
+    errors: []
+  };
+}

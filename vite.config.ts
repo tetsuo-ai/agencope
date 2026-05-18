@@ -15,6 +15,23 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["tests/setup.ts"],
-    exclude: ["tests/smoke/**", "node_modules/**", "dist/**"]
+    exclude: ["tests/smoke/**", "node_modules/**", "dist/**"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json", "html"],
+      reportsDirectory: "coverage",
+      include: ["server/**/*.ts", "src/**/*.{ts,tsx}"],
+      exclude: [
+        "server/acp/AcpTypes.ts",
+        "src/main.tsx",
+        "src/vite-env.d.ts"
+      ],
+      thresholds: {
+        statements: 85,
+        branches: 72,
+        functions: 85,
+        lines: 85
+      }
+    }
   }
 });
