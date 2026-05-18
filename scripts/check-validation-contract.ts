@@ -3,33 +3,20 @@ import {
   findSkippedOrFocusedTests,
   formatTestPolicyViolations
 } from "./test-file-policy";
-
-const requiredScripts = [
-  "lint",
-  "typecheck",
-  "check:validation",
-  "check:grok-docs",
-  "check:todo",
-  "check:e2e-coverage",
-  "check:schemas",
-  "check:docs",
-  "doctor",
-  "test",
-  "test:coverage",
-  "test:integration",
-  "test:a11y",
-  "test:visual",
-  "test:performance",
-  "test:security",
-  "test:e2e",
-  "test:e2e:raw",
-  "test:real-grok",
-  "test:all",
-  "build"
-];
+import {
+  missingValidationScripts,
+  requiredValidationCommands,
+  unsupportedValidationCommands
+} from "./validation-commands";
 
 const packageJson = JSON.parse(readFileSync("package.json", "utf8"));
-const missingScripts = requiredScripts.filter((script) => !packageJson.scripts?.[script]);
+const validationCommands = requiredValidationCommands();
+const unsupportedCommands = unsupportedValidationCommands(validationCommands);
+if (unsupportedCommands.length > 0) {
+  throw new Error(`Unsupported required validation commands: ${unsupportedCommands.join(", ")}`);
+}
+
+const missingScripts = missingValidationScripts(validationCommands, packageJson.scripts ?? {});
 if (missingScripts.length > 0) {
   throw new Error(`Missing required npm scripts: ${missingScripts.join(", ")}`);
 }

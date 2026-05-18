@@ -13,6 +13,11 @@ import {
   findSkippedOrFocusedTests,
   formatTestPolicyViolations
 } from "../../scripts/test-file-policy";
+import {
+  missingValidationScripts,
+  requiredValidationCommands,
+  unsupportedValidationCommands
+} from "../../scripts/validation-commands";
 
 describe("completion contract checkers", () => {
   it("parses TODO rows with stable ids and sections", () => {
@@ -62,6 +67,23 @@ describe("completion contract checkers", () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("keeps required validation commands sourced from TODO", () => {
+    const commands = requiredValidationCommands();
+
+    expect(commands).toEqual(
+      expect.arrayContaining([
+        "npm run check:todo",
+        "npm run test:coverage",
+        "npm run test:all",
+        "npm run test:real-grok",
+        "npm audit --omit=dev"
+      ])
+    );
+    expect(missingValidationScripts(["npm run present", "npm audit --omit=dev"], { present: "echo ok" })).toEqual([]);
+    expect(missingValidationScripts(["npm run missing"], {})).toEqual(["missing"]);
+    expect(unsupportedValidationCommands(["make test"])).toEqual(["make test"]);
   });
 
   it("runs the setup doctor without exposing unsafe defaults", async () => {
