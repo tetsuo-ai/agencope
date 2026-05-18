@@ -115,6 +115,78 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     }
   });
   expect(semanticColorIssues).toEqual([]);
+  const visualDisciplineIssues = await page.evaluate(() => {
+    const issues: string[] = [];
+    const cssText = [...document.styleSheets].flatMap((sheet) => {
+      try {
+        return [...sheet.cssRules].map((rule) => rule.cssText);
+      } catch {
+        return [];
+      }
+    }).join("\n");
+    if (/(linear|radial|conic)-gradient|decorative blob|decorative orb/i.test(cssText)) {
+      issues.push("decorative gradient/blob/orb CSS detected");
+    }
+
+    const borderedSelectors = [
+      ".panel",
+      ".inspector-panel",
+      ".top-bar",
+      ".status-row",
+      ".prompt-dock",
+      ".left-rail",
+      ".inspector-rail",
+      ".palette-popover"
+    ];
+    for (const selector of borderedSelectors) {
+      for (const element of document.querySelectorAll(selector)) {
+        const style = getComputedStyle(element);
+        const widths = [
+          style.borderTopWidth,
+          style.borderRightWidth,
+          style.borderBottomWidth,
+          style.borderLeftWidth
+        ].map((value) => Number.parseFloat(value) || 0);
+        if (Math.max(...widths) > 1) {
+          issues.push(`${selector} border wider than 1px`);
+        }
+      }
+    }
+
+    for (const element of document.querySelectorAll(".panel, .inspector-panel, .session-header, .prompt-dock, .left-rail, .run-stage, .inspector-rail")) {
+      const style = getComputedStyle(element);
+      const padding = [
+        style.paddingTop,
+        style.paddingRight,
+        style.paddingBottom,
+        style.paddingLeft
+      ].map((value) => Number.parseFloat(value) || 0);
+      if (Math.max(...padding) > 18) {
+        issues.push(`${element.className} padding exceeds dense spacing`);
+      }
+    }
+
+    for (const element of document.querySelectorAll("body *")) {
+      const shadow = getComputedStyle(element).boxShadow;
+      if (shadow === "none") {
+        continue;
+      }
+      const pixelValues = [...shadow.matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
+      const blur = pixelValues[2] ?? 0;
+      const spread = pixelValues[3] ?? 0;
+      if (blur > 32 || spread > 0) {
+        issues.push(`${element.className || element.tagName} shadow is not restrained`);
+      }
+    }
+
+    const h1Size = Number.parseFloat(getComputedStyle(document.querySelector("h1") as Element).fontSize);
+    const h2Size = Number.parseFloat(getComputedStyle(document.querySelector("h2") as Element).fontSize);
+    if (!(h1Size > h2Size)) {
+      issues.push("heading hierarchy is not stronger at h1 than h2");
+    }
+    return issues;
+  });
+  expect(visualDisciplineIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();

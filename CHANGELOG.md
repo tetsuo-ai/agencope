@@ -121,6 +121,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added browser smoke coverage for the required semantic CSS design tokens.
 - Added browser smoke coverage for semantic color roles across live, safe,
   caution, destructive, and unknown states.
+- Added browser smoke coverage for visual-discipline rules covering 1px borders,
+  dense spacing, restrained shadows, heading hierarchy, and no decorative
+  gradient/blob/orb CSS.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

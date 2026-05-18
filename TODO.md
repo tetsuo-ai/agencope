@@ -366,7 +366,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Use cyan for live/streaming, green for read/safe, amber for caution/write,
   red for destructive/blocked, and violet only for unknown/system.
 - [x] Keep cards and panels at 8px radius or less.
-- [ ] Use restrained shadows, 1px borders, strong hierarchy, dense spacing, and
+- [x] Use restrained shadows, 1px borders, strong hierarchy, dense spacing, and
   no decorative blobs or gradients.
 - [ ] Use `lucide-react` icons for tools, plans, permissions, sessions, memory,
   MCP, terminal, plugins, hooks, sandbox, errors, search, copy, stop, retry,

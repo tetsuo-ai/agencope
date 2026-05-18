@@ -852,7 +852,7 @@ summary {
     border-radius: 8px;
     background: var(--surface-raised);
     padding: 12px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
   }
 }
 
