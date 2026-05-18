@@ -152,6 +152,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added Memory Browser retention, disabled-by-policy, stale-index rebuild,
   clear, metadata-only export, and import operation states while keeping unsafe
   controls fail-closed.
+- Added explicit Memory Browser open/edit/delete action states: open uses the
+  redacted preview path, and edit/delete require confirmation before blocked
+  safety-audited failures.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
   coverage for read-only precedence, redaction, auth metadata, model catalog,
   project rules, dedicated rules inspection, `.grok/` features, themes,

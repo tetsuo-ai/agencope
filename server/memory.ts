@@ -60,7 +60,9 @@ export interface MemoryApiSnapshot {
   states: MemoryStateSnapshot;
   items: MemoryMetadataItem[];
   actions: {
+    open: MemoryPreviewPolicy;
     preview: MemoryPreviewPolicy;
+    edit: MemoryActionPolicy;
     delete: MemoryActionPolicy;
     search: "metadata-only";
     clear: MemoryActionPolicy;
@@ -154,7 +156,9 @@ export function inspectMemory(
     },
     items: itemSources.map((source) => source.item),
     actions: {
+      open: "redacted-preview",
       preview: "redacted-preview",
+      edit: "fail-closed",
       delete: "fail-closed",
       search: "metadata-only",
       clear: "fail-closed",

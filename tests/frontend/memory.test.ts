@@ -61,7 +61,9 @@ describe("memory browser API", () => {
       { ...valid, items: [{ ...valid.items[0], previewAvailable: "yes" }] },
       { ...valid, items: [{ ...valid.items[0], stale: "yes" }] },
       { ...valid, items: [{ ...valid.items[0], staleReason: 1 }] },
+      { ...valid, actions: { ...valid.actions, open: "allow" } },
       { ...valid, actions: { ...valid.actions, preview: "allow" } },
+      { ...valid, actions: { ...valid.actions, edit: "allow" } },
       { ...valid, actions: { ...valid.actions, delete: "allow" } },
       { ...valid, actions: { ...valid.actions, search: "content" } },
       { ...valid, actions: { ...valid.actions, clear: "allow" } },
@@ -151,7 +153,9 @@ function memorySnapshot() {
       staleIndex: "current"
     },
     actions: {
+      open: "redacted-preview",
       preview: "redacted-preview",
+      edit: "fail-closed",
       delete: "fail-closed",
       search: "metadata-only",
       clear: "fail-closed",

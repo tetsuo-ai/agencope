@@ -86,6 +86,8 @@ describe("memory metadata inspection", () => {
           staleIndex: "current"
         },
         actions: {
+          open: "redacted-preview",
+          edit: "fail-closed",
           clear: "fail-closed",
           export: "metadata-json",
           import: "fail-closed",

@@ -199,8 +199,10 @@ function memoryItems(value: unknown): value is MemoryMetadataItem[] {
 
 function memoryActions(value: unknown): boolean {
   return isRecord(value) &&
-    hasOnlyKeys(value, ["preview", "delete", "search", "clear", "export", "import", "rebuildIndex"]) &&
+    hasOnlyKeys(value, ["open", "preview", "edit", "delete", "search", "clear", "export", "import", "rebuildIndex"]) &&
+    value.open === "redacted-preview" &&
     value.preview === "redacted-preview" &&
+    value.edit === "fail-closed" &&
     value.delete === "fail-closed" &&
     value.search === "metadata-only" &&
     value.clear === "fail-closed" &&

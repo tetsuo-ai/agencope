@@ -175,9 +175,11 @@ confirmation, audit logging, and tests.
 
 AgentScope only reads Grok memory metadata by default. The `/api/memory`
 surface reports enablement sources, config settings, file stats, and session
-summary counts without reading memory file bodies. Keep reveal, edit, delete,
-import, and export workflows behind explicit trust controls with redaction and
-tests.
+summary counts without reading memory file bodies. Keep open, edit, delete,
+import, and export workflows behind explicit trust controls with redaction,
+confirmation, audit logging, and tests. The built-in open path is the bounded
+redacted preview endpoint; edit and delete remain fail-closed until a safe trust
+workflow exists.
 
 ## Add Observability Or Replay Workflows
 

@@ -865,7 +865,7 @@ describe("App", () => {
     expect(within(memoryPanel).getByText("Stale index rebuild")).toBeInTheDocument();
     expect(within(memoryPanel).getByText("metadata-json")).toBeInTheDocument();
     const globalMemoryItem = within(memoryPanel).getByText("Global MEMORY.md").closest("li") as HTMLElement;
-    fireEvent.click(within(globalMemoryItem).getByRole("button", { name: /reveal preview/i }));
+    fireEvent.click(within(globalMemoryItem).getByRole("button", { name: /open redacted/i }));
     expect(await within(memoryPanel).findByText("[redacted memory preview]")).toBeInTheDocument();
     emitEvent({
       id: "memory-status",
@@ -888,8 +888,12 @@ describe("App", () => {
     expect(within(memoryPanel).getByText("/flush")).toBeInTheDocument();
     expect(within(memoryPanel).getByText("output ~/.grok/memory/project/sessions/2026-05-18.md")).toBeInTheDocument();
     const sessionMemoryItem = within(memoryPanel).getByText("project session summaries").closest("li") as HTMLElement;
-    fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /reveal preview/i }));
-    expect(await screen.findAllByText(/Memory reveal is unsupported for project session summaries/i)).not.toHaveLength(0);
+    fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /open redacted/i }));
+    expect(await screen.findAllByText(/Memory open is unsupported for project session summaries/i)).not.toHaveLength(0);
+    fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /^edit$/i }));
+    expect(within(sessionMemoryItem).getByText("Edit requires a redacted preview and confirmation.")).toBeInTheDocument();
+    fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /^confirm edit$/i }));
+    expect(await screen.findAllByText(/Memory edit is unsupported for project session summaries/i)).not.toHaveLength(0);
     fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /^delete$/i }));
     expect(within(sessionMemoryItem).getByText("Delete requires confirmation.")).toBeInTheDocument();
     fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /^confirm delete$/i }));
@@ -1525,7 +1529,9 @@ function memoryApiResponse(title = "project session summaries") {
       staleIndex: "stale"
     },
     actions: {
+      open: "redacted-preview",
       preview: "redacted-preview",
+      edit: "fail-closed",
       delete: "fail-closed",
       search: "metadata-only",
       clear: "fail-closed",

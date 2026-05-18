@@ -520,7 +520,8 @@ export function App() {
     item: MemoryMetadataItem,
     action: MemoryUnsupportedAction
   ) => {
-    const summary = `Memory ${action} is unsupported for ${item.title}. AgentScope keeps memory contents and destructive actions fail-closed until a safe trust workflow is implemented.`;
+    const operation: ToolRisk = action === "open" ? "read" : "write";
+    const summary = `Memory ${action} is unsupported for ${item.title}. AgentScope requires explicit redacted open, edit, and delete workflows and keeps unsafe memory actions fail-closed until a safe trust workflow is implemented.`;
     dispatch({
       type: "event",
       event: {
@@ -532,7 +533,7 @@ export function App() {
         recoverable: true
       }
     });
-    emitSafetyAudit("memory_action", item.title, "blocked", summary);
+    emitSafetyAudit("memory_action", item.title, "blocked", summary, operation);
   };
 
   const loadMemoryPreview = async (item: MemoryMetadataItem) => {

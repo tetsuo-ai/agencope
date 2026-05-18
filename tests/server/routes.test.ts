@@ -93,7 +93,9 @@ describe("routes", () => {
       await expect(fetchJson(`${baseUrl}/api/memory`)).resolves.toMatchObject({
         schemaVersion: 1,
         actions: {
+          open: "redacted-preview",
           preview: "redacted-preview",
+          edit: "fail-closed",
           delete: "fail-closed",
           search: "metadata-only"
         }

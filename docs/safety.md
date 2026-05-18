@@ -176,11 +176,12 @@ memory enablement and file metadata only by default: CLI flags, `GROK_MEMORY`,
 session-log counts, and index file stats. Memory previews require an explicit
 user click, are limited to discovered memory item IDs, and return bounded
 redacted content. Malformed session-log metadata is reported as a warning
-without reading session file bodies. Delete controls require explicit
-confirmation and then emit recoverable blocked errors until a safe trust
-workflow exists. Retention, disabled-by-policy, stale-index rebuild, clear,
-export, and import states are displayed from metadata; clear, import, rebuild,
-and destructive paths stay fail-closed, and export is limited to the visible
+without reading session file bodies. Open controls use the explicit bounded
+redacted preview path. Edit and delete controls require explicit confirmation
+and then emit recoverable blocked errors until a safe trust workflow exists.
+Retention, disabled-by-policy, stale-index rebuild, clear, export, and import
+states are displayed from metadata; clear, import, rebuild, edit, delete, and
+other destructive paths stay fail-closed, and export is limited to the visible
 metadata snapshot rather than memory file contents.
 
 ## Hooks And Plugins

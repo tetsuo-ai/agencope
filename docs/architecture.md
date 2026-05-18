@@ -119,8 +119,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   reaches React panels.
 - `src/lib/memory.ts`: browser-side validator and local API client for
   `/api/memory` and `/api/memory/preview`. It rejects unsupported response
-  schemas, malformed settings, malformed metadata items, malformed previews, and
-  unsupported action policies before memory metadata reaches React panels.
+  schemas, malformed settings/state metadata, malformed metadata items,
+  malformed previews, and unsupported open/edit/delete/action policies before
+  memory metadata reaches React panels.
 - `src/lib/hooksPlugins.ts`: browser-side validator and local API client for
   `/api/hooks-plugins`. It rejects unsupported response schemas, malformed
   hooks, plugins, marketplace sources, settings, warnings, and unsupported
@@ -298,7 +299,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   metadata-only search results with source/score/recency/snippet,
   global/workspace/session/index file metadata, stale warnings, redacted labels,
   malformed session-log metadata warnings, explicit bounded redacted previews,
-  loading/error/empty states, and confirmed fail-closed delete controls.
+  loading/error/empty states, explicit open/edit/delete operation states, and
+  confirmed fail-closed edit/delete controls.
 - `src/components/HookPluginInspector.tsx`: renders the browser-validated
   hooks/plugins snapshot with plugin trust, enablement, component summaries,
   conflicts, marketplace source labels, hook source/transport/status/result

@@ -2001,7 +2001,7 @@ describe("dashboard components", () => {
     );
     expect(screen.getByText("Global MEMORY.md")).toBeInTheDocument();
     const globalMemoryItem = screen.getByText("Global MEMORY.md").closest("li") as HTMLElement;
-    fireEvent.click(within(globalMemoryItem).getByRole("button", { name: /reveal preview/i }));
+    fireEvent.click(within(globalMemoryItem).getByRole("button", { name: /open redacted/i }));
     expect(onMemoryPreview).toHaveBeenCalledWith(expect.objectContaining({ id: "global-memory" }));
     expect(screen.getByText("Redacted preview from ~/.grok/memory/MEMORY.md")).toBeInTheDocument();
     expect(screen.getByText("[redacted memory preview]")).toBeInTheDocument();
@@ -2019,11 +2019,15 @@ describe("dashboard components", () => {
     expect(within(memoryOperations).getByText("no")).toBeInTheDocument();
     expect(within(memoryOperations).getByText("Stale index rebuild")).toBeInTheDocument();
     expect(within(memoryOperations).getByText("stale")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Open")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("redacted-preview")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Edit")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Delete")).toBeInTheDocument();
     expect(within(memoryOperations).getByText("Clear")).toBeInTheDocument();
     expect(within(memoryOperations).getByText("Export")).toBeInTheDocument();
     expect(within(memoryOperations).getByText("metadata-json")).toBeInTheDocument();
     expect(within(memoryOperations).getByText("Import")).toBeInTheDocument();
-    expect(within(memoryOperations).getAllByText("fail-closed")).toHaveLength(3);
+    expect(within(memoryOperations).getAllByText("fail-closed")).toHaveLength(5);
     expect(screen.getByText("Runtime Events")).toBeInTheDocument();
     expect(screen.getByText("Runtime status")).toBeInTheDocument();
     expect(screen.getByText("First-turn injection")).toBeInTheDocument();
@@ -2051,14 +2055,21 @@ describe("dashboard components", () => {
     const memoryItem = screen
       .getAllByText("project session summaries")
       .map((node) => node.closest("li") as HTMLElement)
-      .find((item) => within(item).queryByRole("button", { name: /reveal preview/i })) as HTMLElement;
-    fireEvent.click(within(memoryItem).getByRole("button", { name: /reveal preview/i }));
+      .find((item) => within(item).queryByRole("button", { name: /open redacted/i })) as HTMLElement;
+    fireEvent.click(within(memoryItem).getByRole("button", { name: /open redacted/i }));
+    fireEvent.click(within(memoryItem).getByRole("button", { name: /^edit$/i }));
+    expect(within(memoryItem).getByText("Edit requires a redacted preview and confirmation.")).toBeInTheDocument();
+    fireEvent.click(within(memoryItem).getByRole("button", { name: /^confirm edit$/i }));
     fireEvent.click(within(memoryItem).getByRole("button", { name: /^delete$/i }));
     expect(within(memoryItem).getByText("Delete requires confirmation.")).toBeInTheDocument();
     fireEvent.click(within(memoryItem).getByRole("button", { name: /^confirm delete$/i }));
     expect(onMemoryAction).toHaveBeenCalledWith(
       expect.objectContaining({ title: "project session summaries" }),
-      "reveal"
+      "open"
+    );
+    expect(onMemoryAction).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "project session summaries" }),
+      "edit"
     );
     expect(onMemoryAction).toHaveBeenCalledWith(
       expect.objectContaining({ title: "project session summaries" }),
@@ -3262,7 +3273,9 @@ function memoryApiResponse() {
       staleIndex: "stale" as const
     },
     actions: {
+      open: "redacted-preview" as const,
       preview: "redacted-preview" as const,
+      edit: "fail-closed" as const,
       delete: "fail-closed" as const,
       search: "metadata-only" as const,
       clear: "fail-closed" as const,

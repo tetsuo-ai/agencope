@@ -625,7 +625,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Render `/flush` and `/dream` events and output paths.
 - [x] Render staleness warnings.
 - [x] Render file watcher state.
-- [ ] Support opening/editing/deleting memory only through explicit safe actions
+- [x] Support opening/editing/deleting memory only through explicit safe actions
   with confirmation and redaction.
 - [x] Add memory retention, clear, export, import, stale-index rebuild, and
   disabled-by-policy states.
