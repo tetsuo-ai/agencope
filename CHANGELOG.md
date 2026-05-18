@@ -139,6 +139,8 @@ All notable changes to AgentScope will be documented in this file.
   redacted global/workspace/session metadata, and no automatic memory previews.
 - Added metadata-only memory staleness detection and UI warnings without
   reading memory file contents.
+- Rendered memory file watcher state from the browser-validated memory settings
+  snapshot.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
   coverage for read-only precedence, redaction, auth metadata, model catalog,
   project rules, dedicated rules inspection, `.grok/` features, themes,

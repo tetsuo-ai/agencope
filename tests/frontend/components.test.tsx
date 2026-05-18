@@ -1989,6 +1989,7 @@ describe("dashboard components", () => {
     const onMemoryAction = vi.fn();
     render(<MemoryBrowser snapshot={memoryApiResponse()} onUnsupportedAction={onMemoryAction} />);
     expect(screen.getByText("Global MEMORY.md")).toBeInTheDocument();
+    expect(screen.getByText("watcher enabled")).toBeInTheDocument();
     expect(screen.getByText("stale")).toBeInTheDocument();
     expect(screen.getByText("Memory metadata is older than 30 days.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search memory metadata/i), {

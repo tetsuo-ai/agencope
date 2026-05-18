@@ -47,6 +47,7 @@ export function MemoryBrowser({
           <span>{snapshot.status}</span>
           <span>{snapshot.actions.search}</span>
           <span>{snapshot.root ?? "no memory root"}</span>
+          <span>watcher {formatMemorySetting(snapshot.settings.watcherEnabled)}</span>
         </div>
       )}
       <p className="muted">Memory contents are never previewed automatically.</p>
@@ -121,4 +122,8 @@ export function MemoryBrowser({
       )}
     </section>
   );
+}
+
+function formatMemorySetting(value: boolean | null): string {
+  return value === true ? "enabled" : value === false ? "disabled" : "unknown";
 }
