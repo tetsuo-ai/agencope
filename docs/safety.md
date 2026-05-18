@@ -13,6 +13,8 @@ tool, not a hosted service.
   size-limited before display.
 - Unsupported host permission/request messages fail closed.
 - `.agentscope/` runtime data is ignored by git.
+- Browser storage is schema-versioned and refuses secret-looking or oversized
+  prompt drafts.
 
 ## Permissions
 
@@ -40,6 +42,11 @@ Do not paste secrets, private session logs, raw ACP payloads, or sensitive local
 paths into public issues or PRs. Debug raw mode should be used sparingly and
 only with redaction. Oversized raw/debug values are exposed as truncation
 metadata with a bounded preview, not as the full payload.
+
+Browser-local prompt drafts are convenience state, not a secret store.
+AgentScope refuses drafts that look like tokens, API keys, bearer values,
+passwords, or authorization headers, and drops malformed or unsupported stored
+payloads during normalization.
 
 Source basis: Grok Build sandbox docs, ACP permission handling, and plugin trust
 model in the local Grok docs.

@@ -60,6 +60,16 @@
       "validation": "TODO contract gate until local state implementation lands."
     },
     {
+      "id": "browser-storage",
+      "versioned": true,
+      "sources": ["src/lib/browserStorage.ts"],
+      "consumers": ["src/App.tsx", "src/components/PromptComposer.tsx"],
+      "tests": ["tests/frontend/browserStorage.test.ts", "tests/frontend/app.test.tsx"],
+      "migrations": "Browser storage carries AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION. Prompt drafts, UI preferences, selected panel, recent sessions, and demo fixture state must reject unsupported versions, malformed payloads, secret-looking drafts, oversized drafts, and unusable browser storage before reaching React state.",
+      "validation": "Browser storage tests, app tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION", "AGENTSCOPE_BROWSER_STORAGE_KEY", "BrowserStorageState", "loadBrowserStorage", "saveBrowserStorage", "deleteBrowserStorage", "addRecentSession", "normalizeBrowserStorage"]
+    },
+    {
       "id": "extension-api",
       "versioned": true,
       "sources": ["src/lib/extensions.tsx"],

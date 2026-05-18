@@ -230,6 +230,9 @@ errors; update tests before changing those caps.
   raw payloads, exports, screenshots, and test fixtures as potentially
   secret-bearing. Use `sanitizeForDisplay`, `redactSecrets`, or an equivalent
   before display/logging.
+- Browser storage must be schema-versioned, bounded, and normalized before it
+  reaches React state. Do not persist secret-looking or oversized prompt
+  drafts.
 
 ## Frontend Rules
 

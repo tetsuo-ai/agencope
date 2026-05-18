@@ -52,6 +52,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   scoped to the matching WebSocket connection. Prompt lifecycle policy rejects
   duplicate submissions while running and exposes `cancelPrompt` for stop
   actions.
+- `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
+  drafts, UI preferences, selected panel state, demo fixture state, and recent
+  session IDs. It rejects unsupported versions, malformed payloads,
+  secret-looking drafts, oversized drafts, and unusable browser storage before
+  values reach React state.
 
 ## Failure Modes
 
@@ -73,5 +78,8 @@ WebSocket bridge.
 The ACP `initialize` result is retained in runtime state and health output as
 protocol version, server info, capability flags, and compatibility warnings.
 
-Session persistence is owned by Grok Build. AgentScope may track local recent
-sessions in `.agentscope/` only when explicit local state is enabled.
+Session persistence is owned by Grok Build. The browser keeps a bounded recent
+session list in versioned local storage so forks can build local navigation
+without server-side persistence. Secret-like or malformed stored values are
+dropped during normalization. AgentScope may track richer local recent sessions
+in `.agentscope/` only when explicit local state is enabled.

@@ -6,18 +6,36 @@ interface PromptComposerProps {
   templates: PromptTemplate[];
   disabled: boolean;
   running: boolean;
+  initialTemplateId?: string;
+  initialText?: string;
+  draftPersistenceWarning?: string;
+  onDraftChange?: (draft: { templateId: string; text: string }) => void;
   onSubmit: (text: string) => void;
   onCancel: () => void;
 }
 
-export function PromptComposer({ templates, disabled, running, onSubmit, onCancel }: PromptComposerProps) {
+export function PromptComposer({
+  templates,
+  disabled,
+  running,
+  initialTemplateId,
+  initialText,
+  draftPersistenceWarning,
+  onDraftChange,
+  onSubmit,
+  onCancel
+}: PromptComposerProps) {
   const defaultTemplate = templates[0];
-  const [templateId, setTemplateId] = useState(defaultTemplate?.id ?? "");
+  const [templateId, setTemplateId] = useState(initialTemplateId ?? defaultTemplate?.id ?? "");
   const selected = useMemo(
     () => templates.find((template) => template.id === templateId) ?? defaultTemplate,
     [defaultTemplate, templateId, templates]
   );
-  const [text, setText] = useState(selected?.body ?? "");
+  const [text, setText] = useState(initialText ?? selected?.body ?? "");
+
+  const updateDraft = (nextTemplateId: string, nextText: string) => {
+    onDraftChange?.({ templateId: nextTemplateId, text: nextText });
+  };
 
   return (
     <section className="panel prompt-panel">
@@ -31,7 +49,9 @@ export function PromptComposer({ templates, disabled, running, onSubmit, onCance
         onChange={(event) => {
           const next = templates.find((template) => template.id === event.target.value);
           setTemplateId(event.target.value);
-          setText(next?.body ?? "");
+          const nextText = next?.body ?? "";
+          setText(nextText);
+          updateDraft(event.target.value, nextText);
         }}
       >
         {templates.map((template) => (
@@ -42,10 +62,14 @@ export function PromptComposer({ templates, disabled, running, onSubmit, onCance
       </select>
       <textarea
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          setText(event.target.value);
+          updateDraft(templateId, event.target.value);
+        }}
         rows={7}
         aria-label="Prompt text"
       />
+      {draftPersistenceWarning && <p className="inline-error">{draftPersistenceWarning}</p>}
       <div className="button-row">
         <button
           className="primary"

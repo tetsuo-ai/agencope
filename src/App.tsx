@@ -18,6 +18,12 @@ import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
 import { connectAgentScope, type AgentScopeConnection } from "./lib/client";
 import {
+  addRecentSession,
+  loadBrowserStorage,
+  saveBrowserStorage,
+  type BrowserStorageState
+} from "./lib/browserStorage";
+import {
   initialDashboardState,
   reduceEvent,
   type DashboardState
@@ -53,8 +59,18 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
 export function App() {
   const [state, dispatch] = useReducer(reducer, initialDashboardState);
   const [copied, setCopied] = useState(false);
+  const [browserStorageState, setBrowserStorageState] = useState(() => loadBrowserStorage().state);
+  const [storageWarning, setStorageWarning] = useState(() => loadBrowserStorage().warnings[0] ?? "");
+  const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
   const connectionRef = useRef<AgentScopeConnection | null>(null);
   const templates = useMemo(() => getPromptTemplates(), []);
+
+  const commitBrowserStorage = (next: BrowserStorageState) => {
+    const result = saveBrowserStorage(next);
+    browserStorageRef.current = result.state;
+    setBrowserStorageState(result.state);
+    setStorageWarning(result.warnings[0] ?? "");
+  };
 
   useEffect(() => {
     let disposed = false;
@@ -106,6 +122,13 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const sessionId = state.server.session.sessionId;
+    if (sessionId) {
+      commitBrowserStorage(addRecentSession(browserStorageRef.current, sessionId));
+    }
+  }, [state.server.session.sessionId]);
+
   const copySession = () => {
     const copiedSession = copySessionToClipboard(state.server.session.sessionId);
     setCopied(copiedSession);
@@ -133,6 +156,18 @@ export function App() {
             templates={templates}
             disabled={state.server.connection !== "connected"}
             running={state.server.promptStatus === "running"}
+            initialTemplateId={browserStorageState.promptDraft?.templateId}
+            initialText={browserStorageState.promptDraft?.text}
+            draftPersistenceWarning={storageWarning}
+            onDraftChange={(draft) =>
+              commitBrowserStorage({
+                ...browserStorageRef.current,
+                promptDraft: {
+                  ...draft,
+                  updatedAt: new Date().toISOString()
+                }
+              })
+            }
             onSubmit={(text) => connectionRef.current?.send({ type: "prompt", text })}
             onCancel={() => connectionRef.current?.send({ type: "cancelPrompt" })}
           />

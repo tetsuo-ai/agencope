@@ -35,3 +35,5 @@ All notable changes to AgentScope will be documented in this file.
   arguments with redaction, size limits, and truncation metadata.
 - Added process lifecycle events for Grok start, ready, stderr, error, exit,
   and shutdown transitions with sanitized stderr display.
+- Added schema-versioned browser storage for safe prompt drafts, UI
+  preferences, selected panel state, demo fixture state, and recent sessions.

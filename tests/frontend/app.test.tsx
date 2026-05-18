@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App, copySessionToClipboard } from "../../src/App";
+import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
 import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
 import type { AgentScopeEvent, AgentScopeState } from "../../src/lib/events";
 
@@ -9,6 +10,8 @@ const client = vi.hoisted(() => ({
   send: vi.fn(),
   close: vi.fn()
 }));
+
+let testLocalStorage: ReturnType<typeof memoryLocalStorage>;
 
 vi.mock("../../src/lib/client", () => ({
   connectAgentScope: vi.fn((handlers: AgentScopeClientHandlers) => {
@@ -26,6 +29,11 @@ describe("App", () => {
     client.send.mockReset();
     client.close.mockReset();
     vi.mocked(connectAgentScope).mockClear();
+    testLocalStorage = memoryLocalStorage();
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: testLocalStorage
+    });
   });
 
   it("renders server snapshots and sends prompt text", () => {
@@ -212,6 +220,38 @@ describe("App", () => {
     expect(screen.getByText("reconnected-session")).toBeInTheDocument();
     vi.useRealTimers();
   });
+
+  it("persists safe prompt drafts and recent sessions in browser storage", () => {
+    const { unmount } = render(<App />);
+    emitState(connectedState());
+
+    fireEvent.change(screen.getByLabelText(/prompt text/i), {
+      target: { value: "Persist this draft." }
+    });
+
+    const stored = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
+    expect(stored.promptDraft).toMatchObject({
+      text: "Persist this draft."
+    });
+    expect(stored.recentSessions).toEqual(["session-1"]);
+
+    unmount();
+    render(<App />);
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Persist this draft.");
+  });
+
+  it("refuses to persist secret-looking prompt drafts", () => {
+    render(<App />);
+    emitState(connectedState());
+
+    fireEvent.change(screen.getByLabelText(/prompt text/i), {
+      target: { value: "api_key=sk-secret" }
+    });
+
+    const stored = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
+    expect(stored.promptDraft).toBeNull();
+    expect(screen.getByText(/looks sensitive/i)).toBeInTheDocument();
+  });
 });
 
 function emitState(state: AgentScopeState): void {
@@ -236,5 +276,19 @@ function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeSta
     yoloWarning: false,
     errors: [],
     ...overrides
+  };
+}
+
+function memoryLocalStorage() {
+  const values = new Map<string, string>();
+  return {
+    getItem: vi.fn((key: string) => values.get(key) ?? null),
+    setItem: vi.fn((key: string, value: string) => {
+      values.set(key, value);
+    }),
+    removeItem: vi.fn((key: string) => {
+      values.delete(key);
+    }),
+    clear: vi.fn(() => values.clear())
   };
 }

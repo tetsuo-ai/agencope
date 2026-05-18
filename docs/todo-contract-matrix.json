@@ -46,11 +46,11 @@
       "section": "Product Architecture",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/app.ts", "server/runtime.ts", "server/routes/websocket.ts", "server/routes/httpSchemas.ts", "server/acp/normalizeUpdate.ts", "src/lib/events.ts", "src/lib/extensions.tsx"],
-      "testFiles": ["tests/server/httpSchemas.test.ts", "tests/server/routes.test.ts", "tests/server/runtime.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/integration/backend.test.ts", "tests/frontend/extensions.test.tsx"],
+      "targetFiles": ["server/app.ts", "server/runtime.ts", "server/routes/websocket.ts", "server/routes/httpSchemas.ts", "server/acp/normalizeUpdate.ts", "src/lib/events.ts", "src/lib/extensions.tsx", "src/lib/browserStorage.ts"],
+      "testFiles": ["tests/server/httpSchemas.test.ts", "tests/server/routes.test.ts", "tests/server/runtime.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/integration/backend.test.ts", "tests/frontend/extensions.test.tsx", "tests/frontend/browserStorage.test.ts"],
       "docs": ["docs/architecture.md", "docs/extending.md"],
       "manualVerification": ["Review browser/server boundaries, event schema ownership, local state policy, and extension API versioning."],
-      "notes": "Architecture split, stable fork points, versioned event and HTTP contracts, event sequence/source metadata, target-client routing, and fail-closed API boundary validation."
+      "notes": "Architecture split, stable fork points, versioned event, HTTP, and browser-storage contracts, event sequence/source metadata, target-client routing, and fail-closed API boundary validation."
     },
     {
       "section": "ACP And Grok Runtime",
@@ -106,11 +106,11 @@
       "section": "Interaction Model",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/App.tsx", "src/lib/client.ts", "src/lib/dashboardState.ts"],
-      "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/client.test.ts", "tests/smoke/app.spec.ts"],
+      "targetFiles": ["src/App.tsx", "src/lib/client.ts", "src/lib/dashboardState.ts", "src/lib/browserStorage.ts"],
+      "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/client.test.ts", "tests/frontend/browserStorage.test.ts", "tests/smoke/app.spec.ts"],
       "docs": ["docs/scope.md"],
       "manualVerification": ["Exercise keyboard, mouse, reconnect, copy, export, filter, and destructive-confirmation flows."],
-      "notes": "Expected behavior for user interactions and safety-sensitive actions."
+      "notes": "Expected behavior for user interactions, browser storage policy, and safety-sensitive actions."
     },
     {
       "section": "Sessions And Replay",

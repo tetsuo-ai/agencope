@@ -82,7 +82,9 @@ capabilities through Grok itself. The app is local-only by default, does not use
 `AGENTSCOPE_DEBUG_RAW=1`, and fails closed on unsupported ACP permission/request
 messages. Raw debug payloads and normalized tool arguments are redacted before
 display; oversized values are replaced with truncation metadata and a bounded
-preview.
+preview. Browser storage is schema-versioned and only keeps safe prompt drafts,
+UI preferences, selected panel state, demo fixture state, and recent session IDs;
+secret-looking or oversized drafts are refused.
 
 For first runs, use a disposable repo or a read-only prompt:
 
