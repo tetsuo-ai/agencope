@@ -137,6 +137,10 @@ All notable changes to AgentScope will be documented in this file.
   safety assertions.
 - Reconciled completed Required Validation Commands TODO coverage after passing
   the full local validation suite, real-Grok smoke test, and production audit.
+- Reconciled completed Definition Of Done coverage for source/TODO/E2E mapping
+  gates, cockpit UI evidence, setup doctor remediation, schema/docs drift
+  checks, accessibility/visual testing, 100% coverage enforcement, real-Grok
+  smoke, and committed-main hygiene.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

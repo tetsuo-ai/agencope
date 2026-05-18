@@ -885,33 +885,33 @@ These commands must pass before any section is called complete:
 
 ## Definition Of Done
 
-- [ ] Every local Grok source document listed above is mapped in
+- [x] Every local Grok source document listed above is mapped in
   `docs/grok-feature-matrix.json`.
-- [ ] Every mapped source row has an AgentScope UI surface, backend surface,
+- [x] Every mapped source row has an AgentScope UI surface, backend surface,
   tests, and docs.
 - [ ] Every ACP and documented Grok extension behavior is either implemented or
   fails closed with visible UI and tests.
-- [ ] Every TODO row is mapped in the section-level contract matrix with
+- [x] Every TODO row is mapped in the section-level contract matrix with
   implementation, tests, docs, manual verification, and current status.
-- [ ] Every user-facing TODO row is mapped in the E2E coverage matrix with
+- [x] Every user-facing TODO row is mapped in the E2E coverage matrix with
   Playwright coverage or an explicit non-browser contract test.
-- [ ] The UI is a polished timeline-first cockpit, not a panel grid.
-- [ ] Setup doctor gives clear local remediation for missing Grok, auth, ports,
+- [x] The UI is a polished timeline-first cockpit, not a panel grid.
+- [x] Setup doctor gives clear local remediation for missing Grok, auth, ports,
   workspace, unsafe bind, and sandbox limitations.
 - [ ] Sessions can be created, loaded, replayed, inspected, exported, and
   recovered after reconnect.
-- [ ] Event schemas, local state, exports, imports, replay bundles, and docs
+- [x] Event schemas, local state, exports, imports, replay bundles, and docs
   coverage are versioned, migratable, validated, and drift-checked.
 - [ ] Permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory,
   subagents, background tasks, terminal diagnostics, config, auth, rules,
   themes, and DAD are all real product surfaces.
 - [ ] Performance, reliability, privacy, security, data retention, release,
   dependency, and compatibility requirements are implemented and tested.
-- [ ] Accessibility, responsive behavior, keyboard control, visual states, and
+- [x] Accessibility, responsive behavior, keyboard control, visual states, and
   error states are tested.
-- [ ] 100% coverage remains enforced.
+- [x] 100% coverage remains enforced.
 - [ ] 100% end-to-end user-flow coverage remains enforced.
-- [ ] Real Grok smoke tests pass locally.
+- [x] Real Grok smoke tests pass locally.
 - [ ] CI passes.
-- [ ] Changelog and docs reflect the completed section.
-- [ ] Work is committed locally to `main` with no attribution.
+- [x] Changelog and docs reflect the completed section.
+- [x] Work is committed locally to `main` with no attribution.
