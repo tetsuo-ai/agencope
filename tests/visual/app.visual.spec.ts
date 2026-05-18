@@ -35,7 +35,9 @@ test("matches deterministic cockpit visual baselines", async ({ page }, testInfo
   await page.getByLabel(/prompt text/i).fill("Create a read-only architecture summary.");
   await page.getByRole("button", { name: /send prompt/i }).click();
   await expect(page.getByText(/mocked Grok Build ACP events/i).first()).toBeVisible();
-  await page.getByRole("button", { name: /x\.ai\/fs\/list/i }).first().click();
+  const toolItem = page.getByRole("button", { name: /x\.ai\/fs\/list/i }).first();
+  await toolItem.click();
+  await toolItem.scrollIntoViewIfNeeded();
   await expect(page.getByLabel("Selected event inspector").getByRole("heading", { name: "x.ai/fs/list" })).toBeVisible();
 
   await expect(page).toHaveScreenshot(`cockpit-${testInfo.project.name}.png`);
