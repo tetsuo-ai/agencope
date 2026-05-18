@@ -395,7 +395,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Build `SessionBrowser.tsx`.
 - [x] Build `PermissionCockpit.tsx`.
 - [x] Build `EventInspector.tsx`.
-- [ ] Build `DiffViewer.tsx`.
+- [x] Build `DiffViewer.tsx`.
 - [x] Build `ConnectionRecoveryPanel.tsx`.
 - [x] Build `LocalStateManager.tsx`.
 - [x] Build `PerformanceDiagnosticsPanel.tsx`.

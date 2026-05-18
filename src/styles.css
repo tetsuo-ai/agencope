@@ -845,6 +845,11 @@ kbd {
   overflow-wrap: anywhere;
 }
 
+.diff-viewer {
+  display: grid;
+  gap: 8px;
+}
+
 .json-preview {
   max-height: 340px;
   overflow: auto;

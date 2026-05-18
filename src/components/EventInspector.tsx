@@ -1,4 +1,5 @@
 import { Clipboard, PanelRight } from "lucide-react";
+import { DiffViewer, type DiffFileChange } from "./DiffViewer";
 import type { TimelineEntry } from "./TimelineItem";
 
 interface EventInspectorProps {
@@ -12,6 +13,7 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
   const visiblePayload = entry ? inspectorPayload(entry.payload, debugRaw) : "";
   const audit = entry ? auditMetadata(entry) : [];
   const related = entry ? relatedEntries(entry, entries) : [];
+  const diffFiles = entry ? diffFilesFromPayload(entry.payload) : [];
 
   return (
     <>
@@ -65,6 +67,7 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
               </ul>
             </div>
           )}
+          {diffFiles.length > 0 && <DiffViewer files={diffFiles} />}
           <p className="eyebrow">{debugRaw ? "Raw debug JSON" : "Redacted event JSON"}</p>
           <pre className="json-preview">{visiblePayload}</pre>
           {!debugRaw && (
@@ -79,6 +82,63 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
       )}
     </>
   );
+}
+
+function diffFilesFromPayload(payload: unknown): DiffFileChange[] {
+  if (!isRecord(payload)) {
+    return [];
+  }
+  const files = Array.isArray(payload.files)
+    ? payload.files.flatMap(diffFileFromUnknown)
+    : [];
+  const inline = typeof payload.diff === "string"
+    ? [diffFile({
+      path: stringFromUnknown(payload.path) ?? stringFromUnknown(payload.file) ?? "inline diff",
+      status: statusFromUnknown(payload.status),
+      additions: numberFromUnknown(payload.additions),
+      deletions: numberFromUnknown(payload.deletions),
+      diff: payload.diff
+    })]
+    : [];
+  return [...files, ...inline];
+}
+
+function diffFileFromUnknown(value: unknown): DiffFileChange[] {
+  if (!isRecord(value)) {
+    return [];
+  }
+  const path = stringFromUnknown(value.path) ?? stringFromUnknown(value.file) ?? stringFromUnknown(value.name);
+  if (!path) {
+    return [];
+  }
+  return [diffFile({
+    path,
+    status: statusFromUnknown(value.status),
+    additions: numberFromUnknown(value.additions),
+    deletions: numberFromUnknown(value.deletions),
+    diff: typeof value.diff === "string" ? value.diff : null
+  })];
+}
+
+function diffFile(file: DiffFileChange): DiffFileChange {
+  return file;
+}
+
+function statusFromUnknown(value: unknown): DiffFileChange["status"] {
+  return value === "modified" ||
+    value === "added" ||
+    value === "deleted" ||
+    value === "renamed"
+    ? value
+    : "unknown";
+}
+
+function stringFromUnknown(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function numberFromUnknown(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function inspectorPayload(payload: unknown, includeRaw: boolean): string {

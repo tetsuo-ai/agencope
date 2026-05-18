@@ -189,7 +189,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   delegates detail rendering to `EventInspector`.
 - `src/components/EventInspector.tsx`: renders the selected timeline item's
   summary, audit metadata, related events, copy action, redacted event JSON, and
-  raw JSON only when debug mode is explicitly enabled.
+  raw JSON only when debug mode is explicitly enabled. It delegates attached
+  file diff metadata to `DiffViewer` when normalized events carry it.
+- `src/components/DiffViewer.tsx`: renders file change status, additions,
+  deletions, and bounded diff previews for selected event payloads that already
+  contain diff metadata.
 - `src/components/PromptDock.tsx`: keeps the prompt composer anchored with
   visible local/raw/yolo/stop-retry safety state.
 - `src/components/PromptComposer.tsx`: renders prompt templates, slash command

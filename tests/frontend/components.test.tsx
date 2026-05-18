@@ -6,6 +6,7 @@ import { CommandPalette } from "../../src/components/CommandPalette";
 import { ConnectionRecoveryPanel } from "../../src/components/ConnectionRecoveryPanel";
 import { ConfigPanel } from "../../src/components/ConfigPanel";
 import { DadPanel } from "../../src/components/DadPanel";
+import { DiffViewer } from "../../src/components/DiffViewer";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { EventLog } from "../../src/components/EventLog";
 import { EventInspector } from "../../src/components/EventInspector";
@@ -600,6 +601,55 @@ describe("dashboard components", () => {
     expect(screen.getByText("Related events")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
     expect(onCopy).toHaveBeenCalledWith(expect.stringContaining("Inspector component message"));
+  });
+
+  it("renders DiffViewer directly and from inspector payload metadata", () => {
+    render(
+      <DiffViewer
+        files={[
+          {
+            path: "src/App.tsx",
+            status: "modified",
+            additions: 3,
+            deletions: 1,
+            diff: "@@ -1 +1 @@"
+          }
+        ]}
+      />
+    );
+    expect(screen.getByLabelText("Diff viewer")).toBeInTheDocument();
+    expect(screen.getByText("src/App.tsx")).toBeInTheDocument();
+    expect(screen.getByText("+3 / -1")).toBeInTheDocument();
+
+    render(<DiffViewer files={[]} />);
+    expect(screen.getByText(/No file diff metadata/i)).toBeInTheDocument();
+
+    const inspectorRender = render(
+      <EventInspector
+        entry={{
+          id: "diff-entry",
+          type: "custom_event",
+          title: "Diff entry",
+          summary: "Diff summary",
+          timestamp: new Date().toISOString(),
+          payload: {
+            files: [
+              {
+                path: "README.md",
+                status: "added",
+                additions: 2,
+                deletions: 0,
+                diff: "+Hello"
+              }
+            ]
+          }
+        }}
+        debugRaw={false}
+        onCopy={vi.fn()}
+      />
+    );
+    expect(within(inspectorRender.container).getByText("File changes")).toBeInTheDocument();
+    expect(within(inspectorRender.container).getByText("README.md")).toBeInTheDocument();
   });
 
   it("runs command palette commands through click and keyboard paths", () => {
