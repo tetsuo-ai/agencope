@@ -1,0 +1,246 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { loadConfig } from "../../server/config";
+import { inspectMemory, parseMemoryToml } from "../../server/memory";
+
+describe("memory metadata inspection", () => {
+  it("parses memory config TOML settings", () => {
+    expect(parseMemoryToml(`
+      [memory]
+      enabled = true # comment
+      [memory.watcher]
+      enabled = false
+      [memory.initial_injection]
+      enabled = true
+      [memory.search]
+      max_results = 8
+      ignored = "safe"
+      not an assignment
+    `)).toEqual({
+      enabled: true,
+      watcherEnabled: false,
+      initialInjectionEnabled: true,
+      searchMaxResults: 8
+    });
+  });
+
+  it("discovers memory metadata without reading memory contents", () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-"));
+    const home = join(root, "home");
+    const workspace = join(root, "repo", "app");
+    const memoryRoot = join(home, ".grok", "memory");
+    const projectMemory = join(memoryRoot, "project-12345678");
+    const sessions = join(projectMemory, "sessions");
+    mkdirSync(sessions, { recursive: true });
+    mkdirSync(join(workspace, ".git"), { recursive: true });
+    mkdirSync(join(home, ".grok"), { recursive: true });
+    writeFileSync(join(home, ".grok", "config.toml"), "[memory]\nenabled = true\n[memory.search]\nmax_results = 5\n");
+    writeFileSync(join(memoryRoot, "MEMORY.md"), "secret global memory");
+    writeFileSync(join(projectMemory, "MEMORY.md"), "secret workspace memory");
+    writeFileSync(join(sessions, "2026-05-18.md"), "secret session memory");
+    writeFileSync(join(memoryRoot, "memory.sqlite"), "index");
+
+    try {
+      const config = loadConfig(
+        {
+          HOME: home,
+          GROK_MEMORY: "1",
+          AGENTSCOPE_WORKSPACE: workspace,
+          AGENTSCOPE_GROK_ARGS: "agent stdio --experimental-memory"
+        },
+        workspace
+      );
+      const snapshot = inspectMemory(config, { HOME: home, GROK_MEMORY: "1" });
+
+      expect(snapshot).toMatchObject({
+        schemaVersion: 1,
+        enabled: true,
+        status: "enabled",
+        root: "~/.grok/memory",
+        enabledReasons: ["--experimental-memory", "GROK_MEMORY=1", "config.toml [memory].enabled"],
+        disabledReasons: [],
+        settings: {
+          env: "enabled",
+          cli: "enabled",
+          configEnabled: true,
+          searchMaxResults: 5,
+          configSources: ["~/.grok/config.toml"]
+        }
+      });
+      expect(snapshot.items).toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          id: "global-memory",
+          title: "Global MEMORY.md",
+          path: "~/.grok/memory/MEMORY.md",
+          exists: true,
+          redacted: true,
+          previewAvailable: false
+        }),
+        expect.objectContaining({
+          id: "workspace-project-12345678",
+          title: "project-12345678 MEMORY.md",
+          exists: true
+        }),
+        expect.objectContaining({
+          id: "sessions-project-12345678",
+          title: "project-12345678 session summaries",
+          entries: 1
+        }),
+        expect.objectContaining({
+          id: "index-memory.sqlite",
+          title: "memory.sqlite"
+        })
+      ]));
+      expect(JSON.stringify(snapshot)).not.toContain("secret");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("uses nested project memory config paths and keeps contents hidden", () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-nested-"));
+    const home = join(root, "home");
+    const repo = join(root, "repo");
+    const workspace = join(repo, "packages", "app");
+    mkdirSync(join(repo, ".git"), { recursive: true });
+    mkdirSync(join(workspace, ".grok"), { recursive: true });
+    mkdirSync(join(home, ".grok", "memory", "empty-workspace"), { recursive: true });
+    writeFileSync(join(home, ".grok", "config.toml"), "[memory.search]\nmax_results = 4\n");
+    writeFileSync(join(workspace, ".grok", "config.toml"), "[memory]\nenabled = true\n[memory.watcher]\nenabled = true\n");
+
+    try {
+      const config = loadConfig(
+        {
+          HOME: home,
+          AGENTSCOPE_WORKSPACE: workspace,
+          AGENTSCOPE_GROK_ARGS: "agent stdio"
+        },
+        workspace
+      );
+      const snapshot = inspectMemory(config, { HOME: home });
+
+      expect(snapshot).toMatchObject({
+        enabled: true,
+        status: "enabled",
+        enabledReasons: ["config.toml [memory].enabled"],
+        settings: {
+          configEnabled: true,
+          watcherEnabled: true,
+          searchMaxResults: 4,
+          configSources: ["~/.grok/config.toml", join(workspace, ".grok", "config.toml")]
+        }
+      });
+      expect(snapshot.items).toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          id: "workspace-empty-workspace",
+          exists: false,
+          bytes: null,
+          modifiedAt: null
+        }),
+        expect.objectContaining({
+          id: "sessions-empty-workspace",
+          exists: false,
+          entries: null
+        })
+      ]));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("surfaces disabled and missing-home states", () => {
+    const config = loadConfig(
+      {
+        AGENTSCOPE_GROK_ARGS: "agent stdio --no-memory"
+      },
+      process.cwd()
+    );
+
+    expect(inspectMemory(config, { GROK_MEMORY: "0" })).toMatchObject({
+      enabled: false,
+      status: "disabled",
+      root: null,
+      disabledReasons: ["--no-memory", "GROK_MEMORY=0"],
+      warnings: ["Home directory is unavailable; Grok memory metadata cannot be inspected."],
+      items: []
+    });
+  });
+
+  it("falls back when a workspace has no git root", () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-no-git-"));
+    const home = join(root, "home");
+    const workspace = join(root, "workspace", "child");
+    mkdirSync(home, { recursive: true });
+    mkdirSync(workspace, { recursive: true });
+
+    try {
+      const config = loadConfig(
+        {
+          HOME: home,
+          AGENTSCOPE_WORKSPACE: workspace,
+          AGENTSCOPE_GROK_ARGS: "agent stdio"
+        },
+        workspace
+      );
+      expect(inspectMemory(config, { HOME: home })).toMatchObject({
+        enabled: false,
+        status: "unknown",
+        warnings: ["Grok memory directory is not present."]
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("survives a memory root that is not a directory", () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-file-root-"));
+    const home = join(root, "home");
+    mkdirSync(join(home, ".grok"), { recursive: true });
+    writeFileSync(join(home, ".grok", "memory"), "not a directory");
+
+    try {
+      const config = loadConfig(
+        {
+          HOME: home,
+          AGENTSCOPE_GROK_ARGS: "agent stdio"
+        },
+        process.cwd()
+      );
+      expect(inspectMemory(config, { HOME: home })).toMatchObject({
+        root: "~/.grok/memory",
+        items: [
+          expect.objectContaining({ id: "global-memory", exists: false })
+        ]
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("surfaces an unknown state when no memory source is enabled", () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-missing-"));
+    const home = join(root, "home");
+    mkdirSync(home, { recursive: true });
+
+    try {
+      const config = loadConfig(
+        {
+          HOME: home,
+          AGENTSCOPE_GROK_ARGS: "agent stdio"
+        },
+        process.cwd()
+      );
+      expect(inspectMemory(config, { HOME: home })).toMatchObject({
+        enabled: false,
+        status: "unknown",
+        root: "~/.grok/memory",
+        warnings: ["Grok memory directory is not present."],
+        items: []
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

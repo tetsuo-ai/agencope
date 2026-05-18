@@ -29,7 +29,7 @@ import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
-import { dadUnavailable, memoryFixtures, pluginFixtures } from "../../src/lib/featureFixtures";
+import { dadUnavailable, pluginFixtures } from "../../src/lib/featureFixtures";
 import { promptTemplates } from "../../src/lib/promptTemplates";
 import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
@@ -850,12 +850,24 @@ describe("dashboard components", () => {
     expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "refresh-status");
     expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "use-tool", "read_repo");
 
-    render(<MemoryBrowser items={memoryFixtures} />);
-    expect(screen.getByText("Architecture decision")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/search memory/i), {
-      target: { value: "private" }
+    const onMemoryAction = vi.fn();
+    render(<MemoryBrowser snapshot={memoryApiResponse()} onUnsupportedAction={onMemoryAction} />);
+    expect(screen.getByText("Global MEMORY.md")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/search memory metadata/i), {
+      target: { value: "sessions" }
     });
-    expect(screen.getByText("Private setup note")).toBeInTheDocument();
+    expect(screen.getByText("project session summaries")).toBeInTheDocument();
+    const memoryItem = screen.getByText("project session summaries").closest("li") as HTMLElement;
+    fireEvent.click(within(memoryItem).getByRole("button", { name: /reveal preview/i }));
+    fireEvent.click(within(memoryItem).getByRole("button", { name: /^delete$/i }));
+    expect(onMemoryAction).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "project session summaries" }),
+      "reveal"
+    );
+    expect(onMemoryAction).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "project session summaries" }),
+      "delete"
+    );
 
     render(<HookPluginInspector plugins={pluginFixtures} />);
     expect(screen.getByText("Core Grok Build plugins")).toBeInTheDocument();
@@ -897,8 +909,41 @@ describe("dashboard components", () => {
     expect(screen.getByText("Trusted")).toBeInTheDocument();
     expect(screen.getAllByText(/none/i)).not.toHaveLength(0);
 
-    render(<MemoryBrowser items={[]} />);
-    expect(screen.getByText(/Memory APIs unavailable/i)).toBeInTheDocument();
+    render(<MemoryBrowser snapshot={null} />);
+    expect(screen.getByText(/Memory metadata has not loaded yet/i)).toBeInTheDocument();
+    render(<MemoryBrowser snapshot={{ ...memoryApiResponse(), items: [], warnings: ["Memory missing."] }} />);
+    expect(screen.getByText("Memory missing.")).toBeInTheDocument();
+    render(<MemoryBrowser snapshot={{ ...memoryApiResponse(), root: null, items: [], warnings: [] }} />);
+    expect(screen.getByText("No Grok memory metadata discovered.")).toBeInTheDocument();
+    render(<MemoryBrowser snapshot={{ ...memoryApiResponse(), status: "disabled", disabledReasons: ["--no-memory"] }} />);
+    expect(screen.getByText("Memory disabled by --no-memory.")).toBeInTheDocument();
+    render(
+      <MemoryBrowser
+        snapshot={{
+          ...memoryApiResponse(),
+          root: null,
+          items: [
+            {
+              ...memoryApiResponse().items[0],
+              id: "missing-memory",
+              title: "Missing MEMORY.md",
+              exists: false,
+              bytes: null,
+              modifiedAt: null,
+              entries: null
+            }
+          ]
+        }}
+      />
+    );
+    expect(screen.getAllByText("no memory root").length).toBeGreaterThan(0);
+    expect(screen.getByText("missing")).toBeInTheDocument();
+    expect(screen.getAllByText("unknown").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("n/a").length).toBeGreaterThan(0);
+    render(<MemoryBrowser snapshot={memoryApiResponse()} loading={true} />);
+    expect(screen.getByText(/Loading memory metadata/i)).toBeInTheDocument();
+    render(<MemoryBrowser snapshot={memoryApiResponse()} error="Memory failed." />);
+    expect(screen.getByText("Memory failed.")).toBeInTheDocument();
   });
 
   it("renders MCP fallback metadata branches", () => {
@@ -1208,6 +1253,60 @@ function localStatePayload(overrides: Record<string, unknown> = {}) {
       }
     ],
     ...overrides
+  };
+}
+
+function memoryApiResponse() {
+  return {
+    schemaVersion: 1,
+    enabled: true,
+    status: "enabled" as const,
+    root: "~/.grok/memory",
+    enabledReasons: ["GROK_MEMORY=1"],
+    disabledReasons: [],
+    warnings: [],
+    settings: {
+      env: "enabled" as const,
+      cli: "unset" as const,
+      configEnabled: true,
+      watcherEnabled: true,
+      initialInjectionEnabled: true,
+      searchMaxResults: 6,
+      configSources: ["~/.grok/config.toml"]
+    },
+    actions: {
+      preview: "fail-closed" as const,
+      delete: "fail-closed" as const,
+      search: "metadata-only" as const
+    },
+    items: [
+      {
+        id: "global-memory",
+        kind: "global" as const,
+        scope: "global",
+        title: "Global MEMORY.md",
+        path: "~/.grok/memory/MEMORY.md",
+        exists: true,
+        bytes: 120,
+        modifiedAt: "2026-05-18T00:00:00.000Z",
+        entries: null,
+        redacted: true as const,
+        previewAvailable: false as const
+      },
+      {
+        id: "sessions-project",
+        kind: "sessions" as const,
+        scope: "project",
+        title: "project session summaries",
+        path: "~/.grok/memory/project/sessions",
+        exists: true,
+        bytes: 80,
+        modifiedAt: "2026-05-18T00:00:01.000Z",
+        entries: 2,
+        redacted: true as const,
+        previewAvailable: false as const
+      }
+    ]
   };
 }
 

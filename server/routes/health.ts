@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import type { AgentScopeConfig } from "../config";
+import { inspectMemory } from "../memory";
 import type { AgentScopeRuntime } from "../runtime";
 import { runDoctor } from "../setupDoctor";
 import {
@@ -41,6 +42,10 @@ export function registerHealthRoutes(
       schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
       servers: runtime.mcpServers()
     });
+  });
+
+  app.get("/api/memory", (_request, response) => {
+    response.json(inspectMemory(config));
   });
 
   app.get("/api/local-state", (_request, response) => {

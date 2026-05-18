@@ -1,13 +1,5 @@
 import type { McpServerConfig } from "../../server/acp/AcpTypes";
 
-export interface MemoryItem {
-  id: string;
-  title: string;
-  source: string;
-  preview: string;
-  redacted: boolean;
-}
-
 export interface PluginItem {
   id: string;
   name: string;
@@ -25,23 +17,6 @@ export interface DadState {
 }
 
 export const emptyMcpServers: McpServerConfig[] = [];
-
-export const memoryFixtures: MemoryItem[] = [
-  {
-    id: "memory-1",
-    title: "Architecture decision",
-    source: "mocked memory fixture",
-    preview: "AgentScope stores normalized event contracts separately from UI panels.",
-    redacted: false
-  },
-  {
-    id: "memory-2",
-    title: "Private setup note",
-    source: "mocked memory fixture",
-    preview: "[redacted] local credential-like value hidden from previews.",
-    redacted: true
-  }
-];
 
 export const pluginFixtures: PluginItem[] = [
   {

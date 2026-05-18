@@ -89,13 +89,14 @@ server/
   index.ts                  # entrypoint, startup, port errors, shutdown
   runtime.ts                # connection/session/prompt state and event fanout
   config.ts                 # env/local defaults, MCP JSON/TOML discovery, redaction
+  memory.ts                 # read-only Grok memory metadata inspection
   acp/
     AcpClient.ts            # ACP lifecycle, sessions, prompts, host requests
     AcpTypes.ts             # JSON-RPC and ACP support types
     JsonRpcStream.ts        # child process stdio JSON-RPC transport
     normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
   routes/
-    health.ts               # /health, /api/session, /api/mcp, session load
+    health.ts               # /health, /api/session, /api/mcp, /api/memory, session load
     websocket.ts            # /ws browser bridge
 src/
   main.tsx
@@ -111,6 +112,7 @@ src/
     featureFixtures.ts      # temporary placeholder data for future surfaces
     localState.ts           # browser local-state API validation/client
     mcp.ts                  # browser MCP API validation/client
+    memory.ts               # browser memory API validation/client
     promptTemplates.ts      # built-in prompt templates
     slashCommands.ts        # local slash-command parser and suggestions
     timeline.ts             # timeline control policy and filter mapping
@@ -288,8 +290,8 @@ errors; update tests before changing those caps.
   templates and event handlers are wired into `App.tsx`. Do not imply the panel
   registry UI is complete until it is rendered and tested.
 - `src/lib/featureFixtures.ts` is temporary/demo fixture data for placeholder
-  Memory, Plugin, DAD, and empty MCP panels. Real implementations should use
-  backend/store data with redaction and tests.
+  Plugin and DAD panels. Memory and MCP panels use backend/store data with
+  redaction and tests.
 
 ## Documentation And Foundation Files
 

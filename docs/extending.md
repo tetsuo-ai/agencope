@@ -67,6 +67,14 @@ Use the hook/plugin inspector pattern to render plugin metadata and trust state.
 Do not execute, install, or trust plugins from the browser unless you build a
 deliberate trust workflow.
 
+## Add Memory Workflows
+
+AgentScope only reads Grok memory metadata by default. The `/api/memory`
+surface reports enablement sources, config settings, file stats, and session
+summary counts without reading memory file bodies. Keep reveal, edit, delete,
+import, and export workflows behind explicit trust controls with redaction and
+tests.
+
 ## Swap Transport
 
 The browser-facing transport is isolated in `src/lib/client.ts`. The ACP stdio

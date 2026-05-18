@@ -8,7 +8,7 @@ import { EventLog } from "./components/EventLog";
 import { HookPluginInspector } from "./components/HookPluginInspector";
 import { InspectorRail } from "./components/InspectorRail";
 import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
-import { MemoryBrowser } from "./components/MemoryBrowser";
+import { MemoryBrowser, type MemoryUnsupportedAction } from "./components/MemoryBrowser";
 import { PermissionPanel } from "./components/PermissionPanel";
 import { PlanPanel } from "./components/PlanPanel";
 import { PromptDock } from "./components/PromptDock";
@@ -35,7 +35,7 @@ import {
   reduceEvent,
   type DashboardState
 } from "./lib/dashboardState";
-import { dadUnavailable, memoryFixtures, pluginFixtures } from "./lib/featureFixtures";
+import { dadUnavailable, pluginFixtures } from "./lib/featureFixtures";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
 import {
@@ -44,6 +44,8 @@ import {
   type LocalStateApiSnapshot
 } from "./lib/localState";
 import { fetchMcpSnapshot, type McpApiSnapshot } from "./lib/mcp";
+import { fetchMemorySnapshot } from "./lib/memory";
+import type { MemoryApiSnapshot, MemoryMetadataItem } from "../server/memory";
 import { parsePromptInput } from "./lib/slashCommands";
 import type { DoctorReport } from "./lib/setupDoctor";
 import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterState } from "./lib/timeline";
@@ -87,6 +89,9 @@ export function App() {
   const [mcpSnapshot, setMcpSnapshot] = useState<McpApiSnapshot | null>(null);
   const [mcpLoading, setMcpLoading] = useState(false);
   const [mcpError, setMcpError] = useState("");
+  const [memorySnapshot, setMemorySnapshot] = useState<MemoryApiSnapshot | null>(null);
+  const [memoryLoading, setMemoryLoading] = useState(false);
+  const [memoryError, setMemoryError] = useState("");
   const [selectedTimelineId, setSelectedTimelineId] = useState(
     browserStorageLoad.state.ui.timeline.selectedEventId
   );
@@ -209,6 +214,18 @@ export function App() {
     }
   };
 
+  const loadMemory = async () => {
+    setMemoryLoading(true);
+    setMemoryError("");
+    try {
+      setMemorySnapshot(await fetchMemorySnapshot());
+    } catch (error) {
+      setMemoryError(error instanceof Error ? error.message : "Memory metadata could not be loaded.");
+    } finally {
+      setMemoryLoading(false);
+    }
+  };
+
   const blockUnsupportedMcpAction = (
     serverName: string,
     action: McpUnsupportedAction,
@@ -223,6 +240,23 @@ export function App() {
         timestamp: new Date().toISOString(),
         message: `MCP ${formatMcpAction(action)} is unsupported for ${target}. AgentScope keeps live MCP actions fail-closed until ACP exposes a safe control surface.`,
         code: "MCP_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+  };
+
+  const blockUnsupportedMemoryAction = (
+    item: MemoryMetadataItem,
+    action: MemoryUnsupportedAction
+  ) => {
+    dispatch({
+      type: "event",
+      event: {
+        id: `memory-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: `Memory ${action} is unsupported for ${item.title}. AgentScope keeps memory contents and destructive actions fail-closed until a safe trust workflow is implemented.`,
+        code: "MEMORY_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
@@ -245,6 +279,7 @@ export function App() {
     void loadDoctor();
     void loadLocalState();
     void loadMcpServers();
+    void loadMemory();
   }, []);
 
   useEffect(() => {
@@ -461,7 +496,13 @@ export function App() {
               onRefresh={() => void loadMcpServers()}
               onUnsupportedAction={blockUnsupportedMcpAction}
             />
-            <MemoryBrowser items={memoryFixtures} />
+            <MemoryBrowser
+              snapshot={memorySnapshot}
+              loading={memoryLoading}
+              error={memoryError}
+              onRefresh={() => void loadMemory()}
+              onUnsupportedAction={blockUnsupportedMemoryAction}
+            />
             <HookPluginInspector plugins={pluginFixtures} />
             <DadPanel state={dadUnavailable} />
           </div>

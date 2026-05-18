@@ -48,8 +48,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   tool output. Tool calls are classified into stable display categories and
   expose task IDs when terminal, background, scheduler, or task updates provide
   them.
-- `server/routes/health.ts`: health, session, local-state, setup-doctor, and MCP
-  metadata endpoints.
+- `server/routes/health.ts`: health, session, local-state, setup-doctor, MCP,
+  and memory metadata endpoints.
+- `server/memory.ts`: read-only Grok memory metadata inspection for
+  `--experimental-memory`, `--no-memory`, `GROK_MEMORY`, `[memory]` config, and
+  `~/.grok/memory/` file stats without reading memory file bodies.
 - `server/setupDoctor.ts`: shared setup diagnostics for CLI, `/api/doctor`, and
   the React Setup Doctor panel. Reports are versioned, include remediation
   metadata, check Grok auth presence/freshness without reading credentials, and
@@ -79,6 +82,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   or status values, malformed timeout/OAuth metadata, and malformed
   env/header/tool schema/resource/prompt/capability metadata before MCP config
   reaches React panels.
+- `src/lib/memory.ts`: browser-side validator and local API client for
+  `/api/memory`. It rejects unsupported response schemas, malformed settings,
+  malformed metadata items, and unsupported action policies before memory
+  metadata reaches React panels.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
   drafts, UI preferences, selected panel state, timeline controls, demo fixture
   state, and recent session IDs. It migrates v1 browser state to v2 timeline
@@ -97,7 +104,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 ## Frontend Modules
 
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
-  runs setup-doctor, local-state, and MCP refreshes, stores safe browser
+  runs setup-doctor, local-state, MCP, and memory refreshes, stores safe browser
   draft/session/timeline metadata, and wires prompt, session, permission,
   inspector-copy, timeline-control, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
@@ -132,6 +139,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   env/header counts, timeout, OAuth, tool schema, resource, prompt, capability,
   and tool summary states. Live enable, disable, status refresh, and tool-use
   controls dispatch fail-closed errors instead of executing MCP actions.
+- `src/components/MemoryBrowser.tsx`: renders the browser-validated memory
+  metadata snapshot with enabled/disabled/unknown state, source settings,
+  metadata-only search, global/workspace/session/index file metadata, redacted
+  labels, loading/error/empty states, and fail-closed reveal/delete controls.
 
 ## Failure Modes
 

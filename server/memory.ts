@@ -1,0 +1,320 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import type { Dirent, Stats } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import type { AgentScopeConfig } from "./config";
+
+export const AGENTSCOPE_MEMORY_API_SCHEMA_VERSION = 1;
+
+export type MemoryStatus = "enabled" | "disabled" | "unknown";
+export type MemoryItemKind = "global" | "workspace" | "sessions" | "index";
+export type MemoryActionPolicy = "fail-closed";
+
+export interface MemoryMetadataItem {
+  id: string;
+  kind: MemoryItemKind;
+  scope: string;
+  title: string;
+  path: string;
+  exists: boolean;
+  bytes: number | null;
+  modifiedAt: string | null;
+  entries: number | null;
+  redacted: true;
+  previewAvailable: false;
+}
+
+export interface MemorySettingsSnapshot {
+  env: "enabled" | "disabled" | "unset";
+  cli: "enabled" | "disabled" | "unset";
+  configEnabled: boolean | null;
+  watcherEnabled: boolean | null;
+  initialInjectionEnabled: boolean | null;
+  searchMaxResults: number | null;
+  configSources: string[];
+}
+
+export interface MemoryApiSnapshot {
+  schemaVersion: number;
+  enabled: boolean;
+  status: MemoryStatus;
+  root: string | null;
+  enabledReasons: string[];
+  disabledReasons: string[];
+  warnings: string[];
+  settings: MemorySettingsSnapshot;
+  items: MemoryMetadataItem[];
+  actions: {
+    preview: MemoryActionPolicy;
+    delete: MemoryActionPolicy;
+    search: "metadata-only";
+  };
+}
+
+interface MemoryTomlSettings {
+  enabled: boolean | null;
+  watcherEnabled: boolean | null;
+  initialInjectionEnabled: boolean | null;
+  searchMaxResults: number | null;
+  sources: string[];
+}
+
+const EMPTY_TOML_SETTINGS: MemoryTomlSettings = {
+  enabled: null,
+  watcherEnabled: null,
+  initialInjectionEnabled: null,
+  searchMaxResults: null,
+  sources: []
+};
+
+export function inspectMemory(
+  config: AgentScopeConfig,
+  env: NodeJS.ProcessEnv = process.env
+): MemoryApiSnapshot {
+  const home = env.HOME || env.USERPROFILE || "";
+  const root = home ? join(home, ".grok", "memory") : "";
+  const toml = discoverMemoryTomlSettings(home, config.workspace);
+  const disabledReasons = memoryDisabledReasons(config.grokArgs, env);
+  const enabledReasons = memoryEnabledReasons(config.grokArgs, env, toml);
+  const enabled = disabledReasons.length === 0 && enabledReasons.length > 0;
+  const warnings: string[] = [];
+
+  if (!home) {
+    warnings.push("Home directory is unavailable; Grok memory metadata cannot be inspected.");
+  } else if (!existsSync(root)) {
+    warnings.push("Grok memory directory is not present.");
+  }
+
+  return {
+    schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+    enabled,
+    status: disabledReasons.length > 0 ? "disabled" : enabled ? "enabled" : "unknown",
+    root: root ? displayPath(root, home) : null,
+    enabledReasons,
+    disabledReasons,
+    warnings,
+    settings: {
+      env: env.GROK_MEMORY === "1" ? "enabled" : env.GROK_MEMORY === "0" ? "disabled" : "unset",
+      cli: config.grokArgs.includes("--experimental-memory")
+        ? "enabled"
+        : config.grokArgs.includes("--no-memory") ? "disabled" : "unset",
+      configEnabled: toml.enabled,
+      watcherEnabled: toml.watcherEnabled,
+      initialInjectionEnabled: toml.initialInjectionEnabled,
+      searchMaxResults: toml.searchMaxResults,
+      configSources: toml.sources.map((source) => displayPath(source, home))
+    },
+    items: root ? discoverMemoryItems(root, home) : [],
+    actions: {
+      preview: "fail-closed",
+      delete: "fail-closed",
+      search: "metadata-only"
+    }
+  };
+}
+
+function memoryDisabledReasons(grokArgs: string[], env: NodeJS.ProcessEnv): string[] {
+  return [
+    grokArgs.includes("--no-memory") ? "--no-memory" : "",
+    env.GROK_MEMORY === "0" ? "GROK_MEMORY=0" : ""
+  ].filter(Boolean);
+}
+
+function memoryEnabledReasons(
+  grokArgs: string[],
+  env: NodeJS.ProcessEnv,
+  toml: MemoryTomlSettings
+): string[] {
+  return [
+    grokArgs.includes("--experimental-memory") ? "--experimental-memory" : "",
+    env.GROK_MEMORY === "1" ? "GROK_MEMORY=1" : "",
+    toml.enabled === true ? "config.toml [memory].enabled" : ""
+  ].filter(Boolean);
+}
+
+function discoverMemoryItems(root: string, home: string): MemoryMetadataItem[] {
+  if (!existsSync(root)) {
+    return [];
+  }
+
+  const items = [
+    metadataItem("global-memory", "global", "global", "Global MEMORY.md", join(root, "MEMORY.md"), home)
+  ];
+
+  for (const entry of safeReadDir(root)) {
+    const entryPath = join(root, entry.name);
+    if (entry.isDirectory()) {
+      items.push(
+        metadataItem(
+          `workspace-${entry.name}`,
+          "workspace",
+          entry.name,
+          `${entry.name} MEMORY.md`,
+          join(entryPath, "MEMORY.md"),
+          home
+        )
+      );
+      items.push(
+        metadataItem(
+          `sessions-${entry.name}`,
+          "sessions",
+          entry.name,
+          `${entry.name} session summaries`,
+          join(entryPath, "sessions"),
+          home
+        )
+      );
+    } else if (/\.(?:db|sqlite|sqlite3)$/i.test(entry.name)) {
+      items.push(metadataItem(`index-${entry.name}`, "index", "global", entry.name, entryPath, home));
+    }
+  }
+
+  return items;
+}
+
+function metadataItem(
+  id: string,
+  kind: MemoryItemKind,
+  scope: string,
+  title: string,
+  path: string,
+  home: string
+): MemoryMetadataItem {
+  const stats = safeStat(path);
+  return {
+    id,
+    kind,
+    scope,
+    title,
+    path: displayPath(path, home),
+    exists: Boolean(stats),
+    bytes: stats?.size ?? null,
+    modifiedAt: stats?.mtime.toISOString() ?? null,
+    entries: stats?.isDirectory() ? safeReadDir(path).length : null,
+    redacted: true,
+    previewAvailable: false
+  };
+}
+
+function discoverMemoryTomlSettings(home: string, workspace: string): MemoryTomlSettings {
+  const settings: MemoryTomlSettings = { ...EMPTY_TOML_SETTINGS, sources: [] };
+  for (const path of memoryConfigPaths(home, workspace)) {
+    if (!existsSync(path)) {
+      continue;
+    }
+    const parsed = parseMemoryToml(readFileSync(path, "utf8"));
+    settings.sources.push(path);
+    settings.enabled = parsed.enabled ?? settings.enabled;
+    settings.watcherEnabled = parsed.watcherEnabled ?? settings.watcherEnabled;
+    settings.initialInjectionEnabled = parsed.initialInjectionEnabled ?? settings.initialInjectionEnabled;
+    settings.searchMaxResults = parsed.searchMaxResults ?? settings.searchMaxResults;
+  }
+  return settings;
+}
+
+function memoryConfigPaths(home: string, workspace: string): string[] {
+  return [
+    ...(home ? [join(home, ".grok", "config.toml")] : []),
+    ...directoriesFromRoot(findRepoRoot(workspace), workspace).map((directory) =>
+      join(directory, ".grok", "config.toml")
+    )
+  ];
+}
+
+export function parseMemoryToml(value: string): Omit<MemoryTomlSettings, "sources"> {
+  const settings: Omit<MemoryTomlSettings, "sources"> = {
+    enabled: null,
+    watcherEnabled: null,
+    initialInjectionEnabled: null,
+    searchMaxResults: null
+  };
+  let section = "";
+
+  for (const rawLine of value.split(/\r?\n/)) {
+    const line = stripTomlComment(rawLine).trim();
+    if (!line) {
+      continue;
+    }
+    const sectionMatch = line.match(/^\[([^\]]+)]$/);
+    if (sectionMatch) {
+      section = sectionMatch[1];
+      continue;
+    }
+    const assignment = line.match(/^([A-Za-z0-9_.-]+)\s*=\s*(.+)$/);
+    if (!assignment) {
+      continue;
+    }
+    const key = assignment[1];
+    const valuePart = assignment[2].trim();
+    const booleanValue = valuePart === "true" ? true : valuePart === "false" ? false : null;
+    const numberValue = /^\d+$/.test(valuePart) ? Number(valuePart) : null;
+
+    if (section === "memory" && key === "enabled") {
+      settings.enabled = booleanValue;
+    }
+    if (section === "memory.watcher" && key === "enabled") {
+      settings.watcherEnabled = booleanValue;
+    }
+    if (section === "memory.initial_injection" && key === "enabled") {
+      settings.initialInjectionEnabled = booleanValue;
+    }
+    if (section === "memory.search" && key === "max_results") {
+      settings.searchMaxResults = numberValue;
+    }
+  }
+
+  return settings;
+}
+
+function safeReadDir(path: string): Dirent[] {
+  try {
+    return readdirSync(path, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
+function safeStat(path: string): Stats | null {
+  try {
+    return statSync(path);
+  } catch {
+    return null;
+  }
+}
+
+function stripTomlComment(value: string): string {
+  return value.replace(/\s+#.*$/, "");
+}
+
+function displayPath(path: string, home: string): string {
+  const normalized = resolve(path);
+  const normalizedHome = resolve(home);
+  return normalized === normalizedHome || normalized.startsWith(`${normalizedHome}/`)
+    ? `~${normalized.slice(normalizedHome.length)}`
+    : normalized;
+}
+
+function findRepoRoot(workspace: string): string {
+  let current = resolve(workspace);
+  while (true) {
+    if (existsSync(join(current, ".git"))) {
+      return current;
+    }
+    const parent = dirname(current);
+    if (parent === current) {
+      return resolve(workspace);
+    }
+    current = parent;
+  }
+}
+
+function directoriesFromRoot(root: string, workspace: string): string[] {
+  const resolvedRoot = resolve(root);
+  const directories: string[] = [];
+  let current = resolve(workspace);
+  while (current !== resolvedRoot) {
+    directories.unshift(current);
+    current = dirname(current);
+  }
+  directories.unshift(resolvedRoot);
+  return directories;
+}

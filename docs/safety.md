@@ -65,6 +65,15 @@ allowlist/trust surface. Live MCP enable, disable, status refresh, and tool-use
 controls emit recoverable blocked errors in the UI and do not execute backend
 actions until a safe ACP control surface is mapped and tested.
 
+## Memory
+
+Grok memory can contain private project and session context. AgentScope inspects
+memory enablement and file metadata only: CLI flags, `GROK_MEMORY`, `[memory]`
+config, `~/.grok/memory/MEMORY.md`, workspace memory directories, session-log
+counts, and index file stats. It does not read memory file bodies by default.
+Memory reveal and delete controls emit recoverable blocked errors until an
+explicit trust workflow, redaction, confirmation, tests, and docs exist.
+
 ## Read-Only Prompts
 
 Read-only prompts are useful demos, but they are not enforcement. Stronger

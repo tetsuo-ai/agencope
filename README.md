@@ -104,6 +104,13 @@ states. Live MCP enable, disable, status refresh, and tool-use controls are
 visible but fail closed with recoverable UI errors until a safe ACP-backed
 control surface is implemented.
 
+Memory metadata is read-only. AgentScope inspects `--experimental-memory`,
+`--no-memory`, `GROK_MEMORY`, `[memory]` config, and `~/.grok/memory/` file
+metadata without reading memory file bodies. The Memory panel shows global,
+workspace, session-summary, and index metadata with metadata-only search.
+Reveal and delete actions are visible but fail closed until a safe trust
+workflow is implemented.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal

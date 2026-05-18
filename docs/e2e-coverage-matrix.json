@@ -152,8 +152,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify memory disabled, search, reveal, redaction, stale, and delete-confirm states."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/memory.test.ts", "tests/server/routes.test.ts", "tests/frontend/memory.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify memory disabled, unknown, env/config/CLI enablement, metadata-only search, redacted metadata, browser schema rejection, refresh/error/loading, fail-closed reveal/delete, stale-index, and delete-confirm states."]
     },
     {
       "section": "Configuration, Auth, Models, Rules, And Themes",

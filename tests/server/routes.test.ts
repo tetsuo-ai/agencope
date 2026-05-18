@@ -66,6 +66,14 @@ describe("routes", () => {
         schemaVersion: 1,
         servers: [{ name: "local", command: "node" }]
       });
+      await expect(fetchJson(`${baseUrl}/api/memory`)).resolves.toMatchObject({
+        schemaVersion: 1,
+        actions: {
+          preview: "fail-closed",
+          delete: "fail-closed",
+          search: "metadata-only"
+        }
+      });
       await expect(fetchJson(`${baseUrl}/api/doctor`)).resolves.toMatchObject({
         schemaVersion: 1,
         ok: false,

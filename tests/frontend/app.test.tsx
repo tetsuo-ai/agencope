@@ -444,6 +444,9 @@ describe("App", () => {
       if (String(input) === "/api/mcp") {
         return Promise.resolve(jsonResponse(mcpApiResponse(refreshed ? "refreshed-mcp" : "project-mcp")));
       }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
 
@@ -460,6 +463,38 @@ describe("App", () => {
     expect(await within(mcpPanel).findAllByText("refreshed-mcp")).not.toHaveLength(0);
   });
 
+  it("loads memory metadata and blocks memory content actions", async () => {
+    let refreshed = false;
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse(refreshed ? "refreshed session summaries" : "project session summaries")));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const memoryPanel = screen.getByRole("heading", { name: "Memory" }).closest("section") as HTMLElement;
+    expect(await within(memoryPanel).findByText("project session summaries")).toBeInTheDocument();
+    fireEvent.click(within(memoryPanel).getByRole("button", { name: /reveal preview/i }));
+    expect(await screen.findAllByText(/Memory reveal is unsupported for project session summaries/i)).not.toHaveLength(0);
+    fireEvent.click(within(memoryPanel).getByRole("button", { name: /^delete$/i }));
+    expect(await screen.findAllByText(/Memory delete is unsupported for project session summaries/i)).not.toHaveLength(0);
+
+    refreshed = true;
+    fireEvent.click(within(memoryPanel).getByRole("button", { name: /^refresh$/i }));
+    expect(await within(memoryPanel).findByText("refreshed session summaries")).toBeInTheDocument();
+  });
+
   it("renders local state delete failures", async () => {
     let deleteMode: "http" | "string" = "http";
     vi.mocked(window.fetch).mockImplementation((input, init) => {
@@ -473,6 +508,9 @@ describe("App", () => {
       }
       if (String(input) === "/api/local-state") {
         return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
       }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
@@ -515,6 +553,25 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText(/MCP request failed with HTTP 500/i)).toBeInTheDocument();
+  });
+
+  it("renders memory load failures", async () => {
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      return Promise.resolve(new Response("failed", { status: 500 }));
+    });
+
+    render(<App />);
+
+    expect(await screen.findByText(/Memory request failed with HTTP 500/i)).toBeInTheDocument();
   });
 
   it("renders setup doctor HTTP and thrown failures", async () => {
@@ -635,6 +692,47 @@ function mcpApiResponse(name: string) {
         enabled: true,
         tools: [{ name: "read_repo" }],
         status: "unknown"
+      }
+    ]
+  };
+}
+
+function memoryApiResponse(title = "project session summaries") {
+  return {
+    schemaVersion: 1,
+    enabled: true,
+    status: "enabled",
+    root: "~/.grok/memory",
+    enabledReasons: ["GROK_MEMORY=1"],
+    disabledReasons: [],
+    warnings: [],
+    settings: {
+      env: "enabled",
+      cli: "unset",
+      configEnabled: true,
+      watcherEnabled: true,
+      initialInjectionEnabled: true,
+      searchMaxResults: 6,
+      configSources: ["~/.grok/config.toml"]
+    },
+    actions: {
+      preview: "fail-closed",
+      delete: "fail-closed",
+      search: "metadata-only"
+    },
+    items: [
+      {
+        id: "sessions-project",
+        kind: "sessions",
+        scope: "project",
+        title,
+        path: "~/.grok/memory/project/sessions",
+        exists: true,
+        bytes: 80,
+        modifiedAt: "2026-05-18T00:00:01.000Z",
+        entries: 2,
+        redacted: true,
+        previewAvailable: false
       }
     ]
   };

@@ -186,11 +186,11 @@
       "section": "Memory Browser",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/components/MemoryBrowser.tsx", "src/lib/featureFixtures.ts"],
-      "testFiles": ["tests/frontend/components.test.tsx"],
-      "docs": ["docs/safety.md", "docs/scope.md"],
-      "manualVerification": ["Verify memory disabled, reveal, redaction, search, stale index, retention, and delete confirmation states."],
-      "notes": "Memory metadata/search surface with explicit preview and retention controls."
+      "targetFiles": ["server/memory.ts", "server/routes/health.ts", "src/lib/memory.ts", "src/App.tsx", "src/components/MemoryBrowser.tsx"],
+      "testFiles": ["tests/server/memory.test.ts", "tests/server/routes.test.ts", "tests/frontend/memory.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "docs": ["README.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md", "docs/scope.md"],
+      "manualVerification": ["Verify memory disabled, unknown, env/config/CLI enablement, metadata-only search, redacted global/workspace/session/index metadata, loading/error/empty states, and fail-closed reveal/delete actions."],
+      "notes": "Memory browser now uses browser-validated /api/memory metadata for CLI/env/config enablement, ~/.grok/memory file stats, metadata-only search, and fail-closed reveal/delete controls; remaining row scope includes runtime memory events, content reveal workflow, retention/import/export, stale-index rebuild, and confirmed delete support."
     },
     {
       "section": "Configuration, Auth, Models, Rules, And Themes",
