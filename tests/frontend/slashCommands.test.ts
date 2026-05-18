@@ -62,6 +62,11 @@ describe("slash command parsing", () => {
       command: "/yolo",
       reason: "/yolo is not supported by AgentScope."
     });
+    expect(parsePromptInput("/btw")).toEqual({
+      kind: "unsupported",
+      command: "/btw",
+      reason: "/btw is not supported by AgentScope."
+    });
   });
 
   it("offers bounded slash command suggestions", () => {

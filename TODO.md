@@ -472,21 +472,21 @@ side panels explain, steer, and audit the timeline.
   argument hint, source, and conflict handling.
 - [ ] Show built-in commands and skill commands in one palette.
 - [ ] Support qualified skill names such as `/local:name` and `/user:name`.
-- [ ] Route commands that ACP supports to the backend.
-- [ ] Render unsupported commands as blocked with a clear reason.
-- [ ] Add prompt templates for repo exploration, code review, security audit,
+- [x] Route commands that ACP supports to the backend.
+- [x] Render unsupported commands as blocked with a clear reason.
+- [x] Add prompt templates for repo exploration, code review, security audit,
   migration plan, release checklist, test repair, and docs update.
-- [ ] Add multiline mode.
+- [x] Add multiline mode.
 - [ ] Add attachments/file reference UI for future `@file` support.
 - [ ] Add prompt safety preview that shows workspace, mode, raw-debug state,
   yolo state, likely tool risk, and whether the prompt is read-only guidance or
   enforced policy.
 - [ ] Add draft autosave, clear draft, restore last draft, and paste-large-text
   handling.
-- [ ] Add `/btw` behavior if ACP exposes it; otherwise record as unsupported.
+- [x] Add `/btw` behavior if ACP exposes it; otherwise record as unsupported.
 - [ ] Add `/theme`, `/mcps`, `/hooks`, `/plugins`, `/memory`, `/plan`, and
   `/terminal-setup` palette actions that open AgentScope panels.
-- [ ] Add tests for autocomplete, command routing, unsupported commands, and
+- [x] Add tests for autocomplete, command routing, unsupported commands, and
   keyboard behavior.
 
 ## Permissions, Safety, And Sandbox

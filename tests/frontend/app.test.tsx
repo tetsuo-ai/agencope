@@ -55,13 +55,13 @@ describe("App", () => {
     expect(screen.getAllByText("connected")[0]).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/prompt text/i), {
-      target: { value: "Say hello." }
+      target: { value: "Say hello.\nSecond line." }
     });
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 
-    expect(client.send).toHaveBeenCalledWith({ type: "prompt", text: "Say hello." });
+    expect(client.send).toHaveBeenCalledWith({ type: "prompt", text: "Say hello.\nSecond line." });
     fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
-    expect(client.send).toHaveBeenCalledWith({ type: "prompt", text: "Say hello." });
+    expect(client.send).toHaveBeenCalledWith({ type: "prompt", text: "Say hello.\nSecond line." });
 
     emitState(connectedState({ promptStatus: "running" }));
     fireEvent.click(screen.getByRole("button", { name: /^stop$/i }));

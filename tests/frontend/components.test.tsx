@@ -698,6 +698,8 @@ describe("dashboard components", () => {
       />
     );
 
+    expect(screen.getByRole("option", { name: /Test repair plan/i })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Docs update plan/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 
     expect(onSubmit).toHaveBeenCalledWith(expect.stringContaining("Explore this repository"));

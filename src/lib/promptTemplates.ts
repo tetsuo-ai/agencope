@@ -35,5 +35,17 @@ export const promptTemplates: PromptTemplate[] = [
     label: "Security audit pass",
     readOnly: true,
     body: "Run a read-only security audit of this repository. Focus on local process, filesystem, network, secrets, and permission surfaces. Do not edit files."
+  },
+  {
+    id: "test-repair",
+    label: "Test repair plan",
+    readOnly: true,
+    body: "Inspect failing or missing tests and propose a focused repair plan with the exact commands to run. Do not edit files."
+  },
+  {
+    id: "docs-update",
+    label: "Docs update plan",
+    readOnly: true,
+    body: "Review the current documentation and propose updates needed for this repository's implemented behavior. Do not edit files."
   }
 ];
