@@ -111,6 +111,10 @@ All notable changes to AgentScope will be documented in this file.
   structured command builder, plain/JSON/streaming output display, session and
   CI examples, tool/permission controls, yolo warnings, copy/dry-run modes,
   confirmation state, and parser/component tests.
+- Reconciled completed Observability, Debugging, And Export TODO coverage for
+  searchable normalized logs, raw-debug gating, redaction tests, diagnostics,
+  bounded retention, Markdown and JSON exports, versioned import validation,
+  static replay HTML, and deterministic event fixtures.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

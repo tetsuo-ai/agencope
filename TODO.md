@@ -678,23 +678,23 @@ side panels explain, steer, and audit the timeline.
 
 ## Observability, Debugging, And Export
 
-- [ ] Add a normalized event log with filters, search, timestamps, durations,
+- [x] Add a normalized event log with filters, search, timestamps, durations,
   sequence numbers, source, severity, and correlation IDs.
-- [ ] Add raw payload inspector gated by `AGENTSCOPE_DEBUG_RAW=1`.
-- [ ] Add redaction tests for raw payloads.
-- [ ] Add server diagnostics for stdio, WebSocket, HTTP health, process state,
+- [x] Add raw payload inspector gated by `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] Add redaction tests for raw payloads.
+- [x] Add server diagnostics for stdio, WebSocket, HTTP health, process state,
   reconnect attempts, and active clients.
-- [ ] Add client diagnostics for render errors, reconnect attempts, dropped
+- [x] Add client diagnostics for render errors, reconnect attempts, dropped
   messages, event backlog, current filters, selected item, and storage state.
-- [ ] Add bounded in-memory diagnostics so debugging large sessions does not
+- [x] Add bounded in-memory diagnostics so debugging large sessions does not
   leak or retain private content indefinitely.
-- [ ] Add export to Markdown transcript.
-- [ ] Add export to JSON replay bundle.
+- [x] Add export to Markdown transcript.
+- [x] Add export to JSON replay bundle.
 - [ ] Add import/replay of JSON replay bundle.
-- [ ] Version exported bundles, validate imports before rendering, redact
+- [x] Version exported bundles, validate imports before rendering, redact
   secrets by default, and show warnings for unsupported bundle versions.
-- [ ] Add shareable local static replay viewer if feasible without secrets.
-- [ ] Add deterministic fixtures for all event types.
+- [x] Add shareable local static replay viewer if feasible without secrets.
+- [x] Add deterministic fixtures for all event types.
 
 ## Performance, Reliability, And Local Data
 
