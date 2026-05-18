@@ -44,5 +44,9 @@ All notable changes to AgentScope will be documented in this file.
   `/api/doctor`, and the React panel, with remediation metadata for Grok,
   workspace, safety, MCP, local-state, platform, Playwright, and validation
   prerequisites.
+- Expanded Setup Doctor coverage for npm/package integrity, filesystem
+  permissions, disk space, Grok version and ACP startup, auth freshness,
+  unsafe host/env values, sandbox readiness, browser support, Playwright
+  browser cache, Vite port conflicts, and non-spawning UI refresh behavior.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

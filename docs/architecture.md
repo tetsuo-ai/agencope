@@ -44,7 +44,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/routes/health.ts`: health, session, and MCP metadata endpoints.
 - `server/setupDoctor.ts`: shared setup diagnostics for CLI, `/api/doctor`, and
   the React Setup Doctor panel. Reports are versioned, include remediation
-  metadata, and only check Grok auth presence without reading credentials.
+  metadata, check Grok auth presence/freshness without reading credentials, and
+  keep direct Grok process probes scoped to the CLI doctor.
 - `server/routes/httpSchemas.ts`: versioned HTTP request/response envelopes,
   request validators, and JSON body parser error handling.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
@@ -74,7 +75,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - Missing Grok binary: surfaced as a recoverable setup error.
 - Missing local auth: surfaced as an authentication/setup error.
 - Unsafe local setup: surfaced in `npm run doctor`, `/api/doctor`, and the
-  persistent Setup Doctor panel with remediation text.
+  persistent Setup Doctor panel with remediation text. The CLI doctor checks
+  `grok --version`, `grok agent stdio` startup, ACP protocol/capabilities, Vite
+  and bridge ports, package/lockfile integrity, browser/Playwright readiness,
+  sandbox status, stale auth, and unsafe env values. `/api/doctor` reuses
+  runtime ACP metadata and does not spawn an additional Grok process.
 - Malformed JSON-RPC line: emitted as a stream error without crashing the
   process.
 - Grok process exit: pending requests reject and the UI receives disconnected

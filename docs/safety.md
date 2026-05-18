@@ -26,14 +26,20 @@ tool, not a hosted service.
 ## Setup Doctor
 
 The doctor checks Node/npm, lockfile integrity, workspace presence/readability,
-local-state writability when enabled, local bind, Grok command shape, Grok
-binary availability, Grok auth file presence, raw-debug mode, `--yolo`, MCP JSON,
-`.envrc`, supported platform, Playwright dependency availability, TODO source
-presence, validation-script parity, and CLI port conflicts.
+package install state, filesystem permissions, disk space, local-state
+writability when enabled, local bind, Grok command shape, Grok binary
+availability, `grok --version`, `grok agent stdio` initialize, ACP
+protocol/capabilities, Grok auth file presence/freshness, raw-debug mode,
+`--yolo`, MCP JSON, `.envrc`, public browser/server hostnames, invalid or
+secret-looking AgentScope env values, supported platform, sandbox status,
+browser smoke configuration, Playwright browser cache, TODO source presence,
+validation-script parity, and CLI bridge/Vite port conflicts.
 
 Credential files such as `~/.grok/auth.json` are never read or displayed. The
-doctor only reports presence or absence and shows remediation commands such as
-the local Grok install command or `grok login`.
+doctor only reports presence/timestamps and shows remediation commands such as
+the local Grok install command or `grok login`. The UI route does not launch a
+second Grok process; it uses the running bridge configuration and negotiated
+ACP metadata, while the CLI doctor performs direct process startup checks.
 
 ## Permissions
 

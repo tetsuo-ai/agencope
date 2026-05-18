@@ -54,8 +54,11 @@ export function registerHealthRoutes(
   });
 
   app.get("/api/doctor", async (_request, response) => {
+    const state = runtime.state();
     response.json(await runDoctor(process.env, {
+      acpMetadata: state.acp,
       config,
+      checkProcess: false,
       checkServerPort: false,
       cwd: process.cwd()
     }));

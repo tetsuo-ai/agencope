@@ -141,8 +141,10 @@ features.
   state, recoverable setup errors, and event fanout.
 - `setupDoctor.ts` owns local prerequisite and unsafe-configuration diagnostics
   for the CLI, `/api/doctor`, and the persistent React Setup Doctor panel. It
-  must not read private Grok credential contents; report only presence and
-  remediation.
+  must not read private Grok credential contents; report only presence,
+  timestamps, health, and remediation. The CLI doctor may probe `grok
+  --version` and `grok agent stdio`; `/api/doctor` must reuse runtime ACP
+  metadata instead of spawning another Grok process.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
 - Current HTTP surface is `/health`, `/api/session`, `/api/mcp`,
@@ -330,7 +332,8 @@ Current scripts:
   claims do not drift.
 - `npm run snapshot:grok-docs`: refreshes the local Grok docs inventory and
   heading-level feature matrix from `~/.grok`.
-- `npm run doctor`: runs local setup diagnostics.
+- `npm run doctor`: runs local setup diagnostics, including direct Grok version,
+  ACP startup, package, auth freshness, sandbox, browser, and port checks.
 - `npm run test`: Vitest unit tests.
 - `npm run test:coverage`: Vitest with 100% statement, branch, function, and
   line thresholds for `server/**/*.ts` and `src/**/*.{ts,tsx}`.
