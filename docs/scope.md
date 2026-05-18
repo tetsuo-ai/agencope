@@ -44,11 +44,16 @@ minimal label.
 - Headless Lab for structured `grok -p` copy/dry-run automation previews,
   output parsing examples, session ID extraction, tool filters, permission
   rules, and yolo warnings.
+- Observability and export controls for searchable normalized event metadata,
+  raw-debug-gated details, redacted Markdown transcripts, schema-versioned JSON
+  replay bundles, local static replay HTML, and replay import validation.
 - Optional DAD panel/example.
 
 ## Stable Fork Points
 
 - `src/lib/events.ts` for normalized events.
+- `src/lib/observability.ts` for diagnostics, transcript, export, replay, and
+  event-log helpers.
 - `server/acp/*` for ACP lifecycle and transport.
 - `src/lib/extensions.tsx` for panels, event handlers, and prompt templates.
 - `examples/prompts/*` for workflow prompts.

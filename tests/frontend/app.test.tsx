@@ -243,6 +243,8 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
     fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("copy-event"));
+    fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("# AgentScope Transcript"));
 
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "Copy" }

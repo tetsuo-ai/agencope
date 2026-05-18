@@ -179,8 +179,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome", "raw-debug-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
-      "manualVerification": ["Verify event log, raw inspector, diagnostics, export, import, and replay warnings."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts", "tests/frontend/observability.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
+      "manualVerification": ["Verify Event Log search, severity filters, timestamps, durations, sequence/source/correlation metadata, raw-debug-off/on details, redacted Markdown transcript copy, JSON replay bundle copy, static replay HTML copy, replay import validation, unsupported version warnings, deterministic all-event fixtures, responsive rendering, and /api/diagnostics counters."]
     },
     {
       "section": "Performance, Reliability, And Local Data",

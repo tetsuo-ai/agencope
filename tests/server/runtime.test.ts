@@ -236,6 +236,44 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(runtime.state().localOnly).toBe(false);
   });
 
+  it("reports bounded runtime diagnostics for process, websocket, HTTP, and local state", () => {
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+
+    runtime.clientConnected();
+    runtime.clientConnected();
+    runtime.clientDisconnected();
+    runtime.clientDisconnected();
+    runtime.clientDisconnected();
+    runtime.recordRejectedClientMessage();
+    runtime.recordDroppedMessage();
+
+    expect(runtime.diagnostics()).toMatchObject({
+      schemaVersion: 1,
+      process: {
+        connection: "idle",
+        promptStatus: "idle",
+        sessionId: null,
+        eventSequence: 0,
+        errorCount: 0,
+        reconnectAttempts: 0
+      },
+      websocket: {
+        activeClients: 0,
+        listenerCount: 0,
+        rejectedMessages: 1,
+        droppedMessages: 1
+      },
+      http: {
+        localOnly: true,
+        debugRaw: false
+      },
+      localState: {
+        enabled: false
+      }
+    });
+  });
+
   it("creates, loads, and audits sessions after startup", async () => {
     const runtime = runtimeWithFakeMode("known-permission-request");
     runtimes.push(runtime);

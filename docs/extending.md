@@ -111,6 +111,15 @@ summary counts without reading memory file bodies. Keep reveal, edit, delete,
 import, and export workflows behind explicit trust controls with redaction and
 tests.
 
+## Add Observability Or Replay Workflows
+
+Use `src/lib/observability.ts`, `EventLog.tsx`, and `/api/diagnostics` for
+debugging surfaces. New exports should be schema-versioned, validated before
+import, bounded, redacted by default, and explicit about whether raw payloads
+are omitted or redacted. Keep replay viewers local/static unless a fork adds a
+separate sharing threat model, user confirmation, redaction tests, and
+unsupported-version handling.
+
 ## Swap Transport
 
 The browser-facing transport is isolated in `src/lib/client.ts`. The ACP stdio

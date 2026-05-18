@@ -6,6 +6,10 @@ import type {
   SessionMetadata
 } from "../src/lib/events";
 import { makeEventId } from "../src/lib/events";
+import {
+  AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+  type AgentScopeDiagnosticsSnapshot
+} from "../src/lib/observability";
 import { AcpClient } from "./acp/AcpClient";
 import type { McpServerConfig } from "./acp/AcpTypes";
 import type { AgentScopeConfig } from "./config";
@@ -29,6 +33,11 @@ export class AgentScopeRuntime {
   private eventSequence = 0;
   private activeActionContext: RuntimeActionContext | null = null;
   private readonly localState: LocalStateStore;
+  private readonly startedAt = new Date().toISOString();
+  private activeClients = 0;
+  private rejectedMessages = 0;
+  private droppedMessages = 0;
+  private reconnectAttempts = 0;
 
   constructor(private readonly config: AgentScopeConfig) {
     this.localState = new LocalStateStore({
@@ -213,6 +222,52 @@ export class AgentScopeRuntime {
 
   mcpServers(): McpServerConfig[] {
     return this.config.mcpServers;
+  }
+
+  diagnostics(): AgentScopeDiagnosticsSnapshot {
+    const state = this.state();
+    return {
+      schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+      generatedAt: new Date().toISOString(),
+      startedAt: this.startedAt,
+      process: {
+        connection: state.connection,
+        promptStatus: state.promptStatus,
+        sessionId: state.session.sessionId,
+        eventSequence: this.eventSequence,
+        errorCount: this.errors.length,
+        reconnectAttempts: this.reconnectAttempts
+      },
+      websocket: {
+        activeClients: this.activeClients,
+        listenerCount: this.listeners.size,
+        rejectedMessages: this.rejectedMessages,
+        droppedMessages: this.droppedMessages
+      },
+      http: {
+        localOnly: state.localOnly,
+        debugRaw: state.debugRaw
+      },
+      localState: {
+        enabled: this.localState.enabled()
+      }
+    };
+  }
+
+  clientConnected(): void {
+    this.activeClients += 1;
+  }
+
+  clientDisconnected(): void {
+    this.activeClients = Math.max(0, this.activeClients - 1);
+  }
+
+  recordRejectedClientMessage(): void {
+    this.rejectedMessages += 1;
+  }
+
+  recordDroppedMessage(): void {
+    this.droppedMessages += 1;
   }
 
   localStateEnabled(): boolean {

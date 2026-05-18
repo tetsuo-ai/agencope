@@ -471,6 +471,10 @@ export function App() {
     void navigator.clipboard?.writeText(value);
   };
 
+  const copyEventExport = (_label: string, value: string) => {
+    void navigator.clipboard?.writeText(value);
+  };
+
   const submitPromptText = (text: string) => {
     const parsed = parsePromptInput(text);
     switch (parsed.kind) {
@@ -709,7 +713,12 @@ export function App() {
             />
             <DadPanel state={dadUnavailable} />
           </div>
-          <EventLog events={state.events} debugRaw={state.server.debugRaw} />
+          <EventLog
+            events={state.events}
+            debugRaw={state.server.debugRaw}
+            state={state.server}
+            onCopyExport={copyEventExport}
+          />
         </ErrorBoundary>
       }
       promptDock={

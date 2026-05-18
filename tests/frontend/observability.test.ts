@@ -1,0 +1,252 @@
+import { describe, expect, it } from "vitest";
+import {
+  AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+  OBSERVABILITY_EXPORT_EVENT_LIMIT,
+  buildEventLogEntries,
+  createClientDiagnostics,
+  createMarkdownTranscript,
+  createReplayBundle,
+  createStaticReplayHtml,
+  deterministicReplayFixture,
+  filterEventLogEntries,
+  redactEventForExport,
+  replayEventsFromBundle,
+  validateReplayBundle
+} from "../../src/lib/observability";
+import { defaultTimelineFilters } from "../../src/lib/timeline";
+import type { AgentScopeEvent, AgentScopeState } from "../../src/lib/events";
+
+describe("observability and replay exports", () => {
+  it("builds searchable event log entries with severity, duration, and metadata", () => {
+    const entries = buildEventLogEntries([
+      {
+        id: "m1",
+        type: "agent_message_chunk",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        sequence: 1,
+        source: "runtime",
+        correlationId: "turn-1",
+        text: "hello"
+      },
+      {
+        id: "p1",
+        type: "permission_requested",
+        timestamp: "2026-01-01T00:00:00.025Z",
+        sequence: 2,
+        source: "acp",
+        requestId: "req",
+        method: "x.ai/fs/write",
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write"
+      },
+      {
+        id: "e1",
+        type: "error",
+        timestamp: "bad-time",
+        message: "boom",
+        code: "E_TEST",
+        recoverable: true,
+        raw: { token: "sk-secret" }
+      }
+    ]);
+
+    expect(entries).toMatchObject([
+      {
+        id: "m1",
+        label: "agent_message_chunk",
+        durationMs: null,
+        sequence: 1,
+        source: "runtime",
+        severity: "info",
+        correlationId: "turn-1",
+        rawAvailable: false
+      },
+      {
+        id: "p1",
+        durationMs: 25,
+        severity: "warning"
+      },
+      {
+        id: "e1",
+        label: "error:E_TEST",
+        durationMs: null,
+        source: "unknown",
+        severity: "error",
+        rawAvailable: true
+      }
+    ]);
+    expect(filterEventLogEntries(entries, "write", ["warning", "error"]).map((entry) => entry.id)).toEqual(["p1"]);
+    expect(filterEventLogEntries(entries, "", ["error"]).map((entry) => entry.id)).toEqual(["e1"]);
+  });
+
+  it("creates client diagnostics from visible UI state", () => {
+    expect(createClientDiagnostics(
+      deterministicReplayFixture(),
+      "message",
+      "tool",
+      { ...defaultTimelineFilters(), raw: false },
+      ["render failed"],
+      "storage disabled",
+      "2026-01-01T00:00:00.000Z"
+    )).toEqual({
+      schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+      generatedAt: "2026-01-01T00:00:00.000Z",
+      eventBacklog: deterministicReplayFixture().length,
+      selectedEventId: "message",
+      currentQuery: "tool",
+      enabledFilters: expect.not.arrayContaining(["raw"]),
+      renderErrorCount: 1,
+      storageWarning: "storage disabled"
+    });
+  });
+
+  it("exports redacted markdown and replay bundles with bounded events", () => {
+    const manyEvents = Array.from({ length: OBSERVABILITY_EXPORT_EVENT_LIMIT + 1 }, (_, index) => ({
+      id: `m${index}`,
+      type: "agent_message_chunk",
+      timestamp: "2026-01-01T00:00:00.000Z",
+      text: index === OBSERVABILITY_EXPORT_EVENT_LIMIT ? "Bearer token" : "ok"
+    } satisfies AgentScopeEvent));
+    const bundle = createReplayBundle(manyEvents, state(), true, "2026-01-01T00:00:00.000Z");
+    const markdown = createMarkdownTranscript([
+      ...deterministicReplayFixture(),
+      {
+        id: "plan-no-status",
+        type: "plan_updated",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        entries: [{ id: "todo", text: "No status" }]
+      },
+      {
+        id: "session-none",
+        type: "session_ready",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        session: { sessionId: null, workspace: "/repo" }
+      },
+      {
+        id: "raw-secret",
+        type: "raw_acp_event",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        label: "Raw",
+        payload: { Authorization: "Bearer token" },
+        raw: { api_key: "sk-secret" }
+      }
+    ], state());
+
+    expect(bundle.schemaVersion).toBe(AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION);
+    expect(bundle.events).toHaveLength(OBSERVABILITY_EXPORT_EVENT_LIMIT);
+    expect(bundle.diagnostics).toMatchObject({ eventCount: OBSERVABILITY_EXPORT_EVENT_LIMIT + 1, truncated: true });
+    expect(bundle.redaction.rawPayloads).toBe("redacted");
+    expect(bundle.warnings[0]).toContain("most recent");
+    expect(JSON.stringify(bundle)).not.toContain("Bearer token");
+    expect(markdown).toContain("# AgentScope Transcript");
+    expect(markdown).toContain("Session fixture");
+    expect(markdown).toContain("[unknown] No status");
+    expect(markdown).toContain("Session none");
+    expect(markdown).not.toContain("sk-secret");
+  });
+
+  it("validates replay bundles, static replay html, and replay event copies", () => {
+    const bundle = createReplayBundle(deterministicReplayFixture(), state(), false, "2026-01-01T00:00:00.000Z");
+    const validated = validateReplayBundle(bundle);
+
+    expect(validated).toMatchObject({ ok: true, warnings: [] });
+    if (validated.ok) {
+      expect(replayEventsFromBundle(validated.bundle)).toEqual(validated.bundle.events);
+      expect(replayEventsFromBundle(validated.bundle)).not.toBe(validated.bundle.events);
+      expect(createStaticReplayHtml(validated.bundle)).toContain("AgentScope Transcript");
+    }
+
+    expect(validateReplayBundle(null)).toEqual({ ok: false, error: "Replay bundle must be an object." });
+    expect(validateReplayBundle({ ...bundle, schemaVersion: 2 })).toEqual({
+      ok: false,
+      error: "Unsupported replay bundle schema version."
+    });
+    expect(validateReplayBundle({ ...bundle, eventSchemaVersion: 2 })).toEqual({
+      ok: false,
+      error: "Unsupported replay event schema version."
+    });
+    expect(validateReplayBundle({ ...bundle, session: { sessionId: "x" } })).toEqual({
+      ok: false,
+      error: "Replay bundle session is malformed."
+    });
+    expect(validateReplayBundle({ ...bundle, events: "bad" })).toEqual({
+      ok: false,
+      error: "Replay bundle events are malformed."
+    });
+    expect(validateReplayBundle({ ...bundle, events: [{ ...bundle.events[0], type: "unknown" }] })).toEqual({
+      ok: false,
+      error: "Replay bundle contains an invalid event."
+    });
+    expect(validateReplayBundle({
+      ...bundle,
+      exportedAt: 1,
+      diagnostics: "bad",
+      redaction: { rawPayloads: "redacted" },
+      warnings: ["imported"]
+    })).toMatchObject({
+      ok: true,
+      bundle: {
+        diagnostics: {
+          eventCount: bundle.events.length,
+          exportedEventCount: bundle.events.length,
+          truncated: false
+        },
+        redaction: { rawPayloads: "redacted" },
+        exportedAt: "",
+        warnings: ["imported"]
+      },
+      warnings: ["imported"]
+    });
+    expect(validateReplayBundle({ ...bundle, warnings: [1] })).toMatchObject({
+      ok: true,
+      warnings: []
+    });
+  });
+
+  it("redacts event exports and covers every deterministic event type", () => {
+    const fixture = deterministicReplayFixture("<unsafe>");
+    const redacted = redactEventForExport({
+      id: "tool-secret",
+      type: "tool_call",
+      timestamp: "2026-01-01T00:00:00.000Z",
+      name: "x.ai/terminal/run",
+      status: "done",
+      risk: "execute",
+      category: "terminal",
+      arguments: { password: "secret", note: "x".repeat(4_010) },
+      raw: { token: "sk-secret" }
+    }, false);
+
+    expect(fixture.map((event) => event.type)).toEqual([
+      "session_ready",
+      "agent_message_chunk",
+      "agent_thought_chunk",
+      "tool_call",
+      "plan_updated",
+      "permission_requested",
+      "unsupported_request",
+      "permission_audit",
+      "process_lifecycle",
+      "raw_acp_event",
+      "error"
+    ]);
+    expect(JSON.stringify(redacted)).not.toContain("sk-secret");
+    expect(JSON.stringify(redacted)).toContain("[redacted]");
+    expect(JSON.stringify(redacted)).toContain("[truncated]");
+    expect(createStaticReplayHtml(createReplayBundle(fixture, state()))).toContain("&lt;unsafe&gt;");
+  });
+});
+
+function state(): AgentScopeState {
+  return {
+    connection: "connected",
+    promptStatus: "idle",
+    session: { sessionId: "fixture", workspace: "/repo" },
+    debugRaw: false,
+    localOnly: true,
+    yoloWarning: false,
+    errors: []
+  };
+}

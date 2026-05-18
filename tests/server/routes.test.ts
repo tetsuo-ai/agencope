@@ -15,6 +15,12 @@ describe("routes", () => {
     expect(body.name).toBe("AgentScope");
     expect(body.schemaVersion).toBe(1);
     expect(body.localOnly).toBe(true);
+    expect(body.diagnostics).toMatchObject({
+      schemaVersion: 1,
+      process: { connection: expect.any(String) },
+      websocket: { activeClients: expect.any(Number) },
+      http: { localOnly: true }
+    });
     expect(runtime.state().session.workspace).toBe(process.cwd());
   });
 
@@ -101,6 +107,20 @@ describe("routes", () => {
         checks: expect.arrayContaining([
           expect.objectContaining({ id: "grok-command", ok: false })
         ])
+      });
+      await expect(fetchJson(`${baseUrl}/api/diagnostics`)).resolves.toMatchObject({
+        schemaVersion: 1,
+        process: {
+          connection: "connected",
+          sessionId: "mock-session-001",
+          eventSequence: expect.any(Number)
+        },
+        websocket: {
+          activeClients: 0,
+          rejectedMessages: 0,
+          droppedMessages: 0
+        },
+        localState: { enabled: false }
       });
       const loaded = await fetch(`${baseUrl}/api/session/load`, {
         method: "POST",

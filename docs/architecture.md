@@ -79,13 +79,15 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
   messages and streamed events. It uses the shared validators in
   `src/lib/events.ts` so unsupported message or event schema versions fail
-  closed before reaching React panels.
+  closed before reaching React panels. It also updates bounded runtime
+  diagnostics for active clients, rejected client messages, and dropped sends.
 - `server/runtime.ts`: server state, session lifecycle, and event broadcast.
   Runtime fanout assigns monotonic event sequence numbers, preserves ACP source
   metadata, attaches command correlation IDs, and keeps target-client events
   scoped to the matching WebSocket connection. Prompt lifecycle policy rejects
   duplicate submissions while running and exposes `cancelPrompt` for stop
-  actions.
+  actions. `runtime.diagnostics()` exposes versioned process, WebSocket, HTTP,
+  and local-state counters through `/api/diagnostics` and health output.
 - `server/localState.ts`: optional `.agentscope/state.json` persistence for
   redacted replay metadata and recent sessions. It owns schema migrations,
   retention limits, corrupt-state backups, JSON export, and deletion of only the
@@ -133,6 +135,12 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   parser for documented `grok -p` automation. It produces structured args,
   shell previews, yolo/confirmation warnings, CI/session examples, and parsers
   for plain, JSON, and streaming-JSON output without adding shell execution.
+- `src/lib/observability.ts`: versioned event-log, diagnostics, transcript,
+  replay-bundle, import-validation, static replay, deterministic fixture, and
+  redaction helpers. It omits raw payloads from exports by default, redacts
+  secret-looking values, bounds exported events, validates replay bundles
+  against the current event schema, and produces local static replay HTML
+  without network calls.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
   `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
@@ -140,10 +148,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
   runs setup-doctor, local-state, MCP, config overview, memory, hooks/plugins,
-  and skills/agents refreshes,
-  stores safe browser draft/session/timeline metadata, and wires prompt,
-  session, permission, inspector-copy, timeline-control, and command-palette
-  actions.
+  and skills/agents refreshes, stores safe browser draft/session/timeline
+  metadata, and wires prompt, session, permission, inspector-copy,
+  event-export, timeline-control, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
   center run stage, right inspector rail, sticky prompt dock, and status row.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
@@ -166,7 +173,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/ErrorBoundary.tsx`: contains failures in the shell, rails,
   timeline, inspector, and prompt areas so one panel cannot blank the app.
 - `src/components/EventLog.tsx`: remains the advanced/debug event table rather
-  than the primary run surface.
+  than the primary run surface. It renders searchable normalized events with
+  timestamps, durations, sequence/source/correlation metadata, severity filters,
+  raw-debug details only when enabled, redacted transcript/replay/static HTML
+  copy actions, and replay-bundle import validation before rendering.
 - `src/components/BackgroundTasksPanel.tsx`: renders active and completed
   terminal/background/scheduler task summaries from normalized tool events,
   including event counts, task IDs, next fire times, and sanitized output

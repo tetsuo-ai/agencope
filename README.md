@@ -149,6 +149,14 @@ streaming-JSON output examples with session ID extraction and CI/pre-commit
 commands. The browser does not execute arbitrary shell commands; Run remains
 fail-closed until a safe backend run contract exists.
 
+Observability is versioned and redacted. The Event Log renders searchable
+normalized entries with timestamps, durations, sequence numbers, source labels,
+severity, correlation IDs, and raw-debug details only when
+`AGENTSCOPE_DEBUG_RAW=1`. It can copy a Markdown transcript, a schema-versioned
+JSON replay bundle, or static replay HTML. Replay imports are validated before
+rendering, raw payloads are omitted by default, and `/api/diagnostics` exposes
+bounded process, WebSocket, HTTP, and local-state diagnostics.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal
@@ -219,6 +227,10 @@ surface.
   `src/components/HeadlessLab.tsx` expose a versioned command-builder contract
   for safe `grok -p` copy/dry-run workflows, output parsing, session ID
   extraction, and fail-closed browser-started execution.
+- Observability and export: `src/lib/observability.ts`,
+  `src/components/EventLog.tsx`, and `/api/diagnostics` expose searchable event
+  metadata, redacted Markdown/JSON/static replay exports, replay-bundle import
+  validation, deterministic fixtures, and bounded diagnostics.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

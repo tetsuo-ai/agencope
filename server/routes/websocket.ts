@@ -36,9 +36,12 @@ export function registerWebSocket(
 
   wss.on("connection", (ws) => {
     const clientId = makeEventId("client");
+    runtime.clientConnected();
     const unsubscribe = runtime.onEvent((event) => {
       if (!event.targetClientId || event.targetClientId === clientId) {
-        send(ws, serverEventMessage(event));
+        if (!send(ws, serverEventMessage(event))) {
+          runtime.recordDroppedMessage();
+        }
       }
     });
 
@@ -47,6 +50,7 @@ export function registerWebSocket(
     ws.on("message", async (data) => {
       const parsed = parseClientMessageJson(data.toString());
       if (!parsed.ok) {
+        runtime.recordRejectedClientMessage();
         runtime.reportClientError(parsed.error, "CLIENT_MESSAGE_INVALID", { clientId });
         send(ws, serverStateMessage(runtime.state()));
         return;
@@ -74,14 +78,19 @@ export function registerWebSocket(
       send(ws, serverStateMessage(runtime.state()));
     });
 
-    ws.on("close", unsubscribe);
+    ws.on("close", () => {
+      unsubscribe();
+      runtime.clientDisconnected();
+    });
   });
 
   return wss;
 }
 
-function send(ws: WebSocket, message: AgentScopeServerMessage): void {
+function send(ws: WebSocket, message: AgentScopeServerMessage): boolean {
   if (ws.readyState === ws.OPEN) {
     ws.send(JSON.stringify(message));
+    return true;
   }
+  return false;
 }

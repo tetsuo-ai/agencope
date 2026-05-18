@@ -29,7 +29,8 @@ export function registerHealthRoutes(
       acp: state.acp,
       localOnly: state.localOnly,
       debugRaw: state.debugRaw,
-      errors: state.errors
+      errors: state.errors,
+      diagnostics: runtime.diagnostics()
     });
   });
 
@@ -104,6 +105,10 @@ export function registerHealthRoutes(
       checkServerPort: false,
       cwd: process.cwd()
     }));
+  });
+
+  app.get("/api/diagnostics", (_request, response) => {
+    response.json(runtime.diagnostics());
   });
 
   app.delete("/api/local-state", (_request, response) => {

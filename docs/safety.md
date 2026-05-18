@@ -100,6 +100,22 @@ explicit confirmation for write/execute/yolo commands, output redaction,
 nonzero-exit handling, tests, and docs exist. `--yolo` is always flagged as
 high risk because it auto-approves file writes and command execution.
 
+## Observability And Exports
+
+Event logs, diagnostics, transcripts, replay bundles, and screenshots can
+contain private prompts, paths, tool arguments, raw ACP payloads, command
+output, or secrets. AgentScope treats observability data as local and bounded:
+the Event Log renders normalized metadata first, raw details only when
+`AGENTSCOPE_DEBUG_RAW=1`, and copied exports are redacted before leaving the
+app surface. Markdown transcripts omit raw payloads. JSON replay bundles carry
+schema versions, omit raw payloads by default, redact secret-looking values,
+bound exported event counts, and validate imports before replaying events.
+
+`/api/diagnostics` exposes only bounded process, WebSocket, HTTP, and
+local-state counters. Static replay HTML is generated from the redacted
+transcript and should still be treated as local data unless reviewed for
+project-specific sensitive content.
+
 ## Memory
 
 Grok memory can contain private project and session context. AgentScope inspects

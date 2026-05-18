@@ -99,7 +99,7 @@ server/
     JsonRpcStream.ts        # child process stdio JSON-RPC transport
     normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
   routes/
-    health.ts               # /health, /api/session, /api/mcp, /api/config-overview, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
+    health.ts               # /health, /api/session, /api/diagnostics, /api/mcp, /api/config-overview, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
     websocket.ts            # /ws browser bridge
 src/
   main.tsx
@@ -113,6 +113,7 @@ src/
     extensions.tsx          # panel/event/prompt-template extension registry
     backgroundTasks.ts      # terminal/background/scheduler task summaries
     featureFixtures.ts      # temporary DAD placeholder data for future surfaces
+    observability.ts        # diagnostics, event log, export, replay, redaction
     localState.ts           # browser local-state API validation/client
     mcp.ts                  # browser MCP API validation/client
     configOverview.ts       # browser config overview API validation/client
@@ -152,7 +153,8 @@ with real backend/store data when implementing those features.
 - `normalizeUpdate.ts` owns conversion from raw ACP notifications/requests to
   `AgentScopeEvent` values.
 - `runtime.ts` owns connection state, current session metadata, prompt running
-  state, recoverable setup errors, and event fanout.
+  state, recoverable setup errors, event fanout, and bounded diagnostics for
+  process/WebSocket/HTTP/local-state observability.
 - `setupDoctor.ts` owns local prerequisite and unsafe-configuration diagnostics
   for the CLI, `/api/doctor`, and the persistent React Setup Doctor panel. It
   must not read private Grok credential contents; report only presence,
@@ -162,7 +164,8 @@ with real backend/store data when implementing those features.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
 - Current HTTP surface is `/health`, `/api/session`, `/api/mcp`,
-  `/api/config-overview`, `/api/memory`, `/api/hooks-plugins`, `/api/skills-agents`,
+  `/api/diagnostics`, `/api/config-overview`, `/api/memory`,
+  `/api/hooks-plugins`, `/api/skills-agents`,
   `POST /api/skills-agents/skill-preview`, `/api/local-state`, `/api/doctor`,
   `DELETE /api/local-state`, and `POST /api/session/load`. HTTP responses carry
   `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session and skill-preview bodies are
@@ -314,6 +317,10 @@ errors; update tests before changing those caps.
   execution; future run support needs structured args, explicit confirmation
   for write/execute/yolo commands, output redaction, nonzero-exit handling,
   tests, and docs in the same change.
+- Event Log/export/replay work must use `src/lib/observability.ts`. Keep
+  replay bundles schema-versioned, validate imports before rendering, omit raw
+  payloads by default, redact secret-looking values, bound exported event
+  counts, and update diagnostics/docs/tests together.
 
 ## Documentation And Foundation Files
 

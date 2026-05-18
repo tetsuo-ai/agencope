@@ -37,6 +37,7 @@ import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
+import { createReplayBundle } from "../../src/lib/observability";
 import { promptTemplates } from "../../src/lib/promptTemplates";
 import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
@@ -593,22 +594,33 @@ describe("dashboard components", () => {
     expect(screen.getByText("checking files")).toBeInTheDocument();
   });
 
-  it("renders process lifecycle and error labels in the event log", () => {
-    render(
+  it("renders searchable event log metadata, raw details, exports, and replay import states", () => {
+    const onCopyExport = vi.fn();
+    const first = "2026-01-01T00:00:00.000Z";
+    const second = "2026-01-01T00:00:00.010Z";
+    const { rerender } = render(
       <EventLog
-        debugRaw={false}
+        debugRaw={true}
+        state={initialServerState}
+        onCopyExport={onCopyExport}
         events={[
           {
             id: "proc",
             type: "process_lifecycle",
-            timestamp: new Date().toISOString(),
+            timestamp: first,
+            sequence: 1,
+            source: "runtime",
+            correlationId: "turn-1",
             phase: "stderr",
-            summary: "stderr"
+            summary: "stderr",
+            raw: { stderr: "safe" }
           },
           {
             id: "err",
             type: "error",
-            timestamp: new Date().toISOString(),
+            timestamp: second,
+            sequence: 2,
+            source: "runtime",
             message: "boom",
             code: "E_TEST",
             recoverable: true
@@ -621,6 +633,53 @@ describe("dashboard components", () => {
     expect(screen.getByText("process_lifecycle:stderr")).toBeInTheDocument();
     expect(screen.getByText("error:E_TEST")).toBeInTheDocument();
     expect(screen.getByText("agent_message_chunk")).toBeInTheDocument();
+    expect(screen.getByText("seq 1")).toBeInTheDocument();
+    expect(screen.getByText("10ms")).toBeInTheDocument();
+    expect(screen.getAllByText("runtime").length).toBeGreaterThan(0);
+    expect(screen.getByText("turn-1")).toBeInTheDocument();
+    expect(screen.getByText("Raw")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
+    fireEvent.click(screen.getByRole("button", { name: /copy replay json/i }));
+    fireEvent.click(screen.getByRole("button", { name: /copy static replay/i }));
+    expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("# AgentScope Transcript"));
+    expect(onCopyExport).toHaveBeenCalledWith("JSON replay bundle", expect.stringContaining("\"schemaVersion\""));
+    expect(onCopyExport).toHaveBeenCalledWith("static replay HTML", expect.stringContaining("<!doctype html>"));
+
+    fireEvent.change(screen.getByPlaceholderText(/search events/i), { target: { value: "missing" } });
+    expect(screen.getByText(/No events match/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/search events/i), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText(/severity/i), { target: { value: "warning" } });
+    expect(screen.queryByText("agent_message_chunk")).not.toBeInTheDocument();
+    expect(screen.getByText("process_lifecycle:stderr")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/severity/i), { target: { value: "error" } });
+    expect(screen.queryByText("process_lifecycle:stderr")).not.toBeInTheDocument();
+    expect(screen.getByText("error:E_TEST")).toBeInTheDocument();
+
+    const replay = createReplayBundle([message("hello")], initialServerState);
+    fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
+      target: { value: JSON.stringify(replay) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
+    expect(screen.getByText(/Replay bundle valid: 1 events$/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
+      target: { value: JSON.stringify({ ...replay, warnings: ["Imported with warnings."] }) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
+    expect(screen.getByText(/Replay bundle valid: 1 events \/ Imported with warnings/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
+      target: { value: JSON.stringify({ ...replay, schemaVersion: 2 }) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
+    expect(screen.getByText(/Unsupported replay bundle schema version/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
+      target: { value: "{bad" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
+    expect(screen.getByText(/Replay bundle JSON is malformed/i)).toBeInTheDocument();
+
+    rerender(<EventLog debugRaw={false} state={initialServerState} events={[]} />);
+    expect(screen.getByText(/Normalized events appear here/i)).toBeInTheDocument();
   });
 
   it("renders empty streams and scrolls when the DOM supports it", () => {

@@ -31,6 +31,9 @@ window, but unsupported message or event versions fail closed at the boundary.
 Runtime fanout adds monotonic `sequence` values, `source` labels, and
 client-command `correlationId` values. Events with `targetClientId` are sent
 only to the matching WebSocket client; untargeted runtime events are broadcast.
+The Event Log uses these normalized fields for searchable observability rows
+with durations, severity, source labels, sequence numbers, correlation IDs, and
+raw-debug details only when debug raw mode is enabled.
 
 ## Mapping
 
@@ -86,3 +89,12 @@ is optional and always sanitized before display.
 Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by
 forks.
+
+## Replay And Export
+
+`src/lib/observability.ts` exports redacted Markdown transcripts,
+schema-versioned JSON replay bundles, and local static replay HTML from
+normalized AgentScope events. Replay bundles carry the observability schema
+version, event schema version, session metadata, redaction policy, diagnostics,
+and warnings. Imports are validated through the same event boundary validators
+before events can be replayed.

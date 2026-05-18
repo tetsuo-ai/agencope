@@ -216,11 +216,11 @@
       "section": "Observability, Debugging, And Export",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/components/EventLog.tsx", "server/routes/health.ts", "src/lib/dashboardState.ts"],
-      "testFiles": ["tests/frontend/components.test.tsx", "tests/server/routes.test.ts", "tests/smoke-raw/raw-debug.spec.ts"],
-      "docs": ["docs/acp-event-map.md", "docs/safety.md"],
-      "manualVerification": ["Inspect raw-debug gating, redaction, diagnostics, export/import, and replay bundle version warnings."],
-      "notes": "Diagnostics, event log, raw payload inspector, exports, imports, and replay bundles."
+      "targetFiles": ["src/lib/observability.ts", "src/components/EventLog.tsx", "src/App.tsx", "server/runtime.ts", "server/routes/health.ts", "server/routes/websocket.ts", "src/styles.css"],
+      "testFiles": ["tests/frontend/observability.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts", "tests/smoke-raw/raw-debug.spec.ts"],
+      "docs": ["README.md", "docs/acp-event-map.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md", "docs/schema-contracts.json", "docs/e2e-coverage.md"],
+      "manualVerification": ["Inspect Event Log search, severity filter, timestamps, durations, sequence/source/correlation metadata, raw-debug-off and raw-debug-on states.", "Verify redacted Markdown transcript, JSON replay bundle, static replay HTML copy actions, replay import validation, unsupported replay version warnings, deterministic fixture coverage, and /api/diagnostics process/WebSocket/HTTP/local-state counters."],
+      "notes": "Event Log now renders searchable normalized observability rows with raw-debug-gated details; observability helpers export redacted Markdown, JSON replay bundles, and static replay HTML, validate imports before replay, provide deterministic all-event fixtures, and expose bounded runtime diagnostics through /api/diagnostics."
     },
     {
       "section": "Performance, Reliability, And Local Data",
