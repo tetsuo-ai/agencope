@@ -121,6 +121,9 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Security, Privacy, And Abuse Resistance TODO coverage
   for the threat model, security review checklist, local browser hardening,
   payload limits, safety audit trail entries, and disclosure/private-data docs.
+- Reconciled completed Open Source Reference App TODO coverage for architecture,
+  event-map, safety, extending, AGENTS, changelog, npm/Node/CI, and release
+  compatibility/migration documentation.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

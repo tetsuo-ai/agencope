@@ -745,20 +745,20 @@ side panels explain, steer, and audit the timeline.
 
 - [ ] Keep README current with install, safety, quick start, doctor, demo mode,
   architecture, screenshots, and test commands.
-- [ ] Update architecture docs for every server and UI subsystem.
-- [ ] Update ACP event map for every normalized event.
-- [ ] Update safety docs for permissions, sandbox, raw payloads, redaction,
+- [x] Update architecture docs for every server and UI subsystem.
+- [x] Update ACP event map for every normalized event.
+- [x] Update safety docs for permissions, sandbox, raw payloads, redaction,
   yolo, hooks, plugins, MCP, memory, and headless runs.
-- [ ] Update extending docs for panel registry, event handlers, prompt
+- [x] Update extending docs for panel registry, event handlers, prompt
   templates, and timeline renderers.
 - [ ] Add example fork recipes for code review console, migration assistant,
   security audit dashboard, release checklist, and plugin demo shell.
 - [ ] Add screenshots and short demo script.
-- [ ] Keep `AGENTS.md` aligned with local-main-only project rules.
-- [ ] Keep changelog updated after each completed section.
-- [ ] Keep `package-lock.json`, Node engine docs, npm install instructions, and
+- [x] Keep `AGENTS.md` aligned with local-main-only project rules.
+- [x] Keep changelog updated after each completed section.
+- [x] Keep `package-lock.json`, Node engine docs, npm install instructions, and
   CI `npm ci` behavior aligned.
-- [ ] Add release notes, upgrade notes, compatibility notes, and migration notes
+- [x] Add release notes, upgrade notes, compatibility notes, and migration notes
   for every release.
 - [ ] Add dependency governance: npm audit triage, license review, stale
   dependency review, security update policy, and lockfile integrity checks.
