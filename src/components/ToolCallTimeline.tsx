@@ -1,3 +1,4 @@
+import { Wrench } from "lucide-react";
 import type { ToolCallEvent } from "../lib/events";
 
 export function ToolCallTimeline({
@@ -10,6 +11,7 @@ export function ToolCallTimeline({
   return (
     <section className="panel">
       <div className="panel-title">
+        <Wrench size={16} aria-hidden="true" data-icon-role="tools" />
         <h2>Tools</h2>
         <span className="badge">{tools.length}</span>
       </div>

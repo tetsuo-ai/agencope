@@ -1,4 +1,4 @@
-import { Ban, Check } from "lucide-react";
+import { Ban, Check, Shield } from "lucide-react";
 import type { PermissionRequestedEvent } from "../lib/events";
 
 interface PermissionPanelProps {
@@ -11,6 +11,7 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
   return (
     <section className="panel">
       <div className="panel-title">
+        <Shield size={16} aria-hidden="true" data-icon-role="permissions" />
         <h2>Permissions</h2>
         <span className="badge">{permissions.length}</span>
       </div>

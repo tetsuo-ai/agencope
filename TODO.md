@@ -368,7 +368,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Keep cards and panels at 8px radius or less.
 - [x] Use restrained shadows, 1px borders, strong hierarchy, dense spacing, and
   no decorative blobs or gradients.
-- [ ] Use `lucide-react` icons for tools, plans, permissions, sessions, memory,
+- [x] Use `lucide-react` icons for tools, plans, permissions, sessions, memory,
   MCP, terminal, plugins, hooks, sandbox, errors, search, copy, stop, retry,
   settings, and export.
 - [ ] Use monospace only for code, commands, paths, IDs, JSON, logs, and diffs.

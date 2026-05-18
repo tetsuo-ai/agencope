@@ -124,6 +124,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added browser smoke coverage for visual-discipline rules covering 1px borders,
   dense spacing, restrained shadows, heading hierarchy, and no decorative
   gradient/blob/orb CSS.
+- Added required `lucide-react` icons for core cockpit surfaces and browser
+  smoke coverage that verifies every required icon role is rendered.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

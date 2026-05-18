@@ -1,3 +1,4 @@
+import { Network, Plug, RefreshCw } from "lucide-react";
 import type { McpServerConfig } from "../../server/acp/AcpTypes";
 
 export type McpUnsupportedAction = "enable" | "disable" | "refresh-status" | "use-tool";
@@ -18,10 +19,12 @@ export function McpExplorer({
   return (
     <section className="panel">
       <div className="panel-title">
+        <Network size={16} aria-hidden="true" data-icon-role="mcp" />
         <h2>MCP</h2>
         <span className="badge">{servers.length} servers</span>
         {onRefresh && (
           <button type="button" onClick={onRefresh} disabled={loading}>
+            <RefreshCw size={15} aria-hidden="true" />
             Refresh
           </button>
         )}
@@ -97,6 +100,7 @@ export function McpExplorer({
                       type="button"
                       onClick={() => onUnsupportedAction?.(server.name, "use-tool", tool.name)}
                     >
+                      <Plug size={14} aria-hidden="true" />
                       Use tool
                     </button>
                   </li>

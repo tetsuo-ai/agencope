@@ -12,7 +12,7 @@ export function PromptDock({ state, children }: PromptDockProps) {
     <section className="prompt-dock" aria-label="Prompt dock">
       <div className="prompt-dock-meta">
         <span className="badge good">
-          <ShieldCheck size={14} />
+          <ShieldCheck size={14} aria-hidden="true" />
           {state.localOnly ? "local bridge" : "review bind"}
         </span>
         <span className={`badge ${state.debugRaw ? "warn" : ""}`}>
@@ -22,7 +22,7 @@ export function PromptDock({ state, children }: PromptDockProps) {
           {state.yoloWarning ? "--yolo configured" : "no yolo"}
         </span>
         <span className="badge">
-          <RotateCcw size={14} />
+          <RotateCcw size={14} aria-hidden="true" data-icon-role="retry" />
           stop/retry ready
         </span>
       </div>

@@ -21,7 +21,7 @@ export function SessionControls({
   return (
     <section className="panel">
       <div className="panel-title">
-        <FolderOpen size={16} />
+        <FolderOpen size={16} aria-hidden="true" data-icon-role="sessions" />
         <h2>Session</h2>
       </div>
       <dl className="meta-list">
@@ -36,7 +36,7 @@ export function SessionControls({
           New
         </button>
         <button type="button" onClick={onCopySession} disabled={!state.session.sessionId}>
-          <Copy size={15} />
+          <Copy size={15} aria-hidden="true" />
           Copy
         </button>
       </div>

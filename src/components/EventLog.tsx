@@ -76,7 +76,7 @@ export function EventLog({
       </div>
       <div className="event-log-controls">
         <label className="timeline-search">
-          <Search size={15} aria-hidden="true" />
+          <Search size={15} aria-hidden="true" data-icon-role="search" />
           <span className="sr-only">Search events</span>
           <input
             value={query}
@@ -102,11 +102,11 @@ export function EventLog({
           Copy Markdown
         </button>
         <button type="button" onClick={copyReplayBundle}>
-          <FileJson size={15} />
+          <FileJson size={15} aria-hidden="true" data-icon-role="export" />
           Copy replay JSON
         </button>
         <button type="button" onClick={copyStaticReplay}>
-          <Clipboard size={15} />
+          <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
           Copy static replay
         </button>
       </div>

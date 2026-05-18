@@ -1,3 +1,4 @@
+import { Brain, Eye, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { MemoryApiSnapshot, MemoryMetadataItem } from "../../server/memory";
 
@@ -31,10 +32,12 @@ export function MemoryBrowser({
   return (
     <section className="panel">
       <div className="panel-title">
+        <Brain size={16} aria-hidden="true" data-icon-role="memory" />
         <h2>Memory</h2>
         <span className="badge">{items.length} metadata items</span>
         {onRefresh && (
           <button type="button" onClick={onRefresh} disabled={loading}>
+            <RefreshCw size={15} aria-hidden="true" />
             Refresh
           </button>
         )}
@@ -98,12 +101,14 @@ export function MemoryBrowser({
                     type="button"
                     onClick={() => onUnsupportedAction?.(item, "reveal")}
                   >
+                    <Eye size={14} aria-hidden="true" />
                     Reveal preview
                   </button>
                   <button
                     type="button"
                     onClick={() => onUnsupportedAction?.(item, "delete")}
                   >
+                    <Trash2 size={14} aria-hidden="true" />
                     Delete
                   </button>
                 </div>

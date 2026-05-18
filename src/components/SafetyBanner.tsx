@@ -5,7 +5,7 @@ export function SafetyBanner({ state }: { state: AgentScopeState }) {
   return (
     <section className={`panel safety ${state.yoloWarning ? "danger" : ""}`}>
       <div className="panel-title">
-        <ShieldAlert size={16} />
+        <ShieldAlert size={16} aria-hidden="true" data-icon-role="sandbox" />
         <h2>Safety</h2>
       </div>
       <ul className="compact-list">

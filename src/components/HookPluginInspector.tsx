@@ -1,3 +1,4 @@
+import { Download, Plug, Puzzle, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import type {
   HookMetadata,
@@ -50,11 +51,14 @@ export function HookPluginInspector({
   return (
     <section className="panel">
       <div className="panel-title">
+        <Plug size={16} aria-hidden="true" data-icon-role="hooks" />
+        <Puzzle size={16} aria-hidden="true" data-icon-role="plugins" />
         <h2>Hooks & Plugins</h2>
         <span className="badge">{plugins.length} plugins</span>
         <span className="badge">{hooks.length} hooks</span>
         {onRefresh && (
           <button type="button" onClick={onRefresh} disabled={loading}>
+            <RefreshCw size={15} aria-hidden="true" />
             Refresh
           </button>
         )}
@@ -92,6 +96,7 @@ export function HookPluginInspector({
               type="button"
               onClick={() => onUnsupportedAction?.("reload-hooks", null)}
             >
+              <RotateCcw size={14} aria-hidden="true" />
               Reload hooks
             </button>
             <button
@@ -104,6 +109,7 @@ export function HookPluginInspector({
               type="button"
               onClick={() => onUnsupportedAction?.("install-plugin", null)}
             >
+              <Download size={14} aria-hidden="true" />
               Install plugin
             </button>
           </div>
@@ -182,6 +188,7 @@ export function HookPluginInspector({
                     type="button"
                     onClick={() => onUnsupportedAction?.("remove-hook", hook)}
                   >
+                    <Trash2 size={14} aria-hidden="true" />
                     Remove hook
                   </button>
                 </li>

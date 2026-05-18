@@ -97,7 +97,7 @@ export function PromptComposer({
           disabled={disabled || running || text.trim().length === 0}
           onClick={() => onSubmit(text)}
         >
-          <Send size={16} />
+          <Send size={16} aria-hidden="true" />
           Send prompt
         </button>
         <button
@@ -105,7 +105,7 @@ export function PromptComposer({
           disabled={!running}
           onClick={onCancel}
         >
-          <CircleStop size={16} />
+          <CircleStop size={16} aria-hidden="true" data-icon-role="stop" />
           Stop
         </button>
       </div>

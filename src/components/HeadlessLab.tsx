@@ -43,6 +43,7 @@ export function HeadlessLab({
   return (
     <section className="panel">
       <div className="panel-title">
+        <Terminal size={16} aria-hidden="true" data-icon-role="terminal" />
         <h2>Headless Lab</h2>
         <span className={`badge ${preview.riskLevel === "read" ? "good" : "warn"}`}>
           {preview.riskLevel}

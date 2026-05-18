@@ -65,6 +65,7 @@ export function ConfigPanel({
   return (
     <section className="panel">
       <div className="panel-title">
+        <SlidersHorizontal size={16} aria-hidden="true" data-icon-role="settings" />
         <h2>Config</h2>
         <span className="badge">{snapshot?.effectiveSettings.length ?? 0} settings</span>
         <span className="badge">{snapshot?.projectRules.length ?? 0} rules</span>

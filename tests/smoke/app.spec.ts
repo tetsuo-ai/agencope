@@ -187,6 +187,32 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return issues;
   });
   expect(visualDisciplineIssues).toEqual([]);
+  const requiredLucideIconIssues = await page.evaluate(() => {
+    const roles = [
+      "tools",
+      "plans",
+      "permissions",
+      "sessions",
+      "memory",
+      "mcp",
+      "terminal",
+      "plugins",
+      "hooks",
+      "sandbox",
+      "errors",
+      "search",
+      "copy",
+      "stop",
+      "retry",
+      "settings",
+      "export"
+    ];
+    return roles.filter((role) => {
+      const icon = document.querySelector(`[data-icon-role="${role}"]`);
+      return !(icon instanceof SVGElement) || !icon.classList.contains("lucide");
+    });
+  });
+  expect(requiredLucideIconIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();

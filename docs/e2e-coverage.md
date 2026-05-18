@@ -46,6 +46,9 @@ caution/write, red destructive/blocked, and violet unknown/system states.
 It also enforces visual-discipline bounds for 1px borders, dense core spacing,
 restrained shadow blur, heading hierarchy, and absence of decorative gradient,
 blob, or orb CSS.
+The same smoke flow verifies required `lucide-react` icon roles for tools,
+plans, permissions, sessions, memory, MCP, terminal, plugins, hooks, sandbox,
+errors, search, copy, stop, retry, settings, and export.
 
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be
