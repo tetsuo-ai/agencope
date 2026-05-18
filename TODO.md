@@ -30,7 +30,7 @@ as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgentScope
 - [x] Keep 100% end-to-end user-flow coverage: every user-visible workflow,
   state, safety boundary, failure mode, and responsive layout must be mapped to
   Playwright coverage or an explicit non-browser contract test.
-- [ ] Redact secrets everywhere: config, env, headers, MCP credentials, auth
+- [x] Redact secrets everywhere: config, env, headers, MCP credentials, auth
   state, tool args, logs, raw payloads, exports, screenshots, and test fixtures.
 - [x] Do not read or expose private Grok credential files such as
   `~/.grok/auth.json` or `~/.grok/mcp_credentials.json`; only show presence,
