@@ -54,7 +54,10 @@ import {
   reduceEvent,
   type DashboardState
 } from "./lib/dashboardState";
-import { createCoreCommandPaletteItems } from "./lib/commandRegistry";
+import {
+  createCoreCommandPaletteItems,
+  createSkillCommandPaletteItems
+} from "./lib/commandRegistry";
 import { dadUnavailable } from "./lib/featureFixtures";
 import { fetchConfigOverviewSnapshot } from "./lib/configOverview";
 import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
@@ -742,7 +745,9 @@ export function App() {
     newSession: () => connectionRef.current?.send({ type: "resetSession" }),
     refreshDoctor: () => void loadDoctor(),
     copySession
-  });
+  }).concat(createSkillCommandPaletteItems(skillsAgentsSnapshot?.skills ?? [], {
+    invokeSkill: (skill) => blockUnsupportedSkillsAgentsAction("invoke-skill", skill)
+  }));
 
   const errors = [
     ...state.server.errors,

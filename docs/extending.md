@@ -52,8 +52,9 @@ registerPanel("review", "Review", ReviewPanel);
 
 ## Add A Command
 
-Core command palette entries live in `src/lib/commandRegistry.ts`. Forks can
-register additional local commands without changing the palette component.
+Core command palette entries and discovered user-invocable skill entries live
+in `src/lib/commandRegistry.ts`. Forks can register additional local commands
+without changing the palette component.
 
 ```ts
 import { registerCommandItem } from "../src/lib/commandRegistry";

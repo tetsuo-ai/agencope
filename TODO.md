@@ -470,7 +470,7 @@ side panels explain, steer, and audit the timeline.
 
 - [ ] Implement slash-command autocomplete with command name, description,
   argument hint, source, and conflict handling.
-- [ ] Show built-in commands and skill commands in one palette.
+- [x] Show built-in commands and skill commands in one palette.
 - [ ] Support qualified skill names such as `/local:name` and `/user:name`.
 - [x] Route commands that ACP supports to the backend.
 - [x] Render unsupported commands as blocked with a clear reason.

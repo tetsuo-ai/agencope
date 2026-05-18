@@ -196,7 +196,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   prompt-dock suggestions, command routing, argument validation, and
   fail-closed unsupported command errors before text is sent to Grok.
 - `src/components/CommandPalette.tsx`: exposes keyboard and mouse command
-  paths for session, setup, and copy actions.
+  paths for session, setup, copy, and discovered user-invocable skill actions;
+  skill invocation stays fail-closed and auditable until Grok exposes a safe
+  control surface.
 - `src/components/SessionsPanel.tsx`: renders the active workspace, current
   session, local-state status, replay event counts, warnings, refresh/delete
   controls, and bounded recent-session load actions.

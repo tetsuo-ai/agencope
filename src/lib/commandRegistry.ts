@@ -1,8 +1,11 @@
+import type { SkillMetadata } from "../../server/skillsAgents";
+
 export interface CommandPaletteItem {
   id: string;
   label: string;
   description: string;
   shortcut?: string;
+  source?: string;
   onRun: () => void;
 }
 
@@ -44,6 +47,26 @@ export function createCoreCommandPaletteItems(actions: CoreCommandActions): Comm
   ];
 }
 
+export interface SkillCommandActions {
+  invokeSkill: (skill: SkillMetadata) => void;
+}
+
+export function createSkillCommandPaletteItems(
+  skills: SkillMetadata[],
+  actions: SkillCommandActions
+): CommandPaletteItem[] {
+  return skills
+    .filter((skill) => skill.userInvocable)
+    .map((skill) => ({
+      id: `skill-command:${skill.id}`,
+      label: `Skill: ${skill.name}`,
+      description: skillCommandDescription(skill),
+      shortcut: `/${skill.name}`,
+      source: skillCommandSource(skill),
+      onRun: () => actions.invokeSkill(skill)
+    }));
+}
+
 export function registerCommandItem(item: CommandPaletteItem): CommandRegistrationResult {
   if (commands.has(item.id)) {
     return {
@@ -62,4 +85,25 @@ export function getRegisteredCommandItems(): CommandPaletteItem[] {
 
 export function clearCommandRegistryForTests(): void {
   commands.clear();
+}
+
+function skillCommandDescription(skill: SkillMetadata): string {
+  const parts = [
+    skill.description || "Invoke this Grok skill command.",
+    `Source: ${skill.source}.`
+  ];
+  if (skill.arguments.length > 0) {
+    parts.push(`Arguments: ${skill.arguments.join(", ")}.`);
+  }
+  if (!skill.active) {
+    parts.push(`Inactive: overridden by ${skill.overriddenBy ?? "higher-priority skill"}.`);
+  }
+  if (skill.conflicts.length > 0) {
+    parts.push(`Conflicts: ${skill.conflicts.join(", ")}.`);
+  }
+  return parts.join(" ");
+}
+
+function skillCommandSource(skill: SkillMetadata): string {
+  return skill.pluginName ? `${skill.scope} plugin` : skill.scope;
 }

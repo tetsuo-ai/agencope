@@ -933,6 +933,13 @@ describe("App", () => {
 
     const subagentPanel = screen.getByRole("heading", { name: "Skills & Subagents" }).closest("section") as HTMLElement;
     expect(await within(subagentPanel).findByText("Project Review")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
+    const palette = screen.getByRole("dialog", { name: /command palette/i });
+    fireEvent.change(within(palette).getByLabelText(/command search/i), {
+      target: { value: "Project Review" }
+    });
+    fireEvent.click(within(palette).getByRole("button", { name: /Skill: Project Review/i }));
+    expect(await screen.findAllByText(/Skill\/subagent invoke skill is unsupported for Project Review/i)).not.toHaveLength(0);
     expect(within(subagentPanel).getByText("Review with subagent")).toBeInTheDocument();
     fireEvent.click(within(subagentPanel).getByRole("button", { name: /^preview$/i }));
     expect(await within(subagentPanel).findByText("redacted skill body")).toBeInTheDocument();

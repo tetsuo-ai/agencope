@@ -70,6 +70,7 @@ export function CommandPalette({ items }: CommandPaletteProps) {
                     <span>
                       <strong>{item.label}</strong>
                       <small>{item.description}</small>
+                      {item.source && <small className="muted">Source: {item.source}</small>}
                     </span>
                     {item.shortcut && <kbd>{item.shortcut}</kbd>}
                   </button>
@@ -87,5 +88,7 @@ function matchesQuery(item: CommandPaletteItem, query: string): boolean {
   const normalized = query.trim().toLowerCase();
   return normalized.length === 0 ||
     item.label.toLowerCase().includes(normalized) ||
-    item.description.toLowerCase().includes(normalized);
+    item.description.toLowerCase().includes(normalized) ||
+    (item.shortcut?.toLowerCase().includes(normalized) ?? false) ||
+    (item.source?.toLowerCase().includes(normalized) ?? false);
 }

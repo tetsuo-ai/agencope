@@ -84,8 +84,8 @@ All notable changes to AgentScope will be documented in this file.
   by ID and browser load-session failure states.
 - Added missing test-repair and docs-update prompt templates and reconciled
   completed prompt/slash-command TODO coverage for backend routing,
-  unsupported commands, multiline prompts, `/btw` fail-closed behavior, and
-  command tests.
+  unsupported commands, multiline prompts, `/btw` fail-closed behavior,
+  built-in plus skill command palette entries, and command tests.
 - Reconciled completed Permissions, Safety, And Sandbox TODO coverage for
   supported permission decisions, unsupported request fail-closed handling,
   permission/safety audit events, redacted permission audit exports with

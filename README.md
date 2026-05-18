@@ -302,7 +302,9 @@ are in [Demo and screenshots](docs/demo.md).
   slash commands render visible fail-closed errors. Keyboard paths cover
   `Ctrl+K` for the command palette, `Ctrl+Enter` for prompt submit, `Esc` for
   closing the palette dialog, and `/` for focusing an empty prompt into
-  slash-command autocomplete.
+  slash-command autocomplete. The command palette merges built-in AgentScope
+  actions with discovered user-invocable Grok skills and keeps skill invocation
+  fail-closed until Grok exposes a safe control surface.
 - React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.
