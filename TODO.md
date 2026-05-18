@@ -1,287 +1,200 @@
-# AgentScope TODO: Full End-to-End Coverage
+# AgentScope TODO: Remaining Full Coverage Work
 
-AgentScope is a forkable React + Node starter kit for building ACP-powered
-Grok Build agent apps. It embeds Grok Build through `grok agent stdio`, streams
-ACP events into a browser UI, and provides reusable panels for messages,
-thoughts, tool calls, plans, session state, raw debug payloads, and errors.
+This file is now only the unfinished work required to reach literal full
+coverage and prove AgentScope works end to end.
 
-This TODO replaces feature expansion as the immediate priority. The project is
-not done until the whole app is reproducible, covered, and passing from a clean
-checkout.
+Last measured with `npm run test:coverage` on 2026-05-18:
 
-## Non-Negotiable Goal
-
-Build a complete test and validation harness for AgentScope.
-
-- Every app-owned behavior must have automated coverage.
-- Every supported user flow must have browser coverage.
-- Every server/client protocol path must have deterministic integration tests.
-- Real `grok agent stdio` must be exercised by a local release gate.
-- No skipped, flaky, or "manual only" critical paths.
-- No feature is considered complete without its test evidence.
-
-## Project Scope Under Test
-
-AgentScope must cover these product surfaces end to end:
-
-- Open-source project foundation: README, license, contribution docs, security
-  policy, changelog, AGENTS guidance, env example, CI, issue templates, and PR
-  template.
-- npm/Node 20 LTS project setup: Vite, React, TypeScript, Express, `ws`,
-  Vitest, Playwright, linting, type checking, and production build.
-- Local-only bridge server: host binding, origin checks, workspace selection,
-  environment loading, health reporting, API routes, WebSocket upgrade, and
-  graceful shutdown.
-- Grok process management: spawn `grok agent stdio`, pass the configured
-  workspace, avoid `--yolo` by default, handle missing binaries, process exits,
-  stderr, restarts, and port conflicts.
-- ACP JSON-RPC transport: line framing, parse errors, request IDs,
-  notifications, unknown responses, pending request cleanup, timeouts, process
-  backpressure, and closed streams.
-- ACP client behavior: initialize, create session, load session, prompt, cancel,
-  permission/request handling, unsupported message failure, raw payload gating,
-  and event normalization.
-- Runtime state: connection state, active session, event history, message
-  chunks, thought chunks, tool calls, plans, errors, raw debug events, and
-  bounded in-memory state.
-- Browser WebSocket protocol: initial snapshot, prompt submission, session load,
-  reconnects, invalid client messages, server errors, and close behavior.
-- React UI: messages panel, thoughts panel, tool calls panel, plans panel,
-  session panel, errors panel, raw payload panel, connection state, prompt form,
-  session load form, loading/empty states, and responsive layout.
-- Safety controls: no remote exposure by default, no raw ACP payloads unless
-  `AGENTSCOPE_DEBUG_RAW=1`, unsupported permission messages fail closed, and no
-  custom endpoint bypasses Grok/ACP permissions.
-- Documentation accuracy: every documented command, env var, port, test command,
-  and setup step must match the working project.
-
-## Current Breakage To Lock Down First
-
-Before adding new features, reproduce and permanently cover the current failure
-class:
-
-- `npm run dev` must start both server and web client without Vite WebSocket
-  proxy `EPIPE` errors.
-- The browser must connect directly to the backend WebSocket in dev.
-- The backend must stay healthy when Grok emits JSON-RPC responses for unknown
-  IDs or late responses.
-- Prompt submission must not mark the whole runtime failed because of a normal
-  long-running Grok prompt.
-- The same checks must run in automation with a deterministic fake Grok process.
-- A local real-Grok gate must prove the app works with the installed
-  `grok agent stdio` binary.
-
-## Required Test Layers
-
-### 1. Static Gates
-
-- [x] `npm run lint` passes.
-- [x] `npm run typecheck` passes.
-- [x] `npm run build` passes.
-- [x] `npm run format:check` exists and passes, or formatting is enforced by
-  the existing lint command.
-- [x] `npm audit --omit=dev` is documented and either passes or has tracked,
-  justified exceptions.
-- [x] CI runs on Node 20.
-- [x] CI fails on warnings that indicate broken tests, missing scripts, or
-  skipped critical paths.
-
-### 2. Unit Coverage
-
-- [x] Add coverage reporting for app-owned source.
-- [x] Set thresholds high enough to prevent untested app logic from landing.
-- [x] Cover config parsing, env defaults, host/port handling, workspace
-  resolution, debug flags, and origin allow/deny behavior.
-- [x] Cover JSON-RPC ID generation, request resolution, request rejection,
-  timeout cleanup, unknown response handling, invalid JSON, stdout chunking,
-  stderr forwarding, and stream close behavior.
-- [x] Cover ACP event normalization for message chunks, thought chunks, tool
-  calls, plans, session updates, permission/request messages, errors, and raw
-  payload handling.
-- [x] Cover runtime reducer/state transitions for connecting, connected,
-  degraded, failed, closed, session created, session loaded, prompt started,
-  prompt completed, prompt failed, and error recovery.
-- [x] Cover frontend client URL construction for dev, production, explicit
-  `VITE_AGENTSCOPE_WS_URL`, localhost ports, and secure/insecure protocols.
-- [x] Cover every UI state helper and reducer with deterministic fixtures.
-
-### 3. Backend Integration Coverage
-
-- [x] Build a fake Grok stdio fixture that implements enough ACP JSON-RPC to
-  run deterministic tests without the real CLI.
-- [x] Test server startup against fake Grok.
-- [x] Test `/health` before initialization, after initialization, after session
-  creation, after prompt, after recoverable warnings, and after fatal errors.
-- [x] Test `/api/session` for fresh session creation and existing session load.
-- [x] Test WebSocket snapshot delivery immediately after connect.
-- [x] Test prompt submission over WebSocket and verify streamed ACP events reach
-  the client in order.
-- [x] Test multiple WebSocket clients receive the same runtime updates.
-- [x] Test invalid WebSocket payloads produce visible UI-safe errors without
-  crashing the server.
-- [x] Test origin rejection for non-local origins.
-- [x] Test local origins for Vite dev ports are accepted.
-- [x] Test raw ACP payloads are omitted by default.
-- [x] Test raw ACP payloads appear only with `AGENTSCOPE_DEBUG_RAW=1`.
-- [x] Test unsupported ACP permission/request messages fail closed and are
-  exposed as errors.
-- [x] Test child process exit, missing `grok`, malformed output, request timeout,
-  and server shutdown.
-
-### 4. Frontend Component Coverage
-
-- [x] Render the full app from fixture state.
-- [x] Cover connected, connecting, degraded, error, and closed connection states.
-- [x] Cover prompt input disabled/enabled states.
-- [x] Cover session ID load field validation and submission.
-- [x] Cover streamed assistant message rendering.
-- [x] Cover streamed thought rendering.
-- [x] Cover tool call pending/success/error rendering.
-- [x] Cover plan creation and plan update rendering.
-- [x] Cover session metadata rendering.
-- [x] Cover error list rendering and recovery after subsequent healthy events.
-- [x] Cover raw payload toggle visibility when debug is enabled/disabled.
-- [x] Cover empty states for every panel.
-- [x] Cover keyboard submission and button submission.
-- [x] Cover narrow and wide layout snapshots without text overlap.
-
-### 5. Browser End-to-End Coverage
-
-- [x] Playwright starts the real server and Vite client with isolated ports.
-- [x] Playwright runs against fake Grok in CI.
-- [x] Initial page load shows the dashboard without console errors.
-- [x] Browser establishes a WebSocket connection to the backend.
-- [x] Prompt submission streams message chunks into the messages panel.
-- [x] Thought chunks appear in the thoughts panel.
-- [x] Tool call events appear in the tool calls panel.
-- [x] Plan events appear in the plans panel.
-- [x] Session metadata appears in the session panel.
-- [x] Unsupported permission/request events appear in the errors panel.
-- [x] Existing session ID load works from the UI.
-- [x] Raw payload panel is hidden by default.
-- [x] Raw payload panel is visible only when the server enables debug raw mode.
-- [x] Reconnecting after a WebSocket close restores the latest snapshot.
-- [x] Mobile viewport and desktop viewport both pass screenshot checks.
-- [x] Test fails on browser console errors, uncaught page errors, and failed
-  network requests.
-
-### 6. Real Grok Integration Gate
-
-This gate is required before claiming the project works on a developer machine.
-It may be separate from CI if CI does not have Grok installed, but it must be
-easy to run and documented.
-
-- [x] `npm run test:real-grok` exists.
-- [x] The command verifies `grok --version`.
-- [x] The command starts AgentScope against the real `grok agent stdio`.
-- [x] The command opens a WebSocket client and waits for a healthy session.
-- [x] The command sends a harmless prompt and verifies streamed output.
-- [x] The command verifies the server remains healthy after the prompt.
-- [x] The command captures useful diagnostics on failure.
-- [x] The command exits nonzero on timeout, connection error, or missing output.
-
-### 7. Failure-Mode Coverage
-
-- [x] Missing `grok` binary.
-- [x] `grok agent stdio` exits immediately.
-- [x] `grok agent stdio` emits invalid JSON.
-- [x] Grok sends unknown notifications.
-- [x] Grok sends responses for unknown IDs.
-- [x] Grok sends late responses after timeout.
-- [x] ACP initialize times out.
-- [x] ACP session create fails.
-- [x] ACP session load fails.
-- [x] ACP prompt fails.
-- [x] ACP prompt takes longer than the short default request timeout.
-- [x] Unsupported ACP permission/request message arrives.
-- [x] Server port already in use.
-- [x] Vite dev server port already in use.
-- [x] Browser WebSocket closes mid-stream.
-- [x] Browser reconnects after server restart.
-- [x] Client sends malformed JSON.
-- [x] Client sends an unknown command.
-- [x] Raw debug payloads are requested while disabled.
-- [x] Non-local origin attempts to connect.
-
-### 8. Documentation Coverage
-
-- [x] README quickstart works from a clean checkout.
-- [x] README dev command starts the app.
-- [x] README test commands exist and pass.
-- [x] `.env.example` includes every supported env var.
-- [x] `SECURITY.md` accurately describes local-only defaults and raw debug
-  behavior.
-- [x] `CONTRIBUTING.md` requires the full validation command before commit.
-- [x] `AGENTS.md` states work is committed locally to `main`; no branches or
-  worktrees.
-- [x] Changelog reflects testing and runtime fixes.
-
-## Required npm Scripts
-
-Add or verify these scripts:
-
-```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run test:coverage
-npm run test:integration
-npm run test:e2e
-npm run test:real-grok
-npm run test:all
-npm run build
+```text
+Statements: 88.44%
+Branches:   76.23%
+Functions:  87.69%
+Lines:      88.44%
 ```
 
-`npm run test:all` must run every deterministic gate required in CI. The
-real-Grok gate may be separate, but release notes must include its latest local
-result.
+Current thresholds are lower than the actual goal:
 
-## CI Requirements
-
-- [x] Run on every push and pull request.
-- [x] Use Node 20.
-- [x] Install with `npm ci`.
-- [x] Run lint, typecheck, unit tests, integration tests, Playwright e2e, and
-  production build.
-- [x] Upload Playwright traces/screenshots/videos on failure.
-- [x] Upload coverage artifacts.
-- [x] Fail if critical e2e tests are skipped.
-- [x] Fail if test snapshots are stale.
-- [x] Fail if TypeScript emits build errors.
-
-## Implementation Order
-
-1. Reproduce the current `npm run dev` and WebSocket/Grok failure.
-2. Add fake Grok stdio fixture and backend integration harness.
-3. Add regression tests for the current failure.
-4. Fix the current failure with the smallest production change.
-5. Add frontend client and component coverage.
-6. Add Playwright e2e flows against fake Grok.
-7. Add real-Grok local integration command.
-8. Add coverage thresholds and `test:all`.
-9. Wire all deterministic gates into CI.
-10. Update docs so a new developer can run the exact same gates.
-11. Run every command and commit the passing state on `main`.
+```text
+statements: 85
+branches:   72
+functions:  85
+lines:      85
+```
 
 ## Definition Of Done
 
-AgentScope is done only when:
+- [ ] `npm run test:coverage` reports 100% statements, branches, functions, and
+  lines for all app-owned source included in coverage.
+- [ ] Coverage thresholds in `vite.config.ts` are raised to 100 for statements,
+  branches, functions, and lines.
+- [ ] No app-owned source file is removed from coverage just to make the
+  percentage pass.
+- [ ] Any coverage exclusion is narrow, documented next to the exclusion, and
+  limited to code that cannot execute in tests, such as ambient type files.
+- [ ] `npm run test:all` passes after the 100% coverage threshold is enabled.
+- [ ] `npm run test:real-grok` passes locally against installed
+  `grok agent stdio`.
+- [ ] `npm audit --omit=dev` passes or has a documented, justified exception.
+- [ ] No skipped, focused, flaky, manual-only, or placeholder tests remain.
+- [ ] `TODO.md` is updated with the final passing coverage numbers before this
+  work is considered done.
 
-- [x] `npm run test:all` passes from a clean checkout.
-- [x] `npm run test:real-grok` passes locally with the installed Grok CLI.
-- [x] `npm run dev` works without proxy errors, runtime errors, or browser
-  console errors.
-- [x] Every app-owned server behavior has unit or integration coverage.
-- [x] Every app-owned browser behavior has component or Playwright coverage.
-- [x] Every safety requirement has an automated regression test.
-- [x] Every documented command has been run and verified.
-- [x] No critical path is skipped in CI.
-- [x] No roadmap or future feature is added until the covered current product is
-  passing.
+## Coverage Gaps To Close
 
-## Commit Discipline
+These files were below 100% in the latest coverage report.
 
-- Commit completed work locally to `main`.
-- Do not create branches.
-- Do not create worktrees.
-- Do not add AI attribution to commits, docs, comments, issues, or PR text.
+### Server
+
+- [ ] `server/config.ts`
+  - Current: statements 91.89%, branches 70.91%.
+  - Cover every remaining config branch: env fallbacks, invalid numeric env
+    values, optional host/port inputs, workspace resolution, raw-debug flags,
+    origin allow/deny combinations, and edge-case defaults.
+
+- [ ] `server/index.ts`
+  - Current: statements 12.00%, branches 0.00%, functions 0.00%.
+  - Cover the server entrypoint or refactor it into a testable boot function.
+  - Exercise successful listen, startup failure, graceful shutdown, signal
+    handling, runtime shutdown, and logging behavior.
+
+- [ ] `server/runtime.ts`
+  - Current: statements 70.93%, branches 84.38%, functions 73.33%.
+  - Cover all runtime transitions: init success/failure, degraded state, fatal
+    state, create session, load session, prompt success, prompt failure, prompt
+    timeout, cancel, close, restart/error recovery, bounded event history, and
+    broadcast behavior.
+
+- [ ] `server/routes/health.ts`
+  - Current: statements 81.48%.
+  - Cover every health response shape: cold boot, connected, degraded, failed,
+    closed, active session present, no session present, and error summary.
+
+- [ ] `server/routes/websocket.ts`
+  - Current: statements 70.48%, branches 65.52%.
+  - Cover upgrade rejection, local-origin acceptance, snapshot send failure,
+    malformed client messages, unknown commands, prompt command, session load
+    command, raw-debug disabled behavior, close cleanup, and runtime error
+    propagation.
+
+### ACP Transport And Client
+
+- [ ] `server/acp/AcpClient.ts`
+  - Current: statements 90.16%, branches 71.43%, functions 85.71%.
+  - Cover initialize edge cases, session create/load failures, prompt timeout,
+    prompt cancellation, unsupported permission/request messages, raw payload
+    gating, malformed ACP responses, and shutdown while requests are pending.
+
+- [ ] `server/acp/JsonRpcStream.ts`
+  - Current: statements 95.71%, branches 93.88%, functions 93.33%.
+  - Cover the remaining line-framing, closed-stream, timeout, unknown-response,
+    late-response, stderr, and child-process exit branches.
+
+- [ ] `server/acp/normalizeUpdate.ts`
+  - Current: statements 90.53%, branches 68.83%.
+  - Cover every documented and observed ACP update shape: message chunks,
+    thoughts, tool calls with string/object forms, plan create/update,
+    `sessionUpdate`, errors, permissions, unknown notifications, malformed
+    payloads, empty payloads, and raw-debug on/off.
+
+### React App
+
+- [ ] `src/App.tsx`
+  - Current: statements 86.43%, functions 66.67%.
+  - Cover WebSocket lifecycle paths: initial connect, reconnect, close,
+    explicit env URL, prompt submit, session load, invalid form state,
+    server-sent error, and state recovery after a healthy snapshot.
+
+### Components
+
+- [ ] `src/components/DadPanel.tsx`
+  - Current: branches 33.33%.
+  - Cover empty and populated states for the roadmap panel without enabling a
+    roadmap feature.
+
+- [ ] `src/components/HookPluginInspector.tsx`
+  - Current: statements 96.00%, branches 33.33%.
+  - Cover empty, populated, disabled, and fallback-render branches.
+
+- [ ] `src/components/McpExplorer.tsx`
+  - Current: branches 55.56%.
+  - Cover empty, populated, disabled, and fallback-render branches.
+
+- [ ] `src/components/MemoryBrowser.tsx`
+  - Current: statements 97.50%, branches 88.89%.
+  - Cover the remaining empty/populated metadata branch.
+
+- [ ] `src/components/MessageStream.tsx`
+  - Current: statements 90.48%, branches 83.33%.
+  - Cover empty state, user messages, assistant chunks, merged chunks, error
+    messages, and timestamp/fallback rendering.
+
+- [ ] `src/components/PermissionPanel.tsx`
+  - Current: statements 91.11%, branches 71.43%, functions 33.33%.
+  - Cover no permissions, unsupported permission surfaced as an error, pending
+    permission display, callback handlers, and disabled states.
+
+- [ ] `src/components/PromptComposer.tsx`
+  - Current: statements 91.11%, branches 70.00%, functions 75.00%.
+  - Cover empty submit, keyboard submit, button submit, disabled while
+    disconnected, disabled while sending, and re-enabled after send.
+
+- [ ] `src/components/SafetyBanner.tsx`
+  - Current: branches 50.00%.
+  - Cover raw-debug enabled, raw-debug disabled, local-only host, and exposed
+    host warnings.
+
+- [ ] `src/components/SessionControls.tsx`
+  - Current: statements 97.83%, branches 80.00%.
+  - Cover create session, load existing session, invalid ID, disabled state,
+    loading state, and error callback branches.
+
+- [ ] `src/components/SessionHeader.tsx`
+  - Current: branches 71.43%.
+  - Cover no session, active session, workspace present/missing, debug on/off,
+    and connection status variations.
+
+- [ ] `src/components/ToolCallTimeline.tsx`
+  - Current: statements 84.85%, branches 71.43%.
+  - Cover empty state, pending tool call, successful tool call, failed tool
+    call, missing name/input/output fields, and multiple-call ordering.
+
+### Frontend Libraries
+
+- [ ] `src/lib/client.ts`
+  - Current: statements 92.73%, branches 80.00%.
+  - Cover dev/prod URL construction, explicit `VITE_AGENTSCOPE_WS_URL`,
+    secure/insecure protocol mapping, localhost port handling, message send
+    while closed, JSON parse failures, and close/error callbacks.
+
+- [ ] `src/lib/dashboardState.ts`
+  - Current: statements 85.71%, branches 63.64%.
+  - Cover every reducer branch: snapshot replace, connection changes, session
+    updates, message chunks, thought chunks, tool calls, plans, errors,
+    raw-debug events, bounded history, unknown events, and recovery after error.
+
+- [ ] `src/lib/extensions.tsx`
+  - Current: statements 95.74%, branches 91.67%.
+  - Cover every extension panel enabled/disabled branch and fallback label.
+
+## Integration And Browser Evidence To Keep Passing
+
+These gates already exist, but they must still pass after the coverage work.
+
+- [ ] `npm run test`
+- [ ] `npm run test:coverage`
+- [ ] `npm run test:integration`
+- [ ] `npm run test:e2e`
+- [ ] `npm run test:e2e:raw`
+- [ ] `npm run test:all`
+- [ ] `npm run test:real-grok`
+- [ ] `npm run build`
+- [ ] `npm audit --omit=dev`
+
+## Anti-Shortcut Rules
+
+- [ ] Do not delete useful code to improve coverage.
+- [ ] Do not add test-only production branches.
+- [ ] Do not replace behavior tests with snapshot-only assertions.
+- [ ] Do not mark branches uncovered with ignore comments unless the branch is
+  genuinely impossible to execute and documented.
+- [ ] Do not loosen the full-coverage target after enabling it.
