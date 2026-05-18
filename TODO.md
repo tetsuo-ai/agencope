@@ -789,7 +789,7 @@ side panels explain, steer, and audit the timeline.
 
 - [ ] Meet WCAG AA contrast.
 - [ ] Add landmarks for header, nav, main, aside, and footer.
-- [ ] Give every icon button an accessible label and tooltip.
+- [x] Give every icon button an accessible label and tooltip.
 - [ ] Support keyboard-only operation for every command.
 - [ ] Add visible focus states.
 - [ ] Use `aria-live` for high-level streaming status, not every token.

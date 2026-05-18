@@ -149,6 +149,20 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   });
   expect(accessibilityIssues).toEqual([]);
 
+  const iconButtonIssues = await page.evaluate(() => {
+    const issues: string[] = [];
+    for (const button of document.querySelectorAll<HTMLButtonElement>(".icon-button")) {
+      if (!button.getAttribute("aria-label")?.trim()) {
+        issues.push("icon button without aria-label");
+      }
+      if (!button.getAttribute("title")?.trim()) {
+        issues.push("icon button without title tooltip");
+      }
+    }
+    return issues;
+  });
+  expect(iconButtonIssues).toEqual([]);
+
   const screenshot = await page.screenshot();
   expect(screenshot.byteLength).toBeGreaterThan(10_000);
 
