@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   DISPLAY_VALUE_MAX_BYTES,
+  discoverMcpServers,
   discoverProjectMcpServers,
   isAllowedOrigin,
   loadConfig,
   parseArgs,
   parseBoolean,
+  parseGrokMcpConfigToml,
   parseMcpServers,
   redactSecrets,
   sanitizeForDisplay
@@ -146,6 +148,10 @@ describe("config", () => {
           name: "http-type",
           transport: "http",
           url: "Bearer secret",
+          startup_timeout_sec: 30,
+          tool_timeout_sec: 120,
+          tool_timeouts: { slow_analysis: 300 },
+          oauth_status: "required",
           tools: [{}]
         },
         null,
@@ -185,6 +191,10 @@ describe("config", () => {
       url: "[redacted]",
       enabled: true,
       status: "unknown",
+      startupTimeoutSec: 30,
+      toolTimeoutSec: 120,
+      toolTimeouts: { slow_analysis: 300 },
+      oauthStatus: "required",
       tools: [{ name: "unnamed" }]
     });
     expect(servers[3]).toMatchObject({
@@ -206,6 +216,8 @@ describe("config", () => {
   it("discovers project MCP config files with source metadata", () => {
     const workspace = mkdtempSync(join(tmpdir(), "agentscope-mcp-"));
     try {
+      mkdirSync(join(workspace, ".git"));
+      mkdirSync(join(workspace, ".grok"));
       writeFileSync(
         join(workspace, ".mcp.json"),
         JSON.stringify({
@@ -232,18 +244,23 @@ describe("config", () => {
           ]
         })
       );
+      writeFileSync(
+        join(workspace, ".grok/config.toml"),
+        `
+[mcp_servers.project]
+url = "https://user:secret@example.com/mcp"
+enabled = true
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+tool_timeouts = { slow_analysis = 300, quick_lookup = 10 }
+oauth_status = "required"
+
+[mcp_servers.project.headers]
+Authorization = "Bearer local"
+        `
+      );
 
       expect(discoverProjectMcpServers(workspace)).toMatchObject([
-        {
-          name: "project",
-          source: "project-mcp",
-          sourcePath: join(workspace, ".mcp.json"),
-          transport: "stdio",
-          command: "node",
-          args: ["project.js"],
-          env: { TOKEN: "[redacted]" },
-          status: "unknown"
-        },
         {
           name: "claude-http",
           source: "claude-json",
@@ -252,6 +269,19 @@ describe("config", () => {
           url: "http://127.0.0.1:3000/mcp",
           status: "disconnected",
           tools: [{ name: "list_sessions" }]
+        },
+        {
+          name: "project",
+          source: "grok-project-toml",
+          sourcePath: join(workspace, ".grok/config.toml"),
+          transport: "http",
+          url: "https://redacted:redacted@example.com/mcp",
+          headers: { Authorization: "[redacted]" },
+          startupTimeoutSec: 30,
+          toolTimeoutSec: 120,
+          toolTimeouts: { slow_analysis: 300, quick_lookup: 10 },
+          oauthStatus: "required",
+          status: "unknown"
         }
       ]);
     } finally {
@@ -259,10 +289,114 @@ describe("config", () => {
     }
   });
 
+  it("discovers global and project Grok MCP config with source priority", () => {
+    const home = mkdtempSync(join(tmpdir(), "agentscope-home-"));
+    const workspace = mkdtempSync(join(tmpdir(), "agentscope-native-mcp-"));
+    const child = join(workspace, "packages/app");
+    try {
+      mkdirSync(join(home, ".grok"), { recursive: true });
+      mkdirSync(join(workspace, ".git"));
+      mkdirSync(join(workspace, ".grok"));
+      mkdirSync(join(child, ".grok"), { recursive: true });
+      writeFileSync(
+        join(home, ".grok/config.toml"),
+        `
+[mcp_servers.shared]
+command = "global"
+args = ["--token", "sk-hidden"]
+
+[mcp_servers.user-only]
+url = "https://global.example.com/mcp"
+        `
+      );
+      writeFileSync(
+        join(workspace, ".grok/config.toml"),
+        `
+[mcp_servers.shared]
+command = "repo"
+startup_timeout_sec = 15
+        `
+      );
+      writeFileSync(
+        join(child, ".grok/config.toml"),
+        `
+[mcp_servers.shared]
+command = "child"
+tool_timeout_sec = 75
+oauth_status = "authenticated"
+        `
+      );
+
+      expect(discoverMcpServers(child, { HOME: home })).toMatchObject([
+        {
+          name: "user-only",
+          source: "grok-user-toml",
+          sourcePath: join(home, ".grok/config.toml"),
+          transport: "http"
+        },
+        {
+          name: "shared",
+          source: "grok-project-toml",
+          sourcePath: join(child, ".grok/config.toml"),
+          command: "child",
+          toolTimeoutSec: 75,
+          oauthStatus: "authenticated"
+        }
+      ]);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  it("parses documented Grok MCP TOML edge cases", () => {
+    expect(
+      parseGrokMcpConfigToml(`
+[ignored]
+value = "x"
+
+[mcp_servers."quoted.name"]
+command = 'node # not a comment'
+args = ["server\\".js", ["nested"]]
+env = { API_KEY = "sk-test" }
+enabled = false # disabled for display
+startup_timeout_sec = -1
+tool_timeout_sec = "bad"
+tool_timeouts = { slow = 0, good = 10 }
+oauth = "failed"
+
+[mcp_servers."quoted.name".headers]
+Authorization = "Bearer token"
+X-Test = "safe"
+
+[mcp_servers.'single.name']
+args = []
+env = {}
+      `)
+    ).toMatchObject([
+      {
+        name: "quoted.name",
+        command: "node # not a comment",
+        args: ["server\".js", "nested"],
+        env: { API_KEY: "[redacted]" },
+        headers: { Authorization: "[redacted]", "X-Test": "safe" },
+        enabled: false,
+        status: "disabled",
+        oauthStatus: "failed"
+      },
+      {
+        name: "single.name",
+        args: [],
+        env: {}
+      }
+    ]);
+  });
+
   it("ignores missing or malformed project MCP files", () => {
     const workspace = mkdtempSync(join(tmpdir(), "agentscope-mcp-bad-"));
     try {
       writeFileSync(join(workspace, ".mcp.json"), "{");
+      mkdirSync(join(workspace, ".grok/config.toml"), { recursive: true });
       expect(discoverProjectMcpServers(workspace)).toEqual([]);
     } finally {
       rmSync(workspace, { recursive: true, force: true });

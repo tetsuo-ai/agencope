@@ -32,8 +32,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 
 - `server/config.ts`: environment parsing, local-only defaults, origin checks,
   secret redaction, display-size sanitization, and read-only MCP config
-  discovery from `AGENTSCOPE_MCP_SERVERS_JSON`, project `.mcp.json`, and
-  project `.claude.json`.
+  discovery from `AGENTSCOPE_MCP_SERVERS_JSON`, user/project Claude-compatible
+  JSON, project `.mcp.json`, global `~/.grok/config.toml`, and project
+  `.grok/config.toml`. Native Grok TOML entries preserve documented source
+  priority and expose redacted source, transport, timeout, and OAuth metadata.
 - `server/app.ts`: Express app construction and local-only HTTP CORS guard for
   browser calls to the bridge API.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
@@ -74,8 +76,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   React panel.
 - `src/lib/mcp.ts`: browser-side validator and local API client for `/api/mcp`.
   It rejects unsupported response schemas, malformed servers, invalid transport
-  or status values, and malformed env/header/tool metadata before MCP config
-  reaches React panels.
+  or status values, malformed timeout/OAuth metadata, and malformed
+  env/header/tool metadata before MCP config reaches React panels.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
   drafts, UI preferences, selected panel state, timeline controls, demo fixture
   state, and recent session IDs. It migrates v1 browser state to v2 timeline
@@ -126,7 +128,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   previews.
 - `src/components/McpExplorer.tsx`: renders the browser-validated MCP snapshot
   with loading, empty, refresh, error, source, transport, status, redacted
-  env/header counts, and tool summary states.
+  env/header counts, timeout, OAuth, and tool summary states.
 
 ## Failure Modes
 

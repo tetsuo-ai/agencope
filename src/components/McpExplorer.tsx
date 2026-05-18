@@ -40,9 +40,18 @@ export function McpExplorer({
                 <span>{server.transport ?? "unknown"}</span>
                 <span>{server.enabled ? "enabled" : "disabled"}</span>
                 {server.source && <span>{server.source}</span>}
+                {server.oauthStatus && <span>oauth {server.oauthStatus}</span>}
               </div>
               <p>{server.command ?? server.url ?? "local MCP server"}</p>
               {server.sourcePath && <p className="muted">source {server.sourcePath}</p>}
+              {(server.startupTimeoutSec || server.toolTimeoutSec) && (
+                <p className="muted">
+                  startup {server.startupTimeoutSec ?? "default"}s / tool {server.toolTimeoutSec ?? "default"}s
+                </p>
+              )}
+              {server.toolTimeouts && (
+                <p className="muted">per-tool timeouts {formatToolTimeouts(server.toolTimeouts)}</p>
+              )}
               {(server.env || server.headers) && (
                 <p className="muted">
                   {server.env ? `${Object.keys(server.env).length} env values` : "0 env values"}
@@ -63,4 +72,10 @@ export function McpExplorer({
       )}
     </section>
   );
+}
+
+function formatToolTimeouts(timeouts: Record<string, number>): string {
+  return Object.entries(timeouts)
+    .map(([tool, timeout]) => `${tool} ${timeout}s`)
+    .join(", ");
 }

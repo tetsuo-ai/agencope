@@ -92,11 +92,14 @@ it only checks presence/timestamps and renders remediation commands or local
 docs references.
 
 MCP config is read-only. AgentScope discovers `AGENTSCOPE_MCP_SERVERS_JSON`,
-workspace `.mcp.json`, and workspace `.claude.json`, redacts env/header values
-and credential-bearing URLs, shows the source/transport in the MCP panel, and
+user/project Claude-compatible JSON, workspace `.mcp.json`, global
+`~/.grok/config.toml`, and workspace `.grok/config.toml`, redacts env/header
+values and credential-bearing URLs, preserves documented native TOML source
+priority, shows source/transport/timeout/OAuth metadata in the MCP panel, and
 passes the sanitized server list into ACP session setup. The browser validates
 the `/api/mcp` response in `src/lib/mcp.ts` before rendering refresh, loading,
-error, server, transport, status, env/header, or tool metadata states.
+error, server, transport, status, timeout, OAuth, env/header, or tool metadata
+states.
 
 ## Safety Model
 

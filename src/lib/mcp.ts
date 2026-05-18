@@ -78,6 +78,10 @@ function mcpServer(value: unknown): McpServerConfig | null {
     "env",
     "headers",
     "tools",
+    "startupTimeoutSec",
+    "toolTimeoutSec",
+    "toolTimeouts",
+    "oauthStatus",
     "status"
   ])) {
     return null;
@@ -94,6 +98,10 @@ function mcpServer(value: unknown): McpServerConfig | null {
     !optionalStringRecord(value.env) ||
     !optionalStringRecord(value.headers) ||
     !optionalMcpTools(value.tools) ||
+    !optionalPositiveNumber(value.startupTimeoutSec) ||
+    !optionalPositiveNumber(value.toolTimeoutSec) ||
+    !optionalNumberRecord(value.toolTimeouts) ||
+    !optionalOAuthStatus(value.oauthStatus) ||
     !optionalMcpStatus(value.status)
   ) {
     return null;
@@ -110,6 +118,10 @@ function mcpServer(value: unknown): McpServerConfig | null {
     env: value.env,
     headers: value.headers,
     tools: value.tools,
+    startupTimeoutSec: value.startupTimeoutSec,
+    toolTimeoutSec: value.toolTimeoutSec,
+    toolTimeouts: value.toolTimeouts,
+    oauthStatus: value.oauthStatus,
     status: value.status
   };
 }
@@ -144,6 +156,30 @@ function optionalMcpStatus(value: unknown): value is McpServerConfig["status"] |
     value === "disconnected" ||
     value === "auth_error" ||
     value === "disabled";
+}
+
+function optionalOAuthStatus(value: unknown): value is McpServerConfig["oauthStatus"] | undefined {
+  return value === undefined ||
+    value === "unknown" ||
+    value === "required" ||
+    value === "authenticated" ||
+    value === "failed" ||
+    value === "not_required";
+}
+
+function optionalPositiveNumber(value: unknown): value is number | undefined {
+  return value === undefined ||
+    (typeof value === "number" && Number.isFinite(value) && value > 0);
+}
+
+function optionalNumberRecord(value: unknown): value is Record<string, number> | undefined {
+  return value === undefined ||
+    (
+      isRecord(value) &&
+      Object.values(value).every((entry) =>
+        typeof entry === "number" && Number.isFinite(entry) && entry > 0
+      )
+    );
 }
 
 function optionalStringRecord(value: unknown): value is Record<string, string> | undefined {

@@ -51,6 +51,10 @@ export interface McpServerConfig {
   env?: Record<string, string>;
   headers?: Record<string, string>;
   tools?: McpToolSummary[];
+  startupTimeoutSec?: number;
+  toolTimeoutSec?: number;
+  toolTimeouts?: Record<string, number>;
+  oauthStatus?: "unknown" | "required" | "authenticated" | "failed" | "not_required";
   status?: "unknown" | "connected" | "disconnected" | "auth_error" | "disabled";
 }
 

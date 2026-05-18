@@ -88,7 +88,7 @@ server/
   app.ts                    # Express/http composition
   index.ts                  # entrypoint, startup, port errors, shutdown
   runtime.ts                # connection/session/prompt state and event fanout
-  config.ts                 # env/local defaults, MCP config discovery, redaction
+  config.ts                 # env/local defaults, MCP JSON/TOML discovery, redaction
   acp/
     AcpClient.ts            # ACP lifecycle, sessions, prompts, host requests
     AcpTypes.ts             # JSON-RPC and ACP support types
@@ -248,6 +248,10 @@ errors; update tests before changing those caps.
   raw payloads, exports, screenshots, and test fixtures as potentially
   secret-bearing. Use `sanitizeForDisplay`, `redactSecrets`, or an equivalent
   before display/logging.
+- MCP config discovery covers AgentScope env JSON, user/project
+  Claude-compatible JSON, project `.mcp.json`, global `~/.grok/config.toml`,
+  and project `.grok/config.toml`. Preserve native Grok TOML source priority,
+  show timeout/OAuth metadata, and never read `~/.grok/mcp_credentials.json`.
 - Browser storage must be schema-versioned, bounded, and normalized before it
   reaches React state. Persisted UI state includes timeline search, category
   filters, follow-stream state, selected entries, and scroll anchors. Do not

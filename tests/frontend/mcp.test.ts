@@ -21,6 +21,10 @@ describe("MCP browser API", () => {
           env: { API_KEY: "[redacted]" },
           headers: { Authorization: "[redacted]" },
           tools: [{ name: "read_repo", description: "Read", risk: "read" }],
+          startupTimeoutSec: 10,
+          toolTimeoutSec: 60,
+          toolTimeouts: { slow: 120 },
+          oauthStatus: "required",
           status: "connected"
         }
       ]
@@ -58,6 +62,10 @@ describe("MCP browser API", () => {
       { schemaVersion: 1, servers: [{ ...validServer, tools: "none" }] },
       { schemaVersion: 1, servers: [{ ...validServer, tools: [{ name: 1 }] }] },
       { schemaVersion: 1, servers: [{ ...validServer, tools: [{ name: "x", extra: true }] }] },
+      { schemaVersion: 1, servers: [{ ...validServer, startupTimeoutSec: 0 }] },
+      { schemaVersion: 1, servers: [{ ...validServer, toolTimeoutSec: "60" }] },
+      { schemaVersion: 1, servers: [{ ...validServer, toolTimeouts: { slow: -1 } }] },
+      { schemaVersion: 1, servers: [{ ...validServer, oauthStatus: "expired" }] },
       { schemaVersion: 1, servers: [{ ...validServer, status: "starting" }] }
     ];
 

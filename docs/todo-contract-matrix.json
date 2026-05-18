@@ -159,8 +159,8 @@
       "targetFiles": ["server/acp/AcpTypes.ts", "server/config.ts", "server/routes/health.ts", "src/lib/mcp.ts", "src/App.tsx", "src/components/McpExplorer.tsx"],
       "testFiles": ["tests/server/config.test.ts", "tests/server/routes.test.ts", "tests/server/AcpClient.test.ts", "tests/frontend/mcp.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
       "docs": ["README.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md"],
-      "manualVerification": ["Verify redacted MCP config from env, `.mcp.json`, and `.claude.json`, source/transport labels, disabled/auth/error states, tool schemas, and unsupported live actions."],
-      "notes": "MCP explorer now fetches browser-validated /api/mcp metadata and shows redacted read-only config sources, transport metadata, enabled/status state, env/header counts, refresh/error/loading states, and tool summaries; remaining row scope includes native Grok TOML priority, OAuth/runtime status, resource/prompt schemas, and safe live actions."
+      "manualVerification": ["Verify redacted MCP config from env, user/project Claude-compatible JSON, `.mcp.json`, global and project `.grok/config.toml`, source/transport/timeout/OAuth labels, disabled/auth/error states, tool schemas, and unsupported live actions."],
+      "notes": "MCP explorer now fetches browser-validated /api/mcp metadata and shows redacted read-only config sources, native Grok TOML source priority, transport metadata, timeout/OAuth metadata, enabled/status state, env/header counts, refresh/error/loading states, and tool summaries; remaining row scope includes runtime status from Grok inspect/ACP, resource/prompt schemas, and safe live actions."
     },
     {
       "section": "Skills, Agents, Subagents, And Personas",

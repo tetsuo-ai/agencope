@@ -126,7 +126,7 @@
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/config.test.ts", "tests/server/routes.test.ts", "tests/frontend/mcp.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
-      "manualVerification": ["Verify MCP env, `.mcp.json`, `.claude.json`, server, tool, source, transport, OAuth, disabled, malformed, browser schema rejection, refresh/error/loading, and redaction states."]
+      "manualVerification": ["Verify MCP env, user/project Claude-compatible JSON, `.mcp.json`, global/project `.grok/config.toml`, server, tool, source priority, transport, timeout, OAuth, disabled, malformed, browser schema rejection, refresh/error/loading, and redaction states."]
     },
     {
       "section": "Skills, Agents, Subagents, And Personas",

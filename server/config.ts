@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import type { McpServerConfig } from "./acp/AcpTypes";
 
 export interface AgentScopeConfig {
@@ -70,10 +70,7 @@ export function loadConfig(
     promptTimeoutMs,
     enableLocalState,
     enableDadPanel,
-    mcpServers: [
-      ...parseMcpServers(env.AGENTSCOPE_MCP_SERVERS_JSON),
-      ...discoverProjectMcpServers(workspace)
-    ],
+    mcpServers: discoverMcpServers(workspace, env),
     yoloWarning: grokArgs.includes("--yolo"),
     allowedOrigins,
     workspaceExists: existsSync(workspace)
@@ -81,10 +78,24 @@ export function loadConfig(
 }
 
 export function discoverProjectMcpServers(workspace: string): McpServerConfig[] {
-  return [
-    ...parseMcpConfigFile(join(workspace, ".mcp.json"), "project-mcp"),
-    ...parseMcpConfigFile(join(workspace, ".claude.json"), "claude-json")
-  ];
+  return mergeMcpServers([
+    ...discoverProjectCompatibilityMcpServers(workspace),
+    ...discoverProjectGrokMcpServers(workspace)
+  ]);
+}
+
+export function discoverMcpServers(
+  workspace: string,
+  env: NodeJS.ProcessEnv = process.env
+): McpServerConfig[] {
+  const home = env.HOME || env.USERPROFILE;
+  return mergeMcpServers([
+    ...(home ? parseMcpConfigFile(join(home, ".claude.json"), "user-claude-json") : []),
+    ...discoverProjectCompatibilityMcpServers(workspace),
+    ...(home ? parseGrokMcpConfigFile(join(home, ".grok/config.toml"), "grok-user-toml") : []),
+    ...discoverProjectGrokMcpServers(workspace),
+    ...parseMcpServers(env.AGENTSCOPE_MCP_SERVERS_JSON)
+  ]);
 }
 
 export function parseMcpServers(
@@ -115,6 +126,112 @@ function parseMcpConfigFile(path: string, source: string): McpServerConfig[] {
   }
 }
 
+function discoverProjectCompatibilityMcpServers(workspace: string): McpServerConfig[] {
+  return [
+    ...parseMcpConfigFile(join(workspace, ".mcp.json"), "project-mcp"),
+    ...parseMcpConfigFile(join(workspace, ".claude.json"), "claude-json")
+  ];
+}
+
+function discoverProjectGrokMcpServers(workspace: string): McpServerConfig[] {
+  return discoverProjectGrokConfigPaths(workspace)
+    .flatMap((path) => parseGrokMcpConfigFile(path, "grok-project-toml"));
+}
+
+function discoverProjectGrokConfigPaths(workspace: string): string[] {
+  const root = findRepoRoot(workspace);
+  const directories = directoriesFromRoot(root, workspace);
+  return directories.map((directory) => join(directory, ".grok/config.toml"));
+}
+
+function findRepoRoot(workspace: string): string {
+  let current = resolve(workspace);
+  while (true) {
+    if (existsSync(join(current, ".git"))) {
+      return current;
+    }
+    const parent = dirname(current);
+    if (parent === current) {
+      return resolve(workspace);
+    }
+    current = parent;
+  }
+}
+
+function directoriesFromRoot(root: string, workspace: string): string[] {
+  const resolvedRoot = resolve(root);
+  const directories: string[] = [];
+  let current = resolve(workspace);
+  while (current !== resolvedRoot) {
+    directories.unshift(current);
+    current = dirname(current);
+  }
+  directories.unshift(resolvedRoot);
+  return directories;
+}
+
+function parseGrokMcpConfigFile(path: string, source: string): McpServerConfig[] {
+  if (!existsSync(path)) {
+    return [];
+  }
+
+  try {
+    return parseGrokMcpConfigToml(readFileSync(path, "utf8"), source, path);
+  } catch {
+    return [];
+  }
+}
+
+export function parseGrokMcpConfigToml(
+  value: string,
+  source = "grok-project-toml",
+  sourcePath = "config.toml"
+): McpServerConfig[] {
+  const servers: Record<string, Record<string, unknown>> = {};
+  let current: { name: string; table?: "env" | "headers" | "tool_timeouts" } | null = null;
+
+  for (const rawLine of value.split(/\r?\n/)) {
+    const line = stripTomlComment(rawLine).trim();
+    if (!line) {
+      continue;
+    }
+    const section = line.match(/^\[([^\]]+)]$/);
+    if (section) {
+      const parts = splitTomlPath(section[1]);
+      current = parts[0] === "mcp_servers" && parts[1]
+        ? {
+            name: parts[1],
+            table: parts[2] === "env" || parts[2] === "headers" || parts[2] === "tool_timeouts"
+              ? parts[2]
+              : undefined
+          }
+        : null;
+      if (current && !servers[current.name]) {
+        servers[current.name] = {};
+      }
+      continue;
+    }
+    if (!current) {
+      continue;
+    }
+    const assignment = splitTomlAssignment(line);
+    if (!assignment) {
+      continue;
+    }
+    const [key, rawValue] = assignment;
+    const server = servers[current.name];
+    if (current.table) {
+      const nested = asRecord(server[current.table]) ?? {};
+      nested[key] = parseTomlValue(rawValue);
+      server[current.table] = nested;
+    } else {
+      server[key] = parseTomlValue(rawValue);
+    }
+  }
+
+  return normalizeMcpServers({ mcpServers: servers }, source, sourcePath);
+}
+
 function normalizeMcpServers(
   value: unknown,
   source: string,
@@ -139,9 +256,24 @@ function normalizeMcpServers(
         env: isStringRecord(entry.env) ? redactSecrets(entry.env) : undefined,
         headers: isStringRecord(entry.headers) ? redactSecrets(entry.headers) : undefined,
         tools: parseMcpTools(entry.tools),
+        startupTimeoutSec: positiveNumber(entry.startup_timeout_sec),
+        toolTimeoutSec: positiveNumber(entry.tool_timeout_sec),
+        toolTimeouts: isNumberRecord(entry.tool_timeouts) ? entry.tool_timeouts : undefined,
+        oauthStatus: mcpOAuthStatus(entry.oauth_status ?? entry.oauthStatus ?? entry.oauth),
         status: enabled ? mcpStatus(entry.status) : "disabled"
       };
     });
+}
+
+function mergeMcpServers(servers: McpServerConfig[]): McpServerConfig[] {
+  const byName = new Map<string, McpServerConfig>();
+  for (const server of servers) {
+    if (byName.has(server.name)) {
+      byName.delete(server.name);
+    }
+    byName.set(server.name, server);
+  }
+  return [...byName.values()];
 }
 
 function mcpServerEntries(value: unknown): Array<{ name?: string; value: unknown }> {
@@ -191,6 +323,16 @@ function mcpStatus(value: unknown): McpServerConfig["status"] {
     : "unknown";
 }
 
+function mcpOAuthStatus(value: unknown): McpServerConfig["oauthStatus"] {
+  return value === "unknown" ||
+    value === "required" ||
+    value === "authenticated" ||
+    value === "failed" ||
+    value === "not_required"
+    ? value
+    : undefined;
+}
+
 function parseMcpTools(value: unknown): McpServerConfig["tools"] {
   if (!Array.isArray(value)) {
     return undefined;
@@ -202,6 +344,161 @@ function parseMcpTools(value: unknown): McpServerConfig["tools"] {
       description: typeof tool.description === "string" ? tool.description : undefined,
       risk: typeof tool.risk === "string" ? tool.risk : undefined
     }));
+}
+
+function positiveNumber(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+function isNumberRecord(value: unknown): value is Record<string, number> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  return Object.values(value).every((entry) =>
+    typeof entry === "number" && Number.isFinite(entry) && entry > 0
+  );
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
+}
+
+function stripTomlComment(value: string): string {
+  let quoted = false;
+  let quote = "";
+  let escaped = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char === "\\" && quoted) {
+      escaped = true;
+      continue;
+    }
+    if ((char === "\"" || char === "'") && (!quoted || quote === char)) {
+      quoted = !quoted;
+      quote = quoted ? char : "";
+      continue;
+    }
+    if (char === "#" && !quoted) {
+      return value.slice(0, index);
+    }
+  }
+  return value;
+}
+
+function splitTomlAssignment(value: string): [string, string] | null {
+  const index = findTopLevelSeparator(value, "=");
+  if (index < 0) {
+    return null;
+  }
+  return [
+    unquoteTomlKey(value.slice(0, index).trim()),
+    value.slice(index + 1).trim()
+  ];
+}
+
+function splitTomlPath(value: string): string[] {
+  return splitTopLevel(value, ".").map((part) => unquoteTomlKey(part.trim()));
+}
+
+function parseTomlValue(value: string): unknown {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+    return trimmed.slice(1, -1).replace(/\\"/g, "\"").replace(/\\\\/g, "\\");
+  }
+  if (trimmed.startsWith("'") && trimmed.endsWith("'")) {
+    return trimmed.slice(1, -1);
+  }
+  if (trimmed === "true") {
+    return true;
+  }
+  if (trimmed === "false") {
+    return false;
+  }
+  if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) {
+    return Number(trimmed);
+  }
+  if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+    const inner = trimmed.slice(1, -1).trim();
+    return inner ? splitTopLevel(inner, ",").map((entry) => parseTomlValue(entry)) : [];
+  }
+  if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+    const record: Record<string, unknown> = {};
+    const inner = trimmed.slice(1, -1).trim();
+    for (const item of inner ? splitTopLevel(inner, ",") : []) {
+      const assignment = splitTomlAssignment(item);
+      if (assignment) {
+        record[assignment[0]] = parseTomlValue(assignment[1]);
+      }
+    }
+    return record;
+  }
+  return trimmed;
+}
+
+function splitTopLevel(value: string, separator: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  while (true) {
+    const index = findTopLevelSeparator(value, separator, start);
+    if (index < 0) {
+      parts.push(value.slice(start).trim());
+      return parts;
+    }
+    parts.push(value.slice(start, index).trim());
+    start = index + separator.length;
+  }
+}
+
+function findTopLevelSeparator(value: string, separator: string, offset = 0): number {
+  let quoted = false;
+  let quote = "";
+  let escaped = false;
+  let depth = 0;
+  for (let index = offset; index < value.length; index += 1) {
+    const char = value[index];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char === "\\" && quoted) {
+      escaped = true;
+      continue;
+    }
+    if ((char === "\"" || char === "'") && (!quoted || quote === char)) {
+      quoted = !quoted;
+      quote = quoted ? char : "";
+      continue;
+    }
+    if (!quoted && (char === "[" || char === "{")) {
+      depth += 1;
+      continue;
+    }
+    if (!quoted && (char === "]" || char === "}")) {
+      depth -= 1;
+      continue;
+    }
+    if (!quoted && depth === 0 && value.startsWith(separator, index)) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+function unquoteTomlKey(value: string): string {
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith("\"") && trimmed.endsWith("\"")) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return String(parseTomlValue(trimmed));
+  }
+  return trimmed;
 }
 
 function redactUrl(value: string): string {

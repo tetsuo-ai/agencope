@@ -802,6 +802,10 @@ describe("dashboard components", () => {
             env: { API_KEY: "[redacted]" },
             headers: { Authorization: "[redacted]" },
             status: "connected",
+            startupTimeoutSec: 10,
+            toolTimeoutSec: 60,
+            toolTimeouts: { slow_analysis: 120 },
+            oauthStatus: "required",
             tools: [{ name: "read_repo", description: "Read repository", risk: "read" }]
           }
         ]}
@@ -812,6 +816,9 @@ describe("dashboard components", () => {
     expect(screen.getByText("stdio")).toBeInTheDocument();
     expect(screen.getByText("source AGENTSCOPE_MCP_SERVERS_JSON")).toBeInTheDocument();
     expect(screen.getByText("1 env values / 1 headers")).toBeInTheDocument();
+    expect(screen.getByText("oauth required")).toBeInTheDocument();
+    expect(screen.getByText("startup 10s / tool 60s")).toBeInTheDocument();
+    expect(screen.getByText("per-tool timeouts slow_analysis 120s")).toBeInTheDocument();
     expect(screen.getByText("Read repository")).toBeInTheDocument();
 
     render(<MemoryBrowser items={memoryFixtures} />);
@@ -897,6 +904,16 @@ describe("dashboard components", () => {
             name: "headers-only",
             enabled: true,
             headers: { Authorization: "[redacted]" }
+          },
+          {
+            name: "startup-only",
+            enabled: true,
+            startupTimeoutSec: 5
+          },
+          {
+            name: "tool-only",
+            enabled: true,
+            toolTimeoutSec: 15
           }
         ]}
       />
@@ -908,6 +925,8 @@ describe("dashboard components", () => {
     expect(screen.getAllByText("local MCP server")).not.toHaveLength(0);
     expect(screen.getByText("list_sessions")).toBeInTheDocument();
     expect(screen.getByText("0 env values / 1 headers")).toBeInTheDocument();
+    expect(screen.getByText("startup 5s / tool defaults")).toBeInTheDocument();
+    expect(screen.getByText("startup defaults / tool 15s")).toBeInTheDocument();
   });
 
   it("renders safety and session controls", () => {
