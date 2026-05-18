@@ -141,6 +141,14 @@ user action, receives a redacted bounded preview, and keeps `/skillify`,
 `/create-skill`, spawn, and worktree controls fail-closed until safe workflows
 exist.
 
+Headless Lab is command-builder driven. AgentScope builds documented `grok -p`
+commands with structured fields for output format, session/resume mode, tool
+allowlist, disallowed tools, max turns, effort, permission mode, allow/deny
+rules, yolo, and copy-only or dry-run mode. It shows plain, JSON, and
+streaming-JSON output examples with session ID extraction and CI/pre-commit
+commands. The browser does not execute arbitrary shell commands; Run remains
+fail-closed until a safe backend run contract exists.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal
@@ -207,6 +215,10 @@ surface.
   `src/lib/configOverview.ts`, and `src/components/ConfigPanel.tsx` expose
   validated read-only Grok config/auth/model/rules/theme metadata with
   fail-closed mutation controls.
+- Headless Lab: `src/lib/headlessLab.ts` and
+  `src/components/HeadlessLab.tsx` expose a versioned command-builder contract
+  for safe `grok -p` copy/dry-run workflows, output parsing, session ID
+  extraction, and fail-closed browser-started execution.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

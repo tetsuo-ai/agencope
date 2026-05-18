@@ -30,8 +30,8 @@ The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be
 checked off.
 
-Current shipped user-facing metadata panels, including MCP, memory,
-hooks/plugins, skills/subagents, and config overview, add focused
+Current shipped user-facing metadata panels and labs, including MCP, memory,
+hooks/plugins, skills/subagents, config overview, and Headless Lab, add focused
 non-Playwright tests for browser schema rejection, loading/error/empty/success
 states, redaction, and fail-closed controls, then keep the full smoke suite
 mapped for desktop and mobile end-to-end coverage.

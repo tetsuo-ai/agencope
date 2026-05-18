@@ -91,6 +91,9 @@ All notable changes to AgentScope will be documented in this file.
   precedence, effective settings, auth freshness, model catalog, project rules,
   `.grok/` features, themes, notifications, terminal support, and fail-closed
   model/theme controls.
+- Added Headless Lab with structured `grok -p` command previews, copy-only and
+  dry-run modes, output-format parsing examples, session extraction, permission
+  rule display, yolo warnings, and fail-closed browser-started execution.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

@@ -13,6 +13,10 @@ import {
   HookPluginInspector,
   type HookPluginUnsupportedAction
 } from "./components/HookPluginInspector";
+import {
+  HeadlessLab,
+  type HeadlessLabUnsupportedAction
+} from "./components/HeadlessLab";
 import { InspectorRail } from "./components/InspectorRail";
 import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
 import { MemoryBrowser, type MemoryUnsupportedAction } from "./components/MemoryBrowser";
@@ -53,6 +57,7 @@ import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
 import type { ConfigOverviewSnapshot, ModelMetadata, ThemeMetadata } from "../server/configOverview";
+import type { HeadlessCommandPreview } from "./lib/headlessLab";
 import type { HookMetadata, HookPluginApiSnapshot, PluginMetadata } from "../server/hooksPlugins";
 import {
   deleteLocalStateSnapshot,
@@ -353,6 +358,23 @@ export function App() {
     });
   };
 
+  const blockUnsupportedHeadlessAction = (
+    action: HeadlessLabUnsupportedAction,
+    preview: HeadlessCommandPreview
+  ) => {
+    dispatch({
+      type: "event",
+      event: {
+        id: `headless-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: `Headless ${formatHeadlessAction(action)} is unsupported for ${preview.executionMode}. AgentScope keeps browser-started headless commands fail-closed until a safe backend run contract exists.`,
+        code: "HEADLESS_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+  };
+
   const blockUnsupportedMemoryAction = (
     item: MemoryMetadataItem,
     action: MemoryUnsupportedAction
@@ -442,6 +464,10 @@ export function App() {
   };
 
   const copySelectedEvent = (value: string) => {
+    void navigator.clipboard?.writeText(value);
+  };
+
+  const copyHeadlessCommand = (value: string) => {
     void navigator.clipboard?.writeText(value);
   };
 
@@ -648,6 +674,10 @@ export function App() {
               onRefresh={() => void loadConfigOverview()}
               onUnsupportedAction={blockUnsupportedConfigAction}
             />
+            <HeadlessLab
+              onCopyCommand={copyHeadlessCommand}
+              onUnsupportedAction={blockUnsupportedHeadlessAction}
+            />
             <MemoryBrowser
               snapshot={memorySnapshot}
               loading={memoryLoading}
@@ -715,6 +745,10 @@ function formatMcpAction(action: McpUnsupportedAction): string {
 }
 
 function formatConfigAction(action: ConfigOverviewUnsupportedAction): string {
+  return action.replace("-", " ");
+}
+
+function formatHeadlessAction(action: HeadlessLabUnsupportedAction): string {
   return action.replace("-", " ");
 }
 

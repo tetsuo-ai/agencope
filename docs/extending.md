@@ -73,6 +73,15 @@ defaults. Keep model switching, theme switching, auth changes, and rule edits
 fail-closed unless the fork adds a versioned backend contract, redaction,
 confirmation/audit behavior, and tests.
 
+## Add Headless Automation
+
+Use `src/lib/headlessLab.ts` and `HeadlessLab.tsx` to offer safe `grok -p`
+automation previews. Keep the workflow command-builder driven and pass
+structured args, not arbitrary shell text, into any future backend runner.
+Preserve copy-only/dry-run defaults, yolo warnings, explicit confirmation for
+write or execute-capable commands, nonzero-exit display, and parsers for plain,
+JSON, and streaming-JSON output.
+
 ## Add Skill, Subagent, Or Plugin Workflows
 
 Use `/api/skills-agents`, `/api/skills-agents/skill-preview`,

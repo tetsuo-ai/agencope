@@ -85,6 +85,21 @@ Model and theme switch controls are visible as product affordances but emit
 recoverable blocked errors until Grok exposes a safe mutation surface with
 schema validation, tests, confirmation/audit behavior, and docs.
 
+## Headless Lab
+
+Headless mode can run tools, write files, and execute commands through
+`grok -p`. AgentScope keeps the Headless Lab command-builder driven: users edit
+structured fields for prompt, output format, session/resume mode, tool filters,
+max turns, effort, permission mode, allow/deny rules, and yolo. The browser
+shows copy-only and dry-run previews, session ID extraction, CI/pre-commit
+examples, and output parsing for plain, JSON, and streaming-JSON responses.
+
+AgentScope does not expose an arbitrary shell endpoint for headless commands.
+Browser-started runs remain fail-closed until a versioned backend contract,
+explicit confirmation for write/execute/yolo commands, output redaction,
+nonzero-exit handling, tests, and docs exist. `--yolo` is always flagged as
+high risk because it auto-approves file writes and command execution.
+
 ## Memory
 
 Grok memory can contain private project and session context. AgentScope inspects

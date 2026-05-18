@@ -7,6 +7,7 @@ import { ConfigPanel } from "../../src/components/ConfigPanel";
 import { DadPanel } from "../../src/components/DadPanel";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { EventLog } from "../../src/components/EventLog";
+import { HeadlessLab } from "../../src/components/HeadlessLab";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { InspectorRail } from "../../src/components/InspectorRail";
 import { McpExplorer } from "../../src/components/McpExplorer";
@@ -35,6 +36,7 @@ import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineI
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
+import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
 import { promptTemplates } from "../../src/lib/promptTemplates";
 import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
@@ -943,6 +945,81 @@ describe("dashboard components", () => {
       target: { value: "AGENTS" }
     });
     expect(within(configPanel).getByText("AGENTS.md")).toBeInTheDocument();
+
+    const onHeadlessCopy = vi.fn();
+    const onHeadlessAction = vi.fn();
+    const headlessRender = render(
+      <HeadlessLab
+        onCopyCommand={onHeadlessCopy}
+        onUnsupportedAction={onHeadlessAction}
+      />
+    );
+    const headlessPanel = headlessRender.container.querySelector("section") as HTMLElement;
+    expect(within(headlessPanel).getByText("Headless Lab")).toBeInTheDocument();
+    expect(within(headlessPanel).getByLabelText(/headless command preview/i)).toHaveTextContent("grok -p");
+    expect(within(headlessPanel).getByText(/json session abc123/i)).toBeInTheDocument();
+    fireEvent.change(within(headlessPanel).getByLabelText(/^prompt$/i), {
+      target: { value: "Summarize staged changes." }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/^model$/i), {
+      target: { value: "grok-4" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/^workspace$/i), {
+      target: { value: "/repo" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/^output$/i), {
+      target: { value: "streaming-json" }
+    });
+    expect(within(headlessPanel).getByText(/stream 4 events/i)).toBeInTheDocument();
+    fireEvent.change(within(headlessPanel).getByLabelText(/^session$/i), {
+      target: { value: "resume" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/session id/i), {
+      target: { value: "resume-session" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/max turns/i), {
+      target: { value: "2" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/^effort$/i), {
+      target: { value: "high" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/permission mode/i), {
+      target: { value: "confirm" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/run mode/i), {
+      target: { value: "dry-run" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/tool allowlist/i), {
+      target: { value: "read_file" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/tool denylist/i), {
+      target: { value: "" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/allow rules/i), {
+      target: { value: "Bash(npm*)" }
+    });
+    fireEvent.change(within(headlessPanel).getByLabelText(/deny rules/i), {
+      target: { value: "Write(**)" }
+    });
+    fireEvent.click(within(headlessPanel).getByLabelText(/yolo/i));
+    expect(within(headlessPanel).getByText(/auto-approves file writes/i)).toBeInTheDocument();
+    fireEvent.click(within(headlessPanel).getByRole("button", { name: /copy command/i }));
+    expect(onHeadlessCopy).toHaveBeenCalledWith(expect.stringContaining("--yolo"));
+    fireEvent.click(within(headlessPanel).getByRole("button", { name: /^dry run$/i }));
+    expect(within(headlessPanel).getByText(/Dry run:/i)).toBeInTheDocument();
+    fireEvent.click(within(headlessPanel).getByRole("button", { name: /^run command$/i }));
+    expect(onHeadlessAction).toHaveBeenCalledWith("run-command", expect.objectContaining({ riskLevel: "yolo" }));
+    render(
+      <HeadlessLab
+        initialOptions={{
+          ...defaultHeadlessOptions(),
+          outputFormat: "plain",
+          sessionMode: "continue",
+          executionMode: "dry-run"
+        }}
+      />
+    );
+    expect(screen.getByText(/plain 21 chars/i)).toBeInTheDocument();
 
     const onMemoryAction = vi.fn();
     render(<MemoryBrowser snapshot={memoryApiResponse()} onUnsupportedAction={onMemoryAction} />);

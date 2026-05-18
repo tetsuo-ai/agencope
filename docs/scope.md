@@ -41,6 +41,9 @@ minimal label.
 - Skills, agents, personas, and subagent task inspector.
 - Config overview for read-only Grok config, auth, model, rules, theme,
   notification, terminal, and browser-support metadata.
+- Headless Lab for structured `grok -p` copy/dry-run automation previews,
+  output parsing examples, session ID extraction, tool filters, permission
+  rules, and yolo warnings.
 - Optional DAD panel/example.
 
 ## Stable Fork Points

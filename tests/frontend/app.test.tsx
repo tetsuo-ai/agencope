@@ -512,6 +512,47 @@ describe("App", () => {
     expect(await within(configPanel).findByText("Refreshed Grok Build")).toBeInTheDocument();
   });
 
+  it("renders headless lab commands and blocks browser-started runs", async () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText }
+    });
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse()));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const headlessPanel = screen.getByRole("heading", { name: "Headless Lab" }).closest("section") as HTMLElement;
+    expect(within(headlessPanel).getByLabelText(/headless command preview/i)).toHaveTextContent("grok -p");
+    fireEvent.click(within(headlessPanel).getByRole("button", { name: /copy command/i }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("grok -p"));
+    fireEvent.click(within(headlessPanel).getByRole("button", { name: /^run command$/i }));
+    expect(await screen.findAllByText(/Headless run command is unsupported for copy-only/i)).not.toHaveLength(0);
+  });
+
   it("loads memory metadata and blocks memory content actions", async () => {
     let refreshed = false;
     vi.mocked(window.fetch).mockImplementation((input) => {

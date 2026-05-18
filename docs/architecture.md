@@ -129,6 +129,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/lib/backgroundTasks.ts`: groups normalized terminal, background,
   scheduler, and task tool events into queue summaries without reading raw ACP
   payloads.
+- `src/lib/headlessLab.ts`: versioned browser-side command-builder and output
+  parser for documented `grok -p` automation. It produces structured args,
+  shell previews, yolo/confirmation warnings, CI/session examples, and parsers
+  for plain, JSON, and streaming-JSON output without adding shell execution.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
   `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
@@ -177,6 +181,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   precedence, effective settings, auth freshness and methods, model catalog,
   project rules, `.grok/` feature presence, themes, notifications, terminal
   support, browser support defaults, and fail-closed model/theme controls.
+- `src/components/HeadlessLab.tsx`: renders a structured `grok -p` command
+  builder with copy-only/dry-run modes, output-format previews, session ID
+  extraction, CI/pre-commit examples, tool filters, allow/deny rules, yolo
+  warnings, and fail-closed browser-started execution.
 - `server/acp/AcpClient.ts`: strips UI-only MCP metadata before `session/new`
   and sends only Grok-compatible stdio launch descriptors so source paths,
   status labels, transport summaries, and fail-closed action state do not leak

@@ -62,6 +62,16 @@
       "expectedExports": ["AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION", "PROJECT_RULE_MAX_CHARS", "ConfigOverviewSnapshot", "ConfigSourceMetadata", "EffectiveConfigSetting", "AuthOverview", "ModelMetadata", "ProjectRuleMetadata", "ThemeMetadata", "inspectConfigOverview", "parseConfigOverviewToml", "fetchConfigOverviewSnapshot", "validateConfigOverviewApiResponse"]
     },
     {
+      "id": "headless-lab-command",
+      "versioned": true,
+      "sources": ["src/lib/headlessLab.ts", "src/components/HeadlessLab.tsx"],
+      "consumers": ["src/App.tsx", "README.md", "docs/safety.md", "docs/extending.md"],
+      "tests": ["tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "migrations": "Headless Lab commands carry AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION. Future browser-started run support must preserve structured command args instead of arbitrary shell text, keep copy-only/dry-run defaults, require confirmation for write/execute/yolo commands, parse plain/json/streaming-json output, surface nonzero exits, and update docs/tests together.",
+      "validation": "Headless Lab command-builder tests, component/app tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION", "HeadlessCommandOptions", "HeadlessCommandPreview", "buildHeadlessCommand", "defaultHeadlessOptions", "parseHeadlessJsonOutput", "parseStreamingHeadlessOutput", "summarizeHeadlessExit", "HeadlessLab"]
+    },
+    {
       "id": "memory-api",
       "versioned": true,
       "sources": ["server/memory.ts", "server/routes/health.ts", "src/lib/memory.ts"],
