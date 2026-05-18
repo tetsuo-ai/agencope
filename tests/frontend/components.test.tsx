@@ -796,14 +796,23 @@ describe("dashboard components", () => {
             command: "node",
             args: ["server.js"],
             enabled: true,
+            transport: "stdio",
+            source: "env",
+            sourcePath: "AGENTSCOPE_MCP_SERVERS_JSON",
+            env: { API_KEY: "[redacted]" },
+            headers: { Authorization: "[redacted]" },
             status: "connected",
-            tools: [{ name: "read_repo", risk: "read" }]
+            tools: [{ name: "read_repo", description: "Read repository", risk: "read" }]
           }
         ]}
       />
     );
     expect(screen.getByText("mock-mcp")).toBeInTheDocument();
     expect(screen.getByText("read_repo")).toBeInTheDocument();
+    expect(screen.getByText("stdio")).toBeInTheDocument();
+    expect(screen.getByText("source AGENTSCOPE_MCP_SERVERS_JSON")).toBeInTheDocument();
+    expect(screen.getByText("1 env values / 1 headers")).toBeInTheDocument();
+    expect(screen.getByText("Read repository")).toBeInTheDocument();
 
     render(<MemoryBrowser items={memoryFixtures} />);
     expect(screen.getByText("Architecture decision")).toBeInTheDocument();
@@ -862,11 +871,22 @@ describe("dashboard components", () => {
         servers={[
           { name: "unknown", enabled: true },
           { name: "disabled", enabled: false },
-          { name: "remote", enabled: true, url: "http://127.0.0.1:3000/mcp" },
+          {
+            name: "remote",
+            enabled: true,
+            transport: "http",
+            url: "http://127.0.0.1:3000/mcp",
+            env: { SAFE: "1" }
+          },
           {
             name: "tool-without-risk",
             enabled: true,
             tools: [{ name: "list_sessions" }]
+          },
+          {
+            name: "headers-only",
+            enabled: true,
+            headers: { Authorization: "[redacted]" }
           }
         ]}
       />
@@ -877,6 +897,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("http://127.0.0.1:3000/mcp")).toBeInTheDocument();
     expect(screen.getAllByText("local MCP server")).not.toHaveLength(0);
     expect(screen.getByText("list_sessions")).toBeInTheDocument();
+    expect(screen.getByText("0 env values / 1 headers")).toBeInTheDocument();
   });
 
   it("renders safety and session controls", () => {

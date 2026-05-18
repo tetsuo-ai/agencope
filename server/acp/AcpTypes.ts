@@ -41,6 +41,9 @@ export type JsonRpcMessage =
 
 export interface McpServerConfig {
   name: string;
+  source?: string;
+  sourcePath?: string;
+  transport?: "stdio" | "http" | "sse" | "streamable_http" | "unknown";
   command?: string;
   args?: string[];
   url?: string;

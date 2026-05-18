@@ -125,8 +125,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify MCP server, tool, OAuth, disabled, malformed, and redaction states."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/config.test.ts", "tests/server/routes.test.ts", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify MCP env, `.mcp.json`, `.claude.json`, server, tool, source, transport, OAuth, disabled, malformed, and redaction states."]
     },
     {
       "section": "Skills, Agents, Subagents, And Personas",

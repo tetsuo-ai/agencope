@@ -66,5 +66,8 @@ All notable changes to AgentScope will be documented in this file.
   rendering for terminal, background, scheduler, and built-in tool activity.
 - Added a task queue panel that groups terminal, background, scheduler, and task
   tool events by task ID with event counts, next fire times, and output previews.
+- Added read-only MCP config discovery from `AGENTSCOPE_MCP_SERVERS_JSON`,
+  workspace `.mcp.json`, and workspace `.claude.json` with source metadata,
+  transport labels, tool summaries, and credential redaction.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

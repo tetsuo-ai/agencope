@@ -17,11 +17,24 @@ export function McpExplorer({ servers }: { servers: McpServerConfig[] }) {
                 <strong>{server.name}</strong>
                 <span className="badge">{server.status ?? (server.enabled ? "unknown" : "disabled")}</span>
               </div>
+              <div className="timeline-tags">
+                <span>{server.transport ?? "unknown"}</span>
+                <span>{server.enabled ? "enabled" : "disabled"}</span>
+                {server.source && <span>{server.source}</span>}
+              </div>
               <p>{server.command ?? server.url ?? "local MCP server"}</p>
+              {server.sourcePath && <p className="muted">source {server.sourcePath}</p>}
+              {(server.env || server.headers) && (
+                <p className="muted">
+                  {server.env ? `${Object.keys(server.env).length} env values` : "0 env values"}
+                  {" / "}
+                  {server.headers ? `${Object.keys(server.headers).length} headers` : "0 headers"}
+                </p>
+              )}
               <ul className="compact-list">
                 {(server.tools ?? []).map((tool) => (
                   <li key={tool.name}>
-                    {tool.name} {tool.risk && <span className="risk unknown">{tool.risk}</span>}
+                    {tool.name} {tool.description && <span className="muted">{tool.description}</span>} {tool.risk && <span className="risk unknown">{tool.risk}</span>}
                   </li>
                 ))}
               </ul>

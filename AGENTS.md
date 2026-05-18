@@ -88,7 +88,7 @@ server/
   app.ts                    # Express/http composition
   index.ts                  # entrypoint, startup, port errors, shutdown
   runtime.ts                # connection/session/prompt state and event fanout
-  config.ts                 # env parsing, local defaults, origin checks, redaction
+  config.ts                 # env/local defaults, MCP config discovery, redaction
   acp/
     AcpClient.ts            # ACP lifecycle, sessions, prompts, host requests
     AcpTypes.ts             # JSON-RPC and ACP support types

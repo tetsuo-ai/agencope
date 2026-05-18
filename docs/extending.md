@@ -50,9 +50,12 @@ registerPromptTemplate({
 
 ## Connect MCP Tools
 
-AgentScope starts with `mcpServers: []`. Add MCP servers through Grok Build
-configuration and pass the session config through the ACP bridge once the server
-is trusted. Keep secrets redacted and use allowlist-oriented UI for tools.
+AgentScope discovers read-only MCP config from `AGENTSCOPE_MCP_SERVERS_JSON`,
+project `.mcp.json`, and project `.claude.json`. The bridge passes the redacted
+server metadata into ACP session setup and the UI shows source, transport,
+enabled state, tools, and redacted env/header counts. Keep MCP actions
+allowlist-oriented; live enable/disable or tool execution should fail closed
+until a fork deliberately implements and tests that trust workflow.
 
 ## Add Skill Or Plugin Workflows
 

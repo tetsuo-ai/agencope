@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   DISPLAY_VALUE_MAX_BYTES,
+  discoverProjectMcpServers,
   isAllowedOrigin,
   loadConfig,
   parseArgs,
@@ -127,16 +131,25 @@ describe("config", () => {
           env: { API_KEY: "sk-test" },
           headers: { Authorization: "Bearer token" },
           enabled: true,
-          status: "connected"
+          status: "connected",
+          tools: [{ name: "read_repo", description: "Read repository", risk: "read" }]
         },
         {
           name: "remote",
-          url: "http://127.0.0.1:3000/mcp",
+          url: "https://user:secret@example.com/mcp",
+          transport: "sse",
           enabled: false,
           env: ["not", "a", "record"],
           headers: { cookie: "session=secret" }
         },
+        {
+          name: "http-type",
+          transport: "http",
+          url: "Bearer secret",
+          tools: [{}]
+        },
         null,
+        [],
         {
           args: [1, "two"],
           command: 42
@@ -146,32 +159,114 @@ describe("config", () => {
 
     expect(servers[0]).toMatchObject({
       name: "local",
+      source: "env",
+      sourcePath: "AGENTSCOPE_MCP_SERVERS_JSON",
+      transport: "stdio",
       command: "node",
       args: ["server.js"],
       env: { API_KEY: "[redacted]" },
       headers: { Authorization: "[redacted]" },
       enabled: true,
-      status: "connected"
+      status: "connected",
+      tools: [{ name: "read_repo", description: "Read repository", risk: "read" }]
     });
     expect(servers[1]).toMatchObject({
       name: "remote",
-      url: "http://127.0.0.1:3000/mcp",
+      source: "env",
+      transport: "sse",
+      url: "https://redacted:redacted@example.com/mcp",
       enabled: false,
       status: "disabled",
       headers: { cookie: "[redacted]" }
     });
     expect(servers[2]).toMatchObject({
+      name: "http-type",
+      transport: "http",
+      url: "[redacted]",
+      enabled: true,
+      status: "unknown",
+      tools: [{ name: "unnamed" }]
+    });
+    expect(servers[3]).toMatchObject({
       name: "unnamed",
       command: undefined,
       args: ["1", "two"],
       enabled: true,
+      transport: "unknown",
       status: "unknown"
     });
   });
 
   it("ignores invalid MCP JSON and non-array MCP config", () => {
     expect(parseMcpServers("{")).toEqual([]);
+    expect(parseMcpServers("null")).toEqual([]);
     expect(parseMcpServers(JSON.stringify({ name: "not-array" }))).toEqual([]);
+  });
+
+  it("discovers project MCP config files with source metadata", () => {
+    const workspace = mkdtempSync(join(tmpdir(), "agentscope-mcp-"));
+    try {
+      writeFileSync(
+        join(workspace, ".mcp.json"),
+        JSON.stringify({
+          mcpServers: {
+            project: {
+              command: "node",
+              args: ["project.js"],
+              env: { TOKEN: "xai-secret" }
+            }
+          }
+        })
+      );
+      writeFileSync(
+        join(workspace, ".claude.json"),
+        JSON.stringify({
+          mcpServers: [
+            {
+              name: "claude-http",
+              url: "http://127.0.0.1:3000/mcp",
+              type: "streamable_http",
+              status: "disconnected",
+              tools: [{ name: "list_sessions" }]
+            }
+          ]
+        })
+      );
+
+      expect(discoverProjectMcpServers(workspace)).toMatchObject([
+        {
+          name: "project",
+          source: "project-mcp",
+          sourcePath: join(workspace, ".mcp.json"),
+          transport: "stdio",
+          command: "node",
+          args: ["project.js"],
+          env: { TOKEN: "[redacted]" },
+          status: "unknown"
+        },
+        {
+          name: "claude-http",
+          source: "claude-json",
+          sourcePath: join(workspace, ".claude.json"),
+          transport: "streamable_http",
+          url: "http://127.0.0.1:3000/mcp",
+          status: "disconnected",
+          tools: [{ name: "list_sessions" }]
+        }
+      ]);
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  it("ignores missing or malformed project MCP files", () => {
+    const workspace = mkdtempSync(join(tmpdir(), "agentscope-mcp-bad-"));
+    try {
+      writeFileSync(join(workspace, ".mcp.json"), "{");
+      expect(discoverProjectMcpServers(workspace)).toEqual([]);
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
   });
 
   it("redacts secret-looking strings and nested arrays", () => {

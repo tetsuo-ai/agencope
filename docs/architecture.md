@@ -31,7 +31,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 ## Server Modules
 
 - `server/config.ts`: environment parsing, local-only defaults, origin checks,
-  secret redaction, and display-size sanitization.
+  secret redaction, display-size sanitization, and read-only MCP config
+  discovery from `AGENTSCOPE_MCP_SERVERS_JSON`, project `.mcp.json`, and
+  project `.claude.json`.
 - `server/app.ts`: Express app construction and local-only HTTP CORS guard for
   browser calls to the bridge API.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,

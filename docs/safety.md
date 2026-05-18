@@ -53,9 +53,11 @@ Never auto-approve permission requests.
 
 ## MCP
 
-MCP servers can expose external tools and credentials. AgentScope starts with
-`mcpServers: []`, redacts secrets in rendered config, and treats MCP as an
-allowlist/trust surface.
+MCP servers can expose external tools and credentials. AgentScope starts with no
+MCP servers unless `AGENTSCOPE_MCP_SERVERS_JSON`, project `.mcp.json`, or
+project `.claude.json` provides read-only config. It redacts env/header values
+and credential-bearing URLs before rendered config or ACP session setup, records
+the source path, and treats MCP as an allowlist/trust surface.
 
 ## Read-Only Prompts
 

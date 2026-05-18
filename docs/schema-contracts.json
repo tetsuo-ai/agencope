@@ -37,9 +37,9 @@
       "sources": ["server/config.ts", ".env.example"],
       "consumers": ["server/runtime.ts", "server/acp/AcpClient.ts", "README.md", "docs/safety.md"],
       "tests": ["tests/server/config.test.ts"],
-      "migrations": "New env vars must be added to server/config.ts, .env.example, README, docs, and tests with safe defaults. New display surfaces must use the redaction and truncation contract before exposing potentially secret-bearing values.",
+      "migrations": "New env vars must be added to server/config.ts, .env.example, README, docs, and tests with safe defaults. MCP config discovery must preserve source metadata, transport labels, redacted env/header/url values, and safe defaults across AGENTSCOPE_MCP_SERVERS_JSON, .mcp.json, and .claude.json. New display surfaces must use the redaction and truncation contract before exposing potentially secret-bearing values.",
       "validation": "Config tests, docs drift checks, and check:schemas.",
-      "expectedExports": ["AgentScopeConfig", "TruncatedDisplayValue", "DISPLAY_VALUE_MAX_BYTES", "loadConfig", "redactSecrets", "sanitizeForDisplay"]
+      "expectedExports": ["AgentScopeConfig", "TruncatedDisplayValue", "DISPLAY_VALUE_MAX_BYTES", "loadConfig", "discoverProjectMcpServers", "parseMcpServers", "redactSecrets", "sanitizeForDisplay"]
     },
     {
       "id": "export-and-replay-bundles",

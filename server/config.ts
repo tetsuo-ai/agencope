@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import type { McpServerConfig } from "./acp/AcpTypes";
 
 export interface AgentScopeConfig {
@@ -70,44 +70,152 @@ export function loadConfig(
     promptTimeoutMs,
     enableLocalState,
     enableDadPanel,
-    mcpServers: parseMcpServers(env.AGENTSCOPE_MCP_SERVERS_JSON),
+    mcpServers: [
+      ...parseMcpServers(env.AGENTSCOPE_MCP_SERVERS_JSON),
+      ...discoverProjectMcpServers(workspace)
+    ],
     yoloWarning: grokArgs.includes("--yolo"),
     allowedOrigins,
     workspaceExists: existsSync(workspace)
   };
 }
 
-export function parseMcpServers(value: string | undefined): McpServerConfig[] {
+export function discoverProjectMcpServers(workspace: string): McpServerConfig[] {
+  return [
+    ...parseMcpConfigFile(join(workspace, ".mcp.json"), "project-mcp"),
+    ...parseMcpConfigFile(join(workspace, ".claude.json"), "claude-json")
+  ];
+}
+
+export function parseMcpServers(
+  value: string | undefined,
+  source = "env",
+  sourcePath = "AGENTSCOPE_MCP_SERVERS_JSON"
+): McpServerConfig[] {
   if (!value) {
     return [];
   }
 
   try {
-    const parsed = JSON.parse(value) as unknown;
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return parsed
-      .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === "object"))
-      .map((entry) => ({
-        name: String(entry.name ?? "unnamed"),
-        command: typeof entry.command === "string" ? entry.command : undefined,
-        args: Array.isArray(entry.args) ? entry.args.map(String) : undefined,
-        url: typeof entry.url === "string" ? entry.url : undefined,
-        enabled: entry.enabled !== false,
-        env: isStringRecord(entry.env) ? redactSecrets(entry.env) : undefined,
-        headers: isStringRecord(entry.headers) ? redactSecrets(entry.headers) : undefined,
-        status:
-          entry.enabled === false
-            ? "disabled"
-            : typeof entry.status === "string"
-              ? (entry.status as McpServerConfig["status"])
-              : "unknown"
-      }));
+    return normalizeMcpServers(JSON.parse(value) as unknown, source, sourcePath);
   } catch {
     return [];
   }
+}
+
+function parseMcpConfigFile(path: string, source: string): McpServerConfig[] {
+  if (!existsSync(path)) {
+    return [];
+  }
+
+  try {
+    return normalizeMcpServers(JSON.parse(readFileSync(path, "utf8")) as unknown, source, path);
+  } catch {
+    return [];
+  }
+}
+
+function normalizeMcpServers(
+  value: unknown,
+  source: string,
+  sourcePath: string
+): McpServerConfig[] {
+  return mcpServerEntries(value)
+    .filter((entry): entry is { name?: string; value: Record<string, unknown> } =>
+      Boolean(entry.value && typeof entry.value === "object" && !Array.isArray(entry.value))
+    )
+    .map(({ name, value: entry }) => {
+      const url = typeof entry.url === "string" ? redactUrl(entry.url) : undefined;
+      const enabled = entry.enabled !== false;
+      return {
+        name: String(entry.name ?? name ?? "unnamed"),
+        source,
+        sourcePath,
+        transport: mcpTransport(entry, url),
+        command: typeof entry.command === "string" ? entry.command : undefined,
+        args: Array.isArray(entry.args) ? entry.args.map(String) : undefined,
+        url,
+        enabled,
+        env: isStringRecord(entry.env) ? redactSecrets(entry.env) : undefined,
+        headers: isStringRecord(entry.headers) ? redactSecrets(entry.headers) : undefined,
+        tools: parseMcpTools(entry.tools),
+        status: enabled ? mcpStatus(entry.status) : "disabled"
+      };
+    });
+}
+
+function mcpServerEntries(value: unknown): Array<{ name?: string; value: unknown }> {
+  if (Array.isArray(value)) {
+    return value.map((entry) => ({ value: entry }));
+  }
+  if (!value || typeof value !== "object") {
+    return [];
+  }
+  const record = value as Record<string, unknown>;
+  const servers = record.mcpServers;
+  if (Array.isArray(servers)) {
+    return servers.map((entry) => ({ value: entry }));
+  }
+  if (servers && typeof servers === "object") {
+    return Object.entries(servers).map(([name, entry]) => ({ name, value: entry }));
+  }
+  return [];
+}
+
+function mcpTransport(
+  entry: Record<string, unknown>,
+  redactedUrl: string | undefined
+): McpServerConfig["transport"] {
+  if (entry.transport === "sse" || entry.type === "sse") {
+    return "sse";
+  }
+  if (entry.transport === "streamable_http" || entry.type === "streamable_http") {
+    return "streamable_http";
+  }
+  if (redactedUrl || entry.transport === "http" || entry.type === "http") {
+    return "http";
+  }
+  if (typeof entry.command === "string") {
+    return "stdio";
+  }
+  return "unknown";
+}
+
+function mcpStatus(value: unknown): McpServerConfig["status"] {
+  return value === "connected" ||
+    value === "disconnected" ||
+    value === "auth_error" ||
+    value === "disabled" ||
+    value === "unknown"
+    ? value
+    : "unknown";
+}
+
+function parseMcpTools(value: unknown): McpServerConfig["tools"] {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  return value
+    .filter((tool): tool is Record<string, unknown> => Boolean(tool && typeof tool === "object"))
+    .map((tool) => ({
+      name: String(tool.name ?? "unnamed"),
+      description: typeof tool.description === "string" ? tool.description : undefined,
+      risk: typeof tool.risk === "string" ? tool.risk : undefined
+    }));
+}
+
+function redactUrl(value: string): string {
+  try {
+    const parsed = new URL(value);
+    if (parsed.username || parsed.password) {
+      parsed.username = "redacted";
+      parsed.password = "redacted";
+      return parsed.toString();
+    }
+  } catch {
+    return redactSecrets(value);
+  }
+  return redactSecrets(value);
 }
 
 export function parseArgs(value: string): string[] {

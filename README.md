@@ -91,6 +91,11 @@ second Grok process. The doctor never reads private Grok credential contents;
 it only checks presence/timestamps and renders remediation commands or local
 docs references.
 
+MCP config is read-only. AgentScope discovers `AGENTSCOPE_MCP_SERVERS_JSON`,
+workspace `.mcp.json`, and workspace `.claude.json`, redacts env/header values
+and credential-bearing URLs, shows the source/transport in the MCP panel, and
+passes the sanitized server list into ACP session setup.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal
