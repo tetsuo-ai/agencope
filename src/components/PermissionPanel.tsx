@@ -1,14 +1,22 @@
 import { Ban, Check, Shield } from "lucide-react";
 import type { PermissionRequestedEvent } from "../lib/events";
+import { redactSecretText } from "../lib/redaction";
 import { RiskLabel } from "./RiskLabel";
+
+export interface PermissionRuleSummary {
+  allow: string[];
+  deny: string[];
+  source: string;
+}
 
 interface PermissionPanelProps {
   permissions: PermissionRequestedEvent[];
   debugRaw: boolean;
+  rules?: PermissionRuleSummary;
   onDecision: (requestId: string | number, decision: "approved" | "denied") => void;
 }
 
-export function PermissionPanel({ permissions, debugRaw, onDecision }: PermissionPanelProps) {
+export function PermissionPanel({ permissions, debugRaw, rules, onDecision }: PermissionPanelProps) {
   return (
     <section className="panel">
       <div className="panel-title">
@@ -16,6 +24,7 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
         <h2>Permissions</h2>
         <span className="badge">{permissions.length}</span>
       </div>
+      <PermissionRules rules={rules} />
       {permissions.length === 0 ? (
         <p className="empty-state">Permission requests appear here and fail closed by default.</p>
       ) : (
@@ -66,5 +75,31 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
         </ul>
       )}
     </section>
+  );
+}
+
+function PermissionRules({ rules }: { rules?: PermissionRuleSummary }) {
+  const allow = (rules?.allow ?? []).map(redactSecretText);
+  const deny = (rules?.deny ?? []).map(redactSecretText);
+  return (
+    <div className="permission-rules" aria-label="Configured permission rules">
+      <div>
+        <strong>Allow rules</strong>
+        {allow.length > 0 ? (
+          <ul>{allow.map((rule) => <li key={`allow-${rule}`}>{rule}</li>)}</ul>
+        ) : (
+          <p className="muted">No --allow rules reported.</p>
+        )}
+      </div>
+      <div>
+        <strong>Deny rules</strong>
+        {deny.length > 0 ? (
+          <ul>{deny.map((rule) => <li key={`deny-${rule}`}>{rule}</li>)}</ul>
+        ) : (
+          <p className="muted">No --deny rules reported.</p>
+        )}
+      </div>
+      <p className="muted">Source: {rules?.source ?? "CLI flags not reported"}</p>
+    </div>
   );
 }

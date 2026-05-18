@@ -21,7 +21,7 @@ import { InspectorRail } from "./components/InspectorRail";
 import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
 import { MemoryBrowser, type MemoryUnsupportedAction } from "./components/MemoryBrowser";
 import { PerformanceDiagnosticsPanel } from "./components/PerformanceDiagnosticsPanel";
-import { PermissionPanel } from "./components/PermissionPanel";
+import { PermissionPanel, type PermissionRuleSummary } from "./components/PermissionPanel";
 import { PlanPanel } from "./components/PlanPanel";
 import { PromptDock } from "./components/PromptDock";
 import { PromptComposer } from "./components/PromptComposer";
@@ -167,6 +167,16 @@ function isGrokLightTheme(theme: unknown): boolean {
 
   const normalized = theme.toLowerCase().replace(/[\s_-]/g, "");
   return normalized === "grokday" || normalized === "day" || normalized === "light";
+}
+
+function permissionRulesFromConfig(snapshot: ConfigOverviewSnapshot | null): PermissionRuleSummary {
+  const allow = snapshot?.effectiveSettings.find((setting) => setting.id === "tools.allow");
+  const deny = snapshot?.effectiveSettings.find((setting) => setting.id === "tools.deny");
+  return {
+    allow: allow?.details ?? [],
+    deny: deny?.details ?? [],
+    source: allow?.source || deny?.source || "CLI flags"
+  };
 }
 
 export function App() {
@@ -775,6 +785,7 @@ export function App() {
       ? "compact"
       : "comfortable";
   const cockpitTheme = grokLightThemeEnabled(configOverviewSnapshot) ? "light" : "dark";
+  const permissionRules = permissionRulesFromConfig(configOverviewSnapshot);
 
   return (
     <AppShell
@@ -855,6 +866,7 @@ export function App() {
             <PermissionPanel
               permissions={state.permissions}
               debugRaw={state.server.debugRaw}
+              rules={permissionRules}
               onDecision={(requestId, decision) => {
                 connectionRef.current?.send({ type: "permission", requestId, decision });
                 emitSafetyAudit(

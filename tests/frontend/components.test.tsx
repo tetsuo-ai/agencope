@@ -1308,10 +1308,20 @@ describe("dashboard components", () => {
       <PermissionPanel
         permissions={[permission("unsupported")]}
         debugRaw={false}
+        rules={{
+          allow: ["Read(**)", "Authorization: Bearer secret"],
+          deny: ["Bash(sudo *)"],
+          source: "CLI flags"
+        }}
         onDecision={onDecision}
       />
     );
 
+    const permissionRules = screen.getByLabelText(/configured permission rules/i);
+    expect(within(permissionRules).getByText("Read(**)")).toBeInTheDocument();
+    expect(within(permissionRules).getByText(/\[redacted]/)).toBeInTheDocument();
+    expect(within(permissionRules).getByText("Bash(sudo *)")).toBeInTheDocument();
+    expect(within(permissionRules).getByText("Source: CLI flags")).toBeInTheDocument();
     expect(screen.getByText(/fails closed/i)).toBeInTheDocument();
     expect(screen.getByLabelText("unknown risk label")).toHaveTextContent("unknown");
     expect(document.querySelector("[data-icon-role='risk-unknown']")).toBeTruthy();

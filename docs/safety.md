@@ -76,6 +76,9 @@ Permission and tool risk labels use visible text, color, and an icon together
 for `read`, `write`, `execute`, `network`, and `unknown` risk levels.
 Tool argument/result copy actions and raw payload copy actions use the same
 redaction checks before placing text on the clipboard.
+When Grok launch arguments include CLI permission rules, AgentScope displays
+redacted `--allow` and `--deny` values in the permission panel so reviewers can
+see active policy context without exposing secret-looking text.
 
 ## MCP
 

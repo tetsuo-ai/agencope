@@ -503,7 +503,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Support one-time, session-scoped, workspace-scoped, and time-bounded
   approvals only when the underlying permission model supports them.
 - [x] Export the permission audit trail with redaction and correlation IDs.
-- [ ] Show permission rules from `--allow` and `--deny` when available.
+- [x] Show permission rules from `--allow` and `--deny` when available.
 - [x] Detect and warn on yolo mode.
 - [x] Keep yolo off by default.
 - [ ] Show sandbox profile, profile fields, sensitive path protection, network
