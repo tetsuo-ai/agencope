@@ -254,13 +254,13 @@ so new Grok docs cannot be ignored.
 - [ ] Handle huge lines, split lines, non-UTF-8-looking output, invalid JSON,
   duplicate IDs, late responses, unknown responses, process spawn errors, and
   child stdin backpressure without crashing.
-- [ ] Implement `initialize` capability negotiation and persist negotiated
+- [x] Implement `initialize` capability negotiation and persist negotiated
   capabilities.
 - [ ] Persist protocol version, server info, capability flags, compatibility
   warnings, and negotiated extension support.
 - [ ] Implement `session/new` with workspace, MCP server config, model metadata,
   and initial state.
-- [ ] Implement `session/load` with explicit session ID, workspace validation,
+- [x] Implement `session/load` with explicit session ID, workspace validation,
   failure states, and UI recovery.
 - [ ] Implement `session/prompt` with text parts, future attachments, in-flight
   state, cancellation, final result, and reconnect behavior.
@@ -273,8 +273,8 @@ so new Grok docs cannot be ignored.
   calls, memory events, hook events, plugin events, subagent events, model
   changes, compaction, rewind, sharing, and telemetry/status events when Grok
   exposes them.
-- [ ] Preserve raw payloads only when `AGENTSCOPE_DEBUG_RAW=1`.
-- [ ] Apply size limits, truncation metadata, redaction, and copy/export guards
+- [x] Preserve raw payloads only when `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] Apply size limits, truncation metadata, redaction, and copy/export guards
   to raw payloads, normalized args, command output, stderr, and tool results.
 - [ ] Add a typed router for every documented Grok `x.ai/*` extension category:
   filesystem, git, git worktree, search, terminal, code navigation, session,
@@ -282,16 +282,16 @@ so new Grok docs cannot be ignored.
   share session.
 - [ ] Add extension-router capability discovery, method allowlists, request
   schemas, response schemas, error schemas, and audit events.
-- [ ] For extension methods AgentScope cannot safely execute yet, fail closed
+- [x] For extension methods AgentScope cannot safely execute yet, fail closed
   with a visible timeline event, inspector details, and test coverage.
-- [ ] Add multi-client routing support for `_meta.targetClientId`.
-- [ ] Ensure multi-client routing prevents cross-client leaks of prompts,
+- [x] Add multi-client routing support for `_meta.targetClientId`.
+- [x] Ensure multi-client routing prevents cross-client leaks of prompts,
   permission requests, raw payloads, and session metadata.
 - [ ] Add process lifecycle events for spawn, ready, stderr, exit, crash,
   reconnect, restart, and shutdown.
 - [ ] Add graceful shutdown for HTTP, WebSocket, runtime, pending prompts,
   pending JSON-RPC requests, background polling, and child process cleanup.
-- [ ] Add real Grok compatibility tests for the ACP lifecycle.
+- [x] Add real Grok compatibility tests for the ACP lifecycle.
 
 ## Setup Doctor
 

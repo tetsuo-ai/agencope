@@ -43,6 +43,10 @@ All notable changes to AgentScope will be documented in this file.
   arguments with redaction, size limits, and truncation metadata.
 - Added process lifecycle events for Grok start, ready, stderr, error, exit,
   and shutdown transitions with sanitized stderr display.
+- Reconciled completed ACP runtime TODO coverage for initialize negotiation,
+  session load recovery, raw-debug gating, redaction/truncation, fail-closed
+  unsupported host requests, multi-client routing, and real-Grok lifecycle
+  smoke tests.
 - Added schema-versioned browser storage for safe prompt drafts, UI
   preferences, selected panel state, demo fixture state, and recent sessions.
 - Added optional schema-versioned `.agentscope/` local state with redacted replay
