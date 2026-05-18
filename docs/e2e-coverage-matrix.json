@@ -216,7 +216,7 @@
       "viewports": ["desktop", "tablet", "mobile", "zoom-200", "high-contrast"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Run keyboard-only, screen reader, contrast, focus, and reduced-motion checks."]
+      "manualVerification": ["Run keyboard-only, screen reader, contrast, focus, live-status, accessible-name, semantic-landmark, and reduced-motion checks."]
     },
     {
       "section": "Testing Contract",

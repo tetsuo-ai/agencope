@@ -43,8 +43,16 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     window.WebSocket = TrackedWebSocket;
   });
 
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
+  expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+  await expect(page.getByRole("banner")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
+  await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: /Selected event inspector/i })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(page.locator(".status-bar")).toHaveAttribute("aria-live", "polite");
   await expect(page.getByRole("heading", { name: /Grok Build ACP cockpit/i })).toBeVisible();
   await expect(page.getByLabel("Agent run timeline")).toBeVisible();
   await expect(page.getByLabel("Selected event inspector")).toBeVisible();
@@ -89,7 +97,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await page.getByText("Thought Stream").click();
   await expect(page.getByText(/Inspecting repository context/i).first()).toBeVisible();
 
-  await page.getByRole("button", { name: /search commands/i }).click();
+  const commandSearchButton = page.getByRole("button", { name: /search commands/i });
+  await commandSearchButton.focus();
+  await expect(commandSearchButton).toBeFocused();
+  await page.keyboard.press("Enter");
   const palette = page.getByRole("dialog", { name: /command palette/i });
   await expect(palette).toBeVisible();
   await palette.getByLabel(/command search/i).fill("doctor");
@@ -109,6 +120,30 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await page.getByLabel(/load session id/i).fill("existing-session-123");
   await page.getByRole("button", { name: /^load$/i }).click();
   await expect(page.getByText("existing-session-123").first()).toBeVisible();
+
+  const accessibilityIssues = await page.evaluate(() => {
+    const issues: string[] = [];
+    for (const button of document.querySelectorAll("button")) {
+      const name = [
+        button.getAttribute("aria-label"),
+        button.getAttribute("title"),
+        button.textContent
+      ].find((value) => value?.trim());
+      if (!name) {
+        issues.push("button without accessible name");
+      }
+    }
+    for (const control of document.querySelectorAll("input, select, textarea")) {
+      const labeledControl = control as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+      const labels = labeledControl.labels?.length ?? 0;
+      const name = control.getAttribute("aria-label") || control.getAttribute("aria-labelledby");
+      if (!labels && !name) {
+        issues.push(`${control.tagName.toLowerCase()} without accessible name`);
+      }
+    }
+    return issues;
+  });
+  expect(accessibilityIssues).toEqual([]);
 
   const screenshot = await page.screenshot();
   expect(screenshot.byteLength).toBeGreaterThan(10_000);

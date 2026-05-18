@@ -26,7 +26,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run tests/integration",
-    "test:a11y": "tsx scripts/check-e2e-coverage.ts --category=accessibility",
+    "test:a11y": "tsx scripts/check-e2e-coverage.ts --category=accessibility && playwright test tests/smoke/app.spec.ts --project=chromium",
     "test:visual": "tsx scripts/check-e2e-coverage.ts --category=visual",
     "test:performance": "tsx scripts/check-e2e-coverage.ts --category=performance",
     "test:security": "tsx scripts/check-e2e-coverage.ts --category=security",

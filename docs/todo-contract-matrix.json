@@ -266,11 +266,11 @@
       "section": "Accessibility",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/App.tsx", "src/components/AppShell.tsx", "src/styles.css"],
+      "targetFiles": ["src/App.tsx", "src/components/AppShell.tsx", "src/components/StatusBar.tsx", "src/styles.css", "package.json"],
       "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
-      "docs": ["docs/scope.md"],
+      "docs": ["README.md", "AGENTS.md", "docs/e2e-coverage.md", "docs/scope.md"],
       "manualVerification": ["Run keyboard-only, screen reader naming, focus trap, 200% zoom, contrast, reduced motion, and touch smoke checks."],
-      "notes": "WCAG, keyboard, focus, live regions, responsive accessibility, and manual smoke checks."
+      "notes": "WCAG, semantic landmarks, accessible names, keyboard activation, focus, polite live status, reduced motion, responsive accessibility, and manual smoke checks."
     },
     {
       "section": "Testing Contract",

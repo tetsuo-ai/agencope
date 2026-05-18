@@ -317,8 +317,9 @@ npm audit --omit=dev
 
 `npm run test:all` is the deterministic CI-style gate: typecheck, validation
 contract checks, TODO/E2E/schema/docs contract checks, setup doctor, coverage,
-backend integration tests, accessibility/visual/performance/security contract
-checks, browser e2e tests, raw debug browser e2e tests, and production build.
+backend integration tests, accessibility smoke assertions, visual, performance,
+and security contract checks, browser e2e tests, raw debug browser e2e tests,
+and production build.
 
 `npm run test:real-grok` starts AgentScope against the installed Grok Build CLI,
 opens a WebSocket client, sends a harmless sentinel prompt, verifies streamed

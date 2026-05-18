@@ -21,9 +21,9 @@ export function AppShell({
     <div className="app-frame">
       <header className="top-bar">{header}</header>
       <div className="cockpit-grid">
-        <aside className="left-rail" aria-label="AgentScope navigation and setup">
+        <nav className="left-rail" aria-label="AgentScope navigation and setup">
           {leftRail}
-        </aside>
+        </nav>
         <main className="run-stage" aria-label="Agent run timeline">
           {timeline}
         </main>

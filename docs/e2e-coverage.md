@@ -26,6 +26,10 @@ npm run test:performance
 npm run test:security
 ```
 
+`npm run test:a11y` also runs the Chromium smoke flow with accessibility
+assertions for semantic landmarks, accessible form/button names, keyboard
+activation, live status, and reduced-motion mode.
+
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be
 checked off.

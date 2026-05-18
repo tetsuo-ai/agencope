@@ -28,6 +28,7 @@ import { SessionControls } from "../../src/components/SessionControls";
 import { SessionHeader } from "../../src/components/SessionHeader";
 import { SessionsPanel } from "../../src/components/SessionsPanel";
 import { SetupDoctor } from "../../src/components/SetupDoctor";
+import { StatusBar } from "../../src/components/StatusBar";
 import {
   SubagentsPanel,
   subagentTasksFromTools
@@ -63,12 +64,20 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("Header slot")).toBeInTheDocument();
-    expect(screen.getByLabelText("AgentScope navigation and setup")).toHaveTextContent("Left rail slot");
-    expect(screen.getByLabelText("Agent run timeline")).toHaveTextContent("Timeline slot");
-    expect(screen.getByLabelText("Selected event inspector")).toHaveTextContent("Inspector slot");
+    expect(screen.getByRole("banner")).toHaveTextContent("Header slot");
+    expect(screen.getByRole("navigation", { name: "AgentScope navigation and setup" })).toHaveTextContent("Left rail slot");
+    expect(screen.getByRole("main", { name: "Agent run timeline" })).toHaveTextContent("Timeline slot");
+    expect(screen.getByRole("complementary", { name: "Selected event inspector" })).toHaveTextContent("Inspector slot");
     expect(screen.getByText("Prompt dock slot")).toBeInTheDocument();
-    expect(screen.getByText("Status slot")).toBeInTheDocument();
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("Status slot");
+  });
+
+  it("announces high-level status changes without streaming every token", () => {
+    render(<StatusBar state={initialServerState} errors={["Recoverable"]} />);
+
+    expect(screen.getByText("Connection: idle").closest(".status-bar")).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByText("Connection: idle").closest(".status-bar")).toHaveAttribute("aria-atomic", "true");
+    expect(screen.getByText("Errors: 1")).toBeInTheDocument();
   });
 
   it("renders run timeline states and selects entries", () => {

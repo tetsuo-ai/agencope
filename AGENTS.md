@@ -386,9 +386,9 @@ npm run test:all
 
 `test:all` runs typecheck through `format:check`, validation contract checks,
 TODO/E2E/schema/docs contract checks, setup doctor, coverage, integration
-tests, accessibility/visual/performance/security contract checks, Playwright
-e2e, raw-debug Playwright e2e, and the production build. It does not run
-`npm run test:real-grok` or `npm audit --omit=dev`.
+tests, accessibility smoke assertions, visual/performance/security contract
+checks, Playwright e2e, raw-debug Playwright e2e, and the production build. It
+does not run `npm run test:real-grok` or `npm audit --omit=dev`.
 
 Current scripts:
 
@@ -415,7 +415,10 @@ Current scripts:
 - `npm run test:coverage`: Vitest with 100% statement, branch, function, and
   line thresholds for `server/**/*.ts` and `src/**/*.{ts,tsx}`.
 - `npm run test:integration`: backend integration tests.
-- `npm run test:a11y`, `npm run test:visual`, `npm run test:performance`, and
+- `npm run test:a11y`: accessibility coverage contract plus Chromium smoke
+  assertions for landmarks, accessible names, keyboard activation, live status,
+  and reduced-motion mode.
+- `npm run test:visual`, `npm run test:performance`, and
   `npm run test:security`: contract gates for the corresponding coverage
   categories.
 - `npm run test:e2e`: Playwright smoke tests with mock Grok on ports
