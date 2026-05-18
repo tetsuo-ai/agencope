@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { AppShell } from "./components/AppShell";
 import { BackgroundTasksPanel } from "./components/BackgroundTasksPanel";
 import { CommandPalette } from "./components/CommandPalette";
+import { ConnectionRecoveryPanel } from "./components/ConnectionRecoveryPanel";
 import {
   ConfigPanel,
   type ConfigOverviewUnsupportedAction
@@ -930,6 +931,13 @@ export function App() {
               error={diagnosticsError}
               onRefresh={() => void loadDiagnostics()}
               onResetBrowserState={resetBrowserState}
+            />
+            <ConnectionRecoveryPanel
+              state={state.server}
+              diagnostics={diagnosticsSnapshot}
+              loading={diagnosticsLoading}
+              error={diagnosticsError}
+              onRefresh={() => void loadDiagnostics()}
             />
             <div data-panel-target="memory" tabIndex={-1}>
               <MemoryBrowser

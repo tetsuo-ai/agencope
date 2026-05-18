@@ -176,6 +176,9 @@ dashboard retention limits and performance budgets, uses those limits for
 timeline/event-log state, validates `/api/diagnostics` before rendering, and
 offers a browser-state reset control for prompt drafts, recent sessions, demo
 state, and persisted timeline controls.
+`ConnectionRecoveryPanel.tsx` also renders connection state, reconnect attempts,
+active clients, rejected/dropped WebSocket counters, and the last server error
+from the same validated diagnostics surface.
 
 Terminal diagnostics are visible as a dedicated panel. AgentScope reports
 truecolor, tmux, SSH, clipboard, OSC 52, alternate-screen, Zellij, Byobu, known

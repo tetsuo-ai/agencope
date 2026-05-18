@@ -76,9 +76,10 @@ All notable changes to AgentScope will be documented in this file.
   redacted selected-event JSON, prompt mode controls, plan loading, and retry.
 - Reconciled completed Core UI Component TODO coverage for the implemented
   cockpit timeline, inspector rail, event inspector, prompt dock, command
-  palette, setup doctor, diagnostics, MCP, memory, hook/plugin, background
-  task, session browser, local-state manager, permission cockpit, rules
-  inspector, subagent, config, headless, export dialog, and event-log panels.
+  palette, setup doctor, diagnostics, connection recovery, MCP, memory,
+  hook/plugin, background task, session browser, local-state manager,
+  permission cockpit, rules inspector, subagent, config, headless, export
+  dialog, and event-log panels.
 - Reconciled completed Interaction Model TODO coverage for timeline selection,
   filters, search, follow-scroll behavior, transcript export, stop, and retry.
 - Reconciled completed Sessions And Replay TODO coverage for ACP session load

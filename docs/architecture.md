@@ -241,6 +241,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   retention state, estimated event memory, local-state and browser-storage
   counters, WebSocket reliability counters, diagnostics refresh, warnings, and
   a browser-state reset control.
+- `src/components/ConnectionRecoveryPanel.tsx`: renders connection state,
+  prompt/session status, reconnect attempts, active clients, rejected/dropped
+  WebSocket counters, last errors, and diagnostics refresh controls.
 - `src/components/BackgroundTasksPanel.tsx`: renders active and completed
   terminal/background/scheduler task summaries from normalized tool events,
   including event counts, task IDs, next fire times, and sanitized output

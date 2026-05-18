@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AppShell } from "../../src/components/AppShell";
 import { BackgroundTasksPanel } from "../../src/components/BackgroundTasksPanel";
 import { CommandPalette } from "../../src/components/CommandPalette";
+import { ConnectionRecoveryPanel } from "../../src/components/ConnectionRecoveryPanel";
 import { ConfigPanel } from "../../src/components/ConfigPanel";
 import { DadPanel } from "../../src/components/DadPanel";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
@@ -1245,6 +1246,74 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /reset browser state/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it("renders connection recovery diagnostics", () => {
+    const onRefresh = vi.fn();
+    const diagnostics = {
+      schemaVersion: 1 as const,
+      generatedAt: "2026-05-18T00:00:00.000Z",
+      startedAt: "2026-05-18T00:00:00.000Z",
+      process: {
+        connection: "error" as const,
+        promptStatus: "error" as const,
+        sessionId: "session-1",
+        eventSequence: 4,
+        errorCount: 1,
+        reconnectAttempts: 3
+      },
+      websocket: {
+        activeClients: 2,
+        listenerCount: 2,
+        rejectedMessages: 5,
+        droppedMessages: 1
+      },
+      http: {
+        localOnly: true,
+        debugRaw: false
+      },
+      localState: {
+        enabled: true
+      }
+    };
+    const { rerender } = render(
+      <ConnectionRecoveryPanel
+        state={{ ...initialServerState, connection: "error", promptStatus: "error", errors: ["socket failed"] }}
+        diagnostics={diagnostics}
+        loading={false}
+        error=""
+        onRefresh={onRefresh}
+      />
+    );
+
+    expect(screen.getByText("Connection recovery")).toBeInTheDocument();
+    const connectionPanel = screen.getByText("Connection recovery").closest("section") as HTMLElement;
+    expect(within(connectionPanel).getByText("3")).toBeInTheDocument();
+    expect(within(connectionPanel).getByText("socket failed")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
+    expect(onRefresh).toHaveBeenCalledOnce();
+
+    rerender(
+      <ConnectionRecoveryPanel
+        state={initialServerState}
+        diagnostics={null}
+        loading={true}
+        error=""
+        onRefresh={onRefresh}
+      />
+    );
+    expect(screen.getByText(/Loading connection diagnostics/i)).toBeInTheDocument();
+
+    rerender(
+      <ConnectionRecoveryPanel
+        state={initialServerState}
+        diagnostics={null}
+        loading={false}
+        error="Diagnostics failed."
+        onRefresh={onRefresh}
+      />
+    );
+    expect(screen.getByText("Diagnostics failed.")).toBeInTheDocument();
   });
 
   it("renders empty streams and scrolls when the DOM supports it", () => {
