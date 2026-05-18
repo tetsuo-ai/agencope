@@ -166,11 +166,11 @@
       "section": "Skills, Agents, Subagents, And Personas",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/lib/featureFixtures.ts", "src/components/SessionsPanel.tsx"],
-      "testFiles": ["tests/frontend/components.test.tsx"],
-      "docs": ["docs/extending.md", "docs/scope.md"],
-      "manualVerification": ["Verify skill, agent, persona, and subagent discovery states with redacted previews and fail-closed missing persona behavior."],
-      "notes": "Skill and subagent surfaces that must avoid automatic content leaks."
+      "targetFiles": ["server/skillsAgents.ts", "server/routes/health.ts", "src/lib/skillsAgents.ts", "src/App.tsx", "src/components/SubagentsPanel.tsx"],
+      "testFiles": ["tests/server/skillsAgents.test.ts", "tests/server/routes.test.ts", "tests/frontend/skillsAgents.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "docs": ["README.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md", "docs/scope.md", "docs/schema-contracts.json", "docs/e2e-coverage.md"],
+      "manualVerification": ["Verify local/repo/user/Claude-compatible/plugin/bundled/extra skills, priority/conflicts, `.gitignore` and configured ignores, explicit redacted skill previews, built-in/config/project/user/plugin agents and personas, subagent settings, task parent/child lineage, depth and missing-persona warnings, child-session load links, represented worktree sessions, browser schema rejection, loading/error/empty/search states, and fail-closed `/skillify`, `/create-skill`, skill invocation, spawn, and worktree controls."],
+      "notes": "Skills/subagents panel now uses browser-validated /api/skills-agents metadata and explicit /api/skills-agents/skill-preview reads for redacted bounded previews. It renders skill priority/conflict/source metadata, agents, personas, subagent settings, task lineage from normalized task tool events, depth and missing-persona warnings, child-session load actions, represented worktree sessions, and fail-closed skill/spawn/worktree controls; remaining row scope includes richer runtime Grok subagent event parity and safe backend workflows if Grok exposes them."
     },
     {
       "section": "Hooks, Plugins, Marketplace, And DAD",

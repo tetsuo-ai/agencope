@@ -25,6 +25,10 @@ import { SessionControls } from "../../src/components/SessionControls";
 import { SessionHeader } from "../../src/components/SessionHeader";
 import { SessionsPanel } from "../../src/components/SessionsPanel";
 import { SetupDoctor } from "../../src/components/SetupDoctor";
+import {
+  SubagentsPanel,
+  subagentTasksFromTools
+} from "../../src/components/SubagentsPanel";
 import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
@@ -738,6 +742,66 @@ describe("dashboard components", () => {
     expect(screen.getByText("completed")).toBeInTheDocument();
   });
 
+  it("derives subagent task trees from task tool events", () => {
+    const circularOutput: { self?: unknown } = {};
+    circularOutput.self = circularOutput;
+    const tasks = subagentTasksFromTools([
+      {
+        ...tool("x.ai/task/create"),
+        id: "root-event",
+        category: "task",
+        status: "running",
+        arguments: {
+          task_id: "root",
+          prompt: "Root prompt",
+          subagentType: "general-purpose",
+          persona: "reviewer",
+          forkContext: false,
+          sessionId: "arg-session"
+        },
+        output: circularOutput
+      },
+      {
+        ...tool("x.ai/agent/run"),
+        id: "child-event",
+        category: "unknown",
+        status: "completed",
+        arguments: {
+          parent_task_id: "root",
+          taskId: "child",
+          description: "Child prompt"
+        },
+        output: { session_id: "output-session", worktree: "../wt" }
+      },
+      {
+        ...tool("x.ai/fs/read_file"),
+        id: "ignored-tool",
+        category: "filesystem"
+      }
+    ], new Set(["reviewer"]), 1);
+
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0]).toMatchObject({
+      id: "root",
+      description: "Root prompt",
+      subagentType: "general-purpose",
+      persona: "reviewer",
+      forkContext: false,
+      childSessionId: "arg-session",
+      outputPreview: null,
+      depthWarning: false
+    });
+    expect(tasks[0].children[0]).toMatchObject({
+      id: "child",
+      parentId: "root",
+      description: "Child prompt",
+      childSessionId: "output-session",
+      worktree: "../wt",
+      depth: 1,
+      depthWarning: true
+    });
+  });
+
   it("renders permission states and blocks unsupported approval", () => {
     const onDecision = vi.fn();
     render(
@@ -897,6 +961,114 @@ describe("dashboard components", () => {
     );
     expect(onHookPluginAction).toHaveBeenCalledWith("reload-hooks", null);
 
+    const onSkillsAction = vi.fn();
+    const onPreviewSkill = vi.fn();
+    const onLoadSession = vi.fn();
+    const subagentRender = render(
+      <SubagentsPanel
+        snapshot={skillsAgentsApiResponse()}
+        tools={[
+          {
+            ...tool("x.ai/subagent/task"),
+            id: "parent-task",
+            category: "task",
+            status: "completed",
+            taskId: "task-parent",
+            arguments: {
+              description: "Review the diff",
+              subagent_type: "explore",
+              persona: "reviewer",
+              capability_mode: "read-only",
+              model: "grok-build",
+              fork_context: true,
+              worktree: "../worktrees/review"
+            },
+            output: { sessionId: "child-session", summary: "Done" }
+          },
+          {
+            ...tool("x.ai/subagent/task"),
+            id: "child-task",
+            category: "task",
+            status: "failed",
+            taskId: "task-child",
+            arguments: {
+              parentTaskId: "task-parent",
+              description: "Nested audit",
+              persona: "missing-persona",
+              capabilityMode: "all",
+              resumeFrom: "child-session"
+            },
+            output: "failed"
+          },
+          {
+            ...tool("x.ai/agent/run"),
+            id: "fallback-task",
+            category: "task",
+            status: "running",
+            arguments: {
+              forkContext: false
+            },
+            output: null
+          }
+        ]}
+        previews={{
+          "skill:local:review": {
+            schemaVersion: 1,
+            skillId: "skill:local:review",
+            title: "review",
+            sourcePath: "/repo/.grok/skills/review/SKILL.md",
+            content: "redacted preview",
+            redacted: true,
+            truncated: false,
+            originalBytes: 16,
+            maxBytes: 12288
+          }
+        }}
+        previewLoadingId={null}
+        previewErrors={{ "skill:local:review": "Preview warning." }}
+        onPreviewSkill={onPreviewSkill}
+        onUnsupportedAction={onSkillsAction}
+        onLoadSession={onLoadSession}
+      />
+    );
+    const subagentPanel = subagentRender.container.querySelector("section") as HTMLElement;
+    expect(within(subagentPanel).getAllByText("Project Review")).not.toHaveLength(0);
+    expect(within(subagentPanel).getByText("redacted preview")).toBeInTheDocument();
+    expect(within(subagentPanel).getAllByText("general-purpose")).not.toHaveLength(0);
+    expect(within(subagentPanel).getAllByText("reviewer")).not.toHaveLength(0);
+    expect(within(subagentPanel).getByText("Review the diff")).toBeInTheDocument();
+    expect(within(subagentPanel).getByText("Nested audit")).toBeInTheDocument();
+    expect(within(subagentPanel).getByText("x.ai/agent/run")).toBeInTheDocument();
+    expect(within(subagentPanel).getByText("fresh context")).toBeInTheDocument();
+    expect(within(subagentPanel).getByText(/default capability/)).toBeInTheDocument();
+    expect(within(subagentPanel).getAllByText(/conflicts:/i).length).toBeGreaterThan(1);
+    expect(within(subagentPanel).getByText(/Requested persona is missing/i)).toBeInTheDocument();
+    expect(within(subagentPanel).getByText(/at or beyond the configured limit/i)).toBeInTheDocument();
+    const skillItem = within(subagentPanel).getAllByText("Project Review")[0].closest("li") as HTMLElement;
+    fireEvent.click(within(skillItem).getByRole("button", { name: /^preview$/i }));
+    fireEvent.click(within(skillItem).getByRole("button", { name: /^invoke$/i }));
+    const taskItem = within(subagentPanel).getByText("Review the diff").closest("li") as HTMLElement;
+    fireEvent.click(within(taskItem).getByRole("button", { name: /load child session/i }));
+    fireEvent.click(within(taskItem).getAllByRole("button", { name: /^resume$/i })[0]);
+    fireEvent.click(within(taskItem).getByRole("button", { name: /apply worktree/i }));
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^\/skillify$/i }));
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^\/create-skill$/i }));
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^spawn$/i }));
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^worktree$/i }));
+    expect(onPreviewSkill).toHaveBeenCalledWith(expect.objectContaining({ name: "Project Review" }));
+    expect(onSkillsAction).toHaveBeenCalledWith("invoke-skill", expect.objectContaining({ name: "Project Review" }));
+    expect(onSkillsAction).toHaveBeenCalledWith("resume-subagent", expect.objectContaining({ description: "Review the diff" }));
+    expect(onSkillsAction).toHaveBeenCalledWith("apply-worktree", expect.objectContaining({ worktree: "../worktrees/review" }));
+    expect(onSkillsAction).toHaveBeenCalledWith("skillify", null);
+    expect(onSkillsAction).toHaveBeenCalledWith("create-skill", null);
+    expect(onSkillsAction).toHaveBeenCalledWith("spawn-subagent", null);
+    expect(onSkillsAction).toHaveBeenCalledWith("create-worktree", null);
+    expect(onLoadSession).toHaveBeenCalledWith("child-session");
+    fireEvent.change(within(subagentPanel).getByLabelText(/search skills/i), {
+      target: { value: "Nested" }
+    });
+    expect(within(subagentPanel).getByText("Nested audit")).toBeInTheDocument();
+
     render(<DadPanel state={dadUnavailable} />);
     expect(screen.getByText(/DAD plugin not detected/i)).toBeInTheDocument();
   });
@@ -949,6 +1121,88 @@ describe("dashboard components", () => {
       target: { value: "no-match" }
     });
     expect(within(noMatchPanel).getByText(/No hook or plugin metadata matches this search/i)).toBeInTheDocument();
+
+    render(
+      <SubagentsPanel
+        snapshot={skillsAgentsApiResponse({ skills: [], agents: [], personas: [] })}
+        tools={[]}
+        previews={{}}
+        previewLoadingId={null}
+        previewErrors={{}}
+      />
+    );
+    expect(screen.getByText(/No subagent task activity matches this view/i)).toBeInTheDocument();
+    render(
+      <SubagentsPanel
+        snapshot={skillsAgentsApiResponse({
+          skills: [],
+          agents: [],
+          personas: [],
+          settings: {
+            ...skillsAgentsApiResponse().settings,
+            subagents: {
+              ...skillsAgentsApiResponse().settings.subagents,
+              enabled: false,
+              depthLimit: null,
+              defaultModel: null
+            }
+          }
+        })}
+        tools={[]}
+        previews={{}}
+        previewLoadingId={null}
+        previewErrors={{}}
+      />
+    );
+    expect(screen.getByText("subagents disabled")).toBeInTheDocument();
+    expect(screen.getByText("depth default")).toBeInTheDocument();
+    expect(screen.getByText("model inherit")).toBeInTheDocument();
+    render(
+      <SubagentsPanel
+        snapshot={null}
+        tools={[]}
+        previews={{}}
+        previewLoadingId={null}
+        previewErrors={{}}
+      />
+    );
+    expect(screen.getByText(/Skill and subagent metadata has not loaded yet/i)).toBeInTheDocument();
+    render(
+      <SubagentsPanel
+        snapshot={skillsAgentsApiResponse()}
+        tools={[]}
+        previews={{}}
+        previewLoadingId="skill:local:review"
+        previewErrors={{}}
+        loading={true}
+      />
+    );
+    expect(screen.getByText(/Loading skill and subagent metadata/i)).toBeInTheDocument();
+    render(
+      <SubagentsPanel
+        snapshot={skillsAgentsApiResponse()}
+        tools={[]}
+        previews={{}}
+        previewLoadingId={null}
+        previewErrors={{}}
+        error="Skill scan failed."
+      />
+    );
+    expect(screen.getByText("Skill scan failed.")).toBeInTheDocument();
+    const subagentSearch = render(
+      <SubagentsPanel
+        snapshot={skillsAgentsApiResponse()}
+        tools={[]}
+        previews={{}}
+        previewLoadingId={null}
+        previewErrors={{}}
+      />
+    );
+    const subagentPanel = subagentSearch.container.querySelector("section") as HTMLElement;
+    fireEvent.change(within(subagentPanel).getByLabelText(/search skills/i), {
+      target: { value: "no-match" }
+    });
+    expect(within(subagentPanel).getByText(/No skill, persona, role, or subagent metadata matches this search/i)).toBeInTheDocument();
 
     render(<MemoryBrowser snapshot={null} />);
     expect(screen.getByText(/Memory metadata has not loaded yet/i)).toBeInTheDocument();
@@ -1566,6 +1820,159 @@ function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {
       uninstallPlugin: "fail-closed" as const
     },
     warnings: [],
+    ...overrides
+  };
+}
+
+function skillsAgentsApiResponse(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: 1,
+    skills: [
+      {
+        id: "skill:local:review",
+        name: "Project Review",
+        description: "Review the current project.",
+        path: "/repo/.grok/skills/review/SKILL.md",
+        scope: "local" as const,
+        priority: 60,
+        active: true,
+        overriddenBy: null,
+        conflicts: ["user:/home/dev/.grok/skills/review/SKILL.md"],
+        arguments: ["target"],
+        allowedTools: ["read_file"],
+        userInvocable: true,
+        pluginName: null,
+        source: "local .grok/skills",
+        contentPreviewAvailable: true,
+        redacted: true
+      },
+      {
+        id: "skill:user:review",
+        name: "Project Review",
+        description: "User fallback.",
+        path: "~/.grok/skills/review/SKILL.md",
+        scope: "user" as const,
+        priority: 30,
+        active: false,
+        overriddenBy: "skill:local:review",
+        conflicts: ["local:/repo/.grok/skills/review/SKILL.md"],
+        arguments: [],
+        allowedTools: [],
+        userInvocable: false,
+        pluginName: null,
+        source: "user .grok/skills",
+        contentPreviewAvailable: true,
+        redacted: true
+      },
+      {
+        id: "skill:plugin:guard",
+        name: "Guard Skill",
+        description: "Plugin skill.",
+        path: "/repo/.grok/plugins/guard/skills/guard/SKILL.md",
+        scope: "plugin" as const,
+        priority: 40,
+        active: true,
+        overriddenBy: null,
+        conflicts: [],
+        arguments: [],
+        allowedTools: ["grep"],
+        userInvocable: true,
+        pluginName: "Guard",
+        source: "plugin Guard",
+        contentPreviewAvailable: false,
+        redacted: true
+      }
+    ],
+    agents: [
+      {
+        id: "agent:built-in:general-purpose",
+        name: "general-purpose",
+        description: "Default worker.",
+        path: "~/.grok/bundled/agents/general-purpose.md",
+        scope: "built-in" as const,
+        builtIn: true,
+        enabled: true,
+        capabilityMode: "all",
+        model: "inherit",
+        promptFile: null,
+        permissionMode: "default",
+        agentsMd: true,
+        source: "bundled agents",
+        redacted: true,
+        conflicts: []
+      },
+      {
+        id: "agent:config:reviewer",
+        name: "config-reviewer",
+        description: "Config reviewer.",
+        path: "~/.grok/config.toml",
+        scope: "config" as const,
+        builtIn: false,
+        enabled: true,
+        capabilityMode: null,
+        model: null,
+        promptFile: null,
+        permissionMode: null,
+        agentsMd: null,
+        source: "[subagents.roles]",
+        redacted: true,
+        conflicts: ["general-purpose"]
+      }
+    ],
+    personas: [
+      {
+        id: "persona:built-in:reviewer",
+        name: "reviewer",
+        description: "Reviews code.",
+        path: "built-in",
+        scope: "built-in" as const,
+        enabled: true,
+        instructionsSource: null,
+        source: "built-in personas",
+        redacted: true,
+        conflicts: []
+      },
+      {
+        id: "persona:config:concise",
+        name: "concise",
+        description: "Brief output.",
+        path: "~/.grok/config.toml",
+        scope: "config" as const,
+        enabled: true,
+        instructionsSource: ".grok/personas/concise.md",
+        source: "[subagents.personas]",
+        redacted: true,
+        conflicts: ["reviewer"]
+      }
+    ],
+    settings: {
+      skills: {
+        configSources: ["~/.grok/config.toml"],
+        extraSkillPaths: ["~/skills"],
+        ignoredSkillPaths: ["~/skills/wip"]
+      },
+      subagents: {
+        enabled: true,
+        env: "unset" as const,
+        configEnabled: true,
+        defaultModel: "grok-build",
+        depthLimit: 1,
+        toggles: { explore: true },
+        modelOverrides: { explore: "grok-mini" },
+        configSources: ["~/.grok/config.toml"]
+      }
+    },
+    actions: {
+      previewSkill: "redacted-preview" as const,
+      invokeSkill: "fail-closed" as const,
+      skillify: "fail-closed" as const,
+      createSkill: "fail-closed" as const,
+      spawnSubagent: "fail-closed" as const,
+      resumeSubagent: "fail-closed" as const,
+      createWorktree: "fail-closed" as const,
+      applyWorktree: "fail-closed" as const
+    },
+    warnings: ["Skill warning."],
     ...overrides
   };
 }

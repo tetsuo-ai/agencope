@@ -134,8 +134,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify skill previews, agents, subagent tree, task output, and fail-closed states."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/skillsAgents.test.ts", "tests/server/routes.test.ts", "tests/frontend/skillsAgents.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify local/repo/user/Claude-compatible/plugin/bundled/extra skills, priority/conflicts, `.gitignore` and configured ignores, explicit redacted skill previews, built-in/config/project/user/plugin agents and personas, subagent settings, task parent/child lineage, depth and missing-persona warnings, child-session load links, represented worktree sessions, browser schema rejection, loading/error/empty/search states, and fail-closed `/skillify`, `/create-skill`, skill invocation, spawn, and worktree controls."]
     },
     {
       "section": "Hooks, Plugins, Marketplace, And DAD",

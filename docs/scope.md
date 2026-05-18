@@ -38,6 +38,7 @@ minimal label.
 - Explicit worktree flows.
 - Memory browser.
 - Hook/plugin inspector.
+- Skills, agents, personas, and subagent task inspector.
 - Optional DAD panel/example.
 
 ## Stable Fork Points

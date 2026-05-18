@@ -19,6 +19,9 @@ tool, not a hosted service.
 - Optional `.agentscope/` local state is schema-versioned, redacted, retained
   within fixed limits, backed up before corruption reset, and deletable through
   the local API.
+- Skill content previews require explicit user action, are redacted and
+  size-limited, and are never loaded automatically during skills/subagents
+  metadata discovery.
 - The Setup Doctor runs as both `npm run doctor` and `/api/doctor`, then renders
   persistently in the UI so unsafe local configuration is visible before prompts
   are sent.
@@ -87,6 +90,20 @@ Project hooks and plugins are shown as trust-sensitive. Reload, add, remove,
 enable, disable, trust, untrust, install, update, and uninstall controls emit
 recoverable blocked errors until a safe trust workflow, confirmation, audit
 logging, tests, and docs exist.
+
+## Skills And Subagents
+
+Skills, agents, personas, and subagent settings can reveal local paths, command
+allowlists, model choices, and workflow structure. AgentScope reads metadata
+from documented locations only, applies `.gitignore` and configured skill
+ignore paths for project scopes, redacts secret-looking values, and does not
+invoke skills or spawn subagents from the browser.
+
+Skill previews are opt-in per skill. The preview API only accepts a discovered
+skill ID, returns a bounded redacted preview, and replaces workspace and home
+path prefixes before display. `/skillify`, `/create-skill`, skill invocation,
+subagent spawning, and worktree actions emit recoverable blocked errors until a
+safe backend command contract, confirmation/audit flow, tests, and docs exist.
 
 ## Read-Only Prompts
 

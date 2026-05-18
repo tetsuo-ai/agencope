@@ -49,7 +49,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   expose task IDs when terminal, background, scheduler, or task updates provide
   them.
 - `server/routes/health.ts`: health, session, local-state, setup-doctor, MCP,
-  memory metadata, and hooks/plugins metadata endpoints.
+  memory metadata, hooks/plugins metadata, and skills/agents metadata
+  endpoints.
 - `server/memory.ts`: read-only Grok memory metadata inspection for
   `--experimental-memory`, `--no-memory`, `GROK_MEMORY`, `[memory]` config, and
   `~/.grok/memory/` file stats without reading memory file bodies.
@@ -58,6 +59,12 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   plugin directories, config plugin paths, installed plugins, marketplace
   sources, trust requirements, and fail-closed mutation policies without
   reading hook script bodies or running plugin code.
+- `server/skillsAgents.ts`: read-only skill, agent, persona, and subagent
+  settings inspection. It discovers local/repo/user/Claude-compatible/plugin/
+  bundled/extra skills, respects `.gitignore` and configured ignore paths,
+  parses skill frontmatter, discovers built-in/custom agents and personas, and
+  exposes explicit redacted skill previews without invoking skills or spawning
+  subagents.
 - `server/setupDoctor.ts`: shared setup diagnostics for CLI, `/api/doctor`, and
   the React Setup Doctor panel. Reports are versioned, include remediation
   metadata, check Grok auth presence/freshness without reading credentials, and
@@ -95,6 +102,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   `/api/hooks-plugins`. It rejects unsupported response schemas, malformed
   hooks, plugins, marketplace sources, settings, warnings, and unsupported
   action policies before hook/plugin metadata reaches React panels.
+- `src/lib/skillsAgents.ts`: browser-side validator and local API client for
+  `/api/skills-agents` and `/api/skills-agents/skill-preview`. It rejects
+  unsupported response schemas, malformed skills, agents, personas, settings,
+  warnings, preview payloads, and action policies before React renders skill or
+  subagent metadata.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
   drafts, UI preferences, selected panel state, timeline controls, demo fixture
   state, and recent session IDs. It migrates v1 browser state to v2 timeline
@@ -113,7 +125,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 ## Frontend Modules
 
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
-  runs setup-doctor, local-state, MCP, memory, and hooks/plugins refreshes,
+  runs setup-doctor, local-state, MCP, memory, hooks/plugins, and
+  skills/agents refreshes,
   stores safe browser draft/session/timeline metadata, and wires prompt,
   session, permission, inspector-copy, timeline-control, and command-palette
   actions.
@@ -161,6 +174,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   hooks/plugins snapshot with plugin trust, enablement, component summaries,
   hook source/transport/failure-policy metadata, marketplace sources,
   loading/error/empty/search states, and fail-closed mutation controls.
+- `src/components/SubagentsPanel.tsx`: renders the browser-validated
+  skills/agents snapshot with skill priority/conflict/source metadata, explicit
+  redacted previews, built-in/custom agents, personas, subagent settings, task
+  parent/child lineage, depth and missing-persona warnings, child-session load
+  affordances, and fail-closed skill/spawn/worktree controls.
 
 ## Failure Modes
 

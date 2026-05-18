@@ -538,6 +538,72 @@ describe("App", () => {
     expect(await within(hookPanel).findByText("Refreshed Guard")).toBeInTheDocument();
   });
 
+  it("loads skills and subagent metadata, previews skills, and blocks unsafe actions", async () => {
+    let refreshed = false;
+    vi.mocked(window.fetch).mockImplementation((input, init) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents/skill-preview" && init?.method === "POST") {
+        return Promise.resolve(jsonResponse(skillPreviewApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse(refreshed ? "Refreshed Review" : "Project Review")));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+    emitState(connectedState());
+    emitEvent({
+      id: "task-1",
+      type: "tool_call",
+      timestamp: new Date().toISOString(),
+      name: "x.ai/subagent/task",
+      status: "completed",
+      risk: "read",
+      category: "task",
+      taskId: "task-1",
+      arguments: {
+        description: "Review with subagent",
+        persona: "reviewer",
+        subagent_type: "explore",
+        worktree: "../worktrees/review"
+      },
+      output: { sessionId: "child-session", summary: "done" }
+    });
+
+    const subagentPanel = screen.getByRole("heading", { name: "Skills & Subagents" }).closest("section") as HTMLElement;
+    expect(await within(subagentPanel).findByText("Project Review")).toBeInTheDocument();
+    expect(within(subagentPanel).getByText("Review with subagent")).toBeInTheDocument();
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^preview$/i }));
+    expect(await within(subagentPanel).findByText("redacted skill body")).toBeInTheDocument();
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^invoke$/i }));
+    expect(await screen.findAllByText(/Skill\/subagent invoke skill is unsupported for Project Review/i)).not.toHaveLength(0);
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^\/skillify$/i }));
+    expect(await screen.findAllByText(/Skill\/subagent skillify is unsupported for global skill\/subagent controls/i)).not.toHaveLength(0);
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /load child session/i }));
+    expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "child-session" });
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /apply worktree/i }));
+    expect(await screen.findAllByText(/Skill\/subagent apply worktree is unsupported for Review with subagent/i)).not.toHaveLength(0);
+
+    refreshed = true;
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^refresh$/i }));
+    expect(await within(subagentPanel).findByText("Refreshed Review")).toBeInTheDocument();
+  });
+
   it("renders local state delete failures", async () => {
     let deleteMode: "http" | "string" = "http";
     vi.mocked(window.fetch).mockImplementation((input, init) => {
@@ -618,6 +684,73 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText(/Memory request failed with HTTP 500/i)).toBeInTheDocument();
+  });
+
+  it("renders skills and subagent load and preview failures", async () => {
+    let previewFails = false;
+    vi.mocked(window.fetch).mockImplementation((input, init) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents/skill-preview" && init?.method === "POST") {
+        return previewFails
+          ? Promise.reject("preview blocked")
+          : Promise.resolve(new Response("failed", { status: 500 }));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    const { unmount } = render(<App />);
+    const subagentPanel = screen.getByRole("heading", { name: "Skills & Subagents" }).closest("section") as HTMLElement;
+    expect(await within(subagentPanel).findByText("Project Review")).toBeInTheDocument();
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^preview$/i }));
+    expect(await within(subagentPanel).findByText(/Skill preview request failed with HTTP 500/i)).toBeInTheDocument();
+    unmount();
+
+    previewFails = true;
+    const second = render(<App />);
+    const nextPanel = screen.getByRole("heading", { name: "Skills & Subagents" }).closest("section") as HTMLElement;
+    expect(await within(nextPanel).findByText("Project Review")).toBeInTheDocument();
+    fireEvent.click(within(nextPanel).getByRole("button", { name: /^preview$/i }));
+    expect(await within(nextPanel).findByText("Skill preview could not be loaded.")).toBeInTheDocument();
+    second.unmount();
+
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      return Promise.resolve(new Response("failed", { status: 500 }));
+    });
+
+    render(<App />);
+    expect(await screen.findByText(/Skills\/agents request failed with HTTP 500/i)).toBeInTheDocument();
   });
 
   it("renders setup doctor HTTP and thrown failures", async () => {
@@ -846,6 +979,107 @@ function hookPluginApiResponse(name = "Project Guard") {
       uninstallPlugin: "fail-closed"
     },
     warnings: []
+  };
+}
+
+function skillsAgentsApiResponse(name = "Project Review") {
+  return {
+    schemaVersion: 1,
+    skills: [
+      {
+        id: "skill:local:review",
+        name,
+        description: "Review the current project.",
+        path: "/repo/.grok/skills/review/SKILL.md",
+        scope: "local",
+        priority: 60,
+        active: true,
+        overriddenBy: null,
+        conflicts: [],
+        arguments: ["target"],
+        allowedTools: ["read_file"],
+        userInvocable: true,
+        pluginName: null,
+        source: "local .grok/skills",
+        contentPreviewAvailable: true,
+        redacted: true
+      }
+    ],
+    agents: [
+      {
+        id: "agent:built-in:general-purpose",
+        name: "general-purpose",
+        description: "Default worker.",
+        path: "~/.grok/bundled/agents/general-purpose.md",
+        scope: "built-in",
+        builtIn: true,
+        enabled: true,
+        capabilityMode: "all",
+        model: "inherit",
+        promptFile: null,
+        permissionMode: "default",
+        agentsMd: true,
+        source: "bundled agents",
+        redacted: true,
+        conflicts: []
+      }
+    ],
+    personas: [
+      {
+        id: "persona:built-in:reviewer",
+        name: "reviewer",
+        description: "Reviews code.",
+        path: "built-in",
+        scope: "built-in",
+        enabled: true,
+        instructionsSource: null,
+        source: "built-in personas",
+        redacted: true,
+        conflicts: []
+      }
+    ],
+    settings: {
+      skills: {
+        configSources: ["~/.grok/config.toml"],
+        extraSkillPaths: [],
+        ignoredSkillPaths: []
+      },
+      subagents: {
+        enabled: true,
+        env: "unset",
+        configEnabled: true,
+        defaultModel: "grok-build",
+        depthLimit: 3,
+        toggles: {},
+        modelOverrides: {},
+        configSources: ["~/.grok/config.toml"]
+      }
+    },
+    actions: {
+      previewSkill: "redacted-preview",
+      invokeSkill: "fail-closed",
+      skillify: "fail-closed",
+      createSkill: "fail-closed",
+      spawnSubagent: "fail-closed",
+      resumeSubagent: "fail-closed",
+      createWorktree: "fail-closed",
+      applyWorktree: "fail-closed"
+    },
+    warnings: []
+  };
+}
+
+function skillPreviewApiResponse() {
+  return {
+    schemaVersion: 1,
+    skillId: "skill:local:review",
+    title: "Project Review",
+    sourcePath: "/repo/.grok/skills/review/SKILL.md",
+    content: "redacted skill body",
+    redacted: true,
+    truncated: false,
+    originalBytes: 19,
+    maxBytes: 12288
   };
 }
 

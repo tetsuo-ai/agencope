@@ -4,6 +4,7 @@ import { inspectHooksPlugins } from "../hooksPlugins";
 import { inspectMemory } from "../memory";
 import type { AgentScopeRuntime } from "../runtime";
 import { runDoctor } from "../setupDoctor";
+import { inspectSkillsAgents, previewSkillContent } from "../skillsAgents";
 import {
   AGENTSCOPE_HTTP_SCHEMA_VERSION,
   httpError,
@@ -51,6 +52,32 @@ export function registerHealthRoutes(
 
   app.get("/api/hooks-plugins", (_request, response) => {
     response.json(inspectHooksPlugins(config));
+  });
+
+  app.get("/api/skills-agents", (_request, response) => {
+    response.json(inspectSkillsAgents(config));
+  });
+
+  app.post("/api/skills-agents/skill-preview", (request, response) => {
+    const body = request.body as unknown;
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body) ||
+      Object.keys(body).some((key) => key !== "skillId") ||
+      typeof (body as { skillId?: unknown }).skillId !== "string" ||
+      !(body as { skillId: string }).skillId.trim()
+    ) {
+      response.status(400).json(httpError("HTTP_REQUEST_INVALID", "Skill preview requires a skillId."));
+      return;
+    }
+
+    const preview = previewSkillContent(config, (body as { skillId: string }).skillId);
+    if (!preview) {
+      response.status(404).json(httpError("HTTP_REQUEST_INVALID", "Skill preview is unavailable."));
+      return;
+    }
+    response.json(preview);
   });
 
   app.get("/api/local-state", (_request, response) => {

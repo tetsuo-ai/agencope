@@ -41,8 +41,8 @@ The project is a forkable React + Node reference app that:
 - Streams ACP activity into a browser UI over WebSocket.
 - Normalizes raw ACP updates into stable app-facing TypeScript events.
 - Provides reusable panels for messages, thoughts, tool calls, plans,
-  permissions, sessions, MCP, memory, hooks/plugins, DAD state, event logs,
-  status, and errors.
+  permissions, sessions, MCP, memory, hooks/plugins, skills, subagents, DAD
+  state, event logs, status, and errors.
 - Gives developers a clean base to fork for internal tools, review consoles,
   migration assistants, audit dashboards, IDE sidebars, observability views, and
   evaluation harnesses.
@@ -91,13 +91,14 @@ server/
   config.ts                 # env/local defaults, MCP JSON/TOML discovery, redaction
   memory.ts                 # read-only Grok memory metadata inspection
   hooksPlugins.ts           # read-only hook/plugin metadata inspection
+  skillsAgents.ts           # read-only skill/agent/persona metadata inspection
   acp/
     AcpClient.ts            # ACP lifecycle, sessions, prompts, host requests
     AcpTypes.ts             # JSON-RPC and ACP support types
     JsonRpcStream.ts        # child process stdio JSON-RPC transport
     normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
   routes/
-    health.ts               # /health, /api/session, /api/mcp, /api/memory, /api/hooks-plugins, session load
+    health.ts               # /health, /api/session, /api/mcp, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
     websocket.ts            # /ws browser bridge
 src/
   main.tsx
@@ -115,6 +116,7 @@ src/
     mcp.ts                  # browser MCP API validation/client
     memory.ts               # browser memory API validation/client
     hooksPlugins.ts         # browser hook/plugin API validation/client
+    skillsAgents.ts         # browser skills/agents API validation/client
     promptTemplates.ts      # built-in prompt templates
     slashCommands.ts        # local slash-command parser and suggestions
     timeline.ts             # timeline control policy and filter mapping
@@ -157,11 +159,12 @@ with real backend/store data when implementing those features.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
 - Current HTTP surface is `/health`, `/api/session`, `/api/mcp`,
-  `/api/memory`, `/api/hooks-plugins`, `/api/local-state`, `/api/doctor`,
+  `/api/memory`, `/api/hooks-plugins`, `/api/skills-agents`,
+  `POST /api/skills-agents/skill-preview`, `/api/local-state`, `/api/doctor`,
   `DELETE /api/local-state`, and `POST /api/session/load`. HTTP responses carry
-  `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session bodies are validated in
-  `server/routes/httpSchemas.ts` and reject unsupported schema versions,
-  unknown fields, malformed JSON, and oversized JSON bodies.
+  `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session and skill-preview bodies are
+  validated and reject unsupported shapes, unknown fields, malformed JSON, and
+  oversized JSON bodies.
 - Current WebSocket client messages are `prompt`, `cancelPrompt`,
   `resetSession`, `loadSession`, and `permission`. Add new browser commands
   through typed messages in `src/lib/events.ts`, then update the WebSocket
@@ -259,6 +262,12 @@ errors; update tests before changing those caps.
 - Live MCP enable, disable, status refresh, and tool-use controls must remain
   fail-closed unless a versioned backend command contract, tests, docs, and
   safety workflow are added together.
+- Skills/agents metadata must stay read-only. Skill content previews require an
+  explicit browser action, must be redacted and bounded, and must only read a
+  discovered skill ID. `/skillify`, `/create-skill`, direct skill invocation,
+  subagent spawn/resume, and worktree actions remain fail-closed unless a
+  versioned backend command contract, tests, docs, and safety workflow are
+  added together.
 - Browser storage must be schema-versioned, bounded, and normalized before it
   reaches React state. Persisted UI state includes timeline search, category
   filters, follow-stream state, selected entries, and scroll anchors. Do not
@@ -291,8 +300,8 @@ errors; update tests before changing those caps.
   templates and event handlers are wired into `App.tsx`. Do not imply the panel
   registry UI is complete until it is rendered and tested.
 - `src/lib/featureFixtures.ts` is temporary/demo fixture data for the
-  placeholder DAD panel. Memory, MCP, and Hooks & Plugins panels use
-  backend/store data with redaction and tests.
+  placeholder DAD panel. Memory, MCP, Hooks & Plugins, and Skills/Subagents
+  panels use backend/store data with redaction and tests.
 
 ## Documentation And Foundation Files
 
@@ -353,7 +362,8 @@ Current scripts:
 - `npm run check:e2e-coverage`: verifies every TODO row has E2E or non-browser
   contract coverage.
 - `npm run check:schemas`: verifies event, WebSocket, config, export/replay,
-  local-state, setup-doctor, and extension schema contracts.
+  local-state, setup-doctor, MCP, memory, hooks/plugins, skills/agents, and
+  extension schema contracts.
 - `npm run check:docs`: verifies docs, env vars, package scripts, and safety
   claims do not drift.
 - `npm run snapshot:grok-docs`: refreshes the local Grok docs inventory and

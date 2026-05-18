@@ -72,6 +72,16 @@
       "expectedExports": ["AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION", "HookPluginApiSnapshot", "HookMetadata", "PluginMetadata", "inspectHooksPlugins", "parseHookPluginToml", "fetchHookPluginSnapshot", "validateHookPluginApiResponse"]
     },
     {
+      "id": "skills-agents-api",
+      "versioned": true,
+      "sources": ["server/skillsAgents.ts", "server/routes/health.ts", "src/lib/skillsAgents.ts"],
+      "consumers": ["src/App.tsx", "src/components/SubagentsPanel.tsx"],
+      "tests": ["tests/server/skillsAgents.test.ts", "tests/server/routes.test.ts", "tests/frontend/skillsAgents.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "migrations": "Skills/agents API responses carry AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION/schemaVersion 1 through the local HTTP bridge. Server inspection reports skill metadata, frontmatter, priority/conflict state, built-in/custom agents, personas, and subagent settings without invoking skills or spawning subagents. Skill preview responses are a separate explicit-action contract, redacted, size-limited, and scoped to discovered skill IDs. Browser validation rejects unsupported schemas, malformed skills, agents, personas, settings, warnings, previews, and action policies before React renders skill/subagent metadata.",
+      "validation": "Skills/agents server tests, browser API tests, app refresh/error/preview tests, component state tests, route tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION", "SKILL_PREVIEW_MAX_BYTES", "SkillMetadata", "AgentRoleMetadata", "PersonaMetadata", "SkillsAgentsApiSnapshot", "SkillPreviewApiResponse", "inspectSkillsAgents", "previewSkillContent", "parseSkillsAgentsToml", "fetchSkillsAgentsSnapshot", "fetchSkillPreview", "validateSkillsAgentsApiResponse", "validateSkillPreviewApiResponse"]
+    },
+    {
       "id": "export-and-replay-bundles",
       "versioned": true,
       "sources": ["TODO.md", "docs/e2e-coverage-matrix.json"],

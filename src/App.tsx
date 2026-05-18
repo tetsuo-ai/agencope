@@ -23,6 +23,11 @@ import { SessionHeader } from "./components/SessionHeader";
 import { SessionsPanel } from "./components/SessionsPanel";
 import { SetupDoctor } from "./components/SetupDoctor";
 import { StatusBar } from "./components/StatusBar";
+import {
+  SubagentsPanel,
+  type SkillsAgentsUnsupportedAction,
+  type SubagentTaskNode
+} from "./components/SubagentsPanel";
 import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
 import type { TimelineEntry } from "./components/TimelineItem";
@@ -52,6 +57,17 @@ import { fetchMcpSnapshot, type McpApiSnapshot } from "./lib/mcp";
 import { fetchMemorySnapshot } from "./lib/memory";
 import type { MemoryApiSnapshot, MemoryMetadataItem } from "../server/memory";
 import { parsePromptInput } from "./lib/slashCommands";
+import {
+  fetchSkillPreview,
+  fetchSkillsAgentsSnapshot
+} from "./lib/skillsAgents";
+import type {
+  AgentRoleMetadata,
+  PersonaMetadata,
+  SkillMetadata,
+  SkillPreviewApiResponse,
+  SkillsAgentsApiSnapshot
+} from "../server/skillsAgents";
 import type { DoctorReport } from "./lib/setupDoctor";
 import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterState } from "./lib/timeline";
 
@@ -100,6 +116,12 @@ export function App() {
   const [hookPluginSnapshot, setHookPluginSnapshot] = useState<HookPluginApiSnapshot | null>(null);
   const [hookPluginLoading, setHookPluginLoading] = useState(false);
   const [hookPluginError, setHookPluginError] = useState("");
+  const [skillsAgentsSnapshot, setSkillsAgentsSnapshot] = useState<SkillsAgentsApiSnapshot | null>(null);
+  const [skillsAgentsLoading, setSkillsAgentsLoading] = useState(false);
+  const [skillsAgentsError, setSkillsAgentsError] = useState("");
+  const [skillPreviews, setSkillPreviews] = useState<Record<string, SkillPreviewApiResponse>>({});
+  const [skillPreviewErrors, setSkillPreviewErrors] = useState<Record<string, string>>({});
+  const [skillPreviewLoadingId, setSkillPreviewLoadingId] = useState<string | null>(null);
   const [selectedTimelineId, setSelectedTimelineId] = useState(
     browserStorageLoad.state.ui.timeline.selectedEventId
   );
@@ -246,6 +268,34 @@ export function App() {
     }
   };
 
+  const loadSkillsAgents = async () => {
+    setSkillsAgentsLoading(true);
+    setSkillsAgentsError("");
+    try {
+      setSkillsAgentsSnapshot(await fetchSkillsAgentsSnapshot());
+    } catch (error) {
+      setSkillsAgentsError(error instanceof Error ? error.message : "Skill and subagent metadata could not be loaded.");
+    } finally {
+      setSkillsAgentsLoading(false);
+    }
+  };
+
+  const loadSkillPreview = async (skill: SkillMetadata) => {
+    setSkillPreviewLoadingId(skill.id);
+    setSkillPreviewErrors((current) => ({ ...current, [skill.id]: "" }));
+    try {
+      const preview = await fetchSkillPreview(skill.id);
+      setSkillPreviews((current) => ({ ...current, [skill.id]: preview }));
+    } catch (error) {
+      setSkillPreviewErrors((current) => ({
+        ...current,
+        [skill.id]: error instanceof Error ? error.message : "Skill preview could not be loaded."
+      }));
+    } finally {
+      setSkillPreviewLoadingId(null);
+    }
+  };
+
   const blockUnsupportedMcpAction = (
     serverName: string,
     action: McpUnsupportedAction,
@@ -299,6 +349,23 @@ export function App() {
     });
   };
 
+  const blockUnsupportedSkillsAgentsAction = (
+    action: SkillsAgentsUnsupportedAction,
+    target: SkillMetadata | AgentRoleMetadata | PersonaMetadata | SubagentTaskNode | null
+  ) => {
+    dispatch({
+      type: "event",
+      event: {
+        id: `skills-agents-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: `Skill/subagent ${formatSkillsAgentsAction(action)} is unsupported for ${formatSkillsAgentsTarget(target)}. AgentScope keeps skill invocation, subagent spawning, and worktree mutation fail-closed until Grok exposes a safe control surface.`,
+        code: "SKILLS_AGENTS_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+  };
+
   const clearLocalState = async () => {
     setLocalStateLoading(true);
     setLocalStateError("");
@@ -318,6 +385,7 @@ export function App() {
     void loadMcpServers();
     void loadMemory();
     void loadHookPlugins();
+    void loadSkillsAgents();
   }, []);
 
   useEffect(() => {
@@ -548,6 +616,21 @@ export function App() {
               onRefresh={() => void loadHookPlugins()}
               onUnsupportedAction={blockUnsupportedHookPluginAction}
             />
+            <SubagentsPanel
+              snapshot={skillsAgentsSnapshot}
+              tools={state.tools}
+              previews={skillPreviews}
+              previewLoadingId={skillPreviewLoadingId}
+              previewErrors={skillPreviewErrors}
+              loading={skillsAgentsLoading}
+              error={skillsAgentsError}
+              onRefresh={() => void loadSkillsAgents()}
+              onPreviewSkill={(skill) => void loadSkillPreview(skill)}
+              onUnsupportedAction={blockUnsupportedSkillsAgentsAction}
+              onLoadSession={(sessionId) =>
+                connectionRef.current?.send({ type: "loadSession", sessionId })
+              }
+            />
             <DadPanel state={dadUnavailable} />
           </div>
           <EventLog events={state.events} debugRaw={state.server.debugRaw} />
@@ -597,4 +680,17 @@ function formatHookPluginTarget(target: PluginMetadata | HookMetadata | null): s
     return target.name;
   }
   return target.pluginName ?? target.event;
+}
+
+function formatSkillsAgentsAction(action: SkillsAgentsUnsupportedAction): string {
+  return action.replace("-", " ");
+}
+
+function formatSkillsAgentsTarget(
+  target: SkillMetadata | AgentRoleMetadata | PersonaMetadata | SubagentTaskNode | null
+): string {
+  if (!target) {
+    return "global skill/subagent controls";
+  }
+  return "name" in target ? target.name : target.description;
 }

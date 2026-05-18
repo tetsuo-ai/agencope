@@ -62,7 +62,17 @@ MCP actions allowlist-oriented; AgentScope ships visible fail-closed controls
 for live enable/disable, status refresh, and tool execution until a fork
 deliberately implements and tests that trust workflow.
 
-## Add Skill Or Plugin Workflows
+## Add Skill, Subagent, Or Plugin Workflows
+
+Use `/api/skills-agents`, `/api/skills-agents/skill-preview`,
+`src/lib/skillsAgents.ts`, and `SubagentsPanel.tsx` to render skill, agent,
+persona, and subagent task metadata. AgentScope discovers local, repo, user,
+Claude-compatible, plugin, bundled, and extra skill locations; built-in/custom
+agents; personas; and subagent settings without invoking skills or spawning
+subagents. Skill content previews must stay opt-in, redacted, and bounded.
+Keep `/skillify`, `/create-skill`, direct skill invocation, spawn, resume, and
+worktree flows fail-closed unless the fork adds a versioned backend contract,
+confirmation, audit logging, redaction, and tests.
 
 Use `/api/hooks-plugins`, `src/lib/hooksPlugins.ts`, and
 `HookPluginInspector.tsx` to render hook/plugin metadata and trust state.

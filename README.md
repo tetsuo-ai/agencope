@@ -122,6 +122,16 @@ plugin contents, hook failure policy, marketplace sources, redacted commands or
 URLs, and fail-closed controls for reload, add, remove, trust, install, update,
 and uninstall workflows.
 
+Skills and subagents are metadata-only by default. AgentScope discovers local,
+repo, user, Claude-compatible, plugin, bundled, and extra skill directories,
+respects `.gitignore` and configured ignore paths, parses skill frontmatter,
+discovers built-in/custom agents and personas, and renders task lineage from
+normalized task tool events. Skill content is never previewed automatically;
+the browser requests `/api/skills-agents/skill-preview` only after an explicit
+user action, receives a redacted bounded preview, and keeps `/skillify`,
+`/create-skill`, spawn, and worktree controls fail-closed until safe workflows
+exist.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal
@@ -179,6 +189,11 @@ surface.
   `src/lib/hooksPlugins.ts`, and `src/components/HookPluginInspector.tsx`
   expose validated, metadata-only hook/plugin discovery with trust labels,
   redaction, marketplace sources, and fail-closed mutation controls.
+- Skills and subagents: `server/skillsAgents.ts`, `/api/skills-agents`,
+  `/api/skills-agents/skill-preview`, `src/lib/skillsAgents.ts`, and
+  `src/components/SubagentsPanel.tsx` expose validated skill, agent, persona,
+  and subagent task metadata with explicit redacted previews and fail-closed
+  invocation/spawn/worktree controls.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

@@ -1,5 +1,5 @@
 import http from "node:http";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -79,6 +79,13 @@ describe("routes", () => {
         actions: {
           reloadHooks: "fail-closed",
           uninstallPlugin: "fail-closed"
+        }
+      });
+      await expect(fetchJson(`${baseUrl}/api/skills-agents`)).resolves.toMatchObject({
+        schemaVersion: 1,
+        actions: {
+          previewSkill: "redacted-preview",
+          spawnSubagent: "fail-closed"
         }
       });
       await expect(fetchJson(`${baseUrl}/api/doctor`)).resolves.toMatchObject({
@@ -202,6 +209,80 @@ describe("routes", () => {
       created.server.closeAllConnections();
       await new Promise<void>((resolve) => created.server.close(() => resolve()));
       rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  it("serves redacted skill previews and rejects malformed preview requests", async () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-route-skills-"));
+    const home = join(root, "home");
+    const workspace = join(root, "repo");
+    mkdirSync(join(workspace, ".git"), { recursive: true });
+    mkdirSync(join(workspace, ".grok", "skills", "review"), { recursive: true });
+    mkdirSync(home, { recursive: true });
+    writeFileSync(join(workspace, ".grok", "skills", "review", "SKILL.md"), `---
+name: review
+description: Review ${workspace}
+---
+Token sk-secret in ${workspace}
+`);
+    const config = loadConfig(
+      {
+        HOME: home,
+        AGENTSCOPE_WORKSPACE: workspace,
+        AGENTSCOPE_GROK_BIN: process.execPath,
+        AGENTSCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
+      },
+      process.cwd()
+    );
+    const created = createApp(config);
+    await new Promise<void>((resolve) => created.server.listen(0, "127.0.0.1", resolve));
+    const address = created.server.address() as AddressInfo;
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    try {
+      const snapshot = await fetchJson(`${baseUrl}/api/skills-agents`);
+      const skill = (snapshot.skills as Array<{ id: string; name: string }>).find((entry) => entry.name === "review");
+      expect(skill).toBeTruthy();
+      const preview = await fetch(`${baseUrl}/api/skills-agents/skill-preview`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ skillId: skill?.id })
+      });
+      await expect(preview.json()).resolves.toMatchObject({
+        schemaVersion: 1,
+        skillId: skill?.id,
+        content: expect.not.stringContaining("sk-secret"),
+        redacted: true
+      });
+      const rejected = await fetch(`${baseUrl}/api/skills-agents/skill-preview`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ skillId: "" })
+      });
+      expect(rejected.status).toBe(400);
+      await expect(rejected.json()).resolves.toMatchObject({
+        error: { message: "Skill preview requires a skillId." }
+      });
+      const extra = await fetch(`${baseUrl}/api/skills-agents/skill-preview`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ skillId: "missing", extra: true })
+      });
+      expect(extra.status).toBe(400);
+      const missing = await fetch(`${baseUrl}/api/skills-agents/skill-preview`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ skillId: "missing" })
+      });
+      expect(missing.status).toBe(404);
+      await expect(missing.json()).resolves.toMatchObject({
+        error: { message: "Skill preview is unavailable." }
+      });
+    } finally {
+      created.runtime.dispose();
+      created.server.closeAllConnections();
+      await new Promise<void>((resolve) => created.server.close(() => resolve()));
+      rmSync(root, { recursive: true, force: true });
     }
   });
 
