@@ -515,23 +515,23 @@ side panels explain, steer, and audit the timeline.
 
 ## Tools, Terminal, Background Tasks, And Scheduler
 
-- [ ] Normalize tool calls for built-in tools and MCP tools.
+- [x] Normalize tool calls for built-in tools and MCP tools.
 - [ ] Render read, edit, write, grep, web, todo, task, memory, terminal, and
   unknown tool calls with distinct timeline cards.
 - [ ] Render file changes, diffs, created/deleted/renamed files, git status,
   git diff, and apply-patch-like operations with risk labels and inspector
   detail.
 - [ ] Render command output with truncation, copy, expand, and inspector tabs.
-- [ ] Sanitize ANSI, control characters, binary-looking output, secret-looking
+- [x] Sanitize ANSI, control characters, binary-looking output, secret-looking
   output, and extremely long lines before display or export.
 - [ ] Track foreground command lifecycle.
-- [ ] Track background command lifecycle and task IDs.
+- [x] Track background command lifecycle and task IDs.
 - [ ] Poll and display background task output.
 - [ ] Implement kill task with confirmation.
 - [ ] Render monitor events and volume-stop warnings.
 - [ ] Render `/loop` and scheduler-created tasks.
 - [ ] Support scheduler list/delete where available.
-- [ ] Build queue pane parity for active background tasks, monitors, scheduled
+- [x] Build queue pane parity for active background tasks, monitors, scheduled
   tasks, next fire time, and event count.
 - [ ] Build terminal diagnostics for truecolor, tmux, SSH, clipboard, OSC 52,
   alternate screen, Zellij, Byobu, and known terminal brands.
