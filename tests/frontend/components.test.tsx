@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DadPanel } from "../../src/components/DadPanel";
+import { EventLog } from "../../src/components/EventLog";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { McpExplorer } from "../../src/components/McpExplorer";
 import { MemoryBrowser } from "../../src/components/MemoryBrowser";
@@ -91,6 +92,36 @@ describe("dashboard components", () => {
 
     render(<ThoughtPanel thoughts={[thought("checking files")]} />);
     expect(screen.getByText("checking files")).toBeInTheDocument();
+  });
+
+  it("renders process lifecycle and error labels in the event log", () => {
+    render(
+      <EventLog
+        debugRaw={false}
+        events={[
+          {
+            id: "proc",
+            type: "process_lifecycle",
+            timestamp: new Date().toISOString(),
+            phase: "stderr",
+            summary: "stderr"
+          },
+          {
+            id: "err",
+            type: "error",
+            timestamp: new Date().toISOString(),
+            message: "boom",
+            code: "E_TEST",
+            recoverable: true
+          },
+          message("hello")
+        ]}
+      />
+    );
+
+    expect(screen.getByText("process_lifecycle:stderr")).toBeInTheDocument();
+    expect(screen.getByText("error:E_TEST")).toBeInTheDocument();
+    expect(screen.getByText("agent_message_chunk")).toBeInTheDocument();
   });
 
   it("renders empty streams and scrolls when the DOM supports it", () => {

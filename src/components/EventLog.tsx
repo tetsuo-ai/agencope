@@ -19,7 +19,7 @@ export function EventLog({
         <ol className="event-log">
           {events.slice(-50).map((event) => (
             <li key={event.id}>
-              <span>{event.type}</span>
+              <span>{eventLabel(event)}</span>
               <time>{new Date(event.timestamp).toLocaleTimeString()}</time>
             </li>
           ))}
@@ -27,4 +27,14 @@ export function EventLog({
       )}
     </section>
   );
+}
+
+function eventLabel(event: AgentScopeEvent): string {
+  if (event.type === "process_lifecycle") {
+    return `${event.type}:${event.phase}`;
+  }
+  if (event.type === "error" && event.code) {
+    return `${event.type}:${event.code}`;
+  }
+  return event.type;
 }

@@ -7,6 +7,7 @@ import type {
   PermissionAuditEvent,
   PermissionRequestedEvent,
   PlanEntry,
+  ProcessLifecycleEvent,
   ToolCallEvent
 } from "./events";
 
@@ -18,6 +19,7 @@ export interface DashboardState {
   plan: PlanEntry[];
   permissions: PermissionRequestedEvent[];
   audit: PermissionAuditEvent[];
+  process: ProcessLifecycleEvent[];
   events: AgentScopeEvent[];
   errors: ErrorEvent[];
 }
@@ -43,6 +45,7 @@ export const initialDashboardState: DashboardState = {
   plan: [],
   permissions: [],
   audit: [],
+  process: [],
   events: [],
   errors: []
 };
@@ -71,6 +74,8 @@ export function reduceEvent(state: DashboardState, event: AgentScopeEvent): Dash
       return { ...state, events };
     case "permission_audit":
       return { ...state, audit: [event, ...state.audit].slice(0, 50), events };
+    case "process_lifecycle":
+      return { ...state, process: [event, ...state.process].slice(0, 50), events };
     case "error":
       return {
         ...state,

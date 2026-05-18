@@ -342,7 +342,7 @@ describe("AcpClient", () => {
     });
   });
 
-  it("forwards stream stderr, errors, exits, and dispose", () => {
+  it("forwards sanitized stream lifecycle events, errors, exits, and dispose", () => {
     const child = fakeChild();
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const client = new AcpClient({
@@ -351,16 +351,32 @@ describe("AcpClient", () => {
         childFactory: () => child
       }
     });
-    const events: string[] = [];
-    client.onUpdate((event) => events.push(event.type));
+    const events: Array<{ type: string; phase?: string; summary?: string; details?: unknown }> = [];
+    client.onUpdate((event) => events.push(event));
 
-    child.stderr.write("warning\n");
+    child.stderr.write("Bearer secret\n");
+    child.stderr.write(`${"x".repeat(40_000)}\n`);
     child.emit("error", new Error("stream failed"));
     child.emit("exit", 0, null);
     client.dispose();
 
-    expect(errorSpy).toHaveBeenCalledWith("[grok] warning");
-    expect(events).toEqual(["error", "error"]);
+    expect(errorSpy).toHaveBeenCalledWith("[grok] [redacted]");
+    expect(events.map((event) => `${event.type}:${event.phase ?? ""}`)).toEqual([
+      "process_lifecycle:stderr",
+      "process_lifecycle:stderr",
+      "process_lifecycle:error",
+      "error:",
+      "process_lifecycle:exit",
+      "error:",
+      "process_lifecycle:shutdown"
+    ]);
+    expect(events[0]).toMatchObject({
+      summary: "Grok stderr: [redacted]"
+    });
+    expect(events[1]).toMatchObject({
+      summary: "Grok stderr output truncated for display.",
+      details: { truncated: true }
+    });
     expect(client.isConnected()).toBe(false);
     expect(child.kill).toHaveBeenCalledWith("SIGTERM");
     errorSpy.mockRestore();

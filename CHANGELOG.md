@@ -33,3 +33,5 @@ All notable changes to AgentScope will be documented in this file.
   across the browser, WebSocket route, runtime, and ACP request layer.
 - Added display sanitization for raw debug payloads and normalized tool
   arguments with redaction, size limits, and truncation metadata.
+- Added process lifecycle events for Grok start, ready, stderr, error, exit,
+  and shutdown transitions with sanitized stderr display.

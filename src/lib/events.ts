@@ -12,6 +12,14 @@ export type PromptStatus = "idle" | "running" | "complete" | "error";
 
 export type ToolRisk = "unknown" | "read" | "write" | "execute" | "network";
 
+export type ProcessLifecyclePhase =
+  | "starting"
+  | "ready"
+  | "stderr"
+  | "exit"
+  | "error"
+  | "shutdown";
+
 export type PermissionStatus =
   | "pending"
   | "blocked"
@@ -134,6 +142,13 @@ export interface ErrorEvent extends BaseAgentScopeEvent {
   recoverable: boolean;
 }
 
+export interface ProcessLifecycleEvent extends BaseAgentScopeEvent {
+  type: "process_lifecycle";
+  phase: ProcessLifecyclePhase;
+  summary: string;
+  details?: unknown;
+}
+
 export interface RawAcpEvent extends BaseAgentScopeEvent {
   type: "raw_acp_event";
   method?: string;
@@ -158,6 +173,7 @@ export type AgentScopeEvent =
   | PermissionRequestedEvent
   | UnsupportedRequestEvent
   | ErrorEvent
+  | ProcessLifecycleEvent
   | RawAcpEvent
   | PermissionAuditEvent;
 
@@ -444,6 +460,10 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         typeof value.message === "string" &&
         isOptionalString(value.code) &&
         typeof value.recoverable === "boolean";
+    case "process_lifecycle":
+      return hasOnlyEventKeys(value, ["phase", "summary", "details"]) &&
+        isProcessLifecyclePhase(value.phase) &&
+        typeof value.summary === "string";
     case "raw_acp_event":
       return hasOnlyEventKeys(value, ["method", "label", "payload"]) &&
         isOptionalString(value.method) &&
@@ -516,6 +536,10 @@ function isOptionalEventSource(value: unknown): value is AgentScopeEventSource |
 
 function isToolRisk(value: unknown): value is ToolRisk {
   return ["unknown", "read", "write", "execute", "network"].includes(String(value));
+}
+
+function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase {
+  return ["starting", "ready", "stderr", "exit", "error", "shutdown"].includes(String(value));
 }
 
 function isPermissionStatus(value: unknown): value is PermissionStatus {

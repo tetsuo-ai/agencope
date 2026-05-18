@@ -273,6 +273,9 @@ describe("message and event schema contracts", () => {
       baseEvent("error", { message: 1, recoverable: true }),
       baseEvent("error", { message: "Boom", code: 1, recoverable: true }),
       baseEvent("error", { message: "Boom", recoverable: "yes" }),
+      baseEvent("process_lifecycle", { phase: "spawned", summary: "Started" }),
+      baseEvent("process_lifecycle", { phase: "ready", summary: 1 }),
+      baseEvent("process_lifecycle", { phase: "ready", summary: "Ready", extra: true }),
       baseEvent("raw_acp_event", { method: 1, label: "payload" }),
       baseEvent("raw_acp_event", { label: 1 }),
       baseEvent("permission_audit", { requestId: true, method: "fs.write", status: "denied", summary: "Denied" }),
@@ -338,6 +341,11 @@ function validEvents(): AgentScopeEvent[] {
       risk: "network"
     }),
     baseEvent("error", { message: "Boom", code: "E_TEST", recoverable: false }),
+    baseEvent("process_lifecycle", {
+      phase: "stderr",
+      summary: "Grok stderr output truncated for display.",
+      details: { truncated: true, maxBytes: 32768 }
+    }),
     baseEvent("raw_acp_event", { method: "session/update", label: "Raw event", payload: { redacted: true } }),
     baseEvent("permission_audit", {
       requestId: "req-1",

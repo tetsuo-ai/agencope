@@ -17,6 +17,7 @@ type AgentScopeEvent =
   | PermissionRequestedEvent
   | UnsupportedRequestEvent
   | ErrorEvent
+  | ProcessLifecycleEvent
   | RawAcpEvent
   | PermissionAuditEvent;
 ```
@@ -40,6 +41,7 @@ only to the matching WebSocket client; untargeted runtime events are broadcast.
 | Unknown `session/update` | `RawAcpEvent` | Event log |
 | Host JSON-RPC request | `UnsupportedRequestEvent` and `PermissionRequestedEvent` | Permission panel |
 | Permission decision result | `PermissionAuditEvent` | Permission panel |
+| Grok process lifecycle | `ProcessLifecycleEvent` | Event log |
 
 ## Examples
 

@@ -56,11 +56,11 @@
       "section": "ACP And Grok Runtime",
       "status": "required",
       "sourceDocs": ["TODO.md", "docs/architecture.md"],
-      "targetFiles": ["server/acp/JsonRpcStream.ts", "server/acp/AcpClient.ts", "server/acp/normalizeUpdate.ts", "server/runtime.ts"],
-      "testFiles": ["tests/server/JsonRpcStream.test.ts", "tests/server/AcpClient.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/integration/backend.test.ts"],
+      "targetFiles": ["server/acp/JsonRpcStream.ts", "server/acp/AcpClient.ts", "server/acp/normalizeUpdate.ts", "server/runtime.ts", "src/lib/events.ts", "src/lib/dashboardState.ts", "src/components/EventLog.tsx"],
+      "testFiles": ["tests/server/JsonRpcStream.test.ts", "tests/server/AcpClient.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/integration/backend.test.ts", "tests/frontend/events.test.ts", "tests/frontend/dashboardState.test.ts", "tests/frontend/components.test.tsx"],
       "docs": ["docs/architecture.md", "docs/acp-event-map.md"],
       "manualVerification": ["Run mock Grok and real Grok runtime checks, then inspect fail-closed unsupported request behavior."],
-      "notes": "ACP lifecycle, initialize negotiation metadata, JSON-RPC transport cancellation/backpressure/line limits, event normalization, process lifecycle, and extension routing."
+      "notes": "ACP lifecycle, initialize negotiation metadata, JSON-RPC transport cancellation/backpressure/line limits, event normalization, sanitized process lifecycle/stderr events, and extension routing."
     },
     {
       "section": "Setup Doctor",

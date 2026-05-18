@@ -2,6 +2,7 @@ import type {
   AgentScopeEvent,
   ErrorEvent,
   PermissionRequestedEvent,
+  ProcessLifecycleEvent,
   SessionReadyEvent
 } from "../../src/lib/events";
 import { makeEventId } from "../../src/lib/events";
@@ -40,7 +41,7 @@ export class AcpClient {
       args: options.config.grokArgs,
       cwd: options.config.workspace,
       requestTimeoutMs: options.config.requestTimeoutMs,
-      onStderr: (line) => console.error(`[grok] ${line}`),
+      onStderr: (line) => this.handleStderr(line),
       ...options.streamOptions
     });
 
@@ -55,9 +56,15 @@ export class AcpClient {
     });
 
     this.stream.onRequest((request) => this.handleAgentRequest(request));
-    this.stream.onError((error) => this.emitError(error.message, "ACP_STREAM_ERROR", true));
+    this.stream.onError((error) => {
+      this.emitProcessLifecycle("error", "Grok ACP process emitted an error.", {
+        message: error.message
+      });
+      this.emitError(error.message, "ACP_STREAM_ERROR", true);
+    });
     this.stream.onExit(() => {
       this.connected = false;
+      this.emitProcessLifecycle("exit", "Grok ACP process exited.");
       this.emitError("Grok ACP process exited.", "ACP_PROCESS_EXIT", true);
     });
   }
@@ -75,6 +82,7 @@ export class AcpClient {
   }
 
   async initialize(): Promise<void> {
+    this.emitProcessLifecycle("starting", "Starting Grok ACP process.");
     const result = await this.stream.request("initialize", {
       protocolVersion: "1",
       clientInfo: {
@@ -89,6 +97,7 @@ export class AcpClient {
     });
     this.negotiated = parseInitializeResult(result);
     this.connected = true;
+    this.emitProcessLifecycle("ready", "Grok ACP process is ready.");
   }
 
   async authenticate(): Promise<void> {
@@ -202,7 +211,18 @@ export class AcpClient {
   }
 
   dispose(): void {
+    this.emitProcessLifecycle("shutdown", "Shutting down Grok ACP process.");
     this.stream.dispose();
+  }
+
+  private handleStderr(line: string): void {
+    const safe = sanitizeForDisplay(line);
+    const summary = typeof safe === "string"
+      ? `Grok stderr: ${safe}`
+      : "Grok stderr output truncated for display.";
+    const details = typeof safe === "string" ? undefined : safe;
+    console.error(`[grok] ${typeof safe === "string" ? safe : safe.preview}`);
+    this.emitProcessLifecycle("stderr", summary, details);
   }
 
   private handleAgentRequest(request: JsonRpcRequest): void {
@@ -301,6 +321,23 @@ export class AcpClient {
       message,
       code,
       recoverable,
+      source: "acp"
+    };
+    this.emit(event);
+  }
+
+  private emitProcessLifecycle(
+    phase: ProcessLifecycleEvent["phase"],
+    summary: string,
+    details?: unknown
+  ): void {
+    const event: ProcessLifecycleEvent = {
+      id: makeEventId("process"),
+      type: "process_lifecycle",
+      timestamp: new Date().toISOString(),
+      phase,
+      summary,
+      details,
       source: "acp"
     };
     this.emit(event);

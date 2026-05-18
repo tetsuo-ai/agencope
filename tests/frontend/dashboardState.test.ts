@@ -42,7 +42,14 @@ describe("dashboard state", () => {
       status: "denied",
       summary: "denied"
     });
-    const withUnknown = reduceEvent(withAudit, {
+    const withProcess = reduceEvent(withAudit, {
+      id: "proc1",
+      type: "process_lifecycle",
+      timestamp: new Date().toISOString(),
+      phase: "ready",
+      summary: "ready"
+    });
+    const withUnknown = reduceEvent(withProcess, {
       id: "raw1",
       type: "raw_acp_event",
       timestamp: new Date().toISOString(),
@@ -56,12 +63,14 @@ describe("dashboard state", () => {
     expect(withUnknown.thoughts).toHaveLength(1);
     expect(withUnknown.tools).toHaveLength(1);
     expect(withUnknown.audit).toHaveLength(1);
+    expect(withUnknown.process).toHaveLength(1);
     expect(withUnknown.events.map((event) => event.id)).toEqual([
       "s1",
       "t1",
       "tool1",
       "u1",
       "a1",
+      "proc1",
       "raw1"
     ]);
   });
@@ -111,7 +120,7 @@ describe("dashboard state", () => {
     expect(withError.server.errors).toEqual([]);
   });
 
-  it("bounds event, permission, audit, and error history", () => {
+  it("bounds event, permission, audit, process, and error history", () => {
     let state = initialDashboardState;
     for (let index = 0; index < 205; index += 1) {
       state = reduceEvent(state, {
@@ -145,6 +154,15 @@ describe("dashboard state", () => {
         summary: "approved"
       });
     }
+    for (let index = 0; index < 55; index += 1) {
+      state = reduceEvent(state, {
+        id: `proc${index}`,
+        type: "process_lifecycle",
+        timestamp: new Date().toISOString(),
+        phase: "stderr",
+        summary: `stderr ${index}`
+      });
+    }
     for (let index = 0; index < 25; index += 1) {
       state = reduceEvent(state, {
         id: `e${index}`,
@@ -158,7 +176,8 @@ describe("dashboard state", () => {
     expect(state.events).toHaveLength(200);
     expect(state.permissions).toHaveLength(25);
     expect(state.audit).toHaveLength(50);
+    expect(state.process).toHaveLength(50);
     expect(state.errors).toHaveLength(20);
-    expect(state.events[0].id).toBe("m115");
+    expect(state.events[0].id).toBe("m170");
   });
 });

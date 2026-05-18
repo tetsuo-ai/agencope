@@ -286,7 +286,13 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(events.map((event) => event.sequence)).toEqual(
       events.map((_event, index) => index + 1)
     );
-    expect(events[0]).toMatchObject({
+    expect(events).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        type: "process_lifecycle",
+        source: "acp"
+      })
+    ]));
+    expect(events.find((event) => event.type === "session_ready")).toMatchObject({
       type: "session_ready",
       source: "acp"
     });
