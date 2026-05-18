@@ -131,9 +131,10 @@ hook JSON, Claude-compatible settings hooks, user/project/CLI/config plugin
 directories, installed-plugin registry entries, and marketplace source config
 without reading hook script bodies or running plugin code. The Hooks & Plugins
 panel validates `/api/hooks-plugins` in the browser, shows trust requirements,
-plugin contents, hook failure policy, marketplace sources, redacted commands or
-URLs, and fail-closed controls for reload, add, remove, trust, install, update,
-and uninstall workflows.
+plugin contents, conflicts, marketplace source labels, hook status,
+last-result fallback, hook failure policy, redacted commands or URLs, and
+fail-closed controls for reload, add, remove, trust, install, update, and
+uninstall workflows.
 
 Skills and subagents are metadata-only by default. AgentScope discovers local,
 repo, user, Claude-compatible, plugin, bundled, and extra skill directories,
@@ -284,7 +285,8 @@ are in [Demo and screenshots](docs/demo.md).
 - Extension metadata: `server/hooksPlugins.ts`, `/api/hooks-plugins`,
   `src/lib/hooksPlugins.ts`, and `src/components/HookPluginInspector.tsx`
   expose validated, metadata-only hook/plugin discovery with trust labels,
-  redaction, marketplace sources, and fail-closed mutation controls.
+  redaction, plugin conflicts/source labels, hook status/result metadata,
+  marketplace sources, and fail-closed mutation controls.
 - Skills and subagents: `server/skillsAgents.ts`, `/api/skills-agents`,
   `/api/skills-agents/skill-preview`, `src/lib/skillsAgents.ts`, and
   `src/components/SubagentsPanel.tsx` expose validated skill, agent, persona,

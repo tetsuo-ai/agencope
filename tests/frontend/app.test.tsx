@@ -1544,6 +1544,8 @@ function hookPluginApiResponse(name = "Project Guard") {
         sourcePath: "/repo/.grok/hooks/pre-tool.json",
         trusted: false,
         enabled: true,
+        status: "enabled",
+        lastResult: null,
         pluginName: null,
         redacted: false,
         failurePolicy: "fail-open-except-explicit-deny"

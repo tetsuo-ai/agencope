@@ -26,6 +26,8 @@ describe("hooks/plugins browser API client", () => {
       { ...base, hooks: "not hooks" },
       { ...base, hooks: [{ ...base.hooks[0], extra: true }] },
       { ...base, hooks: [{ ...base.hooks[0], transport: "socket" }] },
+      { ...base, hooks: [{ ...base.hooks[0], status: "running" }] },
+      { ...base, hooks: [{ ...base.hooks[0], lastResult: 1 }] },
       { ...base, plugins: "not plugins" },
       { ...base, plugins: [{ ...base.plugins[0], extra: true }] },
       { ...base, plugins: [{ ...base.plugins[0], scope: "remote" }] },
@@ -58,6 +60,8 @@ describe("hooks/plugins browser API client", () => {
           url: "https://hooks.example/pre",
           source: "plugin",
           trusted: true,
+          status: "enabled",
+          lastResult: "last accepted",
           pluginName: "Trusted Plugin"
         },
         {
@@ -66,7 +70,9 @@ describe("hooks/plugins browser API client", () => {
           transport: "unknown",
           command: null,
           url: null,
-          source: "config"
+          source: "config",
+          enabled: false,
+          status: "disabled"
         }
       ],
       plugins: [
@@ -135,6 +141,8 @@ function hookPluginResponse() {
         sourcePath: "/repo/.grok/hooks/pre.json",
         trusted: false,
         enabled: true,
+        status: "enabled",
+        lastResult: null,
         pluginName: null,
         redacted: false,
         failurePolicy: "fail-open-except-explicit-deny"

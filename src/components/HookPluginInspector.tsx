@@ -136,6 +136,8 @@ export function HookPluginInspector({
                   <p>Skills: {formatList(plugin.skills)}</p>
                   <p>Agents: {formatList(plugin.agents)}</p>
                   <p>MCP/LSP: {formatList([...plugin.mcpServers, ...plugin.lspServers])}</p>
+                  <p>Conflicts: {formatList(plugin.conflicts)}</p>
+                  <p className="muted">Marketplace source: {plugin.source}</p>
                   <div className="button-row" aria-label={`${plugin.name} plugin actions`}>
                     <button type="button" onClick={() => onUnsupportedAction?.("enable-plugin", plugin)}>
                       Enable
@@ -173,6 +175,7 @@ export function HookPluginInspector({
                   <div className="timeline-tags">
                     <span>{hook.source}</span>
                     <span>{hook.transport}</span>
+                    <span>status {hook.status}</span>
                     <span>{hook.enabled ? "enabled" : "disabled"}</span>
                     <span>{hook.failurePolicy}</span>
                     {hook.redacted && <span>redacted</span>}
@@ -184,6 +187,7 @@ export function HookPluginInspector({
                     Timeout {hook.timeoutSec ?? "default"}s
                     {hook.pluginName ? ` / plugin ${hook.pluginName}` : ""}
                   </p>
+                  <p className="muted">Last result: {hook.lastResult ?? "not reported"}</p>
                   <button
                     type="button"
                     onClick={() => onUnsupportedAction?.("remove-hook", hook)}
@@ -223,7 +227,9 @@ function matchesPlugin(plugin: PluginMetadata, query: string): boolean {
     ...plugin.skills,
     ...plugin.agents,
     ...plugin.mcpServers,
-    ...plugin.lspServers
+    ...plugin.lspServers,
+    ...plugin.conflicts,
+    plugin.source
   ].some((value) => value.toLowerCase().includes(query));
 }
 
@@ -235,6 +241,8 @@ function matchesHook(hook: HookMetadata, query: string): boolean {
     hook.url ?? "",
     hook.source,
     hook.sourcePath,
+    hook.status,
+    hook.lastResult ?? "",
     hook.pluginName ?? ""
   ].some((value) => value.toLowerCase().includes(query));
 }

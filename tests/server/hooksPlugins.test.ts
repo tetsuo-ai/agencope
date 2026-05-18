@@ -171,7 +171,9 @@ describe("hook and plugin metadata inspection", () => {
           matcher: "Bash",
           trusted: false,
           command: "bin/safe-shell.sh [redacted]",
-          redacted: true
+          redacted: true,
+          status: "enabled",
+          lastResult: null
         }),
         expect.objectContaining({
           event: "SessionStart",
@@ -184,7 +186,15 @@ describe("hook and plugin metadata inspection", () => {
         }),
         expect.objectContaining({
           event: "Notification",
-          pluginName: "cli-plugin"
+          pluginName: "cli-plugin",
+          status: "enabled"
+        }),
+        expect.objectContaining({
+          event: "PostToolUse",
+          pluginName: "guard",
+          enabled: false,
+          status: "disabled",
+          lastResult: null
         })
       ]));
       expect(JSON.stringify(snapshot)).not.toContain("secret");

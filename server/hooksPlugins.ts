@@ -22,6 +22,8 @@ export interface HookMetadata {
   sourcePath: string;
   trusted: boolean;
   enabled: boolean;
+  status: "enabled" | "disabled";
+  lastResult: string | null;
   pluginName: string | null;
   redacted: boolean;
   failurePolicy: "fail-open-except-explicit-deny";
@@ -458,6 +460,8 @@ function hooksFromRecord(
           sourcePath: displayPath(sourcePath),
           trusted,
           enabled: entry.enabled !== false,
+          status: entry.enabled === false ? "disabled" : "enabled",
+          lastResult: null,
           pluginName,
           redacted: command === "[redacted]" || url === "[redacted]" || command?.includes("redacted") === true || url?.includes("redacted") === true,
           failurePolicy: "fail-open-except-explicit-deny"

@@ -294,8 +294,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   labels, loading/error/empty states, and fail-closed reveal/delete controls.
 - `src/components/HookPluginInspector.tsx`: renders the browser-validated
   hooks/plugins snapshot with plugin trust, enablement, component summaries,
-  hook source/transport/failure-policy metadata, marketplace sources,
-  loading/error/empty/search states, and fail-closed mutation controls.
+  conflicts, marketplace source labels, hook source/transport/status/result
+  metadata, failure-policy metadata, loading/error/empty/search states, and
+  fail-closed mutation controls.
 - `src/components/SubagentsPanel.tsx`: renders the browser-validated
   skills/agents snapshot with skill priority/conflict/source metadata, explicit
   redacted previews, built-in/custom agents, personas, subagent settings, task

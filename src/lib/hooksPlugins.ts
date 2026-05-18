@@ -95,6 +95,8 @@ function hookMetadata(value: unknown): HookMetadata | null {
     "sourcePath",
     "trusted",
     "enabled",
+    "status",
+    "lastResult",
     "pluginName",
     "redacted",
     "failurePolicy"
@@ -113,6 +115,8 @@ function hookMetadata(value: unknown): HookMetadata | null {
     typeof value.sourcePath !== "string" ||
     typeof value.trusted !== "boolean" ||
     typeof value.enabled !== "boolean" ||
+    !(value.status === "enabled" || value.status === "disabled") ||
+    !nullableString(value.lastResult) ||
     !nullableString(value.pluginName) ||
     typeof value.redacted !== "boolean" ||
     value.failurePolicy !== "fail-open-except-explicit-deny"

@@ -587,7 +587,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Discover hooks from global, project, Claude-compatible, plugin, and custom
   locations.
 - [x] Show trust requirements for project hooks and plugins.
-- [ ] Render hook event, matcher, type, command or URL, timeout, source, enabled
+- [x] Render hook event, matcher, type, command or URL, timeout, source, enabled
   state, status, and last result.
 - [ ] Render hook annotations in the timeline.
 - [ ] Render hook stdin envelopes, stdout decisions, exit code behavior,
@@ -599,7 +599,7 @@ side panels explain, steer, and audit the timeline.
   sources.
 - [ ] Support marketplace unavailable, offline, duplicate plugin, unsigned or
   untrusted plugin, version mismatch, and update conflict states.
-- [ ] Render plugin name, version, scope, description, skills, agents, hooks,
+- [x] Render plugin name, version, scope, description, skills, agents, hooks,
   MCP servers, LSP servers, conflicts, trust, enabled state, and marketplace
   source.
 - [ ] Support plugin install/update/uninstall/reload/trust actions when safe and

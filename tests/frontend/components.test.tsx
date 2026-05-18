@@ -2011,6 +2011,10 @@ describe("dashboard components", () => {
     );
     expect(screen.getByText("Project Guard")).toBeInTheDocument();
     expect(screen.getByText("PreToolUse")).toBeInTheDocument();
+    expect(screen.getByText("Conflicts: none")).toBeInTheDocument();
+    expect(screen.getByText("Marketplace source: project .grok/plugins")).toBeInTheDocument();
+    expect(screen.getByText("status enabled")).toBeInTheDocument();
+    expect(screen.getByText("Last result: not reported")).toBeInTheDocument();
     const pluginItem = screen.getByText("Project Guard").closest("li") as HTMLElement;
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^trust$/i }));
     fireEvent.change(screen.getByLabelText(/search hooks and plugins/i), {
@@ -2596,7 +2600,9 @@ describe("dashboard components", () => {
               agents: [],
               hooks: [],
               mcpServers: [],
-              lspServers: []
+              lspServers: [],
+              conflicts: ["Project Guard"],
+              source: "cli --plugin-dir"
             }
           ],
           hooks: [
@@ -2612,6 +2618,8 @@ describe("dashboard components", () => {
               source: "plugin",
               trusted: true,
               enabled: false,
+              status: "disabled",
+              lastResult: null,
               pluginName: "Experimental Plugin",
               redacted: true
             },
@@ -2625,7 +2633,9 @@ describe("dashboard components", () => {
               url: null,
               timeoutSec: null,
               source: "config",
-              enabled: true
+              enabled: true,
+              status: "enabled",
+              lastResult: "session hook skipped"
             }
           ],
           marketplaceSources: [
@@ -2656,6 +2666,11 @@ describe("dashboard components", () => {
     expect(within(panel).getByText("Hook config warning.")).toBeInTheDocument();
     expect(within(panel).getAllByText("unknown").length).toBeGreaterThan(1);
     expect(within(panel).getAllByText(/none/i).length).toBeGreaterThan(0);
+    expect(within(panel).getByText("Conflicts: Project Guard")).toBeInTheDocument();
+    expect(within(panel).getByText("Marketplace source: cli --plugin-dir")).toBeInTheDocument();
+    expect(within(panel).getByText("status disabled")).toBeInTheDocument();
+    expect(within(panel).getByText("Last result: not reported")).toBeInTheDocument();
+    expect(within(panel).getByText("Last result: session hook skipped")).toBeInTheDocument();
     expect(within(panel).getByText("https://hooks.example/post")).toBeInTheDocument();
     expect(within(panel).getByText("Hook target unavailable")).toBeInTheDocument();
     expect(within(panel).getAllByText(/Timeout defaults/i).length).toBeGreaterThan(0);
@@ -3167,6 +3182,8 @@ function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {
         sourcePath: "/repo/.grok/hooks/pre-tool.json",
         trusted: false,
         enabled: true,
+        status: "enabled" as const,
+        lastResult: null,
         pluginName: null,
         redacted: false,
         failurePolicy: "fail-open-except-explicit-deny" as const
