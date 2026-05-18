@@ -17,11 +17,12 @@ These instructions apply to the entire repository.
 ## Source Of Truth
 
 - Read `TODO.md` before implementation work.
-- Treat `TODO.md` as the source of truth for product decisions, MVP scope,
-  implementation phases, safety requirements, documentation requirements, tests,
-  roadmap, and definition of done.
-- Keep work aligned with the MVP work matrix in `TODO.md`.
-- Do not scaffold roadmap features until the TODO explicitly calls for them.
+- Treat `TODO.md` as the source of truth for product decisions, AgentScope
+  scope, implementation phases, safety requirements, documentation
+  requirements, tests, and definition of done.
+- Keep work aligned with the AgentScope work matrix in `TODO.md`.
+- Do not reframe the product with alternate release labels; call it AgentScope
+  and use the scope language from `TODO.md`.
 - If code and `TODO.md` disagree, stop and reconcile the mismatch before
   expanding implementation scope.
 
@@ -67,11 +68,11 @@ Primary value:
 - Bind local-only by default.
 - Refuse non-localhost browser origins by default.
 - Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
-- v0 supports creating a new session and loading an existing session ID.
+- AgentScope supports creating a new session and loading an existing session ID.
 - Unsupported ACP permission/request messages must fail closed and appear in the
   UI.
 
-## MVP Architecture
+## AgentScope Architecture
 
 ```text
 Browser React UI
@@ -87,7 +88,7 @@ only the intended local API to the UI.
 
 ## Target Repository Shape
 
-The MVP should grow toward this structure from `TODO.md`:
+AgentScope should grow toward this structure from `TODO.md`:
 
 ```text
 server/
@@ -107,16 +108,24 @@ src/
   lib/
     client.ts
     events.ts
-  components/
-    AppShell.tsx
-    SessionHeader.tsx
-    PromptComposer.tsx
-    MessageStream.tsx
-    ThoughtPanel.tsx
-    ToolCallTimeline.tsx
-    PlanPanel.tsx
-    EventLog.tsx
-    StatusBar.tsx
+    components/
+      AppShell.tsx
+      SessionHeader.tsx
+      PromptComposer.tsx
+      SessionControls.tsx
+      MessageStream.tsx
+      ThoughtPanel.tsx
+      ToolCallTimeline.tsx
+      PlanPanel.tsx
+      PermissionPanel.tsx
+      McpExplorer.tsx
+      SessionsPanel.tsx
+      MemoryBrowser.tsx
+      HookPluginInspector.tsx
+      DadPanel.tsx
+      EventLog.tsx
+      StatusBar.tsx
+      SafetyBanner.tsx
   styles.css
 examples/
   prompts/
@@ -125,32 +134,35 @@ docs/
 ```
 
 Do not add unrelated frameworks, component libraries, databases, cloud auth, or
-hosted-service infrastructure for the MVP.
+hosted-service infrastructure for the core local app.
 
-## MVP Work Matrix
+## AgentScope Work Matrix
 
-Every MVP row needs implementation, tests, docs where applicable, and manual
-verification notes before release.
+Every AgentScope row needs implementation, tests, docs where applicable, and
+manual verification notes before the related feature is considered done.
 
-- M0: Open-source foundation with MIT license, README, contribution docs,
+- A0: Open-source foundation with MIT license, README, contribution docs,
   security policy, changelog, CI, issue templates, PR template, and clear
   free/open-source positioning.
-- M1: ACP process bridge that can spawn `grok agent stdio`, initialize ACP,
+- A1: ACP process bridge that can spawn `grok agent stdio`, initialize ACP,
   create/load sessions, send prompts, parse JSON-RPC, route notifications, and
   shut down cleanly.
-- M2: WebSocket bridge so the browser can connect locally, submit prompts,
+- A2: WebSocket bridge so the browser can connect locally, submit prompts,
   receive normalized events, and see connection/session state.
-- M3: Event normalization for message chunks, thought chunks, tool calls, plan
+- A3: Event normalization for message chunks, thought chunks, tool calls, plan
   updates, errors, unknown events, and unsupported requests.
-- M4: Dashboard UI with prompt composer, session header, message stream,
+- A4: Dashboard UI with prompt composer, session header, message stream,
   thoughts, tool timeline, plan panel, event log, status bar, loading states,
   empty states, and errors.
-- M5: Safety defaults for localhost binding, no default `--yolo`, raw logs off
+- A5: Safety defaults for localhost binding, no default `--yolo`, raw logs off
   by default, fail-closed unsupported permissions, and visible workspace.
-- M6: Forkability docs for architecture, event map, extension points, prompt
+- A6: Forkability docs for architecture, event map, extension points, prompt
   templates, safety model, panels, and workflows.
-- M7: Safe read-only demo prompt that produces visible activity without file
+- A7: Safe read-only demo prompt that produces visible activity without file
   edits.
+- A8-A15: Extension API, permission control surface, MCP explorer, sessions and
+  workspaces, explicit worktree flows, memory browser, hook/plugin inspector,
+  DAD panel/example, and shareable Grok Build demo polish.
 
 ## Event Model
 
@@ -182,7 +194,7 @@ Initial mapping:
 
 - Treat AgentScope as a local developer tool, not a hosted multi-user service.
 - Do not add arbitrary shell command endpoints.
-- Do not add arbitrary file read/write endpoints in the MVP.
+- Do not add arbitrary file read/write endpoints in AgentScope's own bridge API.
 - Keep `.agentscope/` runtime data out of git.
 - Show the active workspace prominently in the UI.
 - Detect unsupported ACP permission/request messages, fail closed, and surface a
@@ -195,29 +207,25 @@ Initial mapping:
 - If raw debug payload capture is enabled, keep it explicitly gated and redact
   obvious secrets where practical.
 
-## MVP Non-Goals
+## AgentScope Non-Goals
 
-Do not implement these in v0 unless `TODO.md` is updated first:
+Do not implement these unless `TODO.md` is updated first:
 
 - Full IDE behavior.
 - Cloud multi-user auth.
 - Remote access to the local Grok process.
 - Destructive git/file operations from the UI.
-- Full interactive ACP permission approval UI.
-- MCP explorer.
-- Worktree support.
-- Memory browser.
-- Hook/plugin inspector.
-- DAD supervision panel.
 - Replacement for the Grok TUI.
 
-Roadmap ownership:
+AgentScope full scope includes:
 
-- v0.2: permission UI and MCP explorer.
-- v0.3: worktree sessions, memory viewer, hook/plugin inspector, and DAD
-  advanced example.
-- v1.0: stable public event API, stable extension API, and at least one external
-  fork/example app validating the starter-kit shape.
+- Permission control surface.
+- MCP explorer.
+- Session, workspace, and explicit worktree flows.
+- Memory browser.
+- Hook/plugin inspector.
+- DAD panel/example.
+- Stable public event and extension APIs.
 
 ## Development Expectations
 
@@ -228,8 +236,8 @@ Roadmap ownership:
 - Add tests with behavior changes.
 - Keep frontend design utilitarian and developer-tool focused.
 - The first screen should be the working app, not a marketing landing page.
-- Use plain CSS for MVP styling.
-- Avoid adding abstractions before the MVP needs them.
+- Use plain CSS for core app styling.
+- Avoid adding abstractions before AgentScope needs them.
 
 ## Validation
 
@@ -252,9 +260,9 @@ Additional checks when relevant:
 - `git status --short` before and after the safe demo prompt to confirm no demo
   file edits.
 
-## Definition Of Done For MVP
+## Definition Of Done For AgentScope
 
-The MVP is not complete until:
+AgentScope core is not complete until:
 
 - A developer can clone, install dependencies, and run the app.
 - The repo is MIT licensed and clearly free/open source.
@@ -271,3 +279,8 @@ The MVP is not complete until:
 - Typecheck, tests, build, and CI pass.
 - The safe demo prompt runs without file edits.
 - `docs/release.md` is ready for `v0.1.0`.
+
+The full AgentScope scope also includes the extension API, permission control
+surface, MCP explorer, sessions/workspaces/worktrees, memory browser,
+hook/plugin inspector, optional DAD panel/example, and shareable demo polish
+listed in `TODO.md`.

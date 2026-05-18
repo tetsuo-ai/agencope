@@ -119,11 +119,13 @@ Primary local documentation:
   lines 1-5, [Profiles](/home/tetsuo/.grok/docs/user-guide/17-sandbox.md:24),
   lines 24-49, and [How It Works](/home/tetsuo/.grok/docs/user-guide/17-sandbox.md:90),
   lines 90-120.
-- Grok Build media commands `/imagine` and `/imagine-video` exist but are out of
-  scope for the first AgentScope MVP. See [Media Generation](/home/tetsuo/.grok/docs/user-guide/04-slash-commands.md:216),
+- Grok Build media commands `/imagine` and `/imagine-video` exist. They are not
+  part of the core dashboard path, but they are useful future examples for
+  media-focused AgentScope forks. See [Media Generation](/home/tetsuo/.grok/docs/user-guide/04-slash-commands.md:216),
   lines 216-232.
 - Grok Build theming can be customized through built-in themes and
-  `pager.toml`; useful for later UI inspiration, but not required for the MVP.
+  `pager.toml`; useful for later UI inspiration, but not required for the core
+  AgentScope UI.
   See [Theming](/home/tetsuo/.grok/docs/user-guide/06-theming.md:1), lines
   1-26 and [Deep Customization](/home/tetsuo/.grok/docs/user-guide/06-theming.md:110),
   lines 110-115.
@@ -163,7 +165,8 @@ Primary value:
 
 ## Product Decisions
 
-These decisions are final for the first public open-source release.
+These decisions define AgentScope. Build order can be phased, but the scope is
+the whole product described in this file.
 
 - Project name: **AgentScope**.
 - Repository directory: `agentscope`.
@@ -175,36 +178,46 @@ These decisions are final for the first public open-source release.
   scratch.
 - Primary agent target: Grok Build.
 - ACP portability: keep the ACP client layer isolated and documented so forks
-  can adapt it to other ACP-compatible agents, but do not market v0 as a
-  generic multi-agent framework.
+  can adapt it to other ACP-compatible agents, but do not market AgentScope as
+  a generic multi-agent framework.
 - Package manager: npm, because it is the lowest-friction default for forks.
 - Backend server: Express + `ws`.
 - Frontend stack: Vite + React + TypeScript.
-- Styling: plain CSS in `src/styles.css`, no component framework in MVP.
+- Styling: plain CSS in `src/styles.css`, no component framework in the core
+  app.
 - Test runner: Vitest for backend/unit/component tests.
-- Browser smoke tests: Playwright after the MVP UI exists.
+- Browser smoke tests: Playwright after the UI exists.
 - Minimum Node version: Node 20 LTS.
 - CI Node version: Node 20.
-- Runtime OS target for MVP: macOS and Linux, matching the common Grok Build
-  local CLI development path.
-- Hosted demo: not provided in MVP because the app controls a local `grok`
+- Runtime OS target: macOS and Linux, matching the common Grok Build local CLI
+  development path.
+- Hosted demo: not provided by default because the app controls a local `grok`
   process.
 - Default workspace: the server process working directory, with
   `AGENTSCOPE_WORKSPACE` as an override.
 - Session behavior: create a fresh ACP session by default, and support loading
-  an existing session by ID in v0 through `AGENTSCOPE_SESSION_ID` and a simple
-  UI field.
+  an existing session by ID through `AGENTSCOPE_SESSION_ID` and a simple UI
+  field.
 - Raw ACP debug visibility: disabled by default; available only when
   `AGENTSCOPE_DEBUG_RAW=1` is set, then exposed behind a UI toggle.
-- Permission behavior: no `--yolo` by default. v0 must detect unsupported ACP
-  permission/request messages, fail closed, and show an actionable UI error.
-  Full interactive allow/deny permission handling is a v0.2 feature.
-- MCP support: document how to pass MCP servers through the ACP session config,
-  but ship the MVP with `mcpServers: []`.
-- Worktree support: roadmap item, not MVP.
-- Memory browser: roadmap item, not MVP.
-- DAD integration: advanced example after the core dashboard is stable, not MVP.
-- Public release target: tag `v0.1.0` when the Definition Of Done passes.
+- Permission behavior: no `--yolo` by default. The bridge must first detect
+  unsupported ACP permission/request messages, fail closed, and show an
+  actionable UI error. AgentScope should then add a deliberate permission
+  control surface rather than hiding permission events.
+- MCP support: start with `mcpServers: []`, document how to pass MCP servers
+  through ACP session config, then add an MCP explorer/control surface with
+  allowlist-oriented UX.
+- Worktree support: part of AgentScope scope after session and workspace
+  management are stable.
+- Memory browser: part of AgentScope scope after session state and event
+  rendering are stable.
+- Hook/plugin inspector: part of AgentScope scope after the extension API is
+  stable.
+- DAD integration: an advanced AgentScope panel/example after the core
+  dashboard, event model, and extension surfaces are stable.
+- Public release target: tag `v0.1.0` when the first complete AgentScope core
+  slice passes its Definition Of Done, then continue shipping the remaining
+  AgentScope surfaces from this TODO.
 
 ## Intended Use Cases
 
@@ -218,19 +231,19 @@ These decisions are final for the first public open-source release.
 - Evaluation harness for repo-based agent prompts.
 - Plugin demo shell for Grok Build workflows.
 
-## Non-Goals For MVP
+## Non-Goals For AgentScope
 
 - Do not build a full IDE.
 - Do not build cloud multi-user auth.
 - Do not persist user data outside local session files unless explicitly enabled.
 - Do not support arbitrary remote access to the local Grok process.
 - Do not run with `--yolo` by default.
-- Do not expose destructive git/file operations from the UI in v0.
-- Do not implement full ACP permission UI in v0; surface permission events as
-  unsupported/blocked until a deliberate permission UX exists.
+- Do not expose arbitrary destructive git/file operations from custom HTTP or
+  WebSocket endpoints. Tool actions must flow through Grok/ACP and the
+  permission/safety model.
 - Do not attempt to replace the Grok TUI.
 
-## MVP Architecture
+## AgentScope Architecture
 
 ```text
 Browser React UI
@@ -286,12 +299,20 @@ agentscope/
       AppShell.tsx
       SessionHeader.tsx
       PromptComposer.tsx
+      SessionControls.tsx
       MessageStream.tsx
       ThoughtPanel.tsx
       ToolCallTimeline.tsx
       PlanPanel.tsx
+      PermissionPanel.tsx
+      McpExplorer.tsx
+      SessionsPanel.tsx
+      MemoryBrowser.tsx
+      HookPluginInspector.tsx
+      DadPanel.tsx
       EventLog.tsx
       StatusBar.tsx
+      SafetyBanner.tsx
     styles.css
   examples/
     prompts/
@@ -304,7 +325,7 @@ agentscope/
     acp-event-map.md
     safety.md
     release.md
-    roadmap.md
+    scope.md
     forking.md
   .github/
     workflows/
@@ -352,21 +373,29 @@ Initial mapping:
 Source: [Rich Streaming](/home/tetsuo/.grok/docs/user-guide/14-agent-mode.md:97),
 lines 97-108.
 
-## MVP Work Matrix
+## AgentScope Work Matrix
 
-Every MVP row must have implementation, tests, docs where applicable, and a
-manual verification note before release.
+Every row must have implementation, tests, docs where applicable, and a manual
+verification note before the related feature is considered done.
 
 | ID | Area | Required Outcome | Verification |
 | --- | --- | --- | --- |
-| M0 | Open-source foundation | Repo has MIT license, README, contribution docs, security policy, changelog, CI, issue templates, PR template, and clear free/open-source positioning. | `npm run typecheck`, `npm run test`, `npm run build`, CI green. |
-| M1 | ACP process bridge | Node can spawn `grok agent stdio`, initialize ACP, create/load a session, send prompts, parse JSON-RPC lines, route notifications, and shut down cleanly. | Unit tests with mocked child process plus one local smoke test with Grok installed. |
-| M2 | WebSocket bridge | Browser can connect locally, submit prompts, receive normalized events, and see connection/session state. | Unit tests for message routing plus manual browser prompt. |
-| M3 | Event normalization | `agent_message_chunk`, `agent_thought_chunk`, `tool_call`, `plan`, errors, and unknown events become stable TypeScript events. | Fixture tests for every event type and unknown payloads. |
-| M4 | Dashboard UI | React app renders prompt composer, session header, message stream, thoughts, tool timeline, plan panel, event log, status bar, loading states, empty states, and errors. | Component tests plus Playwright smoke after UI is wired. |
-| M5 | Safety defaults | Server binds locally, no `--yolo` by default, raw logs off by default, unsupported permission messages fail closed, active workspace visible. | Unit tests for config defaults and manual blocked/unsupported state check. |
-| M6 | Forkability | Docs explain architecture, event map, extension points, prompt templates, safety model, and how to add panels/workflows. | README/doc review against all intended use cases. |
-| M7 | Demo | Safe read-only demo prompt works on a local repo and produces visible streamed answer/tool/plan activity without file edits. | Manual demo run and clean `git status` after prompt. |
+| A0 | Open-source foundation | Repo has MIT license, README, contribution docs, security policy, changelog, CI, issue templates, PR template, and clear free/open-source positioning. | `npm run typecheck`, `npm run test`, `npm run build`, CI green. |
+| A1 | ACP process bridge | Node can spawn `grok agent stdio`, initialize ACP, create/load a session, send prompts, parse JSON-RPC lines, route notifications, and shut down cleanly. | Unit tests with mocked child process plus one local smoke test with Grok installed. |
+| A2 | WebSocket bridge | Browser can connect locally, submit prompts, receive normalized events, and see connection/session state. | Unit tests for message routing plus manual browser prompt. |
+| A3 | Event normalization | `agent_message_chunk`, `agent_thought_chunk`, `tool_call`, `plan`, errors, and unknown events become stable TypeScript events. | Fixture tests for every event type and unknown payloads. |
+| A4 | Dashboard UI | React app renders prompt composer, session header, message stream, thoughts, tool timeline, plan panel, event log, status bar, loading states, empty states, and errors. | Component tests plus Playwright smoke after UI is wired. |
+| A5 | Safety defaults | Server binds locally, no `--yolo` by default, raw logs off by default, unsupported permission messages fail closed, active workspace visible. | Unit tests for config defaults and manual blocked/unsupported state check. |
+| A6 | Forkability | Docs explain architecture, event map, extension points, prompt templates, safety model, and how to add panels/workflows. | README/doc review against all intended use cases. |
+| A7 | Demo | Safe read-only demo prompt works on a local repo and produces visible streamed answer/tool/plan activity without file edits. | Manual demo run and clean `git status` after prompt. |
+| A8 | Extension API | Forks can register panels, event handlers, and prompt templates without editing the core stream plumbing. | Unit tests for registration plus example fork points documented. |
+| A9 | Permission control surface | ACP permission/request messages are rendered in a dedicated UI with fail-closed defaults, explicit user action, audit history, and no accidental approval path. | Fixture tests for request states plus manual blocked/allowed flows with safe test tools. |
+| A10 | MCP explorer | AgentScope can display configured MCP servers, connection state, discovered tools, risk labels, and allowlist guidance without exposing secrets. | Mocked MCP/session config tests plus manual local MCP server check. |
+| A11 | Sessions and workspaces | UI can create/load sessions, list recent local sessions where available, show workspace context, and create isolated worktree-backed sessions when explicitly requested. | Unit tests for session commands plus manual create/load/worktree verification. |
+| A12 | Memory browser | UI can inspect relevant Grok memory/search surfaces safely, with redaction guidance and no default public logging of private memory. | Mocked memory fixture tests plus manual browse/search check. |
+| A13 | Hook/plugin inspector | UI can show configured skills, hooks, plugins, trust state, and recent hook/plugin events without executing untrusted components from the browser. | Fixture tests plus manual inspection against local Grok plugin config. |
+| A14 | DAD panel/example | AgentScope includes an advanced DAD-oriented panel/example showing supervision state, traces, watchdogs, loops, and evidence gates after the core extension model is stable. | Mocked DAD event tests plus manual demo against local DAD plugin if installed. |
+| A15 | Shareable Grok Build demo | Repo includes a polished, repeatable demo flow that shows live streamed messages, thoughts, tools, plans, sessions, and safety posture clearly enough for screenshots/video. | Fresh clone run, demo prompt, screenshot/video checklist, and clean `git status`. |
 
 ## Phase 0 - Repo Foundation
 
@@ -476,13 +505,15 @@ Requirements:
   - [ ] create session.
   - [ ] send prompt.
   - [ ] receive updates.
-  - [ ] detect permission/request messages and fail closed in MVP.
+  - [ ] detect permission/request messages and fail closed before the
+    permission control surface is implemented.
   Source: [ACP lifecycle](/home/tetsuo/.grok/docs/user-guide/14-agent-mode.md:67),
   lines 67-75.
 - [ ] Include auth handling notes:
-  - [ ] Assume `grok` is already authenticated locally for MVP.
+  - [ ] Assume `grok` is already authenticated locally for the core app.
   - [ ] Detect auth failure and show actionable message.
-  - [ ] Later support API key path via `GROK_CODE_XAI_API_KEY`.
+  - [ ] Support API key path via `GROK_CODE_XAI_API_KEY` once the local-auth
+    path is stable.
 - [ ] Include session methods because ACP sessions persist and can be loaded.
   Source: [Agent stdio Session Management](/home/tetsuo/.grok/docs/user-guide/16-sessions.md:183),
   lines 183-202.
@@ -490,8 +521,8 @@ Requirements:
   - [ ] Log the method name.
   - [ ] Emit `PermissionRequestedEvent` or `UnsupportedRequestEvent`.
   - [ ] Do not auto-approve anything.
-  - [ ] Show UI guidance to rerun with a safer prompt or wait for v0.2
-    permission UI.
+  - [ ] Show UI guidance to rerun with a safer prompt or use the permission
+    control surface once it exists.
 
 Acceptance checks:
 
@@ -530,7 +561,8 @@ Rules:
 - [ ] Only bind to `127.0.0.1` by default.
 - [ ] Refuse non-localhost origins by default.
 - [ ] Do not expose arbitrary shell command endpoints.
-- [ ] Do not expose arbitrary file read/write endpoints in MVP.
+- [ ] Do not expose arbitrary file read/write endpoints from AgentScope's own
+  bridge API.
 
 Why local-only:
 
@@ -591,7 +623,7 @@ Acceptance checks:
 - [ ] Unknown update does not crash.
 - [ ] UI can render event stream from normalized fixtures without live Grok.
 
-## Phase 4 - React Dashboard MVP
+## Phase 4 - React Dashboard
 
 Build the first useful UI.
 
@@ -738,10 +770,11 @@ Required docs:
   - [ ] Release checklist.
   - [ ] Tagging process.
   - [ ] Changelog update requirement.
-- [ ] `docs/roadmap.md`
-  - [ ] v0.1 MVP.
-  - [ ] v0.2 permission UI and MCP explorer.
-  - [ ] v0.3 worktrees, memory, DAD/example plugin panels.
+- [ ] `docs/scope.md`
+  - [ ] AgentScope core dashboard.
+  - [ ] Permission control surface and MCP explorer.
+  - [ ] Sessions, workspaces, worktrees, memory, hooks/plugins, and DAD panel.
+  - [ ] Stable extension API and example forks.
 - [ ] `docs/architecture.md`
   - [ ] Browser -> Node bridge -> `grok agent stdio`.
   - [ ] ACP lifecycle.
@@ -822,6 +855,25 @@ Frontend tests:
 - [ ] Safety banner renders default local/no-yolo state.
 - [ ] Session load form handles invalid input.
 
+Expanded feature tests:
+
+- [ ] Permission panel renders pending, blocked, approved, denied, expired, and
+  unsupported states.
+- [ ] Permission approve/deny controls are unavailable for unknown request
+  methods.
+- [ ] MCP explorer renders empty, connected, disconnected, auth error, and
+  redacted-secret states.
+- [ ] Sessions panel handles create, load, invalid ID, and copied ID states.
+- [ ] Workspace validation rejects missing paths.
+- [ ] Worktree creation requires explicit user action.
+- [ ] Memory browser renders unavailable, empty, search result, redacted preview,
+  and error states.
+- [ ] Hook/plugin inspector renders trusted, untrusted, missing, and malformed
+  plugin metadata.
+- [ ] DAD panel renders unavailable and mocked supervision states.
+- [ ] Extension registration tests prove custom panels, event handlers, and
+  prompt templates can be added without editing ACP bridge code.
+
 Manual verification:
 
 - [ ] `npm run typecheck`.
@@ -857,23 +909,243 @@ Provide clean extension points:
   - [ ] Migration assistant workflow.
   - [ ] Release checklist workflow.
 
-Future-facing features to document but not implement immediately:
+Acceptance checks:
 
-- [ ] MCP tool explorer.
-- [ ] Permission approval UI.
-- [ ] Session picker/load previous session.
-- [ ] Worktree session creation/apply.
-- [ ] Memory browser integration.
-- [ ] Hook/plugin inspector.
-- [ ] DAD supervision panel.
+- [ ] A fork can add a custom panel without editing ACP process code.
+- [ ] A fork can add a prompt template without editing core React components.
+- [ ] A fork can subscribe to normalized events with a typed handler.
+- [ ] Docs include at least four concrete fork examples.
 
-Roadmap decisions:
+## Phase 9 - Permission Control Surface
 
-- [ ] v0.2 owns MCP explorer and permission UI.
-- [ ] v0.3 owns worktree sessions, memory viewer, hook/plugin inspector, and DAD
-  advanced example.
-- [ ] v1.0 requires stable public event API, stable extension API, and at least
-  one external fork/example app validating the starter-kit shape.
+Build a deliberate, fail-closed UI for ACP permission/request messages.
+
+Requirements:
+
+- [ ] Model permission/request state:
+  - [ ] `pending`
+  - [ ] `blocked`
+  - [ ] `approved`
+  - [ ] `denied`
+  - [ ] `expired`
+  - [ ] `unsupported`
+- [ ] Capture ACP JSON-RPC requests from Grok that require host action.
+- [ ] Classify known permission/request methods based on the current Grok ACP
+  behavior.
+- [ ] Treat unknown request methods as `unsupported` and fail closed.
+- [ ] Add `PermissionPanel`.
+  - [ ] Show request method.
+  - [ ] Show human-readable summary.
+  - [ ] Show workspace.
+  - [ ] Show risk label.
+  - [ ] Show raw payload only when debug raw mode is enabled.
+  - [ ] Provide explicit approve/deny controls only for request types that are
+    implemented and tested.
+- [ ] Never auto-approve permission requests.
+- [ ] Add audit events for approved, denied, blocked, and unsupported requests.
+- [ ] Add docs explaining what AgentScope can and cannot enforce.
+- [ ] Add tests for known, unknown, approved, denied, and blocked flows.
+
+Acceptance checks:
+
+- [ ] Unsupported request appears in UI and is denied/blocked by default.
+- [ ] Known request cannot be approved without explicit user action.
+- [ ] Permission action creates an audit event.
+- [ ] Raw permission payload is hidden unless `AGENTSCOPE_DEBUG_RAW=1`.
+
+## Phase 10 - MCP Explorer
+
+Expose MCP configuration and tool visibility in a way that is useful for Grok
+Build users without becoming a secret leak or remote control panel.
+
+Requirements:
+
+- [ ] Keep `mcpServers: []` as the safe default.
+- [ ] Document how to pass MCP servers through ACP session config.
+- [ ] Add config parsing for project/local MCP server definitions where
+  supported by Grok.
+- [ ] Add `McpExplorer`.
+  - [ ] Show configured servers.
+  - [ ] Show connection status.
+  - [ ] Show discovered tools.
+  - [ ] Show tool descriptions.
+  - [ ] Show risk labels.
+  - [ ] Show whether a server is enabled/disabled.
+- [ ] Do not show secrets or raw OAuth tokens.
+- [ ] Add allowlist-oriented UI and docs.
+- [ ] Add clear error states for missing MCP server binaries, auth failures, and
+  disabled servers.
+- [ ] Add tests with mocked MCP server/tool metadata.
+
+Acceptance checks:
+
+- [ ] UI shows no MCP servers by default.
+- [ ] UI can display a mocked local stdio MCP server and tool list.
+- [ ] Secrets are redacted from rendered MCP config.
+- [ ] Docs explain MCP trust boundaries.
+
+## Phase 11 - Sessions, Workspaces, And Worktrees
+
+Make AgentScope useful across real repo sessions while keeping local safety
+obvious.
+
+Requirements:
+
+- [ ] Expand `SessionControls` into a full `SessionsPanel`.
+  - [ ] Create a new session.
+  - [ ] Load an existing session by ID.
+  - [ ] Copy current session ID.
+  - [ ] Show current workspace.
+  - [ ] Show session creation/load errors.
+- [ ] Track recent sessions locally in `.agentscope/` if explicit local state is
+  enabled.
+- [ ] Add workspace display and validation.
+  - [ ] Default to server process cwd.
+  - [ ] Support `AGENTSCOPE_WORKSPACE`.
+  - [ ] Reject non-existent workspace paths.
+  - [ ] Warn when workspace is outside the repository used to start the server.
+- [ ] Add worktree session creation when explicitly requested by the user.
+  - [ ] Do not create worktrees automatically.
+  - [ ] Show source branch/ref, worktree path, and session ID.
+  - [ ] Keep this product feature separate from this repository's development
+    rule that coding agents should commit directly to local `main`.
+- [ ] Add worktree apply/cleanup guidance where Grok exposes the needed session
+  behavior.
+- [ ] Add tests for session create/load errors, workspace config, and worktree
+  request validation.
+
+Acceptance checks:
+
+- [ ] New session works.
+- [ ] Existing session ID loads.
+- [ ] Invalid session ID shows an error without crashing.
+- [ ] Workspace is visible in every agent-running state.
+- [ ] Worktree flow requires explicit user action.
+
+## Phase 12 - Memory Browser
+
+Add a safe browser for Grok memory/search surfaces so users can understand what
+context may influence agent behavior.
+
+Requirements:
+
+- [ ] Add `MemoryBrowser`.
+  - [ ] Show memory availability.
+  - [ ] Search memory where Grok exposes search.
+  - [ ] Show memory item title/path/source when available.
+  - [ ] Show redacted preview.
+  - [ ] Open full content only after explicit user action.
+- [ ] Keep private memory out of default logs and screenshots.
+- [ ] Add empty, loading, unavailable, and error states.
+- [ ] Add docs explaining memory storage and privacy expectations.
+- [ ] Add fixture tests for search results, empty state, redaction, and errors.
+
+Acceptance checks:
+
+- [ ] Memory browser is hidden or disabled when memory APIs are unavailable.
+- [ ] Search results render from fixtures.
+- [ ] Obvious secrets are redacted in previews.
+- [ ] Docs warn users not to share private memory screenshots/logs.
+
+## Phase 13 - Hook And Plugin Inspector
+
+Show extension context without turning the browser into an untrusted execution
+surface.
+
+Requirements:
+
+- [ ] Add `HookPluginInspector`.
+  - [ ] Show discovered plugins.
+  - [ ] Show trust state where available.
+  - [ ] Show configured hooks.
+  - [ ] Show hook event names.
+  - [ ] Show skills/agents contributed by plugins where available.
+  - [ ] Show recent hook/plugin events when emitted.
+- [ ] Do not execute, trust, install, or mutate plugins from the browser in the
+  first implementation.
+- [ ] Add warnings for untrusted or unknown plugin state.
+- [ ] Add docs explaining plugin trust and hook execution boundaries.
+- [ ] Add fixture tests for trusted, untrusted, missing, and malformed plugin
+  metadata.
+
+Acceptance checks:
+
+- [ ] Inspector renders mocked plugin and hook data.
+- [ ] Untrusted plugin state is visible.
+- [ ] Browser UI cannot execute or trust a plugin.
+- [ ] Docs explain why plugin trust is separate from AgentScope UI visibility.
+
+## Phase 14 - DAD Panel And Advanced Example
+
+Use the local DAD plugin as a high-signal example of how AgentScope can become a
+custom Grok Build operations console.
+
+Requirements:
+
+- [ ] Add `DadPanel` behind an optional example flag/config.
+- [ ] Show DAD runtime state where available.
+- [ ] Show supervision loops.
+- [ ] Show watchdog state.
+- [ ] Show traces.
+- [ ] Show evidence gates.
+- [ ] Show failure modes and remediation guidance.
+- [ ] Keep the panel optional so AgentScope remains useful without DAD
+  installed.
+- [ ] Add mocked DAD fixtures so tests do not require a local DAD installation.
+- [ ] Add docs explaining DAD as an advanced example, not a required dependency.
+
+Acceptance checks:
+
+- [ ] AgentScope runs cleanly without DAD installed.
+- [ ] DAD panel renders mocked supervision state.
+- [ ] DAD unavailable state is clear and non-fatal.
+- [ ] Docs show how this pattern can be copied for other Grok Build plugins.
+
+## Phase 15 - Polish, Examples, And Shareable Demo
+
+Make AgentScope feel like something people can actually use, fork, screenshot,
+and talk about.
+
+Requirements:
+
+- [ ] Add polished default prompt templates:
+  - [ ] repo architecture tour.
+  - [ ] code review console.
+  - [ ] migration plan.
+  - [ ] release checklist.
+  - [ ] security audit read-only pass.
+- [ ] Add example screenshots or screenshot checklist.
+- [ ] Add a demo script that shows:
+  - [ ] start app.
+  - [ ] connect to Grok.
+  - [ ] create/load session.
+  - [ ] submit read-only repo prompt.
+  - [ ] watch message stream.
+  - [ ] watch thought stream.
+  - [ ] watch tool timeline.
+  - [ ] watch plan panel.
+  - [ ] inspect event log.
+  - [ ] verify clean `git status`.
+- [ ] Add quick customization examples:
+  - [ ] change prompt templates.
+  - [ ] add a panel.
+  - [ ] add event handler.
+  - [ ] add MCP server docs.
+  - [ ] theme the dashboard.
+- [ ] Add launch checklist:
+  - [ ] fresh clone install.
+  - [ ] validation commands.
+  - [ ] local demo run.
+  - [ ] docs review.
+  - [ ] security review.
+  - [ ] tag release.
+
+Acceptance checks:
+
+- [ ] Fresh clone can run the demo from README.
+- [ ] Demo produces visible streamed agent activity.
+- [ ] Screenshots show the actual app, not a landing page.
+- [ ] Docs make the project easy to fork.
 
 Sources:
 
@@ -894,7 +1166,7 @@ Sources:
 
 ## Security Plan
 
-MVP safety defaults:
+Safety defaults:
 
 - [ ] Bind server to `127.0.0.1`.
 - [ ] Do not enable `--yolo` by default.
@@ -909,7 +1181,7 @@ MVP safety defaults:
 - [ ] Print a startup warning if `AGENTSCOPE_GROK_ARGS` contains `--yolo`.
 - [ ] Keep `.agentscope/` runtime data out of git.
 
-Later safety features:
+Safety control surfaces:
 
 - [ ] Permission approval UI for ACP permission requests.
 - [ ] Read-only mode integration where possible.
@@ -988,7 +1260,9 @@ Public-facing sources:
 - xAI headless/ACP docs: https://docs.x.ai/build/cli/headless-scripting
 - Grok Build landing page: https://x.ai/cli
 
-## Definition Of Done For MVP
+## Definition Of Done For AgentScope
+
+Core app:
 
 - [ ] A developer can clone the repo, install dependencies, and run the app.
 - [ ] The repo is free/open-source with MIT license.
@@ -1010,7 +1284,33 @@ Public-facing sources:
 - [ ] Typecheck, tests, and build pass.
 - [ ] CI passes on GitHub Actions.
 - [ ] Safe demo prompt runs without file edits.
-- [ ] `docs/release.md` checklist is complete for `v0.1.0`.
+- [ ] `docs/release.md` checklist is complete for the first public tag.
+
+Complete AgentScope scope:
+
+- [ ] Extension API supports custom panels, event handlers, and prompt
+  templates.
+- [ ] Permission control surface supports known ACP request flows with explicit
+  approve/deny controls and fail-closed unknown handling.
+- [ ] MCP explorer shows configured servers, discovered tools, statuses, risk
+  labels, allowlist guidance, and redacted config.
+- [ ] Sessions panel supports new sessions, existing session IDs, recent local
+  sessions where enabled, workspace visibility, and explicit worktree-backed
+  sessions.
+- [ ] Memory browser can inspect/search available memory surfaces with privacy
+  warnings and redacted previews.
+- [ ] Hook/plugin inspector shows plugins, hooks, skills/agents, trust state,
+  and recent extension events without executing untrusted components.
+- [ ] DAD panel/example works as an optional advanced example and does not break
+  installs without DAD.
+- [ ] Shareable demo flow shows messages, thoughts, tools, plans, sessions,
+  safety state, event logs, and a clean post-demo `git status`.
+- [ ] Docs cover architecture, safety, event map, extension points, MCP,
+  permissions, sessions/worktrees, memory, hooks/plugins, DAD example, forking,
+  and release process.
+- [ ] Playwright smoke tests cover the core demo UI.
+- [ ] Feature fixture tests cover permission, MCP, memory, hooks/plugins, DAD,
+  and extension registration states.
 
 ## Suggested Implementation Order
 
@@ -1023,22 +1323,31 @@ Public-facing sources:
 7. Safety and error states.
 8. Session loading.
 9. Open-source project files and CI.
-10. Docs.
-11. Tests.
-12. Demo recording/post.
+10. Extension API.
+11. Permission control surface.
+12. MCP explorer.
+13. Sessions, workspace, and explicit worktree flows.
+14. Memory browser.
+15. Hook/plugin inspector.
+16. DAD panel/example.
+17. Polished examples and shareable demo assets.
+18. Docs.
+19. Tests.
+20. Demo recording/post.
 
 ## Resolved Decisions
 
 - [x] Default workspace is the server working directory, with
   `AGENTSCOPE_WORKSPACE` override.
-- [x] v0 supports loading an existing session by ID through env and UI.
+- [x] AgentScope supports loading an existing session by ID through env and UI.
 - [x] Raw ACP payloads are disabled by default and gated by
   `AGENTSCOPE_DEBUG_RAW=1`.
-- [x] Full interactive permission approval UI is deferred to v0.2; v0 detects
-  unsupported permission/request messages and fails closed.
+- [x] Permission handling starts fail-closed, then grows into a deliberate
+  permission control surface.
 - [x] AgentScope is Grok Build-specific in product messaging, with an isolated
   ACP layer that forks can adapt.
-- [x] DAD is an advanced example for v0.3, after the core dashboard is stable.
+- [x] MCP explorer, worktrees, memory browser, hook/plugin inspector, and DAD
+  panel are AgentScope scope after the core dashboard is stable.
 - [x] The project is free and open source under MIT.
 - [x] npm is the default package manager.
 - [x] Express + `ws` is the backend stack.
