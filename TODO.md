@@ -415,18 +415,18 @@ side panels explain, steer, and audit the timeline.
 
 ## Interaction Model
 
-- [ ] Clicking any timeline item selects it and opens the inspector.
-- [ ] Add filters for thoughts, tools, permissions, raw debug, terminal, MCP,
+- [x] Clicking any timeline item selects it and opens the inspector.
+- [x] Add filters for thoughts, tools, permissions, raw debug, terminal, MCP,
   memory, hooks, plugins, sessions, plans, background tasks, and errors.
-- [ ] Add timeline search across text, tool names, paths, IDs, commands, and
+- [x] Add timeline search across text, tool names, paths, IDs, commands, and
   normalized payload fields.
-- [ ] Add follow-stream toggle.
-- [ ] Pause auto-scroll when the user scrolls upward.
+- [x] Add follow-stream toggle.
+- [x] Pause auto-scroll when the user scrolls upward.
 - [ ] Add copy actions for session ID, event JSON, tool args, tool result,
   markdown transcript, and redacted raw payload.
-- [ ] Add export transcript as Markdown and JSON.
-- [ ] Add stop current turn.
-- [ ] Add retry prompt.
+- [x] Add export transcript as Markdown and JSON.
+- [x] Add stop current turn.
+- [x] Add retry prompt.
 - [ ] Add reconnect and restore last session state.
 - [ ] Add prompt draft persistence, prompt history, command history, recent
   sessions, recent workspaces, and user-reset controls without storing secrets.

@@ -76,6 +76,8 @@ All notable changes to AgentScope will be documented in this file.
   cockpit timeline, inspector, prompt dock, command palette, setup doctor,
   diagnostics, MCP, memory, hook/plugin, background task, subagent, config,
   headless, and event-log panels.
+- Reconciled completed Interaction Model TODO coverage for timeline selection,
+  filters, search, follow-scroll behavior, transcript export, stop, and retry.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
