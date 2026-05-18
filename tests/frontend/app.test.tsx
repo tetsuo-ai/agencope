@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../../src/App";
+import { App, copySessionToClipboard } from "../../src/App";
 import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
 import type { AgentScopeEvent, AgentScopeState } from "../../src/lib/events";
 
@@ -117,6 +117,76 @@ describe("App", () => {
 
     act(() => client.handlers?.onClose?.());
     expect(screen.getByText("Errors: 1")).toBeInTheDocument();
+  });
+
+  it("handles WebSocket errors, new sessions, permission decisions, and copy feedback", () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText }
+    });
+
+    render(<App />);
+    emitState(connectedState());
+
+    act(() => client.handlers?.onError?.("socket failed"));
+    expect(screen.getByText("Errors: 1")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^new$/i }));
+    expect(client.send).toHaveBeenCalledWith({ type: "resetSession" });
+
+    fireEvent.click(screen.getByRole("button", { name: /copy session id/i }));
+    expect(writeText).toHaveBeenCalledWith("session-1");
+    expect(screen.getByRole("button", { name: /copy session id/i })).toBeEnabled();
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+
+    emitEvent({
+      id: "perm-pending",
+      type: "permission_requested",
+      timestamp: new Date().toISOString(),
+      requestId: "request-1",
+      method: "permission/request",
+      status: "pending",
+      summary: "Review request",
+      workspace: "/repo",
+      risk: "read"
+    });
+    fireEvent.click(screen.getByRole("button", { name: /approve/i }));
+    expect(client.send).toHaveBeenCalledWith({
+      type: "permission",
+      requestId: "request-1",
+      decision: "approved"
+    });
+    vi.useRealTimers();
+  });
+
+  it("does not copy when there is no active session", () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText }
+    });
+
+    render(<App />);
+    emitState(connectedState({ session: { sessionId: null, workspace: "/repo" } }));
+
+    const copyButton = screen.getByRole("button", { name: /copy session id/i }) as HTMLButtonElement;
+    expect(copyButton).toBeDisabled();
+    copyButton.disabled = false;
+    fireEvent.click(copyButton);
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("copies session IDs through the clipboard helper", () => {
+    const clipboard = { writeText: vi.fn() };
+
+    expect(copySessionToClipboard(null, clipboard)).toBe(false);
+    expect(copySessionToClipboard("session-2", clipboard)).toBe(true);
+    expect(copySessionToClipboard("session-3", undefined)).toBe(true);
+    expect(clipboard.writeText).toHaveBeenCalledWith("session-2");
   });
 
   it("reconnects after WebSocket close and accepts the next snapshot", () => {

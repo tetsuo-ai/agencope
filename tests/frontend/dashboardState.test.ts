@@ -2,6 +2,70 @@ import { describe, expect, it } from "vitest";
 import { initialDashboardState, reduceEvent } from "../../src/lib/dashboardState";
 
 describe("dashboard state", () => {
+  it("tracks session, thoughts, tools, audits, unsupported events, and unknown events", () => {
+    const withSession = reduceEvent(initialDashboardState, {
+      id: "s1",
+      type: "session_ready",
+      timestamp: new Date().toISOString(),
+      session: { sessionId: "session-1", workspace: "/repo" }
+    });
+    const withThought = reduceEvent(withSession, {
+      id: "t1",
+      type: "agent_thought_chunk",
+      timestamp: new Date().toISOString(),
+      text: "thinking"
+    });
+    const withTool = reduceEvent(withThought, {
+      id: "tool1",
+      type: "tool_call",
+      timestamp: new Date().toISOString(),
+      name: "x.ai/fs/read_file",
+      status: "done",
+      risk: "read"
+    });
+    const withUnsupported = reduceEvent(withTool, {
+      id: "u1",
+      type: "unsupported_request",
+      timestamp: new Date().toISOString(),
+      requestId: "r1",
+      method: "x.ai/unknown",
+      summary: "blocked",
+      workspace: "/repo",
+      risk: "unknown"
+    });
+    const withAudit = reduceEvent(withUnsupported, {
+      id: "a1",
+      type: "permission_audit",
+      timestamp: new Date().toISOString(),
+      requestId: "r1",
+      method: "permission/request",
+      status: "denied",
+      summary: "denied"
+    });
+    const withUnknown = reduceEvent(withAudit, {
+      id: "raw1",
+      type: "raw_acp_event",
+      timestamp: new Date().toISOString(),
+      label: "raw"
+    });
+
+    expect(withUnknown.server).toMatchObject({
+      connection: "connected",
+      session: { sessionId: "session-1" }
+    });
+    expect(withUnknown.thoughts).toHaveLength(1);
+    expect(withUnknown.tools).toHaveLength(1);
+    expect(withUnknown.audit).toHaveLength(1);
+    expect(withUnknown.events.map((event) => event.id)).toEqual([
+      "s1",
+      "t1",
+      "tool1",
+      "u1",
+      "a1",
+      "raw1"
+    ]);
+  });
+
   it("appends message chunks and stores latest plan", () => {
     const withMessage = reduceEvent(initialDashboardState, {
       id: "m1",
@@ -45,5 +109,56 @@ describe("dashboard state", () => {
     expect(withError.permissions).toHaveLength(1);
     expect(withError.errors[0].message).toBe("missing grok");
     expect(withError.server.errors).toEqual([]);
+  });
+
+  it("bounds event, permission, audit, and error history", () => {
+    let state = initialDashboardState;
+    for (let index = 0; index < 205; index += 1) {
+      state = reduceEvent(state, {
+        id: `m${index}`,
+        type: "agent_message_chunk",
+        timestamp: new Date().toISOString(),
+        text: String(index)
+      });
+    }
+    for (let index = 0; index < 30; index += 1) {
+      state = reduceEvent(state, {
+        id: `p${index}`,
+        type: "permission_requested",
+        timestamp: new Date().toISOString(),
+        requestId: index,
+        method: "permission/request",
+        status: "pending",
+        summary: "review",
+        workspace: "/repo",
+        risk: "read"
+      });
+    }
+    for (let index = 0; index < 55; index += 1) {
+      state = reduceEvent(state, {
+        id: `a${index}`,
+        type: "permission_audit",
+        timestamp: new Date().toISOString(),
+        requestId: index,
+        method: "permission/request",
+        status: "approved",
+        summary: "approved"
+      });
+    }
+    for (let index = 0; index < 25; index += 1) {
+      state = reduceEvent(state, {
+        id: `e${index}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: `error ${index}`,
+        recoverable: true
+      });
+    }
+
+    expect(state.events).toHaveLength(200);
+    expect(state.permissions).toHaveLength(25);
+    expect(state.audit).toHaveLength(50);
+    expect(state.errors).toHaveLength(20);
+    expect(state.events[0].id).toBe("m115");
   });
 });

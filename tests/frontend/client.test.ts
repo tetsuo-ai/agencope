@@ -9,6 +9,18 @@ describe("client websocketUrl", () => {
     expect(websocketUrl(location)).toBe("ws://127.0.0.1:5179/ws");
   });
 
+  it("builds production and secure WebSocket URLs", () => {
+    expect(websocketUrl(new URL("https://example.test/app"))).toBe(
+      "wss://example.test/ws"
+    );
+    expect(websocketUrl(new URL("https://localhost:3000/app"))).toBe(
+      "wss://localhost:5179/ws"
+    );
+    expect(websocketUrl(new URL("http://localhost:5179/app"))).toBe(
+      "ws://localhost:5179/ws"
+    );
+  });
+
   it("uses explicit configured WebSocket URLs", () => {
     const location = new URL("https://example.test/app");
 
@@ -57,7 +69,9 @@ describe("connectAgentScope", () => {
         }
       })
     });
+    socket.emit("message", { data: { not: "a string" } });
     socket.emit("message", { data: "not json" });
+    socket.emit("message", { data: JSON.stringify({ type: "unknown" }) });
     socket.emit("error");
     socket.emit("close");
 

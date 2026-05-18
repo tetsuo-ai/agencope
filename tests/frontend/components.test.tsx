@@ -10,6 +10,7 @@ import { PlanPanel } from "../../src/components/PlanPanel";
 import { PromptComposer } from "../../src/components/PromptComposer";
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
+import { SessionHeader } from "../../src/components/SessionHeader";
 import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
@@ -34,12 +35,55 @@ describe("dashboard components", () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.stringContaining("Explore this repository"));
   });
 
+  it("handles prompt template changes, empty templates, and disabled submits", () => {
+    const onSubmit = vi.fn();
+    render(
+      <PromptComposer
+        templates={[
+          { id: "write", label: "Write", body: "Write code", readOnly: false },
+          { id: "read", label: "Read", body: "Read code", readOnly: true }
+        ]}
+        disabled={false}
+        onSubmit={onSubmit}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/prompt template/i), {
+      target: { value: "read" }
+    });
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Read code");
+    fireEvent.change(screen.getByLabelText(/prompt template/i), {
+      target: { value: "missing" }
+    });
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("");
+    expect(screen.getByRole("button", { name: /send prompt/i })).toBeDisabled();
+
+    const { unmount } = render(
+      <PromptComposer templates={[]} disabled={true} onSubmit={onSubmit} />
+    );
+    expect(screen.getAllByRole("button", { name: /send prompt/i }).at(-1)).toBeDisabled();
+    unmount();
+  });
+
   it("renders message and thought streams", () => {
     render(<MessageStream messages={[message("Hello "), message("world")]} />);
     expect(screen.getByText("Hello world")).toBeInTheDocument();
 
     render(<ThoughtPanel thoughts={[thought("checking files")]} />);
     expect(screen.getByText("checking files")).toBeInTheDocument();
+  });
+
+  it("renders empty streams and scrolls when the DOM supports it", () => {
+    const scrollIntoView = vi.fn();
+    const previous = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    const { rerender } = render(<MessageStream messages={[]} />);
+    expect(screen.getByText(/Prompt Grok Build/i)).toBeInTheDocument();
+    rerender(<MessageStream messages={[message("Scrolled")]} />);
+    expect(scrollIntoView).toHaveBeenCalled();
+
+    Element.prototype.scrollIntoView = previous;
   });
 
   it("renders tool timeline and plan entries", () => {
@@ -49,6 +93,35 @@ describe("dashboard components", () => {
 
     render(<PlanPanel entries={[{ id: "1", text: "Inspect repo", status: "done" }]} />);
     expect(screen.getByText("Inspect repo")).toBeInTheDocument();
+  });
+
+  it("renders detailed tool call branches", () => {
+    render(
+      <ToolCallTimeline
+        debugRaw={true}
+        tools={[
+          {
+            ...tool("x.ai/fs/write_file"),
+            status: "completed",
+            risk: "write",
+            arguments: { path: "TODO.md" },
+            raw: { safe: true }
+          },
+          {
+            ...tool("x.ai/unknown"),
+            status: "pending",
+            risk: "unknown",
+            arguments: undefined,
+            raw: undefined
+          }
+        ]}
+      />
+    );
+
+    expect(screen.getByText("x.ai/fs/write_file")).toBeInTheDocument();
+    expect(screen.getByText(/TODO.md/)).toBeInTheDocument();
+    expect(screen.getByText("Raw")).toBeInTheDocument();
+    expect(screen.getByText("x.ai/unknown")).toBeInTheDocument();
   });
 
   it("renders permission states and blocks unsupported approval", () => {
@@ -63,6 +136,36 @@ describe("dashboard components", () => {
 
     expect(screen.getByText(/fails closed/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /approve/i })).toBeDisabled();
+  });
+
+  it("handles pending permission decisions and raw payloads", () => {
+    const onDecision = vi.fn();
+    render(
+      <PermissionPanel
+        permissions={[
+          {
+            ...permission("pending"),
+            requestId: "req-1",
+            raw: { command: "npm test" }
+          },
+          {
+            ...permission("blocked"),
+            id: "blocked",
+            requestId: null
+          }
+        ]}
+        debugRaw={true}
+        onDecision={onDecision}
+      />
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: /approve/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /deny/i })[0]);
+
+    expect(onDecision).toHaveBeenCalledWith("req-1", "approved");
+    expect(onDecision).toHaveBeenCalledWith("req-1", "denied");
+    expect(screen.getByText(/npm test/)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /deny/i })[1]).toBeDisabled();
   });
 
   it("renders expanded feature panels", () => {
@@ -100,6 +203,66 @@ describe("dashboard components", () => {
     expect(screen.getByText(/DAD plugin not detected/i)).toBeInTheDocument();
   });
 
+  it("renders empty and fallback states for roadmap panels", () => {
+    render(
+      <DadPanel
+        state={{
+          available: true,
+          supervision: "Active supervision",
+          loops: ["plan"],
+          watchdogs: ["timeout"],
+          evidenceGates: ["tests"]
+        }}
+      />
+    );
+    expect(screen.getByText("available")).toBeInTheDocument();
+    expect(screen.getByText("plan")).toBeInTheDocument();
+
+    render(<HookPluginInspector plugins={[]} />);
+    expect(screen.getByText(/No plugin metadata loaded/i)).toBeInTheDocument();
+    render(
+      <HookPluginInspector
+        plugins={[
+          {
+            id: "trusted",
+            name: "Trusted",
+            trust: "trusted",
+            hooks: [],
+            skills: []
+          }
+        ]}
+      />
+    );
+    expect(screen.getByText("Trusted")).toBeInTheDocument();
+    expect(screen.getAllByText(/none/i)).not.toHaveLength(0);
+
+    render(<MemoryBrowser items={[]} />);
+    expect(screen.getByText(/Memory APIs unavailable/i)).toBeInTheDocument();
+  });
+
+  it("renders MCP fallback metadata branches", () => {
+    render(
+      <McpExplorer
+        servers={[
+          { name: "unknown", enabled: true },
+          { name: "disabled", enabled: false },
+          { name: "remote", enabled: true, url: "http://127.0.0.1:3000/mcp" },
+          {
+            name: "tool-without-risk",
+            enabled: true,
+            tools: [{ name: "list_sessions" }]
+          }
+        ]}
+      />
+    );
+
+    expect(screen.getAllByText("unknown").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("disabled").length).toBeGreaterThan(1);
+    expect(screen.getByText("http://127.0.0.1:3000/mcp")).toBeInTheDocument();
+    expect(screen.getAllByText("local MCP server")).not.toHaveLength(0);
+    expect(screen.getByText("list_sessions")).toBeInTheDocument();
+  });
+
   it("renders safety and session controls", () => {
     const onNew = vi.fn();
     const onLoad = vi.fn();
@@ -126,6 +289,54 @@ describe("dashboard components", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /^load$/i }));
     expect(onLoad).toHaveBeenCalledWith("existing");
+  });
+
+  it("renders warning safety states, session errors, and header actions", () => {
+    const onNew = vi.fn();
+    const onLoad = vi.fn();
+    const onCopy = vi.fn();
+    const riskyState = {
+      ...initialServerState,
+      connection: "error" as const,
+      promptStatus: "running" as const,
+      session: { sessionId: null, workspace: "/repo" },
+      localOnly: false,
+      debugRaw: true,
+      yoloWarning: true,
+      errors: ["load failed"]
+    };
+
+    render(<SafetyBanner state={riskyState} />);
+    expect(screen.getByText(/Non-local bind detected/i)).toBeInTheDocument();
+    expect(screen.getByText(/Raw ACP payloads enabled/i)).toBeInTheDocument();
+    expect(screen.getByText(/--yolo.*configured/i)).toBeInTheDocument();
+
+    render(
+      <SessionControls
+        state={riskyState}
+        onNewSession={onNew}
+        onLoadSession={onLoad}
+        onCopySession={onCopy}
+      />
+    );
+    expect(screen.getByText("load failed")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^new$/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^copy$/i })).toBeDisabled();
+
+    render(
+      <SessionHeader
+        state={{
+          ...riskyState,
+          connection: "connected",
+          session: { sessionId: "s1", workspace: "/repo" }
+        }}
+        copied={true}
+        onCopySession={onCopy}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /copy session id/i }));
+    expect(onCopy).toHaveBeenCalled();
+    expect(screen.getByText("prompt running")).toBeInTheDocument();
   });
 });
 

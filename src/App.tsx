@@ -30,6 +30,17 @@ type DashboardAction =
   | { type: "state"; state: AgentScopeState }
   | { type: "event"; event: AgentScopeEvent };
 
+export function copySessionToClipboard(
+  sessionId: string | null,
+  clipboard: Pick<Clipboard, "writeText"> | undefined = navigator.clipboard
+): boolean {
+  if (!sessionId) {
+    return false;
+  }
+  void clipboard?.writeText(sessionId);
+  return true;
+}
+
 function reducer(state: DashboardState, action: DashboardAction): DashboardState {
   if (action.type === "state") {
     return { ...state, server: action.state };
@@ -96,12 +107,9 @@ export function App() {
   }, []);
 
   const copySession = () => {
-    if (!state.server.session.sessionId) {
-      return;
-    }
-    void navigator.clipboard?.writeText(state.server.session.sessionId);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1200);
+    const copiedSession = copySessionToClipboard(state.server.session.sessionId);
+    setCopied(copiedSession);
+    window.setTimeout(() => setCopied(false), Number(copiedSession) * 1200);
   };
 
   const errors = [
