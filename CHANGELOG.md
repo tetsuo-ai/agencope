@@ -6,3 +6,8 @@ All notable changes to AgentScope will be documented in this file.
 
 - Added the AgentScope project foundation, ACP bridge, dashboard panels, docs,
   tests, and mocked demo smoke path.
+- Fixed real Grok ACP streaming compatibility for unknown JSON-RPC responses,
+  documented `sessionUpdate` payloads, and long-running prompt turns.
+- Added backend integration coverage with a fake Grok stdio fixture, app-level
+  React coverage, stricter Playwright e2e checks, coverage thresholds,
+  `test:all`, and a local `test:real-grok` gate.

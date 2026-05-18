@@ -22,13 +22,16 @@ External contributors may use normal fork branches when opening pull requests.
 
 ## Tests
 
-Run the checks that match the change:
+Before committing code, run the full deterministic validation gate:
 
 ```bash
-npm run typecheck
-npm run test
-npm run build
-npm run test:smoke
+npm run test:all
+```
+
+For ACP bridge, runtime, WebSocket, or release-readiness changes, also run:
+
+```bash
+npm run test:real-grok
 ```
 
 ## Pull Requests

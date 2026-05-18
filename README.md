@@ -59,8 +59,11 @@ Useful environment variables:
 AGENTSCOPE_WORKSPACE=/path/to/repo
 AGENTSCOPE_GROK_BIN=grok
 AGENTSCOPE_GROK_ARGS="agent stdio"
+AGENTSCOPE_PORT=5179
 AGENTSCOPE_SESSION_ID=
 AGENTSCOPE_DEBUG_RAW=0
+AGENTSCOPE_MCP_SERVERS_JSON=[]
+AGENTSCOPE_REAL_GROK_TIMEOUT_MS=120000
 VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:5179/ws
 ```
 
@@ -112,12 +115,21 @@ surface.
 ## Validation
 
 ```bash
-npm run typecheck
+npm run lint
 npm run test
+npm run test:coverage
+npm run test:integration
+npm run test:e2e
 npm run build
-npm run test:smoke
+npm run test:all
+npm run test:real-grok
+npm audit --omit=dev
 ```
 
-Smoke tests require local browser dependencies. Live Grok checks require Grok
-Build on `PATH`; unit tests use fixtures and mocks where local integrations are
-not reliable.
+`npm run test:all` is the deterministic CI-style gate: typecheck, coverage,
+backend integration tests, browser e2e tests, and production build.
+
+`npm run test:real-grok` starts AgentScope against the installed Grok Build CLI,
+opens a WebSocket client, sends a harmless sentinel prompt, verifies streamed
+output, and checks `/health` remains connected. It requires Grok Build on
+`PATH` and local Grok authentication.
