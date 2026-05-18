@@ -805,11 +805,11 @@ side panels explain, steer, and audit the timeline.
 
 ## Testing Contract
 
-- [ ] Preserve 100% coverage thresholds for statements, branches, functions,
+- [x] Preserve 100% coverage thresholds for statements, branches, functions,
   and lines.
-- [ ] Expand unit tests for every new reducer, selector, parser, redactor,
+- [x] Expand unit tests for every new reducer, selector, parser, redactor,
   router, and component state.
-- [ ] Expand integration tests for Grok process lifecycle, ACP lifecycle,
+- [x] Expand integration tests for Grok process lifecycle, ACP lifecycle,
   WebSocket behavior, reconnect, session load, permission decisions, MCP config,
   hooks/plugins, memory metadata, and setup doctor.
 - [ ] Expand Playwright tests for desktop, tablet, mobile, demo mode, real
@@ -825,16 +825,16 @@ side panels explain, steer, and audit the timeline.
   disconnected, reconnecting, error, permission denied, unsupported, redacted,
   raw-debug disabled, raw-debug enabled, degraded capability, and recovery
   states.
-- [ ] Maintain 100% E2E responsive coverage for desktop, tablet, mobile, 200%
+- [x] Maintain 100% E2E responsive coverage for desktop, tablet, mobile, 200%
   zoom, reduced motion, high contrast, keyboard-only navigation, and touch/coarse
   pointer flows.
-- [ ] Maintain 100% E2E artifact coverage: every screenshot, visual diff,
+- [x] Maintain 100% E2E artifact coverage: every screenshot, visual diff,
   export, replay bundle, raw-debug panel, and error report used in tests must be
   deterministic and redacted.
-- [ ] Add visual regression screenshots for key screens and states.
-- [ ] Add accessibility tests.
-- [ ] Add keyboard navigation tests.
-- [ ] Add `npm run test:a11y`, `npm run test:visual`,
+- [x] Add visual regression screenshots for key screens and states.
+- [x] Add accessibility tests.
+- [x] Add keyboard navigation tests.
+- [x] Add `npm run test:a11y`, `npm run test:visual`,
   `npm run test:performance`, and `npm run test:security`, and include them in
   `npm run test:all` once stable.
 - [ ] Add real-Grok smoke tests for setup, prompt, permission request handling,
@@ -842,21 +842,21 @@ side panels explain, steer, and audit the timeline.
   unsupported request fail-closed behavior.
 - [ ] Add deterministic mock-Grok fixtures for every normalized event type and
   every error path.
-- [ ] Add tests for malformed JSON-RPC, unknown methods, unknown notifications,
+- [x] Add tests for malformed JSON-RPC, unknown methods, unknown notifications,
   partial lines, process crash, port conflict, timeout, backpressure, and
   redaction.
-- [ ] Add tests for event schema compatibility, replay migrations, export/import
+- [x] Add tests for event schema compatibility, replay migrations, export/import
   validation, local-state migrations, storage corruption, and retention/clear
   controls.
-- [ ] Add performance tests or assertions for huge timelines, large command
+- [x] Add performance tests or assertions for huge timelines, large command
   output, session replay, filter/search, raw JSON rendering, and export/import.
-- [ ] Add security/privacy tests for CSP, origin rejection, payload limits,
+- [x] Add security/privacy tests for CSP, origin rejection, payload limits,
   import limits, redaction, audit trail coverage, and no secrets in artifacts.
-- [ ] Add tests for no skipped or focused tests.
-- [ ] Add tests that assert no raw payloads appear when debug is disabled.
-- [ ] Add tests that assert yolo is not used by default.
-- [ ] Add tests that assert local-only bind by default.
-- [ ] Add tests that assert unsupported ACP permissions fail closed.
+- [x] Add tests for no skipped or focused tests.
+- [x] Add tests that assert no raw payloads appear when debug is disabled.
+- [x] Add tests that assert yolo is not used by default.
+- [x] Add tests that assert local-only bind by default.
+- [x] Add tests that assert unsupported ACP permissions fail closed.
 
 ## Required Validation Commands
 

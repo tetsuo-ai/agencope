@@ -131,6 +131,10 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Accessibility TODO coverage for responsive overflow
   prevention, zoom/mobile/touch/high-contrast/reduced-motion support, risk
   label accessibility, and automated accessibility smoke checks.
+- Reconciled completed Testing Contract TODO coverage for 100% coverage
+  thresholds, unit and integration gates, responsive/artifact E2E checks,
+  accessibility/visual/performance/security scripts, failure-mode tests, and
+  safety assertions.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
