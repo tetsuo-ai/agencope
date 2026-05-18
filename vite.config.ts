@@ -27,10 +27,10 @@ export default defineConfig({
         "src/vite-env.d.ts"
       ],
       thresholds: {
-        statements: 85,
-        branches: 72,
-        functions: 85,
-        lines: 85
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100
       }
     }
   }
