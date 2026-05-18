@@ -91,23 +91,23 @@ Every documented Grok feature must map to an AgentScope surface, backend path,
 test path, and user-facing documentation. The coverage matrix must be executable
 so new Grok docs cannot be ignored.
 
-- [ ] Create `docs/grok-doc-coverage.md` with a row for every heading in each
+- [x] Create `docs/grok-doc-coverage.md` with a row for every heading in each
   source document below.
-- [ ] Create `docs/grok-feature-matrix.json` with fields for `source`,
+- [x] Create `docs/grok-feature-matrix.json` with fields for `source`,
   `heading`, `requiredBehavior`, `uiSurface`, `serverSurface`, `tests`,
   `docs`, `status`, and `notes`.
-- [ ] Create `scripts/check-grok-doc-coverage.ts` to fail when any source
+- [x] Create `scripts/check-grok-doc-coverage.ts` to fail when any source
   heading has no mapped AgentScope behavior, tests, and docs.
-- [ ] Add `npm run check:grok-docs` and include it in `npm run test:all`.
-- [ ] Snapshot the local Grok docs inventory with file path, line count, hash,
+- [x] Add `npm run check:grok-docs` and include it in `npm run test:all`.
+- [x] Snapshot the local Grok docs inventory with file path, line count, hash,
   and Grok version when available.
 - [ ] Re-run the inventory in CI when docs are vendored or fixtures change.
-- [ ] Document how maintainers update the matrix when Grok adds features.
+- [x] Document how maintainers update the matrix when Grok adds features.
 - [ ] Fail the coverage check when a source heading disappears, changes hash,
   gains unmapped child headings, or maps only to placeholder UI.
-- [ ] Record source availability and fallback behavior when local Grok docs are
+- [x] Record source availability and fallback behavior when local Grok docs are
   missing, partially installed, or from an unsupported Grok version.
-- [ ] Keep a compatibility matrix for AgentScope version, Grok version, ACP
+- [x] Keep a compatibility matrix for AgentScope version, Grok version, ACP
   protocol version, Node version, browser targets, and supported OS families.
 
 ### Required Local Grok Sources

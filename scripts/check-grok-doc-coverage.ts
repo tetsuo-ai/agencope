@@ -85,6 +85,9 @@ export function checkGrokDocCoverage(
       if (!rowHeadingIds.has(heading.id)) {
         errors.push(`Feature matrix missing heading ${source}#${heading.text}`);
       }
+      if (!coverageDoc.includes(heading.id)) {
+        errors.push(`Coverage doc missing heading ${source}#${heading.text}`);
+      }
     }
     for (const row of rows) {
       validateRow(row, sourceInventory.headings.map((heading) => heading.id), errors);

@@ -19,11 +19,13 @@ Release branches and tags:
 
 | Surface | Policy |
 | --- | --- |
+| AgentScope version | Package version from `package.json`, surfaced through health and cockpit release metadata |
+| Grok Build version | `grok --version` and `grok agent stdio` startup checked by `npm run doctor` and `npm run test:real-grok` |
+| ACP protocol | Protocol `1` expected; incompatible versions remain visible in setup diagnostics and state metadata |
 | Node | Node 20 LTS or newer |
 | Package manager | npm |
-| Grok Build | `grok agent stdio`, checked by `npm run doctor` and `npm run test:real-grok` |
-| ACP protocol | Protocol `1` expected; incompatible versions remain visible in setup diagnostics and state metadata |
-| Browser | Desktop Chromium and Mobile Chrome smoke coverage |
+| Browser targets | Desktop Chromium and Mobile Chrome smoke coverage |
+| Supported OS families | Linux, macOS, and Windows-style path handling through Node path/platform diagnostics; unsupported sandbox/platform states remain visible |
 | Event schemas | Versioned AgentScope/WebSocket/replay/local-state/browser-storage schemas with fail-closed unsupported versions |
 
 Health output and the cockpit header must display AgentScope version, build

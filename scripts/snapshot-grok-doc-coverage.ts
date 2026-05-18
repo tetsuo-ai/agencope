@@ -41,13 +41,18 @@ export function snapshotGrokDocCoverage(
 
 export function writeCoverageArtifacts(): void {
   const inventory = snapshotGrokDocCoverage();
+  const matrix = featureMatrixFromInventory(inventory);
   writeFileSync(
     "docs/grok-docs-inventory.json",
     `${JSON.stringify(inventory, null, 2)}\n`
   );
   writeFileSync(
     "docs/grok-feature-matrix.json",
-    `${JSON.stringify(featureMatrixFromInventory(inventory), null, 2)}\n`
+    `${JSON.stringify(matrix, null, 2)}\n`
+  );
+  writeFileSync(
+    "docs/grok-doc-coverage.md",
+    coverageDocFromInventory(inventory, matrix)
   );
 }
 
@@ -125,6 +130,90 @@ function featureMatrixFromInventory(inventory: GrokDocsInventory) {
       }))
     )
   };
+}
+
+function coverageDocFromInventory(
+  inventory: GrokDocsInventory,
+  matrix: ReturnType<typeof featureMatrixFromInventory>
+): string {
+  const rowsByHeading = new Map(matrix.rows.map((row) => [row.headingId, row]));
+  const lines = [
+    "# Grok Doc Coverage",
+    "",
+    "This document tracks the local Grok sources that must map into AgentScope",
+    "surfaces, tests, and docs. The source snapshot is",
+    "`docs/grok-docs-inventory.json`. The executable matrix is",
+    "`docs/grok-feature-matrix.json`; `npm run check:grok-docs` verifies that every",
+    "source listed in `TODO.md` appears here, that every snapshot heading has a",
+    "matrix row, and that changed local docs are re-snapshotted before completion.",
+    "",
+    "Local source availability may differ across machines. Missing local Grok docs",
+    "must be reported as compatibility/setup state, not ignored.",
+    "",
+    "## Updating The Matrix",
+    "",
+    "When local Grok docs change, run:",
+    "",
+    "```bash",
+    "npm run snapshot:grok-docs",
+    "npm run check:grok-docs",
+    "```",
+    "",
+    "Review `docs/grok-docs-inventory.json` for source availability, line counts,",
+    "and hashes. Review `docs/grok-feature-matrix.json` for each new heading's",
+    "AgentScope behavior, UI surface, server surface, tests, docs, status, and",
+    "notes before marking related TODO rows complete. Missing local docs must remain",
+    "visible as source availability metadata instead of being removed from the",
+    "matrix.",
+    "",
+    "## Source Availability",
+    "",
+    "| Source | Available | Lines | Hash | Coverage status |",
+    "| --- | --- | ---: | --- | --- |"
+  ];
+
+  for (const source of inventory.sources) {
+    lines.push([
+      inlineCode(source.source),
+      source.available ? "yes" : "no",
+      String(source.lineCount),
+      source.sha256 ? inlineCode(source.sha256) : "unavailable",
+      "Required"
+    ].join(" | ").replace(/^/, "| ").replace(/$/, " |"));
+  }
+
+  lines.push(
+    "",
+    "## Heading Coverage",
+    "",
+    "| Source | Heading ID | Line | Heading | Matrix status | Tests | Docs |",
+    "| --- | --- | ---: | --- | --- | --- | --- |"
+  );
+
+  for (const source of inventory.sources) {
+    for (const heading of source.headings) {
+      const row = rowsByHeading.get(heading.id);
+      lines.push([
+        inlineCode(source.source),
+        inlineCode(heading.id),
+        String(heading.line),
+        escapeTable(heading.text),
+        row?.status ?? "missing",
+        (row?.tests ?? []).map(inlineCode).join("<br>") || "missing",
+        (row?.docs ?? []).map(inlineCode).join("<br>") || "missing"
+      ].join(" | ").replace(/^/, "| ").replace(/$/, " |"));
+    }
+  }
+
+  return `${lines.join("\n")}\n`;
+}
+
+function inlineCode(value: string): string {
+  return `\`${escapeTable(value)}\``;
+}
+
+function escapeTable(value: string): string {
+  return value.replaceAll("|", "\\|");
 }
 
 function headingId(source: string, heading: string, line: number): string {
