@@ -184,12 +184,12 @@
     {
       "id": "extension-api",
       "versioned": true,
-      "sources": ["src/lib/extensions.tsx"],
+      "sources": ["src/lib/extensions.tsx", "src/lib/commandRegistry.ts"],
       "consumers": ["docs/extending.md", "src/App.tsx"],
-      "tests": ["tests/frontend/extensions.test.tsx"],
-      "migrations": "Extension API changes must document versioning, deprecation, and conflict behavior.",
-      "validation": "Extension tests and docs contract.",
-      "expectedExports": ["registerPanel", "registerEventHandler", "registerPromptTemplate"]
+      "tests": ["tests/frontend/extensions.test.tsx", "tests/frontend/commandRegistry.test.ts"],
+      "migrations": "Extension API changes carry AGENTSCOPE_EXTENSION_API_VERSION and must document versioning, capability negotiation, deprecation, conflict behavior, timeline renderer ordering, command registry behavior, and migration guidance for forks.",
+      "validation": "Extension and command-registry tests plus docs contract.",
+      "expectedExports": ["AGENTSCOPE_EXTENSION_API_VERSION", "AGENTSCOPE_EXTENSION_API_CAPABILITIES", "getExtensionApiInfo", "negotiateExtensionCapabilities", "registerPanel", "registerEventHandler", "registerPromptTemplate", "registerTimelineRenderer", "getTimelineRenderers", "getExtensionDeprecationWarnings", "createCoreCommandPaletteItems", "registerCommandItem"]
     }
   ]
 }

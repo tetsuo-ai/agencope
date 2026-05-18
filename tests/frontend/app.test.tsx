@@ -605,6 +605,41 @@ describe("App", () => {
     expect(document.querySelector(".app-frame")).toHaveClass("theme-light");
   });
 
+  it("keeps the dark cockpit theme when optional Grok theme metadata is absent", async () => {
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse("Grok Build", {
+          omitThemeSetting: true
+        })));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const configPanel = screen.getByRole("heading", { name: "Config" }).closest("section") as HTMLElement;
+    expect(await within(configPanel).findByText("Grok Build")).toBeInTheDocument();
+    expect(document.querySelector(".app-frame")).toHaveClass("theme-dark");
+  });
+
   it("renders headless lab commands and blocks browser-started runs", async () => {
     const writeText = vi.fn();
     Object.defineProperty(navigator, "clipboard", {
@@ -1157,7 +1192,13 @@ function mcpApiResponse(name: string) {
 
 function configOverviewApiResponse(
   modelLabel = "Grok Build",
-  options: { compact?: boolean; density?: string; themeId?: string; themeLabel?: string } = {}
+  options: {
+    compact?: boolean;
+    density?: string;
+    themeId?: string;
+    themeLabel?: string;
+    omitThemeSetting?: boolean;
+  } = {}
 ) {
   const compact = options.compact ?? false;
   const density = options.density ?? "normal";
@@ -1189,16 +1230,20 @@ function configOverviewApiResponse(
         redacted: true,
         details: ["CLI, env, config, default"]
       },
-      {
-        id: "ui.theme",
-        label: "Theme",
-        category: "ui",
-        value: themeId,
-        source: "default",
-        precedence: 0,
-        redacted: true,
-        details: ["Built-in and custom web themes are reported separately"]
-      },
+      ...(options.omitThemeSetting
+        ? []
+        : [
+            {
+              id: "ui.theme",
+              label: "Theme",
+              category: "ui",
+              value: themeId,
+              source: "default",
+              precedence: 0,
+              redacted: true,
+              details: ["Built-in and custom web themes are reported separately"]
+            }
+          ]),
       {
         id: "ui.compact",
         label: "Compact mode",

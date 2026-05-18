@@ -3,6 +3,31 @@
 AgentScope is meant to be forked. The extension API keeps custom panels and
 prompt workflows away from ACP process plumbing.
 
+## Check API Compatibility
+
+Forks can inspect the current API version and negotiate capabilities before
+registering extension surfaces.
+
+```ts
+import {
+  getExtensionApiInfo,
+  negotiateExtensionCapabilities
+} from "../src/lib/extensions";
+
+const api = getExtensionApiInfo();
+const negotiated = negotiateExtensionCapabilities({
+  id: "review-console",
+  minApiVersion: 1,
+  capabilities: ["panels", "timelineRenderers"]
+});
+```
+
+Unsupported capabilities or future-only API versions fail closed with a
+structured error. Duplicate registrations return a conflict result and keep the
+existing registration. Deprecated panels, prompt templates, or timeline
+renderers can expose replacement and removal metadata through
+`getExtensionDeprecationWarnings()`.
+
 ## Add A Panel
 
 The primary app surface is the cockpit shell:
@@ -25,6 +50,24 @@ function ReviewPanel() {
 registerPanel("review", "Review", ReviewPanel);
 ```
 
+## Add A Command
+
+Core command palette entries live in `src/lib/commandRegistry.ts`. Forks can
+register additional local commands without changing the palette component.
+
+```ts
+import { registerCommandItem } from "../src/lib/commandRegistry";
+
+registerCommandItem({
+  id: "open-review",
+  label: "Open review",
+  description: "Open the review workflow",
+  onRun: () => {
+    window.dispatchEvent(new CustomEvent("agentscope:open-review"));
+  }
+});
+```
+
 ## Add An Event Handler
 
 ```ts
@@ -45,6 +88,26 @@ registerPromptTemplate({
   label: "Release checklist",
   readOnly: true,
   body: "Inspect this repo and produce a release checklist. Do not edit files."
+});
+```
+
+## Add A Timeline Renderer
+
+Custom timeline renderers consume normalized `AgentScopeEvent` objects, not raw
+ACP payloads. Higher priority renderers sort first; `*` is a fallback renderer.
+
+```tsx
+import { registerTimelineRenderer, type TimelineRendererProps } from "../src/lib/extensions";
+
+function ReviewTimelineItem({ event }: TimelineRendererProps) {
+  return <article>{event.type}</article>;
+}
+
+registerTimelineRenderer({
+  id: "review-tool",
+  eventType: "tool_call",
+  component: ReviewTimelineItem,
+  priority: 20
 });
 ```
 

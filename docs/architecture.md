@@ -130,6 +130,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   defaults and rejects unsupported versions, malformed payloads,
   secret-looking drafts, oversized drafts, and unusable browser storage before
   values reach React state.
+- `src/lib/commandRegistry.ts`: typed command registry for the command palette.
+  It keeps core app commands reusable and lets forks register additional
+  commands with duplicate-ID conflict handling rather than wiring command
+  metadata directly into React shell code.
 - `src/lib/timeline.ts`: bounded timeline-control policy for search text,
   category filters, follow-stream state, selected entries, scroll anchors, and
   event-type-to-filter mapping.
@@ -150,6 +154,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   contract for dashboard retention, timeline render strategy, preview
   truncation, estimated event memory, local/browser state counters, and
   `/api/diagnostics` reliability counters.
+- `src/lib/extensions.tsx`: typed fork extension API for panels, prompt
+  templates, event handlers, and custom timeline renderers. The API exposes a
+  version, capability negotiation, duplicate-registration conflict results,
+  priority ordering, and deprecation warnings so forks can evolve without
+  touching ACP transport code.
 - `src/lib/security.ts`: shared browser hardening and privacy contract for
   security schema version, HTTP/WebSocket/replay byte limits, content security
   policy headers, byte counting, and safety-audit risk classification.

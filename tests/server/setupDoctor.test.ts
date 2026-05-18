@@ -586,6 +586,25 @@ describe("setup doctor", () => {
       ok: false,
       message: expect.stringContaining("ACP protocol unknown")
     });
+
+    writeFakeGrok(grok, {
+      version: "0.2.0",
+      protocolVersion: "1",
+      capabilities: { session: true, streaming: true, permissions: true },
+      acpMode: "split-result"
+    });
+    const splitResultReport = await runDoctor(
+      { PATH: binDir, npm_config_user_agent: "npm/10.1.0 node/v20" },
+      {
+        checkProcess: true,
+        cwd: root,
+        homeDir: home,
+        nodeVersion: "20.11.1",
+        npmVersion: "10.1.0",
+        processTimeoutMs: 200
+      }
+    );
+    expect(check(splitResultReport, "grok-stdio-startup")).toMatchObject({ ok: true });
   });
 
   it("reports project filesystem and disk failures without crashing", async () => {
@@ -789,7 +808,7 @@ function writeFakeGrok(path: string, options: {
   agentCapabilities?: Record<string, unknown>;
   serverInfo?: boolean;
   meta?: Record<string, unknown>;
-  acpMode?: "normal" | "error" | "string-error" | "bare-error" | "timeout" | "exit" | "result-null";
+  acpMode?: "normal" | "error" | "string-error" | "bare-error" | "timeout" | "exit" | "result-null" | "split-result";
 }): void {
   const mode = options.acpMode ?? "normal";
   writeFileSync(
@@ -847,6 +866,22 @@ rl.on("line", (line) => {
         id: message.id,
         error: {}
       }) + "\\n");
+      return;
+    }
+    if (${JSON.stringify(mode)} === "split-result") {
+      const response = JSON.stringify({
+        jsonrpc: "2.0",
+        id: message.id,
+        result: {
+          protocolVersion: ${JSON.stringify(options.protocolVersion)},
+          ${options.serverInfo === false ? "" : `serverInfo: { name: "fake-grok", version: ${JSON.stringify(options.version)} },`}
+          capabilities: ${JSON.stringify(options.capabilities)},
+          agentCapabilities: ${JSON.stringify(options.agentCapabilities)},
+          _meta: ${JSON.stringify(options.meta)}
+        }
+      });
+      process.stdout.write(response.slice(0, 12));
+      setTimeout(() => process.stdout.write(response.slice(12) + "\\n"), 1);
       return;
     }
     process.stdout.write(JSON.stringify({

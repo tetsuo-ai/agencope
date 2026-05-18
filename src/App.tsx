@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { AppShell } from "./components/AppShell";
 import { BackgroundTasksPanel } from "./components/BackgroundTasksPanel";
-import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
+import { CommandPalette } from "./components/CommandPalette";
 import {
   ConfigPanel,
   type ConfigOverviewUnsupportedAction
@@ -54,6 +54,7 @@ import {
   reduceEvent,
   type DashboardState
 } from "./lib/dashboardState";
+import { createCoreCommandPaletteItems } from "./lib/commandRegistry";
 import { dadUnavailable } from "./lib/featureFixtures";
 import { fetchConfigOverviewSnapshot } from "./lib/configOverview";
 import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
@@ -704,29 +705,11 @@ export function App() {
     updateTimelineState({ scrollAnchorId: entryId });
   };
 
-  const commandItems: CommandPaletteItem[] = [
-    {
-      id: "new-session",
-      label: "New session",
-      description: "Start a fresh ACP session",
-      shortcut: "/new",
-      onRun: () => connectionRef.current?.send({ type: "resetSession" })
-    },
-    {
-      id: "refresh-doctor",
-      label: "Refresh setup doctor",
-      description: "Run local setup diagnostics again",
-      shortcut: "doctor",
-      onRun: () => void loadDoctor()
-    },
-    {
-      id: "copy-session",
-      label: "Copy session ID",
-      description: "Copy the active session identifier",
-      shortcut: "copy",
-      onRun: copySession
-    }
-  ];
+  const commandItems = createCoreCommandPaletteItems({
+    newSession: () => connectionRef.current?.send({ type: "resetSession" }),
+    refreshDoctor: () => void loadDoctor(),
+    copySession
+  });
 
   const errors = [
     ...state.server.errors,

@@ -46,8 +46,8 @@
       "section": "Product Architecture",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/app.ts", "server/runtime.ts", "server/routes/websocket.ts", "server/routes/httpSchemas.ts", "server/acp/normalizeUpdate.ts", "server/localState.ts", "src/lib/events.ts", "src/lib/extensions.tsx", "src/lib/browserStorage.ts", "src/lib/timeline.ts"],
-      "testFiles": ["tests/server/httpSchemas.test.ts", "tests/server/routes.test.ts", "tests/server/runtime.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/localState.test.ts", "tests/integration/backend.test.ts", "tests/frontend/extensions.test.tsx", "tests/frontend/browserStorage.test.ts", "tests/frontend/timeline.test.ts"],
+      "targetFiles": ["server/app.ts", "server/runtime.ts", "server/routes/websocket.ts", "server/routes/httpSchemas.ts", "server/acp/normalizeUpdate.ts", "server/localState.ts", "src/lib/events.ts", "src/lib/extensions.tsx", "src/lib/commandRegistry.ts", "src/lib/browserStorage.ts", "src/lib/timeline.ts"],
+      "testFiles": ["tests/server/httpSchemas.test.ts", "tests/server/routes.test.ts", "tests/server/runtime.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/localState.test.ts", "tests/integration/backend.test.ts", "tests/frontend/extensions.test.tsx", "tests/frontend/commandRegistry.test.ts", "tests/frontend/browserStorage.test.ts", "tests/frontend/timeline.test.ts"],
       "docs": ["docs/architecture.md", "docs/extending.md"],
       "manualVerification": ["Review browser/server boundaries, event schema ownership, local state policy, and extension API versioning."],
       "notes": "Architecture split, stable fork points, versioned event, HTTP, local-state, and browser-storage contracts, event sequence/source metadata, target-client routing, and fail-closed API boundary validation."

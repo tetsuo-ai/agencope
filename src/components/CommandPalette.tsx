@@ -1,13 +1,8 @@
 import { Command, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import type { CommandPaletteItem } from "../lib/commandRegistry";
 
-export interface CommandPaletteItem {
-  id: string;
-  label: string;
-  description: string;
-  shortcut?: string;
-  onRun: () => void;
-}
+export type { CommandPaletteItem } from "../lib/commandRegistry";
 
 interface CommandPaletteProps {
   items: CommandPaletteItem[];

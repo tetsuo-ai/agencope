@@ -20,6 +20,9 @@ All notable changes to AgentScope will be documented in this file.
   validation.
 - Added versioned WebSocket message and AgentScope event envelopes with shared
   client/server boundary validators.
+- Added a typed frontend command registry and versioned extension API with
+  capability negotiation, duplicate-registration conflicts, deprecation
+  warnings, and custom timeline renderer registration.
 - Added runtime event sequence/source metadata, command correlation IDs, and
   target-client WebSocket event routing.
 - Added versioned HTTP route envelopes and fail-closed load-session request

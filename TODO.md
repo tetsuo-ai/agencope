@@ -216,35 +216,35 @@ so new Grok docs cannot be ignored.
 
 ## Product Architecture
 
-- [ ] Keep the browser as a client only; Node owns the Grok stdio process.
-- [ ] Split server modules into process management, JSON-RPC transport,
+- [x] Keep the browser as a client only; Node owns the Grok stdio process.
+- [x] Split server modules into process management, JSON-RPC transport,
   protocol client, extension method router, session store, config reader,
   redaction layer, diagnostics, and WebSocket API.
-- [ ] Split frontend modules into normalized event store, timeline selectors,
+- [x] Split frontend modules into normalized event store, timeline selectors,
   command registry, panel registry, fixture/demo mode, and UI components.
-- [ ] Define a stable AgentScope event schema for all ACP and Grok extension
+- [x] Define a stable AgentScope event schema for all ACP and Grok extension
   events.
 - [ ] Version the AgentScope event schema and provide migrations for replay
   bundles, exported transcripts, local state, and older saved sessions.
-- [ ] Validate every WebSocket, HTTP, JSON-RPC, import, export, and local-state
+- [x] Validate every WebSocket, HTTP, JSON-RPC, import, export, and local-state
   payload at the boundary before it reaches app logic.
-- [ ] Preserve original event ordering and causal links while allowing filtered
+- [x] Preserve original event ordering and causal links while allowing filtered
   and grouped UI views.
-- [ ] Assign monotonic sequence numbers, correlation IDs, parent IDs, target
+- [x] Assign monotonic sequence numbers, correlation IDs, parent IDs, target
   client IDs, session IDs, and source labels wherever the source data supports
   them.
-- [ ] Store enough metadata to replay sessions deterministically without Grok.
-- [ ] Define `.agentscope/` local state schemas, migrations, retention policy,
+- [x] Store enough metadata to replay sessions deterministically without Grok.
+- [x] Define `.agentscope/` local state schemas, migrations, retention policy,
   corruption recovery, backup/export behavior, and safe deletion behavior.
-- [ ] Define browser storage policy for prompt drafts, UI preferences, selected
+- [x] Define browser storage policy for prompt drafts, UI preferences, selected
   panels, recent sessions, and demo fixtures without storing secrets.
-- [ ] Define performance budgets for startup, prompt send, event ingestion,
+- [x] Define performance budgets for startup, prompt send, event ingestion,
   timeline rendering, session replay, export, import, and memory usage.
-- [ ] Provide a typed extension API for forked apps to register panels, prompt
+- [x] Provide a typed extension API for forked apps to register panels, prompt
   templates, event handlers, and custom timeline renderers.
-- [ ] Provide typed extension API versioning, capability negotiation, conflict
+- [x] Provide typed extension API versioning, capability negotiation, conflict
   handling, and deprecation behavior.
-- [ ] Document every fork point with examples.
+- [x] Document every fork point with examples.
 
 ## ACP And Grok Runtime
 
