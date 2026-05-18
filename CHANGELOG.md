@@ -103,6 +103,10 @@ All notable changes to AgentScope will be documented in this file.
   plugin discovery from project/user/CLI/extra/marketplace sources.
 - Reconciled completed Memory Browser TODO coverage for force-disabled states,
   redacted global/workspace/session metadata, and no automatic memory previews.
+- Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
+  coverage for read-only precedence, redaction, auth metadata, model catalog,
+  project rules, `.grok/` features, themes, notifications, terminal support,
+  browser settings, fail-closed model/theme controls, and coverage tests.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

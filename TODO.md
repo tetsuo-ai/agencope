@@ -634,29 +634,29 @@ side panels explain, steer, and audit the timeline.
 
 ## Configuration, Auth, Models, Rules, And Themes
 
-- [ ] Build a read-only config overview with precedence: CLI flags, env,
+- [x] Build a read-only config overview with precedence: CLI flags, env,
   `config.toml`, remote settings, defaults.
-- [ ] Show effective settings for model, UI, features, session, tools, MCP,
+- [x] Show effective settings for model, UI, features, session, tools, MCP,
   memory, subagents, skills, plugins, notifications, telemetry, and enterprise
   deployment.
-- [ ] Redact every secret-like value.
-- [ ] Show auth method: browser, API key, OIDC, external provider, device code,
+- [x] Redact every secret-like value.
+- [x] Show auth method: browser, API key, OIDC, external provider, device code,
   automatic refresh, hot reload, and failure states without tokens.
-- [ ] Show auth freshness, token-source precedence, reauth-needed state, and
+- [x] Show auth freshness, token-source precedence, reauth-needed state, and
   configured provider metadata without reading private token files.
-- [ ] Show model catalog, built-in/custom model metadata, context window, and
+- [x] Show model catalog, built-in/custom model metadata, context window, and
   active model.
-- [ ] Support model switch through ACP when available; otherwise fail closed.
-- [ ] Inspect project rules from supported filenames and show discovery order,
+- [x] Support model switch through ACP when available; otherwise fail closed.
+- [x] Inspect project rules from supported filenames and show discovery order,
   token counts, precedence, truncation warnings, and `.gitignore` filtering.
-- [ ] Render `.grok/` project directory features: config, skills, plugins,
+- [x] Render `.grok/` project directory features: config, skills, plugins,
   agents, hooks, LSP, sandbox.
-- [ ] Add theme settings for GrokNight, GrokDay, TokyoNight, RosePineMoon,
+- [x] Add theme settings for GrokNight, GrokDay, TokyoNight, RosePineMoon,
   custom web themes, compact mode, syntax styles, and density.
-- [ ] Add notification config overview and terminal support mapping.
-- [ ] Add browser/support settings for density, theme, reduced motion, raw-debug
+- [x] Add notification config overview and terminal support mapping.
+- [x] Add browser/support settings for density, theme, reduced motion, raw-debug
   visibility, default panel layout, and local state reset.
-- [ ] Add tests for precedence, secret redaction, missing config, invalid TOML,
+- [x] Add tests for precedence, secret redaction, missing config, invalid TOML,
   rule discovery, theme switching, compact mode, and auth states.
 
 ## Headless Lab And Automation
