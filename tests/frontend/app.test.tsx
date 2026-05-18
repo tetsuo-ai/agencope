@@ -451,8 +451,12 @@ describe("App", () => {
 
     const mcpPanel = screen.getByRole("heading", { name: "MCP" }).closest("section") as HTMLElement;
     expect(await within(mcpPanel).findAllByText("project-mcp")).not.toHaveLength(0);
+    fireEvent.click(within(mcpPanel).getByRole("button", { name: /^use tool$/i }));
+    expect(await screen.findAllByText(/MCP use tool is unsupported for project-mcp\/read_repo/i)).not.toHaveLength(0);
+    fireEvent.click(within(mcpPanel).getByRole("button", { name: /^enable$/i }));
+    expect(await screen.findAllByText(/MCP enable is unsupported for project-mcp/i)).not.toHaveLength(0);
     refreshed = true;
-    fireEvent.click(within(mcpPanel).getByRole("button", { name: /refresh/i }));
+    fireEvent.click(within(mcpPanel).getByRole("button", { name: /^refresh$/i }));
     expect(await within(mcpPanel).findAllByText("refreshed-mcp")).not.toHaveLength(0);
   });
 

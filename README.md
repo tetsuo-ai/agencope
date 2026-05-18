@@ -100,7 +100,9 @@ capability metadata in the MCP panel, and passes the sanitized server list into
 ACP session setup. The browser validates the `/api/mcp` response in
 `src/lib/mcp.ts` before rendering refresh, loading, error, server, transport,
 status, timeout, OAuth, env/header, tool, resource, prompt, or capability
-states.
+states. Live MCP enable, disable, status refresh, and tool-use controls are
+visible but fail closed with recoverable UI errors until a safe ACP-backed
+control surface is implemented.
 
 ## Safety Model
 

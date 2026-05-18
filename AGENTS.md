@@ -253,6 +253,9 @@ errors; update tests before changing those caps.
   and project `.grok/config.toml`. Preserve native Grok TOML source priority,
   show timeout/OAuth/tool schema/resource/prompt/capability metadata, and never
   read `~/.grok/mcp_credentials.json`.
+- Live MCP enable, disable, status refresh, and tool-use controls must remain
+  fail-closed unless a versioned backend command contract, tests, docs, and
+  safety workflow are added together.
 - Browser storage must be schema-versioned, bounded, and normalized before it
   reaches React state. Persisted UI state includes timeline search, category
   filters, follow-stream state, selected entries, and scroll anchors. Do not

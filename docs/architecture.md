@@ -130,7 +130,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/McpExplorer.tsx`: renders the browser-validated MCP snapshot
   with loading, empty, refresh, error, source, transport, status, redacted
   env/header counts, timeout, OAuth, tool schema, resource, prompt, capability,
-  and tool summary states.
+  and tool summary states. Live enable, disable, status refresh, and tool-use
+  controls dispatch fail-closed errors instead of executing MCP actions.
 
 ## Failure Modes
 

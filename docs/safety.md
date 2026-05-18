@@ -61,7 +61,9 @@ values and credential-bearing URLs before rendered config or ACP session setup,
 records the source path, displays timeout/OAuth metadata without reading
 `~/.grok/mcp_credentials.json`, validates tool schema/resource/prompt and
 capability summaries before rendering them, and treats MCP as an
-allowlist/trust surface.
+allowlist/trust surface. Live MCP enable, disable, status refresh, and tool-use
+controls emit recoverable blocked errors in the UI and do not execute backend
+actions until a safe ACP control surface is mapped and tested.
 
 ## Read-Only Prompts
 

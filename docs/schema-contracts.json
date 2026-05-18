@@ -47,7 +47,7 @@
       "sources": ["src/lib/mcp.ts", "server/routes/health.ts"],
       "consumers": ["src/App.tsx", "src/components/McpExplorer.tsx"],
       "tests": ["tests/frontend/mcp.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/server/routes.test.ts"],
-      "migrations": "MCP API responses carry AGENTSCOPE_MCP_API_SCHEMA_VERSION/schemaVersion 1 through the local HTTP bridge. Browser validation rejects unsupported response schemas, server shapes, transports, statuses, timeout/OAuth metadata, env/header records, tool schema summaries, resources, prompts, and capability summaries before React renders MCP metadata.",
+      "migrations": "MCP API responses carry AGENTSCOPE_MCP_API_SCHEMA_VERSION/schemaVersion 1 through the local HTTP bridge. Browser validation rejects unsupported response schemas, server shapes, transports, statuses, timeout/OAuth metadata, env/header records, tool schema summaries, resources, prompts, and capability summaries before React renders MCP metadata. Live MCP action controls remain client-side fail-closed until a versioned backend command contract is added.",
       "validation": "MCP browser API tests, app refresh/error tests, component state tests, route tests, docs drift checks, and check:schemas.",
       "expectedExports": ["AGENTSCOPE_MCP_API_SCHEMA_VERSION", "McpApiSnapshot", "fetchMcpSnapshot", "validateMcpApiResponse"]
     },

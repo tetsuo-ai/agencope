@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AppShell } from "../../src/components/AppShell";
 import { BackgroundTasksPanel } from "../../src/components/BackgroundTasksPanel";
@@ -785,6 +785,7 @@ describe("dashboard components", () => {
   });
 
   it("renders expanded feature panels", () => {
+    const onMcpAction = vi.fn();
     render(<McpExplorer servers={[]} />);
     expect(screen.getByText(/No MCP servers configured/i)).toBeInTheDocument();
 
@@ -820,8 +821,10 @@ describe("dashboard components", () => {
             prompts: [{ name: "review", description: "Review prompt", arguments: ["path"] }]
           }
         ]}
+        onUnsupportedAction={onMcpAction}
       />
     );
+    const mcpItem = screen.getByText("mock-mcp").closest("li") as HTMLElement;
     expect(screen.getByText("mock-mcp")).toBeInTheDocument();
     expect(screen.getByText("read_repo")).toBeInTheDocument();
     expect(screen.getByText("stdio")).toBeInTheDocument();
@@ -837,6 +840,15 @@ describe("dashboard components", () => {
     expect(screen.getByText("resource Repo")).toBeInTheDocument();
     expect(screen.getByText("prompt review")).toBeInTheDocument();
     expect(screen.getByText(/args path/i)).toBeInTheDocument();
+    expect(screen.getByText(/Live MCP actions are fail-closed/i)).toBeInTheDocument();
+    fireEvent.click(within(mcpItem).getByRole("button", { name: /^enable$/i }));
+    fireEvent.click(within(mcpItem).getByRole("button", { name: /^disable$/i }));
+    fireEvent.click(within(mcpItem).getByRole("button", { name: /^refresh status$/i }));
+    fireEvent.click(within(mcpItem).getByRole("button", { name: /^use tool$/i }));
+    expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "enable");
+    expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "disable");
+    expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "refresh-status");
+    expect(onMcpAction).toHaveBeenCalledWith("mock-mcp", "use-tool", "read_repo");
 
     render(<MemoryBrowser items={memoryFixtures} />);
     expect(screen.getByText("Architecture decision")).toBeInTheDocument();
@@ -956,6 +968,7 @@ describe("dashboard components", () => {
     expect(screen.getByText(/resource file:\/\/\/fallback/i)).toBeInTheDocument();
     expect(screen.getByText("prompt plain")).toBeInTheDocument();
     expect(screen.getByText("capabilities tools on")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /^enable$/i }).at(-1) as HTMLElement);
   });
 
   it("renders safety and session controls", () => {

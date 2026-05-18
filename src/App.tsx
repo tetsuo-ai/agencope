@@ -7,7 +7,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { EventLog } from "./components/EventLog";
 import { HookPluginInspector } from "./components/HookPluginInspector";
 import { InspectorRail } from "./components/InspectorRail";
-import { McpExplorer } from "./components/McpExplorer";
+import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
 import { MemoryBrowser } from "./components/MemoryBrowser";
 import { PermissionPanel } from "./components/PermissionPanel";
 import { PlanPanel } from "./components/PlanPanel";
@@ -207,6 +207,25 @@ export function App() {
     } finally {
       setMcpLoading(false);
     }
+  };
+
+  const blockUnsupportedMcpAction = (
+    serverName: string,
+    action: McpUnsupportedAction,
+    toolName?: string
+  ) => {
+    const target = toolName ? `${serverName}/${toolName}` : serverName;
+    dispatch({
+      type: "event",
+      event: {
+        id: `mcp-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: `MCP ${formatMcpAction(action)} is unsupported for ${target}. AgentScope keeps live MCP actions fail-closed until ACP exposes a safe control surface.`,
+        code: "MCP_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
   };
 
   const clearLocalState = async () => {
@@ -440,6 +459,7 @@ export function App() {
               loading={mcpLoading}
               error={mcpError}
               onRefresh={() => void loadMcpServers()}
+              onUnsupportedAction={blockUnsupportedMcpAction}
             />
             <MemoryBrowser items={memoryFixtures} />
             <HookPluginInspector plugins={pluginFixtures} />
@@ -474,4 +494,8 @@ export function App() {
       status={<StatusBar state={state.server} errors={errors} />}
     />
   );
+}
+
+function formatMcpAction(action: McpUnsupportedAction): string {
+  return action.replace("-", " ");
 }

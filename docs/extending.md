@@ -57,8 +57,9 @@ redacted server metadata into ACP session setup and the UI shows source,
 transport, enabled state, timeout/OAuth metadata, tools, tool schema summaries,
 resources, prompts, capabilities, and redacted env/header counts through the
 browser validator in `src/lib/mcp.ts`. Keep MCP actions allowlist-oriented;
-live enable/disable or tool execution should fail closed until a fork
-deliberately implements and tests that trust workflow.
+AgentScope ships visible fail-closed controls for live enable/disable, status
+refresh, and tool execution until a fork deliberately implements and tests that
+trust workflow.
 
 ## Add Skill Or Plugin Workflows
 

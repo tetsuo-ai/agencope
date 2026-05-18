@@ -75,5 +75,7 @@ All notable changes to AgentScope will be documented in this file.
   states in the MCP panel.
 - Added MCP tool schema, resource, prompt, and capability summaries with
   browser validation before rendering.
+- Added fail-closed MCP live action controls for enable, disable, status
+  refresh, and tool-use attempts.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

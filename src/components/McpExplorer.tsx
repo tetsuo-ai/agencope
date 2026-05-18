@@ -1,15 +1,19 @@
 import type { McpServerConfig } from "../../server/acp/AcpTypes";
 
+export type McpUnsupportedAction = "enable" | "disable" | "refresh-status" | "use-tool";
+
 export function McpExplorer({
   servers,
   loading = false,
   error = "",
-  onRefresh
+  onRefresh,
+  onUnsupportedAction
 }: {
   servers: McpServerConfig[];
   loading?: boolean;
   error?: string;
   onRefresh?: () => void;
+  onUnsupportedAction?: (serverName: string, action: McpUnsupportedAction, toolName?: string) => void;
 }) {
   return (
     <section className="panel">
@@ -62,12 +66,39 @@ export function McpExplorer({
                   {server.headers ? `${Object.keys(server.headers).length} headers` : "0 headers"}
                 </p>
               )}
+              <div className="button-row" aria-label={`${server.name} MCP actions`}>
+                <button
+                  type="button"
+                  onClick={() => onUnsupportedAction?.(server.name, "enable")}
+                >
+                  Enable
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUnsupportedAction?.(server.name, "disable")}
+                >
+                  Disable
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUnsupportedAction?.(server.name, "refresh-status")}
+                >
+                  Refresh status
+                </button>
+              </div>
+              <p className="muted">Live MCP actions are fail-closed until ACP exposes a safe control surface.</p>
               <ul className="compact-list">
                 {(server.tools ?? []).map((tool) => (
                   <li key={tool.name}>
                     {tool.name} {tool.description && <span className="muted">{tool.description}</span>} {tool.risk && <span className="risk unknown">{tool.risk}</span>}
                     {tool.inputSchema && <span className="muted"> input {formatSchema(tool.inputSchema)}</span>}
                     {tool.outputSchema && <span className="muted"> output {formatSchema(tool.outputSchema)}</span>}
+                    <button
+                      type="button"
+                      onClick={() => onUnsupportedAction?.(server.name, "use-tool", tool.name)}
+                    >
+                      Use tool
+                    </button>
                   </li>
                 ))}
                 {(server.resources ?? []).map((resource) => (
