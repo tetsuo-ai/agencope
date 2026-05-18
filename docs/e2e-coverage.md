@@ -29,7 +29,8 @@ npm run test:security
 `npm run test:a11y` also runs the Chromium smoke flow with accessibility
 assertions for semantic landmarks, accessible form/button names, icon-button
 tooltip labels, visible focus outlines, keyboard activation, live status, and
-reduced-motion mode with disabled spinner animations.
+text risk labels that do not depend on color alone, plus reduced-motion mode
+with disabled spinner animations.
 
 `npm run test:visual` runs deterministic Playwright screenshot regression
 coverage through `playwright.visual.config.ts`. The visual gate starts the mock

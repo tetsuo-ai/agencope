@@ -793,7 +793,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Support keyboard-only operation for every command.
 - [x] Add visible focus states.
 - [x] Use `aria-live` for high-level streaming status, not every token.
-- [ ] Ensure color is never the only risk indicator.
+- [x] Ensure color is never the only risk indicator.
 - [ ] Make tables/logs navigable and copyable.
 - [x] Respect reduced motion.
 - [ ] Prevent text overflow in buttons, cards, panes, and mobile layouts.

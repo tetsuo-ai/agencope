@@ -114,6 +114,8 @@ All notable changes to AgentScope will be documented in this file.
   command controls.
 - Added browser smoke coverage that verifies reduced-motion mode disables
   spinner animations.
+- Added browser smoke coverage that verifies risk indicators include text and
+  do not rely on color alone.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

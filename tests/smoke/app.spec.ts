@@ -106,6 +106,11 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(
     page.getByLabel("Selected event inspector").getByRole("heading", { name: "x.ai/fs/list" })
   ).toBeVisible();
+  const riskLabels = (await page.locator(".risk").allTextContents())
+    .map((label) => label.trim())
+    .filter(Boolean);
+  expect(riskLabels).toContain("read");
+  expect(riskLabels.every((label) => label.length > 0)).toBe(true);
   await expect(page.getByText("Read repository structure")).toBeVisible();
   await page.getByText("Thought Stream").click();
   await expect(page.getByText(/Inspecting repository context/i).first()).toBeVisible();
