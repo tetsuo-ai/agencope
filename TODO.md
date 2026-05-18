@@ -82,7 +82,7 @@ verification, and contract coverage exist together.
 - [ ] Block completion when implementation uses placeholder fixtures, static
   fake data, unrendered registry entries, or TODO comments for a required
   product surface.
-- [ ] Keep `AGENTS.md`, `TODO.md`, docs, package scripts, CI, and validation
+- [x] Keep `AGENTS.md`, `TODO.md`, docs, package scripts, CI, and validation
   commands synchronized through an executable drift check.
 
 ## Source Documentation Coverage
@@ -248,7 +248,7 @@ so new Grok docs cannot be ignored.
 
 ## ACP And Grok Runtime
 
-- [ ] Implement a complete JSON-RPC 2.0 transport with request IDs,
+- [x] Implement a complete JSON-RPC 2.0 transport with request IDs,
   notifications, response correlation, parse failures, stderr capture,
   shutdown, restart, timeouts, cancellation, and backpressure.
 - [ ] Handle huge lines, split lines, non-UTF-8-looking output, invalid JSON,
@@ -256,7 +256,7 @@ so new Grok docs cannot be ignored.
   child stdin backpressure without crashing.
 - [x] Implement `initialize` capability negotiation and persist negotiated
   capabilities.
-- [ ] Persist protocol version, server info, capability flags, compatibility
+- [x] Persist protocol version, server info, capability flags, compatibility
   warnings, and negotiated extension support.
 - [ ] Implement `session/new` with workspace, MCP server config, model metadata,
   and initial state.

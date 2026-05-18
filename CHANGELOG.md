@@ -146,6 +146,10 @@ All notable changes to AgentScope will be documented in this file.
   invariants, localhost/raw/yolo/Grok defaults, fail-closed unsupported
   requests, E2E mapping, credential metadata-only handling, schema versioning,
   and API validation.
+- Reconciled completed Completion Contract drift-check coverage for AGENTS,
+  TODO, docs, package scripts, CI, and validation command synchronization.
+- Reconciled completed ACP runtime TODO coverage for the JSON-RPC transport and
+  persisted ACP negotiation metadata.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
