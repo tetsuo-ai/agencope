@@ -762,7 +762,7 @@ side panels explain, steer, and audit the timeline.
   for every release.
 - [x] Add dependency governance: npm audit triage, license review, stale
   dependency review, security update policy, and lockfile integrity checks.
-- [ ] Add repository governance docs for maintainers, issue triage, support
+- [x] Add repository governance docs for maintainers, issue triage, support
   boundaries, release ownership, and what data users should never share.
 - [ ] Add demo assets and screenshots that are deterministic, redacted, and
   reproducible from local fixtures.

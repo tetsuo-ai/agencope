@@ -12,6 +12,7 @@
     "docs/threat-model.md",
     "docs/security-review.md",
     "docs/extending.md",
+    "docs/governance.md",
     "docs/e2e-coverage.md",
     "docs/todo-contract-matrix.json",
     "docs/e2e-coverage-matrix.json",
@@ -85,6 +86,16 @@
       "id": "security-review",
       "docs": ["SECURITY.md", "docs/security-review.md", "docs/threat-model.md"],
       "requiredText": ["Security Review", "Threat Model"]
+    },
+    {
+      "id": "repository-governance",
+      "docs": ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/governance.md"],
+      "requiredText": [
+        "Issue Triage",
+        "Support Boundaries",
+        "Release Ownership",
+        "Data Users Should Never Share"
+      ]
     }
   ]
 }

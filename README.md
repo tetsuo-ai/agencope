@@ -286,6 +286,7 @@ surface.
 - [Security review](docs/security-review.md)
 - [Scope](docs/scope.md)
 - [Forking](docs/forking.md)
+- [Governance](docs/governance.md)
 - [Release](docs/release.md)
 - [Blog/post draft](docs/blog-post.md)
 

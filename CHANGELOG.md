@@ -239,3 +239,6 @@ All notable changes to AgentScope will be documented in this file.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch
   descriptors cross the `session/new` boundary while UI metadata remains in the
   read-only browser API.
+- Added repository governance documentation for maintainer responsibilities,
+  issue triage, support boundaries, release ownership, and sensitive data that
+  users should never share.

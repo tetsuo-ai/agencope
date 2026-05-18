@@ -27,7 +27,7 @@ describe("completion contract checkers", () => {
     expect(rows[0]).toMatchObject({
       section: "Non-Negotiables",
       text: expect.stringContaining("Work only on local"),
-      completed: false
+      completed: true
     });
     expect(rows.every((row) => row.id.startsWith("todo-"))).toBe(true);
 
@@ -54,7 +54,11 @@ describe("completion contract checkers", () => {
       expect.arrayContaining(["agent-scope-events", "extension-api"])
     );
     expect(checkDocsContract()).toEqual(
-      expect.arrayContaining(["local-main-only", "e2e-coverage"])
+      expect.arrayContaining([
+        "local-main-only",
+        "e2e-coverage",
+        "repository-governance"
+      ])
     );
     expect(checkGrokDocCoverage()).toContain("~/.grok/docs/user-guide/14-agent-mode.md");
   });
