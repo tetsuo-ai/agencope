@@ -792,7 +792,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Give every icon button an accessible label and tooltip.
 - [ ] Support keyboard-only operation for every command.
 - [ ] Add visible focus states.
-- [ ] Use `aria-live` for high-level streaming status, not every token.
+- [x] Use `aria-live` for high-level streaming status, not every token.
 - [ ] Ensure color is never the only risk indicator.
 - [ ] Make tables/logs navigable and copyable.
 - [ ] Respect reduced motion.
