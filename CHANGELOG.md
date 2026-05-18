@@ -84,7 +84,8 @@ All notable changes to AgentScope will be documented in this file.
   filters, search, follow-scroll behavior, prompt and panel state persistence,
   transcript export, stop, and retry.
 - Reconciled completed Sessions And Replay TODO coverage for ACP session load
-  by ID and browser load-session failure states.
+  by ID, browser load-session failure states, and fail-closed session
+  share/rename controls.
 - Added missing test-repair and docs-update prompt templates and reconciled
   completed prompt/slash-command TODO coverage for backend routing,
   unsupported commands, multiline prompts, `/btw` fail-closed behavior,

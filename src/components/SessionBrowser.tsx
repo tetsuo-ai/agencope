@@ -1,15 +1,19 @@
 import type { LocalStateSessionRecord } from "../lib/localState";
 
+export type SessionUnsupportedAction = "share" | "rename";
+
 interface SessionBrowserProps {
   sessions: LocalStateSessionRecord[];
   disabled: boolean;
   onLoadSession: (sessionId: string) => void;
+  onUnsupportedAction?: (action: SessionUnsupportedAction, session: LocalStateSessionRecord) => void;
 }
 
 export function SessionBrowser({
   sessions,
   disabled,
-  onLoadSession
+  onLoadSession,
+  onUnsupportedAction
 }: SessionBrowserProps) {
   if (sessions.length === 0) {
     return <p className="empty-state">No recent session rows are available.</p>;
@@ -25,13 +29,33 @@ export function SessionBrowser({
               <small>{session.model ? `${session.model} - ` : ""}{session.updatedAt}</small>
               <small title={session.workspace}>{session.workspace}</small>
             </div>
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => onLoadSession(session.sessionId)}
-            >
-              Load
-            </button>
+            <div className="session-actions">
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onLoadSession(session.sessionId)}
+              >
+                Load
+              </button>
+              {onUnsupportedAction && (
+                <>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onUnsupportedAction("share", session)}
+                  >
+                    Share
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onUnsupportedAction("rename", session)}
+                  >
+                    Rename
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </li>
       ))}

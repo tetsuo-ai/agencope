@@ -909,11 +909,13 @@ describe("dashboard components", () => {
 
   it("renders SessionBrowser rows and disabled load state", () => {
     const onLoadSession = vi.fn();
+    const onUnsupportedAction = vi.fn();
     const { rerender } = render(
       <SessionBrowser
         sessions={localStatePayload().recentSessions}
         disabled={false}
         onLoadSession={onLoadSession}
+        onUnsupportedAction={onUnsupportedAction}
       />
     );
 
@@ -921,15 +923,22 @@ describe("dashboard components", () => {
     expect(screen.getByText("session-1")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: /^load$/i })[0]);
     expect(onLoadSession).toHaveBeenCalledWith("session-1");
+    fireEvent.click(screen.getAllByRole("button", { name: /^share$/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^rename$/i })[0]);
+    expect(onUnsupportedAction).toHaveBeenCalledWith("share", expect.objectContaining({ sessionId: "session-1" }));
+    expect(onUnsupportedAction).toHaveBeenCalledWith("rename", expect.objectContaining({ sessionId: "session-1" }));
 
     rerender(
       <SessionBrowser
         sessions={localStatePayload().recentSessions}
         disabled={true}
         onLoadSession={onLoadSession}
+        onUnsupportedAction={onUnsupportedAction}
       />
     );
     expect(screen.getAllByRole("button", { name: /^load$/i })[0]).toBeDisabled();
+    expect(screen.getAllByRole("button", { name: /^share$/i })[0]).toBeDisabled();
+    expect(screen.getAllByRole("button", { name: /^rename$/i })[0]).toBeDisabled();
 
     rerender(<SessionBrowser sessions={[]} disabled={false} onLoadSession={onLoadSession} />);
     expect(screen.getByText(/No recent session rows/i)).toBeInTheDocument();

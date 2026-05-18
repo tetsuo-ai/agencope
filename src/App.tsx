@@ -35,6 +35,7 @@ import { SafetyBanner } from "./components/SafetyBanner";
 import { SessionControls } from "./components/SessionControls";
 import { SessionHeader } from "./components/SessionHeader";
 import { SessionsPanel } from "./components/SessionsPanel";
+import type { SessionUnsupportedAction } from "./components/SessionBrowser";
 import { SetupDoctor } from "./components/SetupDoctor";
 import { StatusBar } from "./components/StatusBar";
 import {
@@ -83,7 +84,8 @@ import {
 import {
   deleteLocalStateSnapshot,
   fetchLocalStateSnapshot,
-  type LocalStateApiSnapshot
+  type LocalStateApiSnapshot,
+  type LocalStateSessionRecord
 } from "./lib/localState";
 import { fetchMcpSnapshot, type McpApiSnapshot } from "./lib/mcp";
 import { fetchMemorySnapshot } from "./lib/memory";
@@ -556,6 +558,25 @@ export function App() {
     emitSafetyAudit("skill_subagent_action", auditTarget, "blocked", summary);
   };
 
+  const blockUnsupportedSessionAction = (
+    action: SessionUnsupportedAction,
+    session: LocalStateSessionRecord
+  ) => {
+    const summary = `Session ${action} is unsupported for ${session.sessionId}. AgentScope keeps session ${action} fail-closed until Grok exposes a safe session extension method.`;
+    dispatch({
+      type: "event",
+      event: {
+        id: `session-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: summary,
+        code: "SESSION_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+    emitSafetyAudit("session_action", session.sessionId, "blocked", summary);
+  };
+
   const emitSafetyAudit = (
     action: SafetyAuditAction,
     target: string,
@@ -849,6 +870,7 @@ export function App() {
             onRefresh={() => void loadLocalState()}
             onDelete={() => void clearLocalState()}
             onLoadSession={loadSessionFromUi}
+            onUnsupportedSessionAction={blockUnsupportedSessionAction}
           />
         </ErrorBoundary>
       }

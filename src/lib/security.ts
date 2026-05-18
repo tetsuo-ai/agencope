@@ -17,6 +17,7 @@ export type SafetyAuditAction =
   | "headless_command"
   | "config_action"
   | "skill_subagent_action"
+  | "session_action"
   | "browser_state_reset"
   | "local_state_delete";
 
@@ -76,6 +77,7 @@ export function safetyAuditRisk(action: SafetyAuditAction): ToolRisk {
     case "hook_plugin_action":
     case "config_action":
     case "skill_subagent_action":
+    case "session_action":
       return "write";
     case "mcp_action":
       return "network";

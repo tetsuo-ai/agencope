@@ -1,10 +1,11 @@
 import type { AgentScopeState } from "../lib/events";
 import {
   LOCAL_STATE_SESSION_RENDER_LIMIT,
-  type LocalStateApiSnapshot
+  type LocalStateApiSnapshot,
+  type LocalStateSessionRecord
 } from "../lib/localState";
 import { LocalStateManager } from "./LocalStateManager";
-import { SessionBrowser } from "./SessionBrowser";
+import { SessionBrowser, type SessionUnsupportedAction } from "./SessionBrowser";
 
 interface SessionsPanelProps {
   state: AgentScopeState;
@@ -14,6 +15,7 @@ interface SessionsPanelProps {
   onRefresh: () => void;
   onDelete: () => void;
   onLoadSession: (sessionId: string) => void;
+  onUnsupportedSessionAction?: (action: SessionUnsupportedAction, session: LocalStateSessionRecord) => void;
 }
 
 export function SessionsPanel({
@@ -23,7 +25,8 @@ export function SessionsPanel({
   error,
   onRefresh,
   onDelete,
-  onLoadSession
+  onLoadSession,
+  onUnsupportedSessionAction
 }: SessionsPanelProps) {
   const recentSessions = localState?.state.recentSessions.slice(0, LOCAL_STATE_SESSION_RENDER_LIMIT) ?? [];
 
@@ -54,6 +57,7 @@ export function SessionsPanel({
           sessions={recentSessions}
           disabled={state.connection !== "connected"}
           onLoadSession={onLoadSession}
+          onUnsupportedAction={onUnsupportedSessionAction}
         />
       )}
     </section>

@@ -46,6 +46,7 @@ describe("security contract", () => {
       ["hook_plugin_action", "write"],
       ["config_action", "write"],
       ["skill_subagent_action", "write"],
+      ["session_action", "write"],
       ["mcp_action", "network"],
       ["session_load", "read"],
       ["replay_import", "read"],

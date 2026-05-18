@@ -960,6 +960,13 @@ li {
   gap: 3px;
 }
 
+.session-row .session-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .session-row strong,
 .session-row small {
   min-width: 0;

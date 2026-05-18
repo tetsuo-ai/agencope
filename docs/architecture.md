@@ -231,7 +231,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   session, explicit worktree note, `SessionBrowser` rows, and the
   `LocalStateManager` status/control surface.
 - `src/components/SessionBrowser.tsx`: renders bounded recent-session rows with
-  workspace/model/timestamp metadata and explicit load controls.
+  workspace/model/timestamp metadata, explicit load controls, and fail-closed
+  share/rename controls until Grok exposes safe session extension methods.
 - `src/components/LocalStateManager.tsx`: renders local-state status, replay
   event counts, retention summaries, warnings, refresh, and safe delete
   controls for workspace `.agentscope/` metadata.

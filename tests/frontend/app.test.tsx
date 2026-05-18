@@ -515,6 +515,10 @@ describe("App", () => {
     expect(within(sessionList).getByText("session-2")).toBeInTheDocument();
     fireEvent.click(within(sessionList).getAllByRole("button", { name: /^load$/i })[0]);
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "session-1" });
+    fireEvent.click(within(sessionList).getAllByRole("button", { name: /^share$/i })[0]);
+    fireEvent.click(within(sessionList).getAllByRole("button", { name: /^rename$/i })[0]);
+    expect(await screen.findAllByText(/Session share is unsupported for session-1/i)).not.toHaveLength(0);
+    expect(await screen.findAllByText(/Session rename is unsupported for session-1/i)).not.toHaveLength(0);
 
     fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
     expect(await screen.findByText("No persisted sessions yet.")).toBeInTheDocument();

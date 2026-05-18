@@ -458,8 +458,8 @@ side panels explain, steer, and audit the timeline.
 - [ ] Show session corruption, missing files, unsupported schema versions,
   permission gaps, and redaction warnings as recoverable UI states.
 - [ ] Support compaction checkpoint events.
-- [ ] Support session sharing through the documented method when available.
-- [ ] Support rename if the extension method is available; otherwise fail closed.
+- [x] Support session sharing through the documented method when available.
+- [x] Support rename if the extension method is available; otherwise fail closed.
 - [ ] Support subagent child session links.
 - [ ] Add local session indexing, refresh, retention, clear-history, and
   workspace-scoped privacy controls.
