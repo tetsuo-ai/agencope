@@ -82,7 +82,7 @@ import {
   type AgentScopeDiagnosticsSnapshot
 } from "./lib/observability";
 import type { MemoryApiSnapshot, MemoryMetadataItem } from "../server/memory";
-import { parsePromptInput } from "./lib/slashCommands";
+import { createSlashCommandDefinitions, parsePromptInput } from "./lib/slashCommands";
 import {
   safetyAuditRisk,
   type SafetyAuditAction,
@@ -217,6 +217,10 @@ export function App() {
   const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
   const connectionRef = useRef<AgentScopeConnection | null>(null);
   const templates = useMemo(() => getPromptTemplates(), []);
+  const slashCommands = useMemo(
+    () => createSlashCommandDefinitions(skillsAgentsSnapshot?.skills ?? []),
+    [skillsAgentsSnapshot]
+  );
   const timelineEntries = useMemo(
     () => timelineEntriesFromEvents(state.events),
     [state.events]
@@ -628,7 +632,7 @@ export function App() {
   };
 
   const submitPromptText = (text: string) => {
-    const parsed = parsePromptInput(text);
+    const parsed = parsePromptInput(text, slashCommands);
     switch (parsed.kind) {
       case "prompt":
         setLastPromptText(parsed.text);
@@ -919,6 +923,7 @@ export function App() {
               running={state.server.promptStatus === "running"}
               initialTemplateId={browserStorageState.promptDraft?.templateId}
               initialText={browserStorageState.promptDraft?.text}
+              slashCommands={slashCommands}
               draftPersistenceWarning={storageWarning}
               lastPrompt={lastPromptText}
               onDraftChange={(draft) =>

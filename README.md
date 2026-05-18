@@ -304,7 +304,9 @@ are in [Demo and screenshots](docs/demo.md).
   closing the palette dialog, and `/` for focusing an empty prompt into
   slash-command autocomplete. The command palette merges built-in AgentScope
   actions with discovered user-invocable Grok skills and keeps skill invocation
-  fail-closed until Grok exposes a safe control surface.
+  fail-closed until Grok exposes a safe control surface. Slash autocomplete
+  shows command names, argument hints, sources, and conflict warnings, including
+  qualified skill commands such as `/local:name` and `/user:name`.
 - React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.

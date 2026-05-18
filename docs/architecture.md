@@ -194,7 +194,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   palette dialog through the palette boundary.
 - `src/lib/slashCommands.ts`: versioned local slash-command contract for
   prompt-dock suggestions, command routing, argument validation, and
-  fail-closed unsupported command errors before text is sent to Grok.
+  fail-closed unsupported command errors before text is sent to Grok. Built-in
+  and skill command suggestions include argument hints, sources, conflict
+  warnings, and qualified skill names such as `/local:name` and `/user:name`.
 - `src/components/CommandPalette.tsx`: exposes keyboard and mouse command
   paths for session, setup, copy, and discovered user-invocable skill actions;
   skill invocation stays fail-closed and auditable until Grok exposes a safe

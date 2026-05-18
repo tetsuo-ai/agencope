@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   SLASH_COMMAND_ARG_MAX_CHARS,
   SLASH_COMMAND_NAME_MAX_CHARS,
+  createSlashCommandDefinitions,
   parsePromptInput,
   slashCommandHints
 } from "../../src/lib/slashCommands";
+import type { SkillMetadata } from "../../server/skillsAgents";
 
 describe("slash command parsing", () => {
   it("passes ordinary prompts and escaped slash prompts through", () => {
@@ -81,5 +83,88 @@ describe("slash command parsing", () => {
       "copy-session",
       "stop"
     ]);
+    expect(slashCommandHints("/load")[0]).toMatchObject({
+      argumentHint: "<session-id>",
+      sourceLabel: "AgentScope"
+    });
+  });
+
+  it("offers skill slash command suggestions with source, arguments, and conflicts", () => {
+    const commands = createSlashCommandDefinitions([
+      skill({
+        id: "skill:local:review",
+        name: "review",
+        description: "Review current changes.",
+        arguments: ["target"]
+      }),
+      skill({
+        id: "skill:user:review",
+        name: "review",
+        scope: "user",
+        source: "user .grok/skills",
+        active: false,
+        overriddenBy: "skill:local:review",
+        conflicts: ["skill:local:review"]
+      }),
+      skill({
+        id: "skill:local:hidden",
+        name: "hidden",
+        userInvocable: false
+      })
+    ]);
+
+    expect(slashCommandHints("/local:r", commands)).toEqual([
+      expect.objectContaining({
+        name: "local:review",
+        usage: "/local:review <target>",
+        argumentHint: "<target>",
+        source: "skill",
+        sourceLabel: "local skill"
+      })
+    ]);
+    expect(slashCommandHints("/review", commands)).toEqual([
+      expect.objectContaining({
+        name: "review",
+        conflict: expect.stringContaining("Use the qualified command /local:review")
+      }),
+      expect.objectContaining({
+        name: "review",
+        conflict: expect.stringContaining("overridden by skill:local:review")
+      })
+    ]);
+    expect(slashCommandHints("/hidden", commands)).toEqual([]);
+
+    expect(parsePromptInput("/local:review src/App.tsx", commands)).toMatchObject({
+      kind: "unsupported",
+      command: "/local:review",
+      reason: expect.stringContaining("skill invocation fail-closed")
+    });
+    expect(parsePromptInput("/review", commands)).toMatchObject({
+      kind: "unsupported",
+      command: "/review",
+      reason: expect.stringContaining("Use the qualified command /local:review")
+    });
   });
 });
+
+function skill(overrides: Partial<SkillMetadata>): SkillMetadata {
+  return {
+    id: "skill:local:default",
+    name: "default",
+    description: "",
+    path: "/repo/.grok/skills/default/SKILL.md",
+    scope: "local",
+    priority: 50,
+    active: true,
+    overriddenBy: null,
+    conflicts: [],
+    arguments: [],
+    allowedTools: [],
+    userInvocable: true,
+    pluginName: null,
+    source: "local .grok/skills",
+    contentPreviewAvailable: true,
+    redacted: true,
+    ...overrides
+  };
+}

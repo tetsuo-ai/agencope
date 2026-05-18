@@ -1,7 +1,7 @@
 import { CircleStop, ListChecks, RotateCcw, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PromptTemplate } from "../lib/promptTemplates";
-import { slashCommandHints } from "../lib/slashCommands";
+import { SLASH_COMMANDS, slashCommandHints, type SlashCommandDefinition } from "../lib/slashCommands";
 
 interface PromptComposerProps {
   templates: PromptTemplate[];
@@ -9,6 +9,7 @@ interface PromptComposerProps {
   running: boolean;
   initialTemplateId?: string;
   initialText?: string;
+  slashCommands?: SlashCommandDefinition[];
   draftPersistenceWarning?: string;
   lastPrompt?: string;
   onDraftChange?: (draft: { templateId: string; text: string }) => void;
@@ -23,6 +24,7 @@ export function PromptComposer({
   running,
   initialTemplateId,
   initialText,
+  slashCommands = SLASH_COMMANDS,
   draftPersistenceWarning,
   lastPrompt,
   onDraftChange,
@@ -40,7 +42,7 @@ export function PromptComposer({
     [defaultTemplate, templateId, templates]
   );
   const [text, setText] = useState(initialText ?? selected?.body ?? "");
-  const slashHints = useMemo(() => slashCommandHints(text), [text]);
+  const slashHints = useMemo(() => slashCommandHints(text, slashCommands), [text, slashCommands]);
 
   const updateDraft = (nextTemplateId: string, nextText: string) => {
     onDraftChange?.({ templateId: nextTemplateId, text: nextText });
@@ -166,6 +168,9 @@ export function PromptComposer({
             >
               <strong>{command.usage}</strong>
               <span>{command.description}</span>
+              <small>{command.argumentHint}</small>
+              <small>{command.sourceLabel}</small>
+              {command.conflict && <small className="inline-error">{command.conflict}</small>}
             </button>
           ))}
         </div>
