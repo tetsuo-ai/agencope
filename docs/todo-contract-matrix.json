@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "source": "TODO.md",
+  "sections": [
+    {
+      "section": "Non-Negotiables",
+      "status": "required",
+      "sourceDocs": ["TODO.md", "AGENTS.md"],
+      "targetFiles": ["AGENTS.md", "package.json", "server/config.ts", "vite.config.ts"],
+      "testFiles": ["tests/server/config.test.ts", "tests/foundation.test.ts"],
+      "docs": ["README.md", "docs/safety.md"],
+      "manualVerification": ["Review git status, package scripts, local binding, raw debug, yolo, redaction, and attribution before each completion commit."],
+      "notes": "Global invariants every implementation section must preserve."
+    },
+    {
+      "section": "Completion Contract",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["docs/todo-contract-matrix.json", "scripts/check-todo-contract.ts", "package.json"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["TODO.md", "AGENTS.md"],
+      "manualVerification": ["Run npm run check:todo and confirm every TODO section has executable mapping evidence."],
+      "notes": "Executable contract layer that keeps TODO rows from becoming unchecked promises."
+    },
+    {
+      "section": "Source Documentation Coverage",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["TODO.md"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["docs/architecture.md", "docs/scope.md"],
+      "manualVerification": ["Verify local Grok docs inventory and feature matrix when the Grok doc coverage system is implemented."],
+      "notes": "Coverage system for mapping Grok documentation headings to AgentScope surfaces."
+    },
+    {
+      "section": "Required Local Grok Sources",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["TODO.md"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["docs/scope.md"],
+      "manualVerification": ["Confirm every listed local Grok source exists or has a documented unavailable-version fallback."],
+      "notes": "Inventory of Grok docs that must be covered by the source documentation matrix."
+    },
+    {
+      "section": "Product Architecture",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["server/app.ts", "server/runtime.ts", "src/lib/events.ts", "src/lib/extensions.tsx"],
+      "testFiles": ["tests/server/routes.test.ts", "tests/frontend/extensions.test.tsx"],
+      "docs": ["docs/architecture.md", "docs/extending.md"],
+      "manualVerification": ["Review browser/server boundaries, event schema ownership, local state policy, and extension API versioning."],
+      "notes": "Architecture split and stable fork points."
+    },
+    {
+      "section": "ACP And Grok Runtime",
+      "status": "required",
+      "sourceDocs": ["TODO.md", "docs/architecture.md"],
+      "targetFiles": ["server/acp/JsonRpcStream.ts", "server/acp/AcpClient.ts", "server/acp/normalizeUpdate.ts", "server/runtime.ts"],
+      "testFiles": ["tests/server/JsonRpcStream.test.ts", "tests/server/AcpClient.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/integration/backend.test.ts"],
+      "docs": ["docs/architecture.md", "docs/acp-event-map.md"],
+      "manualVerification": ["Run mock Grok and real Grok runtime checks, then inspect fail-closed unsupported request behavior."],
+      "notes": "ACP lifecycle, JSON-RPC transport, event normalization, process lifecycle, and extension routing."
+    },
+    {
+      "section": "Setup Doctor",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["scripts/doctor.ts", "server/config.ts"],
+      "testFiles": ["tests/server/config.test.ts", "tests/foundation.test.ts"],
+      "docs": ["README.md", "docs/safety.md"],
+      "manualVerification": ["Run npm run doctor and inspect JSON diagnostics for local setup failures and remediation text."],
+      "notes": "First-run and persistent diagnostics for local prerequisites and unsafe configuration."
+    },
+    {
+      "section": "UI Vision",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/App.tsx", "src/components/AppShell.tsx", "src/styles.css"],
+      "testFiles": ["tests/frontend/app.test.tsx", "tests/smoke/app.spec.ts"],
+      "docs": ["docs/scope.md", "README.md"],
+      "manualVerification": ["Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming."],
+      "notes": "Timeline-first cockpit direction and layout behavior."
+    },
+    {
+      "section": "Visual Design System",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/styles.css"],
+      "testFiles": ["tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
+      "docs": ["docs/scope.md"],
+      "manualVerification": ["Capture deterministic screenshots across viewports and verify no overflow or unreadable labels."],
+      "notes": "Plain CSS tokens, density, color semantics, state styling, and visual regression expectations."
+    },
+    {
+      "section": "Core UI Components",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/components/AppShell.tsx", "src/components/EventLog.tsx", "src/components/PromptComposer.tsx"],
+      "testFiles": ["tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "docs": ["docs/extending.md", "docs/scope.md"],
+      "manualVerification": ["Verify each required panel renders real data or remains visibly blocked until implemented."],
+      "notes": "Component inventory for the cockpit and advanced panels."
+    },
+    {
+      "section": "Interaction Model",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/App.tsx", "src/lib/client.ts", "src/lib/dashboardState.ts"],
+      "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/client.test.ts", "tests/smoke/app.spec.ts"],
+      "docs": ["docs/scope.md"],
+      "manualVerification": ["Exercise keyboard, mouse, reconnect, copy, export, filter, and destructive-confirmation flows."],
+      "notes": "Expected behavior for user interactions and safety-sensitive actions."
+    },
+    {
+      "section": "Sessions And Replay",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["server/runtime.ts", "src/components/SessionsPanel.tsx", "src/lib/dashboardState.ts"],
+      "testFiles": ["tests/server/runtime.test.ts", "tests/integration/backend.test.ts", "tests/frontend/components.test.tsx"],
+      "docs": ["docs/architecture.md", "docs/safety.md"],
+      "manualVerification": ["Create, load, replay, export, corrupt, and recover sessions without exposing secrets."],
+      "notes": "Session lifecycle, replay, migration, and privacy controls."
+    },
+    {
+      "section": "Prompt, Slash Commands, And Command Palette",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/components/PromptComposer.tsx", "src/lib/promptTemplates.ts", "server/routes/websocket.ts"],
+      "testFiles": ["tests/frontend/components.test.tsx", "tests/integration/backend.test.ts"],
+      "docs": ["README.md", "examples/prompts/repo-architecture.md"],
+      "manualVerification": ["Submit read-only prompts, slash commands, large pasted drafts, unsupported commands, and keyboard shortcuts."],
+      "notes": "Prompt entry, templates, command palette, safety preview, and unsupported command behavior."
+    },
+    {
+      "section": "Permissions, Safety, And Sandbox",
+      "status": "required",
+      "sourceDocs": ["TODO.md", "docs/safety.md"],
+      "targetFiles": ["server/acp/AcpClient.ts", "server/acp/normalizeUpdate.ts", "src/components/PermissionPanel.tsx", "src/components/SafetyBanner.tsx"],
+      "testFiles": ["tests/server/AcpClient.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
+      "docs": ["docs/safety.md"],
+      "manualVerification": ["Trigger supported and unsupported permission requests, raw debug off/on, deny paths, yolo warnings, and sandbox unavailable states."],
+      "notes": "Fail-closed permission model, audit trail, sandbox display, and safety warnings."
+    },
+    {
+      "section": "Tools, Terminal, Background Tasks, And Scheduler",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["server/acp/normalizeUpdate.ts", "src/components/ToolCallTimeline.tsx"],
+      "testFiles": ["tests/server/normalizeUpdate.test.ts", "tests/frontend/components.test.tsx"],
+      "docs": ["docs/acp-event-map.md"],
+      "manualVerification": ["Inspect tool cards, command output truncation, background lifecycle, and terminal diagnostics in timeline and inspector."],
+      "notes": "Tool and terminal event rendering, output safety, scheduler, and background tasks."
+    },
+    {
+      "section": "MCP Explorer",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["server/config.ts", "server/routes/health.ts", "src/components/McpExplorer.tsx"],
+      "testFiles": ["tests/server/config.test.ts", "tests/server/routes.test.ts", "tests/frontend/components.test.tsx"],
+      "docs": ["docs/extending.md", "docs/safety.md"],
+      "manualVerification": ["Verify redacted MCP config, disabled/auth/error states, tool schemas, and unsupported live actions."],
+      "notes": "MCP config discovery, runtime status, tool events, and redaction."
+    },
+    {
+      "section": "Skills, Agents, Subagents, And Personas",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/lib/featureFixtures.ts", "src/components/SessionsPanel.tsx"],
+      "testFiles": ["tests/frontend/components.test.tsx"],
+      "docs": ["docs/extending.md", "docs/scope.md"],
+      "manualVerification": ["Verify skill, agent, persona, and subagent discovery states with redacted previews and fail-closed missing persona behavior."],
+      "notes": "Skill and subagent surfaces that must avoid automatic content leaks."
+    },
+    {
+      "section": "Hooks, Plugins, Marketplace, And DAD",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/components/HookPluginInspector.tsx", "src/components/DadPanel.tsx", "src/lib/featureFixtures.ts"],
+      "testFiles": ["tests/frontend/components.test.tsx"],
+      "docs": ["docs/extending.md", "docs/safety.md"],
+      "manualVerification": ["Verify hook/plugin trust, reload, marketplace, unavailable, DAD doctor, and fail-closed action states."],
+      "notes": "Hook, plugin, marketplace, and DAD visibility and trust controls."
+    },
+    {
+      "section": "Memory Browser",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/components/MemoryBrowser.tsx", "src/lib/featureFixtures.ts"],
+      "testFiles": ["tests/frontend/components.test.tsx"],
+      "docs": ["docs/safety.md", "docs/scope.md"],
+      "manualVerification": ["Verify memory disabled, reveal, redaction, search, stale index, retention, and delete confirmation states."],
+      "notes": "Memory metadata/search surface with explicit preview and retention controls."
+    },
+    {
+      "section": "Configuration, Auth, Models, Rules, And Themes",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["server/config.ts", "src/components/SessionHeader.tsx", "src/styles.css"],
+      "testFiles": ["tests/server/config.test.ts", "tests/frontend/components.test.tsx"],
+      "docs": ["README.md", ".env.example", "docs/safety.md"],
+      "manualVerification": ["Inspect config precedence, auth status without tokens, model metadata, project rules, and theme/density states."],
+      "notes": "Read-only configuration/auth/model/rules/theme surfaces."
+    },
+    {
+      "section": "Headless Lab And Automation",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["examples/prompts/repo-architecture.md", "docs/safety.md"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["docs/safety.md", "README.md"],
+      "manualVerification": ["Verify command-builder-only headless examples, copy-only mode, yolo warnings, and permission rule display."],
+      "notes": "Safe headless automation guidance without arbitrary shell execution."
+    },
+    {
+      "section": "Observability, Debugging, And Export",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/components/EventLog.tsx", "server/routes/health.ts", "src/lib/dashboardState.ts"],
+      "testFiles": ["tests/frontend/components.test.tsx", "tests/server/routes.test.ts", "tests/smoke-raw/raw-debug.spec.ts"],
+      "docs": ["docs/acp-event-map.md", "docs/safety.md"],
+      "manualVerification": ["Inspect raw-debug gating, redaction, diagnostics, export/import, and replay bundle version warnings."],
+      "notes": "Diagnostics, event log, raw payload inspector, exports, imports, and replay bundles."
+    },
+    {
+      "section": "Performance, Reliability, And Local Data",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/lib/dashboardState.ts", "server/runtime.ts", ".gitignore"],
+      "testFiles": ["tests/frontend/dashboardState.test.ts", "tests/server/runtime.test.ts"],
+      "docs": ["docs/architecture.md", "docs/safety.md"],
+      "manualVerification": ["Exercise huge timelines, bursty streams, storage reset, reconnect storms, local state deletion, and crash recovery."],
+      "notes": "Performance budgets, virtualization, retention, local state, and reliability."
+    },
+    {
+      "section": "Security, Privacy, And Abuse Resistance",
+      "status": "required",
+      "sourceDocs": ["TODO.md", "SECURITY.md"],
+      "targetFiles": ["server/config.ts", "server/acp/normalizeUpdate.ts", "server/routes/websocket.ts"],
+      "testFiles": ["tests/server/config.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/integration/backend.test.ts"],
+      "docs": ["SECURITY.md", "docs/safety.md"],
+      "manualVerification": ["Review threat model, origin rejection, payload limits, redaction, audit trail, and no secrets in artifacts."],
+      "notes": "Security/privacy controls across local process, browser bridge, credentials, exports, and replay."
+    },
+    {
+      "section": "Open Source Reference App",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", ".github/workflows/ci.yml"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["README.md", "docs/release.md", "docs/forking.md"],
+      "manualVerification": ["Review docs, screenshots, demo script, CI, support boundaries, changelog, and dependency governance."],
+      "notes": "Open-source foundation and forkability documentation."
+    },
+    {
+      "section": "Release, Distribution, And Compatibility",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["package.json", "docs/release.md", "CHANGELOG.md"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["docs/release.md", "CHANGELOG.md"],
+      "manualVerification": ["Run release checklist, compatibility matrix, smoke tests, audit, screenshots, and post-release verification."],
+      "notes": "Versioning, release artifacts, compatibility, dependency update workflow, and upgrade guidance."
+    },
+    {
+      "section": "Accessibility",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["src/App.tsx", "src/components/AppShell.tsx", "src/styles.css"],
+      "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
+      "docs": ["docs/scope.md"],
+      "manualVerification": ["Run keyboard-only, screen reader naming, focus trap, 200% zoom, contrast, reduced motion, and touch smoke checks."],
+      "notes": "WCAG, keyboard, focus, live regions, responsive accessibility, and manual smoke checks."
+    },
+    {
+      "section": "Testing Contract",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["vite.config.ts", "scripts/check-validation-contract.mjs", "package.json"],
+      "testFiles": ["tests/foundation.test.ts", "tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
+      "docs": ["README.md", "AGENTS.md"],
+      "manualVerification": ["Run targeted tests, coverage, e2e, raw e2e, contract gates, real Grok smoke when available, and inspect artifacts."],
+      "notes": "Coverage, integration, e2e, accessibility, visual, performance, security, and fixture test requirements."
+    },
+    {
+      "section": "Required Validation Commands",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["package.json", "scripts/check-validation-contract.mjs"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["README.md", "AGENTS.md"],
+      "manualVerification": ["Run every listed validation command before calling a section complete."],
+      "notes": "Authoritative validation gate inventory."
+    },
+    {
+      "section": "Definition Of Done",
+      "status": "required",
+      "sourceDocs": ["TODO.md"],
+      "targetFiles": ["TODO.md", "docs/todo-contract-matrix.json"],
+      "testFiles": ["tests/foundation.test.ts"],
+      "docs": ["AGENTS.md", "docs/release.md"],
+      "manualVerification": ["Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion."],
+      "notes": "Final completion criteria for AgentScope core and full scope."
+    }
+  ]
+}

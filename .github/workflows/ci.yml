@@ -30,11 +30,41 @@ jobs:
       - name: Validation contract
         run: npm run check:validation
 
+      - name: Grok docs coverage contract
+        run: npm run check:grok-docs
+
+      - name: TODO completion contract
+        run: npm run check:todo
+
+      - name: E2E coverage contract
+        run: npm run check:e2e-coverage
+
+      - name: Schema contract
+        run: npm run check:schemas
+
+      - name: Docs drift contract
+        run: npm run check:docs
+
+      - name: Setup doctor
+        run: npm run doctor
+
       - name: Coverage
         run: npm run test:coverage
 
       - name: Integration tests
         run: npm run test:integration
+
+      - name: Accessibility coverage contract
+        run: npm run test:a11y
+
+      - name: Visual coverage contract
+        run: npm run test:visual
+
+      - name: Performance coverage contract
+        run: npm run test:performance
+
+      - name: Security coverage contract
+        run: npm run test:security
 
       - name: Browser e2e
         run: npm run test:e2e

@@ -279,19 +279,34 @@ npm run test:all
 ```
 
 `test:all` runs typecheck through `format:check`, validation contract checks,
-coverage, integration tests, Playwright e2e, raw-debug Playwright e2e, and the
-production build. It does not run `npm run test:real-grok` or
-`npm audit --omit=dev`.
+TODO/E2E/schema/docs contract checks, setup doctor, coverage, integration
+tests, accessibility/visual/performance/security contract checks, Playwright
+e2e, raw-debug Playwright e2e, and the production build. It does not run
+`npm run test:real-grok` or `npm audit --omit=dev`.
 
 Current scripts:
 
 - `npm run lint` and `npm run format:check`: currently typecheck aliases.
 - `npm run check:validation`: verifies required scripts and fails on skipped or
   focused tests.
+- `npm run check:grok-docs`: verifies the Grok source documentation coverage
+  inventory and feature matrix.
+- `npm run check:todo`: verifies every TODO row has section-level contract
+  mapping.
+- `npm run check:e2e-coverage`: verifies every TODO row has E2E or non-browser
+  contract coverage.
+- `npm run check:schemas`: verifies event, WebSocket, config, export/replay,
+  local-state, and extension schema contracts.
+- `npm run check:docs`: verifies docs, env vars, package scripts, and safety
+  claims do not drift.
+- `npm run doctor`: runs local setup diagnostics.
 - `npm run test`: Vitest unit tests.
 - `npm run test:coverage`: Vitest with 100% statement, branch, function, and
   line thresholds for `server/**/*.ts` and `src/**/*.{ts,tsx}`.
 - `npm run test:integration`: backend integration tests.
+- `npm run test:a11y`, `npm run test:visual`, `npm run test:performance`, and
+  `npm run test:security`: contract gates for the corresponding coverage
+  categories.
 - `npm run test:e2e`: Playwright smoke tests with mock Grok on ports
   `6179/6173`.
 - `npm run test:e2e:raw`: Playwright raw-debug smoke tests with
@@ -301,12 +316,7 @@ Current scripts:
   and authenticated Grok Build.
 
 Do not lower coverage thresholds, exclude app code to pass coverage, add
-test-only production paths, or commit skipped/focused tests. `npm run doctor`,
-`npm run check:grok-docs`, `npm run check:todo`,
-`npm run check:e2e-coverage`, `npm run check:schemas`, `npm run check:docs`,
-`npm run test:a11y`, `npm run test:visual`, `npm run test:performance`, and
-`npm run test:security` are TODO-required future gates, but they are not
-current package scripts until implemented.
+test-only production paths, or commit skipped/focused tests.
 
 Use targeted tests while developing, then run the appropriate gate before
 committing:

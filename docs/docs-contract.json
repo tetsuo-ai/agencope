@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "requiredFiles": [
+    "AGENTS.md",
+    "TODO.md",
+    "README.md",
+    ".env.example",
+    "docs/architecture.md",
+    "docs/acp-event-map.md",
+    "docs/safety.md",
+    "docs/extending.md",
+    "docs/e2e-coverage.md",
+    "docs/todo-contract-matrix.json",
+    "docs/e2e-coverage-matrix.json",
+    "docs/schema-contracts.json",
+    ".github/workflows/ci.yml"
+  ],
+  "packageScripts": [
+    "check:validation",
+    "check:grok-docs",
+    "check:todo",
+    "check:e2e-coverage",
+    "check:schemas",
+    "check:docs",
+    "doctor",
+    "test:a11y",
+    "test:visual",
+    "test:performance",
+    "test:security",
+    "test:all"
+  ],
+  "envVars": [
+    "AGENTSCOPE_WORKSPACE",
+    "AGENTSCOPE_GROK_BIN",
+    "AGENTSCOPE_GROK_ARGS",
+    "AGENTSCOPE_PORT",
+    "AGENTSCOPE_READ_ONLY_PROMPT",
+    "AGENTSCOPE_SESSION_ID",
+    "AGENTSCOPE_DEBUG_RAW",
+    "AGENTSCOPE_MCP_SERVERS_JSON",
+    "AGENTSCOPE_REQUEST_TIMEOUT_MS",
+    "AGENTSCOPE_PROMPT_TIMEOUT_MS",
+    "AGENTSCOPE_DEFAULT_PROMPT_MODE",
+    "AGENTSCOPE_ENABLE_LOCAL_STATE",
+    "AGENTSCOPE_ENABLE_DAD_PANEL",
+    "AGENTSCOPE_REAL_GROK_TIMEOUT_MS",
+    "VITE_AGENTSCOPE_WS_URL"
+  ],
+  "claims": [
+    {
+      "id": "local-main-only",
+      "docs": ["AGENTS.md", "CONTRIBUTING.md", "TODO.md"],
+      "requiredText": ["local `main`", "Do not create"]
+    },
+    {
+      "id": "raw-debug-gated",
+      "docs": ["README.md", "docs/safety.md", "AGENTS.md"],
+      "requiredText": ["AGENTSCOPE_DEBUG_RAW=1", "raw"]
+    },
+    {
+      "id": "no-yolo-default",
+      "docs": ["README.md", "docs/safety.md", "AGENTS.md"],
+      "requiredText": ["--yolo", "default"]
+    },
+    {
+      "id": "completion-contract",
+      "docs": ["TODO.md", "AGENTS.md"],
+      "requiredText": ["check:todo", "check:e2e-coverage"]
+    },
+    {
+      "id": "e2e-coverage",
+      "docs": ["TODO.md", "docs/e2e-coverage.md"],
+      "requiredText": ["100% end-to-end", "docs/e2e-coverage-matrix.json"]
+    }
+  ]
+}

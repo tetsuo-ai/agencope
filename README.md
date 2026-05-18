@@ -61,11 +61,15 @@ AGENTSCOPE_WORKSPACE=/path/to/repo
 AGENTSCOPE_GROK_BIN=grok
 AGENTSCOPE_GROK_ARGS="agent stdio"
 AGENTSCOPE_PORT=5179
+AGENTSCOPE_READ_ONLY_PROMPT=1
 AGENTSCOPE_SESSION_ID=
 AGENTSCOPE_DEBUG_RAW=0
 AGENTSCOPE_MCP_SERVERS_JSON=[]
 AGENTSCOPE_REQUEST_TIMEOUT_MS=30000
 AGENTSCOPE_PROMPT_TIMEOUT_MS=600000
+AGENTSCOPE_DEFAULT_PROMPT_MODE=readonly
+AGENTSCOPE_ENABLE_LOCAL_STATE=0
+AGENTSCOPE_ENABLE_DAD_PANEL=0
 AGENTSCOPE_REAL_GROK_TIMEOUT_MS=120000
 VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:5179/ws
 ```
@@ -119,9 +123,20 @@ surface.
 
 ```bash
 npm run lint
+npm run check:validation
+npm run check:grok-docs
+npm run check:todo
+npm run check:e2e-coverage
+npm run check:schemas
+npm run check:docs
+npm run doctor
 npm run test
 npm run test:coverage
 npm run test:integration
+npm run test:a11y
+npm run test:visual
+npm run test:performance
+npm run test:security
 npm run test:e2e
 npm run test:e2e:raw
 npm run build
@@ -131,8 +146,9 @@ npm audit --omit=dev
 ```
 
 `npm run test:all` is the deterministic CI-style gate: typecheck, validation
-contract checks, coverage, backend integration tests, browser e2e tests, raw
-debug browser e2e tests, and production build.
+contract checks, TODO/E2E/schema/docs contract checks, setup doctor, coverage,
+backend integration tests, accessibility/visual/performance/security contract
+checks, browser e2e tests, raw debug browser e2e tests, and production build.
 
 `npm run test:real-grok` starts AgentScope against the installed Grok Build CLI,
 opens a WebSocket client, sends a harmless sentinel prompt, verifies streamed

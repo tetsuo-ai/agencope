@@ -1,0 +1,31 @@
+# E2E Coverage
+
+AgentScope requires 100% end-to-end user-flow coverage before any user-facing
+TODO row can be called complete.
+
+The executable source is `docs/e2e-coverage-matrix.json`. Each TODO section is
+classified as either:
+
+- `userFacing: true`, requiring Playwright projects, viewport coverage,
+  coverage types, test files, and manual verification.
+- `userFacing: false`, requiring an explicit non-browser contract test and
+  manual verification.
+
+Run the gate with:
+
+```bash
+npm run check:e2e-coverage
+```
+
+Category-specific gates are also available through:
+
+```bash
+npm run test:a11y
+npm run test:visual
+npm run test:performance
+npm run test:security
+```
+
+The matrix is intentionally stricter than the current UI. It records the
+coverage each shipped user-facing TODO row must have before the row can be
+checked off.

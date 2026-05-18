@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "source": "TODO.md",
+  "sections": [
+    {
+      "section": "Non-Negotiables",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Audit repository invariants before completion commits."]
+    },
+    {
+      "section": "Completion Contract",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Run contract checkers and inspect matrices."]
+    },
+    {
+      "section": "Source Documentation Coverage",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Verify Grok doc coverage matrix when implemented."]
+    },
+    {
+      "section": "Required Local Grok Sources",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Verify local Grok source inventory availability."]
+    },
+    {
+      "section": "Product Architecture",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/frontend/extensions.test.tsx",
+      "manualVerification": ["Review browser/server architecture and extension boundaries."]
+    },
+    {
+      "section": "ACP And Grok Runtime",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/integration/backend.test.ts",
+      "manualVerification": ["Run mock and real Grok lifecycle checks."]
+    },
+    {
+      "section": "Setup Doctor",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify first-run diagnostics, remediation text, and unsafe config states."]
+    },
+    {
+      "section": "UI Vision",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Inspect timeline-first cockpit layout across breakpoints."]
+    },
+    {
+      "section": "Visual Design System",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify screenshots, color/risk labels, focus, contrast, and overflow behavior."]
+    },
+    {
+      "section": "Core UI Components",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Exercise each cockpit component and panel."]
+    },
+    {
+      "section": "Interaction Model",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify filters, search, copy, keyboard, reconnect, and destructive confirmations."]
+    },
+    {
+      "section": "Sessions And Replay",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify session create/load/replay/export/recovery flows."]
+    },
+    {
+      "section": "Prompt, Slash Commands, And Command Palette",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify prompt submit, command palette, slash commands, and safety preview."]
+    },
+    {
+      "section": "Permissions, Safety, And Sandbox",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome", "raw-debug-chromium"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
+      "manualVerification": ["Verify allow/deny, unsupported, raw-debug, sandbox, and yolo warning paths."]
+    },
+    {
+      "section": "Tools, Terminal, Background Tasks, And Scheduler",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify tool cards, terminal output, background tasks, scheduler, and truncation states."]
+    },
+    {
+      "section": "MCP Explorer",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify MCP server, tool, OAuth, disabled, malformed, and redaction states."]
+    },
+    {
+      "section": "Skills, Agents, Subagents, And Personas",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify skill previews, agents, subagent tree, task output, and fail-closed states."]
+    },
+    {
+      "section": "Hooks, Plugins, Marketplace, And DAD",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify hook/plugin trust, marketplace, DAD, and unavailable states."]
+    },
+    {
+      "section": "Memory Browser",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify memory disabled, search, reveal, redaction, stale, and delete-confirm states."]
+    },
+    {
+      "section": "Configuration, Auth, Models, Rules, And Themes",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify config, auth, model, rules, theme, compact, and local reset states."]
+    },
+    {
+      "section": "Headless Lab And Automation",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify command-builder, dry-run/copy-only, yolo warning, and permission display."]
+    },
+    {
+      "section": "Observability, Debugging, And Export",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome", "raw-debug-chromium"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
+      "manualVerification": ["Verify event log, raw inspector, diagnostics, export, import, and replay warnings."]
+    },
+    {
+      "section": "Performance, Reliability, And Local Data",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Verify huge data, local state, retention, crash, reconnect, and multi-tab flows."]
+    },
+    {
+      "section": "Security, Privacy, And Abuse Resistance",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/integration/backend.test.ts",
+      "manualVerification": ["Run security checklist and inspect redaction/origin/payload-limit evidence."]
+    },
+    {
+      "section": "Open Source Reference App",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Review README, docs, templates, screenshots, changelog, and CI."]
+    },
+    {
+      "section": "Release, Distribution, And Compatibility",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Run release checklist, compatibility, artifacts, and post-release verification."]
+    },
+    {
+      "section": "Accessibility",
+      "userFacing": true,
+      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "viewports": ["desktop", "tablet", "mobile", "zoom-200", "high-contrast"],
+      "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
+      "tests": ["tests/smoke/app.spec.ts"],
+      "manualVerification": ["Run keyboard-only, screen reader, contrast, focus, and reduced-motion checks."]
+    },
+    {
+      "section": "Testing Contract",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Verify coverage, E2E, raw debug, real Grok, accessibility, visual, performance, and security gates."]
+    },
+    {
+      "section": "Required Validation Commands",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Run every validation command listed in TODO.md before completion."]
+    },
+    {
+      "section": "Definition Of Done",
+      "userFacing": false,
+      "nonBrowserContractTest": "tests/foundation.test.ts",
+      "manualVerification": ["Perform final prompt-to-artifact completion audit."]
+    }
+  ]
+}

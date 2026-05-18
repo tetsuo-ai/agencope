@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "schemas": [
+    {
+      "id": "agent-scope-events",
+      "versioned": true,
+      "sources": ["src/lib/events.ts"],
+      "consumers": ["server/acp/normalizeUpdate.ts", "server/acp/AcpClient.ts", "server/routes/websocket.ts", "src/lib/dashboardState.ts"],
+      "tests": ["tests/server/normalizeUpdate.test.ts", "tests/frontend/dashboardState.test.ts"],
+      "migrations": "Future replay/export schema migrations must translate older AgentScopeEvent bundles into the current src/lib/events.ts contract.",
+      "validation": "TypeScript compilation plus normalizeUpdate/dashboardState tests and this schema contract gate.",
+      "expectedExports": ["AgentScopeEvent", "AgentScopeClientMessage", "AgentScopeServerMessage", "PermissionAuditEvent"]
+    },
+    {
+      "id": "websocket-client-server-messages",
+      "versioned": true,
+      "sources": ["src/lib/events.ts", "server/routes/websocket.ts", "src/lib/client.ts"],
+      "consumers": ["src/App.tsx", "server/runtime.ts"],
+      "tests": ["tests/frontend/client.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
+      "migrations": "WebSocket message versions must preserve old client failure behavior and reject unsupported messages safely.",
+      "validation": "Route/client/integration tests plus check:schemas.",
+      "expectedExports": ["ClientPromptMessage", "ClientResetSessionMessage", "ClientLoadSessionMessage", "ClientPermissionMessage"]
+    },
+    {
+      "id": "configuration-and-redaction",
+      "versioned": true,
+      "sources": ["server/config.ts", ".env.example"],
+      "consumers": ["server/runtime.ts", "server/acp/AcpClient.ts", "README.md", "docs/safety.md"],
+      "tests": ["tests/server/config.test.ts"],
+      "migrations": "New env vars must be added to server/config.ts, .env.example, README, docs, and tests with safe defaults.",
+      "validation": "Config tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AgentScopeConfig", "loadConfig", "redactSecrets"]
+    },
+    {
+      "id": "export-and-replay-bundles",
+      "versioned": true,
+      "sources": ["TODO.md", "docs/e2e-coverage-matrix.json"],
+      "consumers": ["docs/e2e-coverage.md", "docs/todo-contract-matrix.json"],
+      "tests": ["tests/foundation.test.ts"],
+      "migrations": "Export, import, and replay bundles must carry schema versions before product rows can be completed.",
+      "validation": "TODO contract and E2E coverage gates until concrete bundle code lands."
+    },
+    {
+      "id": "local-state",
+      "versioned": true,
+      "sources": ["TODO.md", ".gitignore"],
+      "consumers": ["docs/safety.md", "docs/architecture.md"],
+      "tests": ["tests/foundation.test.ts"],
+      "migrations": ".agentscope/ state must define migrations, corruption recovery, retention, and deletion before local state features are marked complete.",
+      "validation": "TODO contract gate until local state implementation lands."
+    },
+    {
+      "id": "extension-api",
+      "versioned": true,
+      "sources": ["src/lib/extensions.tsx"],
+      "consumers": ["docs/extending.md", "src/App.tsx"],
+      "tests": ["tests/frontend/extensions.test.tsx"],
+      "migrations": "Extension API changes must document versioning, deprecation, and conflict behavior.",
+      "validation": "Extension tests and docs contract.",
+      "expectedExports": ["registerPanel", "registerEventHandler", "registerPromptTemplate"]
+    }
+  ]
+}
