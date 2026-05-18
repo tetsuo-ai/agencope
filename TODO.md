@@ -50,26 +50,26 @@ as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgentScope
 Every section below is incomplete until implementation, tests, docs, manual
 verification, and contract coverage exist together.
 
-- [ ] Create a section-level contract matrix that maps every TODO row to
+- [x] Create a section-level contract matrix that maps every TODO row to
   source docs, target files, UI surfaces, backend surfaces, tests, docs, manual
   verification, status, and notes.
-- [ ] Create `docs/e2e-coverage.md` and `docs/e2e-coverage-matrix.json` mapping
+- [x] Create `docs/e2e-coverage.md` and `docs/e2e-coverage-matrix.json` mapping
   every user-facing TODO row to Playwright projects, viewport coverage, mock
   Grok fixture coverage, raw-debug coverage, real-Grok coverage when required,
   accessibility coverage, visual coverage, and manual verification.
-- [ ] Create `scripts/check-todo-contract.ts` to fail when any TODO row lacks a
+- [x] Create `scripts/check-todo-contract.ts` to fail when any TODO row lacks a
   mapped implementation path, test path, documentation path, or explicit
   failing/blocked contract reason.
-- [ ] Add `npm run check:todo` and include it in `npm run test:all`.
-- [ ] Create `scripts/check-e2e-coverage.ts`, add
+- [x] Add `npm run check:todo` and include it in `npm run test:all`.
+- [x] Create `scripts/check-e2e-coverage.ts`, add
   `npm run check:e2e-coverage`, and fail when any user-facing TODO row lacks
   end-to-end coverage or an explicit non-browser contract test.
-- [ ] Create schema contract files for AgentScope events, WebSocket messages,
+- [x] Create schema contract files for AgentScope events, WebSocket messages,
   HTTP endpoints, export bundles, replay bundles, local state, and extension
   APIs.
-- [ ] Create `scripts/check-schema-contract.ts`, add `npm run check:schemas`,
+- [x] Create `scripts/check-schema-contract.ts`, add `npm run check:schemas`,
   and include it in `npm run test:all`.
-- [ ] Create `scripts/check-docs-contract.ts`, add `npm run check:docs`, and
+- [x] Create `scripts/check-docs-contract.ts`, add `npm run check:docs`, and
   fail when README, docs, AGENTS, TODO, `.env.example`, package scripts, or CI
   reference stale paths, commands, event names, env vars, or safety claims.
 - [ ] Require each product surface to document edge cases separately from
