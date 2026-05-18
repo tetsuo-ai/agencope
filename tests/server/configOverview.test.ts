@@ -126,7 +126,10 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
         COLORTERM: "truecolor",
         TMUX: "tmux-session",
         SSH_TTY: "/dev/pts/1",
-        TERM: "xterm-256color"
+        TERM: "xterm-256color",
+        KITTY_WINDOW_ID: "1",
+        ZELLIJ_SESSION_NAME: "zellij-session",
+        BYOBU_BACKEND: "tmux"
       },
       workspace
     );
@@ -141,7 +144,10 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
       COLORTERM: "truecolor",
       TMUX: "tmux-session",
       SSH_TTY: "/dev/pts/1",
-      TERM: "xterm-256color"
+      TERM: "xterm-256color",
+      KITTY_WINDOW_ID: "1",
+      ZELLIJ_SESSION_NAME: "zellij-session",
+      BYOBU_BACKEND: "tmux"
     }, now);
 
     expect(JSON.stringify(snapshot)).not.toContain("xai-secret-token");
@@ -231,7 +237,12 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
       expect.objectContaining({ id: "truecolor", status: "supported" }),
       expect.objectContaining({ id: "tmux", status: "supported" }),
       expect.objectContaining({ id: "ssh", status: "supported" }),
+      expect.objectContaining({ id: "clipboard", status: "unknown" }),
       expect.objectContaining({ id: "osc52", status: "unknown" }),
+      expect.objectContaining({ id: "alternate-screen", status: "unknown" }),
+      expect.objectContaining({ id: "zellij", status: "unknown" }),
+      expect.objectContaining({ id: "byobu", status: "supported" }),
+      expect.objectContaining({ id: "terminal-brand", status: "supported", details: ["Kitty"] }),
       expect.objectContaining({ id: "term", status: "supported" })
     ]));
     expect(snapshot.browser).toMatchObject({

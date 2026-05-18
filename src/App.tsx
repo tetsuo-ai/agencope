@@ -37,6 +37,7 @@ import {
   type SkillsAgentsUnsupportedAction,
   type SubagentTaskNode
 } from "./components/SubagentsPanel";
+import { TerminalDiagnosticsPanel } from "./components/TerminalDiagnosticsPanel";
 import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
 import type { TimelineEntry } from "./components/TimelineItem";
@@ -886,13 +887,21 @@ export function App() {
                 onUnsupportedAction={blockUnsupportedMcpAction}
               />
             </div>
-            <div data-panel-target="theme terminal-setup" tabIndex={-1}>
+            <div data-panel-target="theme" tabIndex={-1}>
               <ConfigPanel
                 snapshot={configOverviewSnapshot}
                 loading={configOverviewLoading}
                 error={configOverviewError}
                 onRefresh={() => void loadConfigOverview()}
                 onUnsupportedAction={blockUnsupportedConfigAction}
+              />
+            </div>
+            <div data-panel-target="terminal-setup" tabIndex={-1}>
+              <TerminalDiagnosticsPanel
+                diagnostics={configOverviewSnapshot?.terminal ?? []}
+                loading={configOverviewLoading}
+                error={configOverviewError}
+                onRefresh={() => void loadConfigOverview()}
               />
             </div>
             <HeadlessLab

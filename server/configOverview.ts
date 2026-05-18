@@ -563,13 +563,115 @@ function notifications(files: ConfigFileSnapshot[]): NotificationMetadata[] {
 }
 
 function terminalSupport(env: NodeJS.ProcessEnv): TerminalSupportMetadata[] {
+  const term = env.TERM ?? "";
+  const colorterm = env.COLORTERM ?? "";
+  const insideTmux = Boolean(env.TMUX);
+  const insideSsh = Boolean(env.SSH_TTY || env.SSH_CONNECTION);
+  const insideZellij = Boolean(env.ZELLIJ || env.ZELLIJ_SESSION_NAME);
+  const insideByobu = Boolean(env.BYOBU_BACKEND || env.BYOBU_WINDOW_NAME);
+  const brand = detectedTerminalBrand(env);
   return [
-    terminal("truecolor", "Truecolor", env.COLORTERM?.toLowerCase().includes("truecolor") ? "supported" : "unknown", "COLORTERM", [env.COLORTERM ?? "not set"]),
-    terminal("tmux", "tmux", env.TMUX ? "supported" : "unavailable", "TMUX", [env.TMUX ? "inside tmux" : "not detected"]),
-    terminal("ssh", "SSH", env.SSH_TTY || env.SSH_CONNECTION ? "supported" : "unavailable", "SSH_TTY/SSH_CONNECTION", [env.SSH_TTY ? "SSH tty present" : "not detected"]),
-    terminal("osc52", "OSC 52 clipboard", env.SSH_TTY ? "unknown" : "supported", "terminal", [env.SSH_TTY ? "SSH clipboard support depends on terminal policy" : "local terminal assumed"]),
-    terminal("term", "TERM", env.TERM ? "supported" : "unknown", "TERM", [env.TERM ?? "not set"])
+    terminal(
+      "truecolor",
+      "Truecolor",
+      colorterm.toLowerCase().includes("truecolor") || colorterm.toLowerCase().includes("24bit") ? "supported" : "unknown",
+      "COLORTERM",
+      [colorterm || "not set", insideTmux ? "tmux may require terminal-features RGB" : "no tmux RGB passthrough needed"]
+    ),
+    terminal("tmux", "tmux", insideTmux ? "supported" : "unavailable", "TMUX", [insideTmux ? "inside tmux" : "not detected"]),
+    terminal("ssh", "SSH", insideSsh ? "supported" : "unavailable", "SSH_TTY/SSH_CONNECTION", [insideSsh ? "SSH session detected" : "not detected"]),
+    terminal(
+      "clipboard",
+      "Clipboard",
+      insideSsh ? "unknown" : "supported",
+      "terminal",
+      insideSsh
+        ? ["remote clipboard support depends on terminal, tmux, and OSC 52 policy"]
+        : ["local OS clipboard path assumed available"]
+    ),
+    terminal(
+      "osc52",
+      "OSC 52 clipboard",
+      insideSsh || insideTmux ? "unknown" : "supported",
+      "terminal",
+      insideTmux
+        ? ["tmux passthrough and set-clipboard policy determine support"]
+        : insideSsh
+          ? ["SSH OSC 52 support depends on the outer terminal"]
+          : ["local terminal path"]
+    ),
+    terminal(
+      "alternate-screen",
+      "Alternate screen",
+      term && term !== "dumb" && !insideZellij ? "supported" : "unknown",
+      "TERM/ZELLIJ",
+      [
+        term || "TERM not set",
+        insideZellij ? "Zellij may force inline mode" : "no Zellij inline-mode signal"
+      ]
+    ),
+    terminal(
+      "zellij",
+      "Zellij",
+      insideZellij ? "unknown" : "unavailable",
+      "ZELLIJ/ZELLIJ_SESSION_NAME",
+      [insideZellij ? "detected; keybindings can intercept TUI shortcuts" : "not detected"]
+    ),
+    terminal(
+      "byobu",
+      "Byobu",
+      insideByobu ? env.BYOBU_BACKEND === "tmux" ? "supported" : "unknown" : "unavailable",
+      "BYOBU_BACKEND/BYOBU_WINDOW_NAME",
+      [insideByobu ? `backend ${env.BYOBU_BACKEND ?? "unknown"}` : "not detected"]
+    ),
+    terminal(
+      "terminal-brand",
+      "Terminal brand",
+      brand ? "supported" : "unknown",
+      brand?.source ?? "terminal env",
+      [brand?.label ?? "not detected"]
+    ),
+    terminal("term", "TERM", term ? "supported" : "unknown", "TERM", [term || "not set"])
   ];
+}
+
+function detectedTerminalBrand(env: NodeJS.ProcessEnv): { label: string; source: string } | null {
+  const termProgram = (env.TERM_PROGRAM ?? "").toLowerCase();
+  const programMap: Record<string, string> = {
+    "apple_terminal": "Apple Terminal",
+    "iterm.app": "iTerm2",
+    "vscode": "VS Code",
+    "wezterm": "WezTerm",
+    "warpterminal": "Warp"
+  };
+  if (programMap[termProgram]) {
+    return { label: programMap[termProgram], source: "TERM_PROGRAM" };
+  }
+  if (env.GHOSTTY_RESOURCES_DIR || env.GHOSTTY_BIN_DIR) {
+    return { label: "Ghostty", source: "GHOSTTY_*" };
+  }
+  if (env.WEZTERM_PANE) {
+    return { label: "WezTerm", source: "WEZTERM_PANE" };
+  }
+  if (env.KITTY_WINDOW_ID) {
+    return { label: "Kitty", source: "KITTY_WINDOW_ID" };
+  }
+  if (env.ALACRITTY_SOCKET) {
+    return { label: "Alacritty", source: "ALACRITTY_SOCKET" };
+  }
+  if (env.WARP_IS_LOCAL_SHELL_SESSION || env.WARP_SESSION_ID) {
+    return { label: "Warp", source: "WARP_*" };
+  }
+  if (env.VSCODE_INJECTION || env.TERM_PROGRAM === "vscode") {
+    return { label: "VS Code", source: "VSCODE_INJECTION/TERM_PROGRAM" };
+  }
+  if (env.VTE_VERSION || env.GNOME_TERMINAL_SCREEN) {
+    return { label: "VTE/GNOME Terminal", source: "VTE_VERSION/GNOME_TERMINAL_SCREEN" };
+  }
+  if (env.WT_SESSION) {
+    return { label: "Windows Terminal", source: "WT_SESSION" };
+  }
+  return null;
 }
 
 function readConfigFiles(

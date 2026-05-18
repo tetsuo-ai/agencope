@@ -95,8 +95,10 @@ All notable changes to AgentScope will be documented in this file.
   correlation IDs, redacted CLI allow/deny rule display, yolo warnings, and
   yolo-off defaults.
 - Reconciled completed Tools, Terminal, Background Tasks, And Scheduler TODO
-  coverage for normalized tool events, sanitized tool output, task IDs, and the
-  background/scheduler queue pane.
+  coverage for normalized tool events, sanitized tool output, task IDs, the
+  background/scheduler queue pane, and dedicated terminal diagnostics for
+  truecolor, tmux, SSH, clipboard, OSC 52, alternate screen, Zellij, Byobu, and
+  known terminal brands.
 - Reconciled completed MCP Explorer TODO coverage for config discovery,
   source priority, redaction, transports, OAuth, tool/resource/prompt/schema
   display, safe validation, fail-closed live controls, and malformed-config

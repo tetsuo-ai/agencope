@@ -175,6 +175,11 @@ timeline/event-log state, validates `/api/diagnostics` before rendering, and
 offers a browser-state reset control for prompt drafts, recent sessions, demo
 state, and persisted timeline controls.
 
+Terminal diagnostics are visible as a dedicated panel. AgentScope reports
+truecolor, tmux, SSH, clipboard, OSC 52, alternate-screen, Zellij, Byobu, known
+terminal brand, and `TERM` metadata from environment signals without probing the
+terminal interactively.
+
 Release metadata is visible in health output and the cockpit header. AgentScope
 reports its package version, build mode, raw-debug state, negotiated ACP
 protocol version, and Grok ACP server version through the shared WebSocket state

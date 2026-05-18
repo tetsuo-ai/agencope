@@ -406,7 +406,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Build `SubagentsPanel.tsx`.
 - [ ] Build `SandboxPanel.tsx`.
 - [x] Build `ConfigPanel.tsx`.
-- [ ] Build `TerminalDiagnosticsPanel.tsx`.
+- [x] Build `TerminalDiagnosticsPanel.tsx`.
 - [x] Build `HeadlessLab.tsx`.
 - [ ] Build `RulesInspector.tsx`.
 - [ ] Build `ThemeSettings.tsx`.
@@ -533,7 +533,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Support scheduler list/delete where available.
 - [x] Build queue pane parity for active background tasks, monitors, scheduled
   tasks, next fire time, and event count.
-- [ ] Build terminal diagnostics for truecolor, tmux, SSH, clipboard, OSC 52,
+- [x] Build terminal diagnostics for truecolor, tmux, SSH, clipboard, OSC 52,
   alternate screen, Zellij, Byobu, and known terminal brands.
 - [ ] Add tests for long output, binary-looking output, ANSI output, failures,
   timeout, cancellation, and background completion.

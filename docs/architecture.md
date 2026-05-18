@@ -39,8 +39,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/configOverview.ts`: read-only Grok configuration overview. It
   reports config source precedence, effective settings, auth freshness without
   reading private credential contents, model metadata, project rule discovery,
-  `.grok/` feature presence, theme settings, notifications, terminal support,
-  browser support defaults, and fail-closed mutation policies.
+  `.grok/` feature presence, theme settings, notifications, terminal support
+  for truecolor, tmux, SSH, clipboard, OSC 52, alternate screen, Zellij, Byobu,
+  known terminal brands, and `TERM`, browser support defaults, and fail-closed
+  mutation policies.
 - `server/app.ts`: Express app construction, shared browser security headers,
   bounded JSON parsing, and local-only HTTP CORS guard for browser calls to the
   bridge API.
@@ -243,6 +245,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   precedence, effective settings, auth freshness and methods, model catalog,
   project rules, `.grok/` feature presence, themes, notifications, terminal
   support, browser support defaults, and fail-closed model/theme controls.
+- `src/components/TerminalDiagnosticsPanel.tsx`: renders validated terminal
+  support metadata for truecolor, tmux, SSH, clipboard, OSC 52, alternate
+  screen, Zellij, Byobu, detected terminal brands, and `TERM`.
 - `src/components/HeadlessLab.tsx`: renders a structured `grok -p` command
   builder with copy-only/dry-run modes, output-format previews, session ID
   extraction, CI/pre-commit examples, tool filters, allow/deny rules, yolo

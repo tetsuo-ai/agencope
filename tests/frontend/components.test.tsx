@@ -33,6 +33,7 @@ import {
   SubagentsPanel,
   subagentTasksFromTools
 } from "../../src/components/SubagentsPanel";
+import { TerminalDiagnosticsPanel } from "../../src/components/TerminalDiagnosticsPanel";
 import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
@@ -1899,6 +1900,47 @@ describe("dashboard components", () => {
       target: { value: "no-match" }
     });
     expect(within(configNoMatchPanel).getByText(/No configuration metadata matches this search/i)).toBeInTheDocument();
+
+    render(
+      <TerminalDiagnosticsPanel
+        diagnostics={[
+          {
+            id: "truecolor",
+            label: "Truecolor",
+            status: "supported",
+            source: "COLORTERM",
+            details: ["truecolor"]
+          },
+          {
+            id: "osc52",
+            label: "OSC 52 clipboard",
+            status: "unknown",
+            source: "terminal",
+            details: ["SSH OSC 52 support depends on the outer terminal"]
+          },
+          {
+            id: "zellij",
+            label: "Zellij",
+            status: "unavailable",
+            source: "ZELLIJ",
+            details: ["not detected"]
+          }
+        ]}
+      />
+    );
+    expect(screen.getByText("Terminal diagnostics")).toBeInTheDocument();
+    expect(screen.getByText("1 supported")).toBeInTheDocument();
+    expect(screen.getByText("1 unknown")).toBeInTheDocument();
+    expect(screen.getByText("1 unavailable")).toBeInTheDocument();
+    expect(screen.getByText("OSC 52 clipboard")).toBeInTheDocument();
+    expect(screen.getByText(/outer terminal/i)).toBeInTheDocument();
+
+    render(<TerminalDiagnosticsPanel diagnostics={[]} loading={true} />);
+    expect(screen.getByText(/Loading terminal diagnostics/i)).toBeInTheDocument();
+    render(<TerminalDiagnosticsPanel diagnostics={[]} error="Terminal scan failed." />);
+    expect(screen.getByText("Terminal scan failed.")).toBeInTheDocument();
+    render(<TerminalDiagnosticsPanel diagnostics={[]} />);
+    expect(screen.getByText(/No terminal diagnostics have been reported/i)).toBeInTheDocument();
 
     render(
       <SubagentsPanel
