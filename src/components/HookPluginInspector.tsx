@@ -16,7 +16,8 @@ export type HookPluginUnsupportedAction =
   | "untrust-plugin"
   | "install-plugin"
   | "update-plugin"
-  | "uninstall-plugin";
+  | "uninstall-plugin"
+  | "reload-plugins";
 
 export function HookPluginInspector({
   snapshot,
@@ -111,6 +112,13 @@ export function HookPluginInspector({
             >
               <Download size={14} aria-hidden="true" />
               Install plugin
+            </button>
+            <button
+              type="button"
+              onClick={() => onUnsupportedAction?.("reload-plugins", null)}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              Reload plugins
             </button>
           </div>
           <p className="muted">Plugin and hook mutations are fail-closed until a safe trust workflow is implemented.</p>

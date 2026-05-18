@@ -1575,7 +1575,8 @@ function hookPluginApiResponse(name = "Project Guard") {
       untrustPlugin: "fail-closed",
       installPlugin: "fail-closed",
       updatePlugin: "fail-closed",
-      uninstallPlugin: "fail-closed"
+      uninstallPlugin: "fail-closed",
+      reloadPlugins: "fail-closed"
     },
     warnings: []
   };

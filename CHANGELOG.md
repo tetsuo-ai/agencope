@@ -126,6 +126,8 @@ All notable changes to AgentScope will be documented in this file.
   exposing hook environment values.
 - Normalized hook runtime errors as redacted `hook_failure` events with
   `fail-open` status so they do not appear as permission approvals.
+- Added the plugin reload action to the Hooks & Plugins fail-closed control
+  surface alongside install, update, uninstall, trust, and untrust.
 - Reconciled completed Memory Browser TODO coverage for force-disabled states,
   redacted global/workspace/session metadata, and no automatic memory previews.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO

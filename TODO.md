@@ -602,7 +602,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Render plugin name, version, scope, description, skills, agents, hooks,
   MCP servers, LSP servers, conflicts, trust, enabled state, and marketplace
   source.
-- [ ] Support plugin install/update/uninstall/reload/trust actions when safe and
+- [x] Support plugin install/update/uninstall/reload/trust actions when safe and
   available; otherwise fail closed.
 - [ ] Build DAD panel for install status, doctor checks, `/dad` commands,
   modes, runtime data, event traces, evidence gates, pause/resume/repair/stop,

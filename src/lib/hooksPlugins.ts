@@ -251,7 +251,8 @@ function actions(value: unknown): value is HookPluginApiSnapshot["actions"] {
       "untrustPlugin",
       "installPlugin",
       "updatePlugin",
-      "uninstallPlugin"
+      "uninstallPlugin",
+      "reloadPlugins"
     ]) &&
     Object.values(value).every((entry) => entry === "fail-closed");
 }

@@ -87,6 +87,7 @@ export interface HookPluginApiSnapshot {
     installPlugin: HookPluginActionPolicy;
     updatePlugin: HookPluginActionPolicy;
     uninstallPlugin: HookPluginActionPolicy;
+    reloadPlugins: HookPluginActionPolicy;
   };
   warnings: string[];
 }
@@ -147,7 +148,8 @@ export function inspectHooksPlugins(
       untrustPlugin: "fail-closed",
       installPlugin: "fail-closed",
       updatePlugin: "fail-closed",
-      uninstallPlugin: "fail-closed"
+      uninstallPlugin: "fail-closed",
+      reloadPlugins: "fail-closed"
     },
     warnings: [...warnings, ...discoveries.flatMap((discovery) => discovery.warnings)]
   };

@@ -2698,6 +2698,7 @@ describe("dashboard components", () => {
 
     fireEvent.click(within(panel).getByRole("button", { name: /^add hook$/i }));
     fireEvent.click(within(panel).getByRole("button", { name: /^install plugin$/i }));
+    fireEvent.click(within(panel).getByRole("button", { name: /^reload plugins$/i }));
 
     const pluginItem = within(panel).getByText("Experimental Plugin").closest("li") as HTMLElement;
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^enable$/i }));
@@ -2725,6 +2726,7 @@ describe("dashboard components", () => {
 
     expect(onHookPluginAction).toHaveBeenCalledWith("add-hook", null);
     expect(onHookPluginAction).toHaveBeenCalledWith("install-plugin", null);
+    expect(onHookPluginAction).toHaveBeenCalledWith("reload-plugins", null);
     expect(onHookPluginAction).toHaveBeenCalledWith(
       "enable-plugin",
       expect.objectContaining({ name: "Experimental Plugin" })
@@ -3240,7 +3242,8 @@ function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {
       untrustPlugin: "fail-closed" as const,
       installPlugin: "fail-closed" as const,
       updatePlugin: "fail-closed" as const,
-      uninstallPlugin: "fail-closed" as const
+      uninstallPlugin: "fail-closed" as const,
+      reloadPlugins: "fail-closed" as const
     },
     warnings: [],
     ...overrides
