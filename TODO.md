@@ -597,7 +597,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Show hook errors as fail-open hook failures, not as permission approvals.
 - [x] Discover plugins from project, user, CLI, extra paths, and marketplace
   sources.
-- [ ] Support marketplace unavailable, offline, duplicate plugin, unsigned or
+- [x] Support marketplace unavailable, offline, duplicate plugin, unsigned or
   untrusted plugin, version mismatch, and update conflict states.
 - [x] Render plugin name, version, scope, description, skills, agents, hooks,
   MCP servers, LSP servers, conflicts, trust, enabled state, and marketplace

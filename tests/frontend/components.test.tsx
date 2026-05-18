@@ -2024,6 +2024,8 @@ describe("dashboard components", () => {
     expect(screen.getByText("Fail-open errors: timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies")).toBeInTheDocument();
     expect(screen.getByText("Reload state: manual reload available; AgentScope reload control fails closed")).toBeInTheDocument();
     expect(screen.getByText("Trust state: requires project trust")).toBeInTheDocument();
+    expect(screen.getByText("unsigned_or_untrusted")).toBeInTheDocument();
+    expect(screen.getByText(/Project Guard has executable components and is not trusted/)).toBeInTheDocument();
     const pluginItem = screen.getByText("Project Guard").closest("li") as HTMLElement;
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^trust$/i }));
     fireEvent.change(screen.getByLabelText(/search hooks and plugins/i), {
@@ -2662,6 +2664,40 @@ describe("dashboard components", () => {
               autoUpdate: false
             }
           ],
+          marketplaceStates: [
+            {
+              id: "marketplace-unavailable:Unconfigured",
+              state: "unavailable",
+              severity: "warning",
+              summary: "Marketplace source Unconfigured is unavailable or incomplete.",
+              pluginName: null,
+              source: "Unconfigured"
+            },
+            {
+              id: "duplicate-plugin:Experimental Plugin",
+              state: "duplicate_plugin",
+              severity: "warning",
+              summary: "Experimental Plugin is discovered from multiple plugin sources.",
+              pluginName: "Experimental Plugin",
+              source: "cli --plugin-dir, project .grok/plugins"
+            },
+            {
+              id: "version-mismatch:Experimental Plugin",
+              state: "version_mismatch",
+              severity: "warning",
+              summary: "Experimental Plugin has conflicting versions.",
+              pluginName: "Experimental Plugin",
+              source: "cli --plugin-dir, project .grok/plugins"
+            },
+            {
+              id: "update-conflict:Experimental Plugin",
+              state: "update_conflict",
+              severity: "blocked",
+              summary: "Experimental Plugin has multiple installed candidates; update actions stay fail-closed.",
+              pluginName: "Experimental Plugin",
+              source: "cli --plugin-dir, project .grok/plugins"
+            }
+          ],
           settings: {
             pluginsUiEnabled: false,
             disabledPlugins: ["Experimental Plugin"],
@@ -2695,6 +2731,10 @@ describe("dashboard components", () => {
     expect(within(panel).getAllByText(/Timeout defaults/i).length).toBeGreaterThan(0);
     expect(within(panel).getByText(/plugin Experimental Plugin/i)).toBeInTheDocument();
     expect(within(panel).getByText(/unknown unconfigured/i)).toBeInTheDocument();
+    expect(within(panel).getByText("unavailable")).toBeInTheDocument();
+    expect(within(panel).getByText("duplicate_plugin")).toBeInTheDocument();
+    expect(within(panel).getByText("version_mismatch")).toBeInTheDocument();
+    expect(within(panel).getByText("update_conflict")).toBeInTheDocument();
 
     fireEvent.click(within(panel).getByRole("button", { name: /^add hook$/i }));
     fireEvent.click(within(panel).getByRole("button", { name: /^install plugin$/i }));
@@ -3223,6 +3263,16 @@ function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {
         location: "/repo/plugins",
         sourcePath: "/repo/.grok/config.toml",
         autoUpdate: null
+      }
+    ],
+    marketplaceStates: [
+      {
+        id: "unsigned-or-untrusted:project:guard:Project Guard",
+        state: "unsigned_or_untrusted" as const,
+        severity: "blocked" as const,
+        summary: "Project Guard has executable components and is not trusted.",
+        pluginName: "Project Guard",
+        source: "project .grok/plugins"
       }
     ],
     settings: {

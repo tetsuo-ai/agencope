@@ -133,7 +133,10 @@ without reading hook script bodies or running plugin code. The Hooks & Plugins
 panel validates `/api/hooks-plugins` in the browser, shows trust requirements,
 plugin contents, conflicts, marketplace source labels, hook status,
 last-result fallback, hook failure policy, redacted commands or URLs, and
-redacted hook annotations in the live timeline. Hook details also show the
+redacted hook annotations in the live timeline. Marketplace state rows surface
+unavailable/offline sources, duplicate plugins, unsigned or untrusted executable
+components, version mismatches, and update conflicts without refreshing remote
+sources. Hook details also show the
 documented stdin envelope, stdout decision contract, exit-code behavior,
 fail-open error handling, reload state, and trust state without exposing env
 values. Hook runtime errors normalize to `hook_failure` timeline events with

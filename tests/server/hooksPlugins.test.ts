@@ -51,6 +51,7 @@ describe("hook and plugin metadata inspection", () => {
     const cliPlugin = join(root, "cli-plugin");
     const installedPlugin = join(home, ".grok", "installed-plugins", "dad-c158600c");
     const extraPlugin = join(home, "plugins", "team", "team-plugin");
+    const duplicateGuardPlugin = join(home, "plugins", "team", "guard-copy");
     mkdirSync(join(workspace, ".git"), { recursive: true });
     mkdirSync(join(workspace, ".grok", "hooks"), { recursive: true });
     mkdirSync(join(projectPlugin, ".claude-plugin"), { recursive: true });
@@ -60,6 +61,7 @@ describe("hook and plugin metadata inspection", () => {
     mkdirSync(join(cliPlugin, "hooks"), { recursive: true });
     mkdirSync(join(installedPlugin, ".claude-plugin"), { recursive: true });
     mkdirSync(join(extraPlugin, ".claude-plugin"), { recursive: true });
+    mkdirSync(join(duplicateGuardPlugin, ".claude-plugin"), { recursive: true });
     mkdirSync(join(home, ".grok", "hooks"), { recursive: true });
     mkdirSync(join(home, ".grok"), { recursive: true });
     mkdirSync(join(home, ".claude"), { recursive: true });
@@ -121,6 +123,7 @@ describe("hook and plugin metadata inspection", () => {
     writeFileSync(join(installedPlugin, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "dad", version: "0.1.0" }));
     writeFileSync(join(home, ".grok", "installed-plugins", "registry.json"), JSON.stringify({ version: 1 }));
     writeFileSync(join(extraPlugin, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "team-plugin" }));
+    writeFileSync(join(duplicateGuardPlugin, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "guard", version: "2.0.0" }));
 
     try {
       const config = loadConfig(
@@ -149,6 +152,13 @@ describe("hook and plugin metadata inspection", () => {
       expect(snapshot.marketplaceSources).toEqual(expect.arrayContaining([
         expect.objectContaining({ name: "Local Dev", type: "path", location: "~/plugins/team" }),
         expect.objectContaining({ name: "remote", type: "git", location: "https://redacted:redacted@example.com/remote.git" })
+      ]));
+      expect(snapshot.marketplaceStates).toEqual(expect.arrayContaining([
+        expect.objectContaining({ state: "offline", source: "remote" }),
+        expect.objectContaining({ state: "unsigned_or_untrusted", pluginName: "guard", severity: "blocked" }),
+        expect.objectContaining({ state: "duplicate_plugin", pluginName: "guard" }),
+        expect.objectContaining({ state: "version_mismatch", pluginName: "guard" }),
+        expect.objectContaining({ state: "update_conflict", pluginName: "guard", severity: "blocked" })
       ]));
       expect(snapshot.plugins).toEqual(expect.arrayContaining([
         expect.objectContaining({

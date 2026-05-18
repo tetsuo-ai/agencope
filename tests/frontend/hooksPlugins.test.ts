@@ -34,6 +34,9 @@ describe("hooks/plugins browser API client", () => {
       { ...base, marketplaceSources: "not marketplaces" },
       { ...base, marketplaceSources: [{ ...base.marketplaceSources[0], extra: true }] },
       { ...base, marketplaceSources: [{ ...base.marketplaceSources[0], type: "remote" }] },
+      { ...base, marketplaceStates: "not states" },
+      { ...base, marketplaceStates: [{ ...base.marketplaceStates[0], extra: true }] },
+      { ...base, marketplaceStates: [{ ...base.marketplaceStates[0], state: "stale" }] },
       { ...base, settings: "not settings" },
       { ...base, settings: { ...base.settings, extra: true } },
       { ...base, settings: { ...base.settings, pluginsUiEnabled: "yes" } },
@@ -101,6 +104,41 @@ describe("hooks/plugins browser API client", () => {
           location: "",
           sourcePath: "~/.claude/settings.json",
           autoUpdate: false
+        }
+      ],
+      marketplaceStates: [
+        base.marketplaceStates[0],
+        {
+          id: "marketplace-offline:Git Market",
+          state: "offline",
+          severity: "info",
+          summary: "Git Market is remote.",
+          pluginName: null,
+          source: "Git Market"
+        },
+        {
+          id: "duplicate-plugin:Guard",
+          state: "duplicate_plugin",
+          severity: "warning",
+          summary: "Guard has duplicates.",
+          pluginName: "Guard",
+          source: "project .grok/plugins, user .grok/plugins"
+        },
+        {
+          id: "version-mismatch:Guard",
+          state: "version_mismatch",
+          severity: "warning",
+          summary: "Guard has conflicting versions.",
+          pluginName: "Guard",
+          source: "project .grok/plugins, user .grok/plugins"
+        },
+        {
+          id: "update-conflict:Guard",
+          state: "update_conflict",
+          severity: "blocked",
+          summary: "Guard update is blocked.",
+          pluginName: "Guard",
+          source: "project .grok/plugins, user .grok/plugins"
         }
       ],
       settings: {
@@ -184,6 +222,16 @@ function hookPluginResponse() {
         location: "/repo/plugins",
         sourcePath: "/repo/.grok/config.toml",
         autoUpdate: null
+      }
+    ],
+    marketplaceStates: [
+      {
+        id: "unsigned-or-untrusted:project:guard:Guard",
+        state: "unsigned_or_untrusted",
+        severity: "blocked",
+        summary: "Guard has executable components and is not trusted.",
+        pluginName: "Guard",
+        source: "project .grok/plugins"
       }
     ],
     settings: {

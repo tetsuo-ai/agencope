@@ -62,6 +62,23 @@ export interface MarketplaceSourceMetadata {
   autoUpdate: boolean | null;
 }
 
+export type MarketplaceStateKind =
+  | "unavailable"
+  | "offline"
+  | "duplicate_plugin"
+  | "unsigned_or_untrusted"
+  | "version_mismatch"
+  | "update_conflict";
+
+export interface MarketplaceStateMetadata {
+  id: string;
+  state: MarketplaceStateKind;
+  severity: "info" | "warning" | "blocked";
+  summary: string;
+  pluginName: string | null;
+  source: string | null;
+}
+
 export interface HookPluginSettingsSnapshot {
   pluginsUiEnabled: boolean;
   disabledPlugins: string[];
@@ -75,6 +92,7 @@ export interface HookPluginApiSnapshot {
   hooks: HookMetadata[];
   plugins: PluginMetadata[];
   marketplaceSources: MarketplaceSourceMetadata[];
+  marketplaceStates: MarketplaceStateMetadata[];
   settings: HookPluginSettingsSnapshot;
   actions: {
     reloadHooks: HookPluginActionPolicy;
@@ -120,7 +138,8 @@ export function inspectHooksPlugins(
       .flatMap((root) => discoverPluginsFromRoot(root, disabledPlugins)),
     ...(home ? discoverInstalledPlugins(home, disabledPlugins, warnings) : [])
   ];
-  const plugins = uniquePlugins(discoveries.flatMap((discovery) => discovery.plugins));
+  const discoveredPlugins = discoveries.flatMap((discovery) => discovery.plugins);
+  const plugins = uniquePlugins(discoveredPlugins);
   const hooks = [
     ...discoverStandaloneHooks(home, config.workspace, warnings),
     ...discoveries.flatMap((discovery) => discovery.hooks)
@@ -131,6 +150,7 @@ export function inspectHooksPlugins(
     hooks,
     plugins,
     marketplaceSources: pluginConfig.marketplaceSources,
+    marketplaceStates: marketplaceStatesFor(pluginConfig.marketplaceSources, discoveredPlugins),
     settings: {
       pluginsUiEnabled: !pagerSettings.disablePlugins,
       disabledPlugins: [...disabledPlugins],
@@ -589,6 +609,102 @@ function uniquePlugins(plugins: PluginMetadata[]): PluginMetadata[] {
     byId.set(plugin.id, plugin);
   }
   return [...byId.values()];
+}
+
+function marketplaceStatesFor(
+  sources: MarketplaceSourceMetadata[],
+  plugins: PluginMetadata[]
+): MarketplaceStateMetadata[] {
+  const states: MarketplaceStateMetadata[] = [];
+  if (sources.length === 0) {
+    states.push({
+      id: "marketplace-unavailable:none",
+      state: "unavailable",
+      severity: "warning",
+      summary: "No marketplace sources are configured.",
+      pluginName: null,
+      source: null
+    });
+  }
+
+  for (const source of sources) {
+    if (source.type === "unknown" || source.location.length === 0) {
+      states.push({
+        id: `marketplace-unavailable:${source.name}`,
+        state: "unavailable",
+        severity: "warning",
+        summary: `Marketplace source ${source.name} is unavailable or incomplete.`,
+        pluginName: null,
+        source: source.name
+      });
+    }
+    if (source.type === "git") {
+      states.push({
+        id: `marketplace-offline:${source.name}`,
+        state: "offline",
+        severity: "info",
+        summary: `Marketplace source ${source.name} is remote; AgentScope keeps network refresh fail-closed in metadata mode.`,
+        pluginName: null,
+        source: source.name
+      });
+    }
+  }
+
+  for (const plugin of plugins) {
+    if (plugin.trustRequired && plugin.trust !== "trusted") {
+      states.push({
+        id: `unsigned-or-untrusted:${plugin.id}`,
+        state: "unsigned_or_untrusted",
+        severity: "blocked",
+        summary: `${plugin.name} has executable components and is not trusted.`,
+        pluginName: plugin.name,
+        source: plugin.source
+      });
+    }
+  }
+
+  const byName = new Map<string, PluginMetadata[]>();
+  for (const plugin of plugins) {
+    const key = plugin.name.toLowerCase();
+    byName.set(key, [...(byName.get(key) ?? []), plugin]);
+  }
+  for (const duplicates of byName.values()) {
+    if (duplicates.length < 2) {
+      continue;
+    }
+    const [first] = duplicates;
+    const locations = duplicates.map((plugin) => plugin.source).join(", ");
+    states.push({
+      id: `duplicate-plugin:${first.name}`,
+      state: "duplicate_plugin",
+      severity: "warning",
+      summary: `${first.name} is discovered from multiple plugin sources: ${locations}.`,
+      pluginName: first.name,
+      source: locations
+    });
+    states.push({
+      id: `update-conflict:${first.name}`,
+      state: "update_conflict",
+      severity: "blocked",
+      summary: `${first.name} has multiple installed candidates; update actions stay fail-closed.`,
+      pluginName: first.name,
+      source: locations
+    });
+
+    const versions = new Set(duplicates.map((plugin) => plugin.version).filter(Boolean));
+    if (versions.size > 1) {
+      states.push({
+        id: `version-mismatch:${first.name}`,
+        state: "version_mismatch",
+        severity: "warning",
+        summary: `${first.name} has conflicting versions: ${[...versions].join(", ")}.`,
+        pluginName: first.name,
+        source: locations
+      });
+    }
+  }
+
+  return states;
 }
 
 function pluginDirsFromArgs(args: string[]): string[] {

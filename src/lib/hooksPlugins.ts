@@ -2,6 +2,7 @@ import type {
   HookMetadata,
   HookPluginApiSnapshot,
   HookPluginSettingsSnapshot,
+  MarketplaceStateMetadata,
   MarketplaceSourceMetadata,
   PluginMetadata
 } from "../../server/hooksPlugins";
@@ -37,6 +38,7 @@ export function validateHookPluginApiResponse(value: unknown): HookPluginApiResu
     "hooks",
     "plugins",
     "marketplaceSources",
+    "marketplaceStates",
     "settings",
     "actions",
     "warnings"
@@ -49,8 +51,9 @@ export function validateHookPluginApiResponse(value: unknown): HookPluginApiResu
   const hooks = hookList(value.hooks);
   const plugins = pluginList(value.plugins);
   const marketplaceSources = marketplaceList(value.marketplaceSources);
+  const marketplaceStates = marketplaceStateList(value.marketplaceStates);
   const settings = settingsSnapshot(value.settings);
-  if (!hooks || !plugins || !marketplaceSources || !settings || !actions(value.actions) || !stringArray(value.warnings)) {
+  if (!hooks || !plugins || !marketplaceSources || !marketplaceStates || !settings || !actions(value.actions) || !stringArray(value.warnings)) {
     return { ok: false, error: "Hooks/plugins metadata is malformed." };
   }
   return {
@@ -60,6 +63,7 @@ export function validateHookPluginApiResponse(value: unknown): HookPluginApiResu
       hooks,
       plugins,
       marketplaceSources,
+      marketplaceStates,
       settings,
       actions: value.actions,
       warnings: value.warnings
@@ -220,6 +224,30 @@ function marketplaceList(value: unknown): MarketplaceSourceMetadata[] | null {
   return sources;
 }
 
+function marketplaceStateList(value: unknown): MarketplaceStateMetadata[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const states: MarketplaceStateMetadata[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry) || !hasOnlyKeys(entry, ["id", "state", "severity", "summary", "pluginName", "source"])) {
+      return null;
+    }
+    if (
+      typeof entry.id !== "string" ||
+      !marketplaceState(entry.state) ||
+      !(entry.severity === "info" || entry.severity === "warning" || entry.severity === "blocked") ||
+      typeof entry.summary !== "string" ||
+      !nullableString(entry.pluginName) ||
+      !nullableString(entry.source)
+    ) {
+      return null;
+    }
+    states.push(entry as unknown as MarketplaceStateMetadata);
+  }
+  return states;
+}
+
 function settingsSnapshot(value: unknown): HookPluginSettingsSnapshot | null {
   if (!isRecord(value) || !hasOnlyKeys(value, [
     "pluginsUiEnabled",
@@ -268,6 +296,15 @@ function scope(value: unknown): value is PluginMetadata["scope"] {
 
 function trust(value: unknown): value is PluginMetadata["trust"] {
   return value === "trusted" || value === "untrusted" || value === "unknown";
+}
+
+function marketplaceState(value: unknown): value is MarketplaceStateMetadata["state"] {
+  return value === "unavailable" ||
+    value === "offline" ||
+    value === "duplicate_plugin" ||
+    value === "unsigned_or_untrusted" ||
+    value === "version_mismatch" ||
+    value === "update_conflict";
 }
 
 function hookTransport(value: unknown): value is HookMetadata["transport"] {

@@ -225,6 +225,16 @@ export function HookPluginInspector({
               ))}
             </ul>
           )}
+          {snapshot.marketplaceStates.length > 0 && (
+            <ul className="compact-list" aria-label="Marketplace states">
+              {snapshot.marketplaceStates.map((state) => (
+                <li key={state.id}>
+                  {state.state} <span className={`badge ${state.severity === "blocked" ? "danger" : state.severity === "warning" ? "warn" : ""}`}>{state.severity}</span>
+                  <span className="muted"> {state.summary}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </section>

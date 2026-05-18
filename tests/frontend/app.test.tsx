@@ -1558,6 +1558,16 @@ function hookPluginApiResponse(name = "Project Guard") {
       }
     ],
     marketplaceSources: [],
+    marketplaceStates: [
+      {
+        id: "unsigned-or-untrusted:project:guard:Project Guard",
+        state: "unsigned_or_untrusted",
+        severity: "blocked",
+        summary: "Project Guard has executable components and is not trusted.",
+        pluginName: name,
+        source: "project .grok/plugins"
+      }
+    ],
     settings: {
       pluginsUiEnabled: true,
       disabledPlugins: [],
