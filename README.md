@@ -97,7 +97,8 @@ surface.
 
 - Backend: `server/config.ts`, `server/acp/*`, and `server/routes/*`.
 - Event model: `src/lib/events.ts` and `server/acp/normalizeUpdate.ts`. Shared
-  validators version WebSocket envelopes and streamed AgentScope events.
+  validators version WebSocket envelopes and streamed AgentScope events; runtime
+  fanout adds sequence/source/correlation metadata and target-client routing.
 - React panels: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.

@@ -217,6 +217,39 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("preserves ACP metadata when the source provides routing and causality fields", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          sequence: 12,
+          _meta: {
+            correlationId: "turn-1",
+            parentId: "parent-1",
+            targetClientId: "client-1"
+          },
+          update: {
+            type: "agent_message_chunk",
+            content: { text: "hello" }
+          }
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "agent_message_chunk",
+      sessionId: "s1",
+      sequence: 12,
+      correlationId: "turn-1",
+      parentId: "parent-1",
+      targetClientId: "client-1",
+      source: "acp"
+    });
+  });
+
   it("normalizes plans", () => {
     const [event] = normalizeUpdate(
       {
@@ -342,7 +375,14 @@ describe("normalizeUpdate", () => {
       jsonrpc: "2.0",
       id: 7,
       method: "x.ai/terminal/create",
-      params: { command: "npm test" }
+      params: {
+        command: "npm test",
+        _meta: {
+          correlationId: "turn-2",
+          parentId: "parent-2",
+          targetClientId: "client-2"
+        }
+      }
     };
 
     const event = normalizeUnsupportedRequest(request, options);
@@ -350,7 +390,11 @@ describe("normalizeUpdate", () => {
     expect(event).toMatchObject({
       type: "unsupported_request",
       requestId: 7,
-      risk: "execute"
+      risk: "execute",
+      source: "acp",
+      correlationId: "turn-2",
+      parentId: "parent-2",
+      targetClientId: "client-2"
     });
   });
 

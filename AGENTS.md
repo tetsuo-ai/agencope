@@ -188,9 +188,12 @@ Current mapping:
   `-32601`.
 - Permission decisions -> `PermissionAuditEvent`.
 
-Preserve event ordering and causal links. `src/lib/dashboardState.ts` currently
-bounds stored UI history to 200 events, 25 permissions, 50 audits, and 20
-errors; update tests before changing those caps.
+Preserve event ordering and causal links. Runtime fanout assigns monotonic
+`sequence` values, preserves source-provided correlation metadata, adds
+client-command correlation IDs, and filters `targetClientId` events to the
+matching WebSocket client. `src/lib/dashboardState.ts` currently bounds stored
+UI history to 200 events, 25 permissions, 50 audits, and 20 errors; update tests
+before changing those caps.
 
 ## Safety Rules
 

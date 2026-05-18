@@ -1,7 +1,9 @@
 import type {
   AgentMessageChunkEvent,
+  AgentScopeEventSource,
   AgentScopeEvent,
   AgentThoughtChunkEvent,
+  BaseAgentScopeEvent,
   PlanEntry,
   PlanUpdatedEvent,
   RawAcpEvent,
@@ -18,13 +20,26 @@ export interface NormalizeOptions {
   workspace: string;
 }
 
+type AcpEventMetadata = Pick<
+  BaseAgentScopeEvent,
+  "sequence" | "correlationId" | "parentId" | "targetClientId" | "source"
+> & {
+  sessionId?: string;
+};
+
 export function normalizeUpdate(
   message: JsonRpcNotification,
   options: NormalizeOptions
 ): AgentScopeEvent[] {
   if (!isSessionUpdate(message.method)) {
     return [
-      rawEvent("raw_acp_notification", message.method, message.params, options)
+      rawEvent(
+        "raw_acp_notification",
+        message.method,
+        message.params,
+        options,
+        requestMetadata(message.params, "acp")
+      )
     ];
   }
 
@@ -34,18 +49,19 @@ export function normalizeUpdate(
     update.type ?? update.kind ?? update.sessionUpdate ?? update.sessionUpdateType ?? "unknown"
   );
   const sessionId = stringOrUndefined(params.sessionId ?? update.sessionId);
+  const metadata = eventMetadata(params, update, sessionId, "acp");
 
   switch (updateType) {
     case "agent_message_chunk":
-      return [messageChunk(update, sessionId, options)];
+      return [messageChunk(update, metadata, options)];
     case "agent_thought_chunk":
-      return [thoughtChunk(update, sessionId, options)];
+      return [thoughtChunk(update, metadata, options)];
     case "tool_call":
-      return [toolCall(update, sessionId, options)];
+      return [toolCall(update, metadata, options)];
     case "plan":
-      return [planUpdated(update, sessionId, options)];
+      return [planUpdated(update, metadata, options)];
     default:
-      return [rawEvent(`unknown session/update: ${updateType}`, message.method, message, options)];
+      return [rawEvent(`unknown session/update: ${updateType}`, message.method, message, options, metadata)];
   }
 }
 
@@ -54,6 +70,7 @@ export function normalizeUnsupportedRequest(
   options: NormalizeOptions
 ): UnsupportedRequestEvent {
   const risk = classifyToolRisk(request.method);
+  const metadata = requestMetadata(request.params, "acp");
   return {
     id: makeEventId("unsupported"),
     type: "unsupported_request",
@@ -63,6 +80,7 @@ export function normalizeUnsupportedRequest(
     summary: `Agent requested host method "${request.method}". AgentScope blocks unsupported host requests by default.`,
     workspace: options.workspace,
     risk,
+    ...metadata,
     raw: options.debugRaw ? redactSecrets(request) : undefined
   };
 }
@@ -86,14 +104,14 @@ export function classifyToolRisk(name: string): ToolRisk {
 
 function messageChunk(
   update: Record<string, unknown>,
-  sessionId: string | undefined,
+  metadata: AcpEventMetadata,
   options: NormalizeOptions
 ): AgentMessageChunkEvent {
   return {
     id: makeEventId("message"),
     type: "agent_message_chunk",
     timestamp: new Date().toISOString(),
-    sessionId,
+    ...metadata,
     text: extractText(update),
     raw: options.debugRaw ? redactSecrets(update) : undefined
   };
@@ -101,14 +119,14 @@ function messageChunk(
 
 function thoughtChunk(
   update: Record<string, unknown>,
-  sessionId: string | undefined,
+  metadata: AcpEventMetadata,
   options: NormalizeOptions
 ): AgentThoughtChunkEvent {
   return {
     id: makeEventId("thought"),
     type: "agent_thought_chunk",
     timestamp: new Date().toISOString(),
-    sessionId,
+    ...metadata,
     text: extractText(update),
     raw: options.debugRaw ? redactSecrets(update) : undefined
   };
@@ -116,7 +134,7 @@ function thoughtChunk(
 
 function toolCall(
   update: Record<string, unknown>,
-  sessionId: string | undefined,
+  metadata: AcpEventMetadata,
   options: NormalizeOptions
 ): ToolCallEvent {
   const name = String(
@@ -135,7 +153,7 @@ function toolCall(
     id: makeEventId("tool"),
     type: "tool_call",
     timestamp: new Date().toISOString(),
-    sessionId,
+    ...metadata,
     name,
     status,
     arguments: options.debugRaw ? redactSecrets(args) : args,
@@ -146,7 +164,7 @@ function toolCall(
 
 function planUpdated(
   update: Record<string, unknown>,
-  sessionId: string | undefined,
+  metadata: AcpEventMetadata,
   options: NormalizeOptions
 ): PlanUpdatedEvent {
   const rawEntries: unknown[] = Array.isArray(update.entries)
@@ -172,7 +190,7 @@ function planUpdated(
     id: makeEventId("plan"),
     type: "plan_updated",
     timestamp: new Date().toISOString(),
-    sessionId,
+    ...metadata,
     entries,
     raw: options.debugRaw ? redactSecrets(update) : undefined
   };
@@ -182,14 +200,24 @@ function rawEvent(
   label: string,
   method: string | undefined,
   payload: unknown,
-  options: NormalizeOptions
+  options: NormalizeOptions,
+  metadata: Pick<
+    BaseAgentScopeEvent,
+    "sequence" | "correlationId" | "parentId" | "targetClientId" | "source"
+  > = { source: "acp" }
 ): RawAcpEvent {
+  const { sequence, correlationId, parentId, targetClientId, source } = metadata;
   return {
     id: makeEventId("raw"),
     type: "raw_acp_event",
     timestamp: new Date().toISOString(),
     method,
     label,
+    sequence,
+    correlationId,
+    parentId,
+    targetClientId,
+    source,
     payload: options.debugRaw ? redactSecrets(payload) : undefined,
     raw: options.debugRaw ? redactSecrets(payload) : undefined
   };
@@ -216,10 +244,50 @@ function isSessionUpdate(method: string): boolean {
   return method === "session/update" || method === "x.ai/session/update";
 }
 
+function eventMetadata(
+  params: Record<string, unknown>,
+  update: Record<string, unknown>,
+  sessionId: string | undefined,
+  source: AgentScopeEventSource
+): AcpEventMetadata {
+  const paramsMeta = asRecord(params._meta);
+  const updateMeta = asRecord(update._meta);
+  return {
+    sessionId,
+    sequence: numberOrUndefined(update.sequence ?? params.sequence ?? updateMeta.sequence ?? paramsMeta.sequence),
+    correlationId: stringOrUndefined(
+      update.correlationId ?? params.correlationId ?? updateMeta.correlationId ?? paramsMeta.correlationId
+    ),
+    parentId: stringOrUndefined(update.parentId ?? params.parentId ?? updateMeta.parentId ?? paramsMeta.parentId),
+    targetClientId: stringOrUndefined(
+      update.targetClientId ?? params.targetClientId ?? updateMeta.targetClientId ?? paramsMeta.targetClientId
+    ),
+    source
+  };
+}
+
+function requestMetadata(
+  params: unknown,
+  source: AgentScopeEventSource
+): Pick<BaseAgentScopeEvent, "correlationId" | "parentId" | "targetClientId" | "source"> {
+  const requestParams = asRecord(params);
+  const meta = asRecord(requestParams._meta);
+  return {
+    correlationId: stringOrUndefined(requestParams.correlationId ?? meta.correlationId),
+    parentId: stringOrUndefined(requestParams.parentId ?? meta.parentId),
+    targetClientId: stringOrUndefined(requestParams.targetClientId ?? meta.targetClientId),
+    source
+  };
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
 }
 
 function stringOrUndefined(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function numberOrUndefined(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }

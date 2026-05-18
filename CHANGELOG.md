@@ -20,3 +20,5 @@ All notable changes to AgentScope will be documented in this file.
   validation.
 - Added versioned WebSocket message and AgentScope event envelopes with shared
   client/server boundary validators.
+- Added runtime event sequence/source metadata, command correlation IDs, and
+  target-client WebSocket event routing.

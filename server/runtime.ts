@@ -1,10 +1,22 @@
-import type { AgentScopeEvent, AgentScopeState, ErrorEvent, SessionMetadata } from "../src/lib/events";
+import type {
+  AgentScopeEvent,
+  AgentScopeEventSource,
+  AgentScopeState,
+  ErrorEvent,
+  SessionMetadata
+} from "../src/lib/events";
 import { makeEventId } from "../src/lib/events";
 import { AcpClient } from "./acp/AcpClient";
 import type { McpServerConfig } from "./acp/AcpTypes";
 import type { AgentScopeConfig } from "./config";
 
 type RuntimeListener = (event: AgentScopeEvent) => void;
+
+export interface RuntimeActionContext {
+  clientId?: string;
+  correlationId?: string;
+  parentId?: string;
+}
 
 export class AgentScopeRuntime {
   private acp: AcpClient | null = null;
@@ -13,6 +25,8 @@ export class AgentScopeRuntime {
   private session: SessionMetadata;
   private promptRunning = false;
   private connection: AgentScopeState["connection"] = "idle";
+  private eventSequence = 0;
+  private activeActionContext: RuntimeActionContext | null = null;
 
   constructor(private readonly config: AgentScopeConfig) {
     this.session = {
@@ -82,71 +96,89 @@ export class AgentScopeRuntime {
     return () => this.listeners.delete(listener);
   }
 
-  async prompt(text: string): Promise<void> {
-    if (!this.acp || !this.session.sessionId) {
-      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true);
+  async prompt(text: string, context: RuntimeActionContext = {}): Promise<void> {
+    const acp = this.acp;
+    const sessionId = this.session.sessionId;
+    if (!acp || !sessionId) {
+      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true, context);
       return;
     }
 
     this.promptRunning = true;
     try {
-      await this.acp.prompt(this.session.sessionId, text);
+      await this.withActionContext(contextWithCorrelation(context, "prompt"), () =>
+        acp.prompt(sessionId, text)
+      );
     } catch (error) {
-      this.recordError((error as Error).message, "PROMPT_FAILED", true);
+      this.recordError((error as Error).message, "PROMPT_FAILED", true, context);
     } finally {
       this.promptRunning = false;
     }
   }
 
-  async resetSession(): Promise<void> {
-    if (!this.acp) {
-      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true);
+  async resetSession(context: RuntimeActionContext = {}): Promise<void> {
+    const acp = this.acp;
+    if (!acp) {
+      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true, context);
       return;
     }
 
     try {
-      await this.acp.newSession(this.config.workspace, this.config.mcpServers);
+      await this.withActionContext(contextWithCorrelation(context, "session"), () =>
+        acp.newSession(this.config.workspace, this.config.mcpServers)
+      );
     } catch (error) {
-      this.recordError((error as Error).message, "SESSION_RESET_FAILED", true);
+      this.recordError((error as Error).message, "SESSION_RESET_FAILED", true, context);
     }
   }
 
-  async loadSession(sessionId: string): Promise<void> {
+  async loadSession(sessionId: string, context: RuntimeActionContext = {}): Promise<void> {
     if (!sessionId.trim()) {
-      this.recordError("Session ID is required.", "SESSION_ID_REQUIRED", true);
+      this.recordError("Session ID is required.", "SESSION_ID_REQUIRED", true, context);
       return;
     }
 
-    if (!this.acp) {
-      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true);
+    const acp = this.acp;
+    if (!acp) {
+      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true, context);
       return;
     }
 
     try {
-      await this.acp.loadSession(
-        sessionId.trim(),
-        this.config.workspace,
-        this.config.mcpServers
+      await this.withActionContext(contextWithCorrelation(context, "session"), () =>
+        acp.loadSession(
+          sessionId.trim(),
+          this.config.workspace,
+          this.config.mcpServers
+        )
       );
     } catch (error) {
-      this.recordError((error as Error).message, "SESSION_LOAD_FAILED", true);
+      this.recordError((error as Error).message, "SESSION_LOAD_FAILED", true, context);
     }
   }
 
   async permissionDecision(
     requestId: string | number,
-    decision: "approved" | "denied"
+    decision: "approved" | "denied",
+    context: RuntimeActionContext = {}
   ): Promise<void> {
-    if (!this.acp) {
-      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true);
+    const acp = this.acp;
+    if (!acp) {
+      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true, context);
       return;
     }
 
-    await this.acp.sendPermissionDecision(requestId, decision);
+    await this.withActionContext(contextWithCorrelation(context, "permission"), () =>
+      acp.sendPermissionDecision(requestId, decision)
+    );
   }
 
-  reportClientError(message: string, code = "CLIENT_MESSAGE_INVALID"): void {
-    this.recordError(message, code, true);
+  reportClientError(
+    message: string,
+    code = "CLIENT_MESSAGE_INVALID",
+    context: RuntimeActionContext = {}
+  ): void {
+    this.recordError(message, code, true, context);
   }
 
   mcpServers(): McpServerConfig[] {
@@ -158,18 +190,24 @@ export class AgentScopeRuntime {
   }
 
   private handleAcpEvent(event: AgentScopeEvent): void {
-    if (event.type === "session_ready") {
-      this.session = event.session;
+    const enriched = this.enrichEvent(event, "acp");
+    if (enriched.type === "session_ready") {
+      this.session = enriched.session;
       this.connection = "connected";
     }
-    if (event.type === "error") {
-      this.errors.push(event.message);
+    if (enriched.type === "error") {
+      this.errors.push(enriched.message);
       this.connection = "error";
     }
-    this.emit(event);
+    this.emit(enriched);
   }
 
-  private recordError(message: string, code: string, recoverable: boolean): void {
+  private recordError(
+    message: string,
+    code: string,
+    recoverable: boolean,
+    context: RuntimeActionContext = {}
+  ): void {
     this.errors.push(message);
     const event: ErrorEvent = {
       id: makeEventId("error"),
@@ -179,7 +217,7 @@ export class AgentScopeRuntime {
       code,
       recoverable
     };
-    this.emit(event);
+    this.emit(this.enrichEvent(event, "runtime", context));
   }
 
   private emit(event: AgentScopeEvent): void {
@@ -187,6 +225,49 @@ export class AgentScopeRuntime {
       listener(event);
     }
   }
+
+  private enrichEvent(
+    event: AgentScopeEvent,
+    source: AgentScopeEventSource,
+    context: RuntimeActionContext = this.activeActionContext ?? {}
+  ): AgentScopeEvent {
+    return {
+      ...event,
+      sequence: this.nextSequence(),
+      correlationId: event.correlationId ?? context.correlationId,
+      parentId: event.parentId ?? context.parentId,
+      targetClientId: event.targetClientId ?? context.clientId,
+      source: event.source ?? source
+    };
+  }
+
+  private async withActionContext<T>(
+    context: RuntimeActionContext,
+    action: () => Promise<T>
+  ): Promise<T> {
+    const previous = this.activeActionContext;
+    this.activeActionContext = context;
+    try {
+      return await action();
+    } finally {
+      this.activeActionContext = previous;
+    }
+  }
+
+  private nextSequence(): number {
+    this.eventSequence += 1;
+    return this.eventSequence;
+  }
+}
+
+function contextWithCorrelation(
+  context: RuntimeActionContext,
+  prefix: string
+): RuntimeActionContext {
+  return {
+    ...context,
+    correlationId: context.correlationId ?? makeEventId(prefix)
+  };
 }
 
 export function setupErrorMessage(error: unknown): string {

@@ -92,21 +92,39 @@ describe("AcpClient", () => {
         childFactory: () => child
       }
     });
-    const events: string[] = [];
-    client.onUpdate((event) => events.push(event.type));
+    const events: Array<{
+      type: string;
+      targetClientId?: string;
+      correlationId?: string;
+    }> = [];
+    client.onUpdate((event) => events.push(event));
 
     child.stdout.write(
       JSON.stringify({
         jsonrpc: "2.0",
         id: "perm-1",
         method: "permission/request",
-        params: { toolName: "x.ai/fs/write_file" }
+        params: {
+          toolName: "x.ai/fs/write_file",
+          _meta: {
+            targetClientId: "client-1",
+            correlationId: "turn-1"
+          }
+        }
       }) + "\n"
     );
 
-    expect(events).toContain("permission_requested");
+    expect(events[0]).toMatchObject({
+      type: "permission_requested",
+      targetClientId: "client-1",
+      correlationId: "turn-1"
+    });
     await client.sendPermissionDecision("perm-1", "denied");
-    expect(events).toContain("permission_audit");
+    expect(events[1]).toMatchObject({
+      type: "permission_audit",
+      targetClientId: "client-1",
+      correlationId: "turn-1"
+    });
     expect(child.writes.at(-1)).toContain('"decision":"denied"');
   });
 

@@ -42,6 +42,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   `src/lib/events.ts` so unsupported message or event schema versions fail
   closed before reaching React panels.
 - `server/runtime.ts`: server state, session lifecycle, and event broadcast.
+  Runtime fanout assigns monotonic event sequence numbers, preserves ACP source
+  metadata, attaches command correlation IDs, and keeps target-client events
+  scoped to the matching WebSocket connection.
 
 ## Failure Modes
 

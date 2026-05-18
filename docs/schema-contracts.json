@@ -6,9 +6,9 @@
       "versioned": true,
       "sources": ["src/lib/events.ts"],
       "consumers": ["server/acp/normalizeUpdate.ts", "server/acp/AcpClient.ts", "server/routes/websocket.ts", "src/lib/dashboardState.ts"],
-      "tests": ["tests/server/normalizeUpdate.test.ts", "tests/frontend/dashboardState.test.ts", "tests/frontend/events.test.ts"],
-      "migrations": "Future replay/export schema migrations must translate older AgentScopeEvent bundles into the current src/lib/events.ts contract. Event envelopes carry AGENTSCOPE_EVENT_SCHEMA_VERSION and boundary validators reject unsupported event versions.",
-      "validation": "TypeScript compilation plus normalizeUpdate/dashboardState/events tests and this schema contract gate.",
+      "tests": ["tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/integration/backend.test.ts", "tests/frontend/dashboardState.test.ts", "tests/frontend/events.test.ts"],
+      "migrations": "Future replay/export schema migrations must translate older AgentScopeEvent bundles into the current src/lib/events.ts contract. Event envelopes carry AGENTSCOPE_EVENT_SCHEMA_VERSION, runtime fanout assigns sequence/source/correlation/target metadata, and boundary validators reject unsupported event versions.",
+      "validation": "TypeScript compilation plus normalizeUpdate/runtime/integration/dashboardState/events tests and this schema contract gate.",
       "expectedExports": ["AGENTSCOPE_EVENT_SCHEMA_VERSION", "AgentScopeEvent", "AgentScopeClientMessage", "AgentScopeServerMessage", "PermissionAuditEvent", "versionAgentScopeEvent", "validateServerMessage"]
     },
     {

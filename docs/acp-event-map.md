@@ -23,6 +23,9 @@ All WebSocket envelopes carry `AGENTSCOPE_MESSAGE_SCHEMA_VERSION`. Event
 payloads sent over the WebSocket carry `AGENTSCOPE_EVENT_SCHEMA_VERSION`.
 Unversioned browser messages remain readable for the initial compatibility
 window, but unsupported message or event versions fail closed at the boundary.
+Runtime fanout adds monotonic `sequence` values, `source` labels, and
+client-command `correlationId` values. Events with `targetClientId` are sent
+only to the matching WebSocket client; untargeted runtime events are broadcast.
 
 ## Mapping
 

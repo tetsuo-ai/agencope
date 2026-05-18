@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import {
+  makeEventId,
   parseClientMessageJson,
   serverEventMessage,
   serverStateMessage,
@@ -33,17 +34,20 @@ export function registerWebSocket(
     });
   });
 
-  runtime.onEvent((event) => {
-    broadcast(wss, serverEventMessage(event));
-  });
-
   wss.on("connection", (ws) => {
+    const clientId = makeEventId("client");
+    const unsubscribe = runtime.onEvent((event) => {
+      if (!event.targetClientId || event.targetClientId === clientId) {
+        send(ws, serverEventMessage(event));
+      }
+    });
+
     send(ws, serverStateMessage(runtime.state()));
 
     ws.on("message", async (data) => {
       const parsed = parseClientMessageJson(data.toString());
       if (!parsed.ok) {
-        runtime.reportClientError(parsed.error);
+        runtime.reportClientError(parsed.error, "CLIENT_MESSAGE_INVALID", { clientId });
         send(ws, serverStateMessage(runtime.state()));
         return;
       }
@@ -51,30 +55,26 @@ export function registerWebSocket(
 
       switch (message.type) {
         case "prompt":
-          await runtime.prompt(message.text);
+          await runtime.prompt(message.text, { clientId });
           break;
         case "resetSession":
-          await runtime.resetSession();
+          await runtime.resetSession({ clientId });
           break;
         case "loadSession":
-          await runtime.loadSession(message.sessionId);
+          await runtime.loadSession(message.sessionId, { clientId });
           break;
         case "permission":
-          await runtime.permissionDecision(message.requestId, message.decision);
+          await runtime.permissionDecision(message.requestId, message.decision, { clientId });
           break;
       }
 
       send(ws, serverStateMessage(runtime.state()));
     });
+
+    ws.on("close", unsubscribe);
   });
 
   return wss;
-}
-
-function broadcast(wss: WebSocketServer, message: AgentScopeServerMessage): void {
-  for (const client of wss.clients) {
-    send(client, message);
-  }
 }
 
 function send(ws: WebSocket, message: AgentScopeServerMessage): void {

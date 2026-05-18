@@ -53,27 +53,46 @@ describe("backend integration", () => {
     const message = waitForEvent(ws, "agent_message_chunk");
     ws.send(JSON.stringify({ type: "prompt", text: "Summarize the repo." }));
 
-    await expect(thought).resolves.toMatchObject({
+    const thoughtEvent = await thought;
+    const toolEvent = await tool;
+    const planEvent = await plan;
+    const messageEvent = await message;
+
+    expect(thoughtEvent).toMatchObject({
       type: "event",
-      event: { type: "agent_thought_chunk", text: /Inspecting repository context/ }
+      event: {
+        type: "agent_thought_chunk",
+        text: /Inspecting repository context/,
+        source: "acp",
+        correlationId: expect.any(String),
+        targetClientId: expect.any(String),
+        sequence: expect.any(Number)
+      }
     });
-    await expect(tool).resolves.toMatchObject({
+    expect(toolEvent).toMatchObject({
       type: "event",
       event: { type: "tool_call", name: "x.ai/fs/list", risk: "read" }
     });
-    await expect(plan).resolves.toMatchObject({
+    expect(planEvent).toMatchObject({
       type: "event",
       event: { type: "plan_updated", entries: expect.arrayContaining([
         expect.objectContaining({ text: "Read repository structure" })
       ]) }
     });
-    await expect(message).resolves.toMatchObject({
+    expect(messageEvent).toMatchObject({
       type: "event",
       event: { type: "agent_message_chunk", text: /mocked Grok Build ACP events/ }
     });
+    const sequences = [thoughtEvent, toolEvent, planEvent, messageEvent].map((entry) => {
+      if (entry.type !== "event") {
+        throw new Error("Expected event envelope");
+      }
+      return entry.event.sequence;
+    });
+    expect(sequences).toEqual([...sequences].sort((left, right) => Number(left) - Number(right)));
   });
 
-  it("broadcasts runtime updates to multiple WebSocket clients", async () => {
+  it("broadcasts untargeted updates and isolates targeted prompt updates", async () => {
     const app = await startTestApp();
     apps.push(app);
     const sender = await connectWebSocket(app.wsUrl);
@@ -82,13 +101,39 @@ describe("backend integration", () => {
 
     await waitForMessage(sender, (message) => message.type === "state");
     await waitForMessage(receiver, (message) => message.type === "state");
+    const senderGlobal = waitForEvent(sender, "error");
+    const receiverGlobal = waitForEvent(receiver, "error");
+
+    app.runtime.reportClientError("Global runtime notice.", "GLOBAL_NOTICE");
+
+    const senderGlobalMessage = await senderGlobal;
+    const receiverGlobalMessage = await receiverGlobal;
+    expect(senderGlobalMessage).toMatchObject({
+      event: { type: "error", code: "GLOBAL_NOTICE" }
+    });
+    expect(receiverGlobalMessage).toMatchObject({
+      event: { type: "error", code: "GLOBAL_NOTICE" }
+    });
+    if (senderGlobalMessage.type !== "event" || receiverGlobalMessage.type !== "event") {
+      throw new Error("Expected event envelopes");
+    }
+    expect(senderGlobalMessage.event.targetClientId).toBeUndefined();
+    expect(receiverGlobalMessage.event.targetClientId).toBeUndefined();
+
     const senderMessage = waitForEvent(sender, "agent_message_chunk");
-    const receiverMessage = waitForEvent(receiver, "agent_message_chunk");
 
     sender.send(JSON.stringify({ type: "prompt", text: "Summarize the repo." }));
 
-    await expect(senderMessage).resolves.toMatchObject({ event: { type: "agent_message_chunk" } });
-    await expect(receiverMessage).resolves.toMatchObject({ event: { type: "agent_message_chunk" } });
+    await expect(senderMessage).resolves.toMatchObject({
+      event: {
+        type: "agent_message_chunk",
+        targetClientId: expect.any(String),
+        correlationId: expect.any(String)
+      }
+    });
+    await expect(waitForEvent(receiver, "agent_message_chunk", 250)).rejects.toThrow(
+      "Timed out waiting for WebSocket message"
+    );
   });
 
   it("turns invalid WebSocket messages into visible recoverable errors", async () => {
@@ -342,11 +387,13 @@ async function connectWebSocket(
 
 function waitForEvent(
   ws: WebSocket,
-  eventType: string
+  eventType: string,
+  timeoutMs?: number
 ): Promise<AgentScopeServerMessage> {
   return waitForMessage(
     ws,
-    (message) => message.type === "event" && message.event.type === eventType
+    (message) => message.type === "event" && message.event.type === eventType,
+    timeoutMs
   );
 }
 

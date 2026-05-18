@@ -161,7 +161,10 @@ export class AcpClient {
       requestId,
       method: pending?.method ?? "unknown",
       status: decision,
-      summary: `Permission request ${decision}.`
+      summary: `Permission request ${decision}.`,
+      source: "acp",
+      targetClientId: pending?.targetClientId,
+      correlationId: pending?.correlationId
     });
   }
 
@@ -201,6 +204,9 @@ export class AcpClient {
       workspace: this.options.config.workspace,
       risk: classifyToolRisk(request.method),
       reason: "Unsupported ACP host request. Blocked by AgentScope fail-closed policy.",
+      source: "acp",
+      targetClientId: unsupported.targetClientId,
+      correlationId: unsupported.correlationId,
       raw: this.options.config.debugRaw ? redactSecrets(request) : undefined
     };
     this.emit(permission);
@@ -226,6 +232,9 @@ export class AcpClient {
       summary: `Grok requested permission for ${toolName}. Review before choosing approve or deny.`,
       workspace: this.options.config.workspace,
       risk: classifyToolRisk(toolName),
+      source: "acp",
+      targetClientId: stringOrUndefined(asRecord(params._meta).targetClientId),
+      correlationId: stringOrUndefined(asRecord(params._meta).correlationId),
       raw: this.options.config.debugRaw ? redactSecrets(request) : undefined
     };
   }
@@ -250,7 +259,8 @@ export class AcpClient {
         workspace: this.session.cwd,
         createdAt: this.session.createdAt,
         loadedFromEnv
-      }
+      },
+      source: "acp"
     };
     this.emit(event);
   }
@@ -262,7 +272,8 @@ export class AcpClient {
       timestamp: new Date().toISOString(),
       message,
       code,
-      recoverable
+      recoverable,
+      source: "acp"
     };
     this.emit(event);
   }
@@ -301,4 +312,12 @@ function isKnownPermissionRequest(method: string): boolean {
     "x.ai/permission/request",
     "x.ai/session/request_permission"
   ].includes(method);
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+}
+
+function stringOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined;
 }

@@ -210,6 +210,124 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(runtime.mcpServers()).toEqual(testConfig().mcpServers);
   });
 
+  it("enriches runtime events with sequence, source, target, and correlation metadata", async () => {
+    const runtime = runtimeWithFakeMode("known-permission-request");
+    runtimes.push(runtime);
+    const events: Array<{
+      type: string;
+      sequence?: number;
+      source?: string;
+      targetClientId?: string;
+      correlationId?: string;
+    }> = [];
+    runtime.onEvent((event) => events.push(event));
+
+    await runtime.start();
+    await runtime.prompt("Trigger known permission", {
+      clientId: "client-1",
+      correlationId: "turn-1",
+      parentId: "parent-1"
+    });
+    runtime.reportClientError("Bad client payload.", "BAD_CLIENT", {
+      clientId: "client-2",
+      correlationId: "turn-2"
+    });
+
+    expect(events.map((event) => event.sequence)).toEqual(
+      events.map((_event, index) => index + 1)
+    );
+    expect(events[0]).toMatchObject({
+      type: "session_ready",
+      source: "acp"
+    });
+    const promptEvents = events.filter((event) => event.correlationId === "turn-1");
+    expect(promptEvents.length).toBeGreaterThan(0);
+    expect(promptEvents.every((event) => event.targetClientId === "client-1")).toBe(true);
+    expect(promptEvents.every((event) => event.source === "acp")).toBe(true);
+    expect(promptEvents).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        type: "permission_requested",
+        source: "acp",
+        targetClientId: "client-1",
+        correlationId: "turn-1"
+      })
+    ]));
+    expect(events[events.length - 1]).toMatchObject({
+      type: "error",
+      source: "runtime",
+      targetClientId: "client-2",
+      correlationId: "turn-2"
+    });
+  });
+
+  it("preserves ACP-provided target and correlation metadata over action context", async () => {
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+    const events: Array<{
+      type: string;
+      sequence?: number;
+      source?: string;
+      targetClientId?: string;
+      correlationId?: string;
+    }> = [];
+    runtime.onEvent((event) => events.push(event));
+    (runtime as unknown as {
+      acp: {
+        prompt: () => Promise<void>;
+        dispose: () => void;
+      };
+      session: { sessionId: string; workspace: string };
+    }).acp = {
+      prompt: async () => {
+        (runtime as unknown as {
+          handleAcpEvent: (event: {
+            id: string;
+            type: "permission_requested";
+            timestamp: string;
+            requestId: string;
+            method: string;
+            status: "pending";
+            summary: string;
+            workspace: string;
+            risk: "read";
+            targetClientId: string;
+            correlationId: string;
+          }) => void;
+        }).handleAcpEvent({
+          id: "permission-1",
+          type: "permission_requested",
+          timestamp: new Date().toISOString(),
+          requestId: "req-1",
+          method: "x.ai/fs/read_file",
+          status: "pending",
+          summary: "Read",
+          workspace: process.cwd(),
+          risk: "read",
+          targetClientId: "source-client",
+          correlationId: "source-turn"
+        });
+      },
+      dispose: () => undefined
+    };
+    (runtime as unknown as { session: { sessionId: string; workspace: string } }).session = {
+      sessionId: "s1",
+      workspace: process.cwd()
+    };
+
+    await runtime.prompt("hello", {
+      clientId: "context-client",
+      correlationId: "context-turn"
+    });
+
+    expect(events[0]).toMatchObject({
+      type: "permission_requested",
+      source: "acp",
+      targetClientId: "source-client",
+      correlationId: "source-turn",
+      sequence: 1
+    });
+  });
+
   it("records reset and load failures from an active ACP client", async () => {
     const runtime = new AgentScopeRuntime(testConfig());
     runtimes.push(runtime);
