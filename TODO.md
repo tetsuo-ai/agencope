@@ -796,12 +796,12 @@ side panels explain, steer, and audit the timeline.
 - [x] Ensure color is never the only risk indicator.
 - [ ] Make tables/logs navigable and copyable.
 - [x] Respect reduced motion.
-- [ ] Prevent text overflow in buttons, cards, panes, and mobile layouts.
+- [x] Prevent text overflow in buttons, cards, panes, and mobile layouts.
 - [ ] Test screen reader names, descriptions, live-region behavior, modal focus
   traps, drawer focus traps, table navigation, and inspector keyboard flow.
-- [ ] Support 200% zoom, narrow mobile, coarse pointer/touch, high contrast,
+- [x] Support 200% zoom, narrow mobile, coarse pointer/touch, high contrast,
   reduced motion, and colorblind-safe risk labels.
-- [ ] Add automated accessibility checks and manual keyboard smoke tests.
+- [x] Add automated accessibility checks and manual keyboard smoke tests.
 
 ## Testing Contract
 
