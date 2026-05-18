@@ -7,6 +7,7 @@ import { ConfigPanel } from "../../src/components/ConfigPanel";
 import { DadPanel } from "../../src/components/DadPanel";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { EventLog } from "../../src/components/EventLog";
+import { EventInspector } from "../../src/components/EventInspector";
 import { HeadlessLab } from "../../src/components/HeadlessLab";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { InspectorRail } from "../../src/components/InspectorRail";
@@ -555,6 +556,44 @@ describe("dashboard components", () => {
       />
     );
     expect(screen.queryByText("No payload")).not.toBeInTheDocument();
+  });
+
+  it("renders EventInspector directly without the rail wrapper", () => {
+    const onCopy = vi.fn();
+    const entries = timelineEntriesFromEvents([
+      {
+        id: "event-inspector-message",
+        type: "agent_message_chunk",
+        timestamp: new Date().toISOString(),
+        text: "Inspector component message",
+        correlationId: "event-inspector-correlation"
+      },
+      {
+        id: "event-inspector-tool",
+        type: "tool_call",
+        timestamp: new Date().toISOString(),
+        name: "x.ai/fs/read_file",
+        status: "completed",
+        risk: "read",
+        category: "filesystem",
+        correlationId: "event-inspector-correlation"
+      }
+    ]);
+
+    render(
+      <EventInspector
+        entry={entries[0]}
+        entries={entries}
+        debugRaw={false}
+        onCopy={onCopy}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Inspector" })).toBeInTheDocument();
+    expect(screen.getByText("Inspector component message")).toBeInTheDocument();
+    expect(screen.getByText("Related events")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
+    expect(onCopy).toHaveBeenCalledWith(expect.stringContaining("Inspector component message"));
   });
 
   it("runs command palette commands through click and keyboard paths", () => {

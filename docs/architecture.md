@@ -185,7 +185,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   AgentScope events into bounded timeline entries for the latest run activity
   with search, category filters, tool-category routing for terminal/MCP/memory/
   background activity, follow-stream controls, and scroll anchor restoration.
-- `src/components/InspectorRail.tsx`: renders the selected timeline item's
+- `src/components/InspectorRail.tsx`: owns the selected-event rail layout and
+  delegates detail rendering to `EventInspector`.
+- `src/components/EventInspector.tsx`: renders the selected timeline item's
   summary, audit metadata, related events, copy action, redacted event JSON, and
   raw JSON only when debug mode is explicitly enabled.
 - `src/components/PromptDock.tsx`: keeps the prompt composer anchored with

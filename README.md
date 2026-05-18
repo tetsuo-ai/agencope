@@ -301,11 +301,11 @@ are in [Demo and screenshots](docs/demo.md).
   and `src/components/SessionHeader.tsx` expose AgentScope version, build mode,
   raw-debug state, ACP protocol, and Grok ACP server version.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
-  `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
-  `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`
-  remains the advanced/debug event table. Timeline search, category filters,
-  follow-stream state, selected entries, and scroll anchors are persisted
-  through schema-versioned browser storage.
+  `TimelineItem.tsx`, `InspectorRail.tsx`, `EventInspector.tsx`,
+  `PromptDock.tsx`, and `CommandPalette.tsx` compose the working app shell
+  while `EventLog.tsx` remains the advanced/debug event table. Timeline search,
+  category filters, follow-stream state, selected entries, and scroll anchors
+  are persisted through schema-versioned browser storage.
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
   state and `/health` without exposing local credentials.
 - Prompt lifecycle: duplicate sends are rejected while a turn is running, and
