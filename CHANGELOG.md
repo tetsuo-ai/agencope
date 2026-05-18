@@ -119,6 +119,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added browser smoke coverage for the visual-system rule that cards and panels
   keep border radii at 8px or less.
 - Added browser smoke coverage for the required semantic CSS design tokens.
+- Added browser smoke coverage that verifies the shell uses a neutral dark
+  responsive cockpit instead of a brown panel grid.
 - Added browser smoke coverage for semantic color roles across live, safe,
   caution, destructive, and unknown states.
 - Added browser smoke coverage for visual-discipline rules covering 1px borders,

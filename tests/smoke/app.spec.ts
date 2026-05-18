@@ -115,6 +115,85 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     }
   });
   expect(semanticColorIssues).toEqual([]);
+  const neutralCockpitIssues = await page.evaluate(() => {
+    const issues: string[] = [];
+    const cockpit = document.querySelector(".cockpit-grid");
+    if (!cockpit) {
+      return ["cockpit grid missing"];
+    }
+    const columns = getComputedStyle(cockpit).gridTemplateColumns
+      .split(/\s+/)
+      .filter(Boolean);
+    if (window.innerWidth > 820 && columns.length < 3) {
+      issues.push("desktop cockpit is not a three-pane layout");
+    }
+    if (window.innerWidth <= 820 && columns.length !== 1) {
+      issues.push("mobile cockpit is not a single timeline-first column");
+    }
+
+    for (const selector of [
+      "body",
+      ".top-bar",
+      ".left-rail",
+      ".run-stage",
+      ".inspector-rail",
+      ".panel",
+      ".inspector-panel",
+      ".prompt-dock",
+      ".status-bar"
+    ]) {
+      for (const element of document.querySelectorAll(selector)) {
+        const color = parseRgb(getComputedStyle(element).backgroundColor);
+        if (!color) {
+          continue;
+        }
+        const hsl = rgbToHsl(color.red, color.green, color.blue);
+        if (hsl.lightness > 0.22) {
+          issues.push(`${selector} background is too light for neutral dark cockpit`);
+        }
+        if (hsl.hue >= 20 && hsl.hue <= 45 && hsl.saturation > 0.18) {
+          issues.push(`${selector} background is brown/orange instead of neutral`);
+        }
+      }
+    }
+    return issues;
+
+    function parseRgb(value: string): { red: number; green: number; blue: number } | null {
+      const match = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value);
+      if (!match || value.endsWith(", 0)")) {
+        return null;
+      }
+      return {
+        red: Number(match[1]),
+        green: Number(match[2]),
+        blue: Number(match[3])
+      };
+    }
+
+    function rgbToHsl(red: number, green: number, blue: number) {
+      const r = red / 255;
+      const g = green / 255;
+      const b = blue / 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const delta = max - min;
+      const lightness = (max + min) / 2;
+      const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
+      const rawHue = delta === 0
+        ? 0
+        : max === r
+          ? ((g - b) / delta) % 6
+          : max === g
+            ? (b - r) / delta + 2
+            : (r - g) / delta + 4;
+      return {
+        hue: Math.round((rawHue * 60 + 360) % 360),
+        saturation,
+        lightness
+      };
+    }
+  });
+  expect(neutralCockpitIssues).toEqual([]);
   const visualDisciplineIssues = await page.evaluate(() => {
     const issues: string[] = [];
     const cssText = [...document.styleSheets].flatMap((sheet) => {
