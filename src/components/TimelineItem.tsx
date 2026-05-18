@@ -1,5 +1,8 @@
 import { AlertTriangle, Brain, CheckSquare, Circle, FileText, Shield, Terminal, Wrench } from "lucide-react";
+import type { AgentScopeEvent } from "../lib/events";
+import { getTimelineRenderers } from "../lib/extensions";
 import type { ToolRisk } from "../lib/events";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 export interface TimelineEntry {
   id: string;
@@ -15,11 +18,14 @@ export interface TimelineEntry {
 interface TimelineItemProps {
   entry: TimelineEntry;
   selected: boolean;
+  debugRaw?: boolean;
   onSelect: (entry: TimelineEntry) => void;
 }
 
-export function TimelineItem({ entry, selected, onSelect }: TimelineItemProps) {
+export function TimelineItem({ entry, selected, debugRaw = false, onSelect }: TimelineItemProps) {
   const Icon = iconForType(entry.type);
+  const event = eventFromPayload(entry.payload);
+  const extensionRenderers = event ? getTimelineRenderers(event.type) : [];
 
   return (
     <li data-timeline-entry-id={entry.id}>
@@ -43,10 +49,42 @@ export function TimelineItem({ entry, selected, onSelect }: TimelineItemProps) {
             {entry.status && <span className="badge">{entry.status}</span>}
             {entry.risk && <span className={`risk ${entry.risk}`}>{entry.risk}</span>}
           </span>
+          {event && extensionRenderers.length > 0 && (
+            <span className="timeline-extension-renderers" aria-label="Extension timeline renderers">
+              {extensionRenderers.map((renderer) => {
+                const ExtensionRenderer = renderer.component;
+                return (
+                  <ErrorBoundary
+                    key={renderer.id}
+                    label={`Timeline extension ${renderer.id}`}
+                    variant="inline"
+                  >
+                    <ExtensionRenderer
+                      event={event}
+                      selected={selected}
+                      debugRaw={debugRaw}
+                    />
+                  </ErrorBoundary>
+                );
+              })}
+            </span>
+          )}
         </span>
       </button>
     </li>
   );
+}
+
+function eventFromPayload(payload: unknown): AgentScopeEvent | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+  const candidate = payload as Partial<AgentScopeEvent>;
+  return typeof candidate.id === "string" &&
+    typeof candidate.type === "string" &&
+    typeof candidate.timestamp === "string"
+    ? candidate as AgentScopeEvent
+    : null;
 }
 
 function iconForType(type: string) {

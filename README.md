@@ -315,9 +315,10 @@ are in [Demo and screenshots](docs/demo.md).
   `TimelineItem.tsx`, `InspectorRail.tsx`, `EventInspector.tsx`,
   `DiffViewer.tsx`, `PromptDock.tsx`, and `CommandPalette.tsx` compose the
   working app shell while `EventLog.tsx` remains the advanced/debug event
-  table. Timeline search, category filters, follow-stream state, selected
-  entries, and scroll anchors are persisted through schema-versioned browser
-  storage.
+  table. `ErrorBoundary.tsx` contains shell, timeline, inspector, panel, and
+  extension-rendered failures. Timeline search, category filters,
+  follow-stream state, selected entries, and scroll anchors are persisted
+  through schema-versioned browser storage.
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
   state and `/health` without exposing local credentials.
 - Prompt lifecycle: duplicate sends are rejected while a turn is running, and

@@ -347,7 +347,7 @@ side panels explain, steer, and audit the timeline.
   full-screen inspector sheet, and tabbed secondary panels.
 - [x] Add polished deterministic demo mode for screenshots, docs, and tests
   without needing Grok.
-- [ ] Add app-level error boundaries for shell, timeline, inspector, panels, and
+- [x] Add app-level error boundaries for shell, timeline, inspector, panels, and
   extension-rendered content.
 - [x] Add timeline virtualization or equivalent rendering strategy for huge
   sessions, high-frequency token streams, large command outputs, and imported

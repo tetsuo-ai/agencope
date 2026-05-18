@@ -317,6 +317,16 @@ h3 {
   border-color: #7f3340;
 }
 
+.extension-panel-host,
+.timeline-extension-renderers {
+  display: grid;
+  gap: 8px;
+}
+
+.timeline-extension-renderers {
+  margin-top: 6px;
+}
+
 .panel-title,
 .title-with-icon,
 .timeline-head,

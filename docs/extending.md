@@ -39,6 +39,10 @@ The primary app surface is the cockpit shell:
 
 Forks can keep the shell and replace individual panels as their product scope
 gets more specific.
+Registered panels render through `ExtensionPanelHost` and are contained by
+per-panel error boundaries. Registered timeline renderers also render behind
+inline boundaries, so a custom extension failure appears as a localized error
+instead of blanking AgentScope.
 
 ```tsx
 import { registerPanel } from "../src/lib/extensions";

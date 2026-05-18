@@ -4,6 +4,7 @@ import { Component } from "react";
 interface ErrorBoundaryProps {
   label: string;
   children: ReactNode;
+  variant?: "panel" | "inline";
 }
 
 interface ErrorBoundaryState {
@@ -19,6 +20,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.message) {
+      if (this.props.variant === "inline") {
+        return (
+          <span className="inline-error" role="alert">
+            {this.props.label} failed: {this.state.message}
+          </span>
+        );
+      }
+
       return (
         <section className="panel danger" role="alert">
           <div className="panel-title">

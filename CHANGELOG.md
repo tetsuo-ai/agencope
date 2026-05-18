@@ -70,8 +70,8 @@ All notable changes to AgentScope will be documented in this file.
   remediation text, auth/privacy checks, port conflict checks, envrc detection,
   unsafe config detection, and CI-facing output.
 - Added the timeline-first cockpit shell with a left setup rail, center run
-  timeline, right inspector rail, sticky prompt dock, command palette, and
-  app-level error boundaries.
+  timeline, right inspector rail, sticky prompt dock, command palette, app-level
+  error boundaries, per-panel containment, and extension UI containment.
 - Expanded the cockpit inspector and prompt dock with related/audit metadata,
   redacted selected-event JSON, prompt mode controls, plan loading, and retry.
 - Reconciled completed Core UI Component TODO coverage for the implemented

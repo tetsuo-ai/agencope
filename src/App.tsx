@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { AppShell } from "./components/AppShell";
 import { BackgroundTasksPanel } from "./components/BackgroundTasksPanel";
 import { CommandPalette } from "./components/CommandPalette";
@@ -10,6 +10,7 @@ import {
 import { DadPanel } from "./components/DadPanel";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { EventLog } from "./components/EventLog";
+import { ExtensionPanelHost } from "./components/ExtensionPanelHost";
 import {
   HookPluginInspector,
   type HookPluginUnsupportedAction
@@ -794,7 +795,8 @@ export function App() {
   const permissionRules = permissionRulesFromConfig(configOverviewSnapshot);
 
   return (
-    <AppShell
+    <ErrorBoundary label="App shell">
+      <AppShell
       density={cockpitDensity}
       theme={cockpitTheme}
       header={
@@ -842,6 +844,7 @@ export function App() {
             filters={timelineFilters}
             followStream={followStream}
             scrollAnchorId={scrollAnchorId}
+            debugRaw={state.server.debugRaw}
             onSelect={selectTimelineEntry}
             onQueryChange={changeTimelineQuery}
             onFilterChange={changeTimelineFilter}
@@ -851,147 +854,190 @@ export function App() {
         </ErrorBoundary>
       }
       inspector={
-        <ErrorBoundary label="Inspector">
-          <InspectorRail
-            entry={selectedTimelineEntry}
-            entries={timelineEntries}
-            debugRaw={state.server.debugRaw}
-            onCopy={copySelectedEvent}
-          />
-          <div data-panel-target="plan" tabIndex={-1}>
-            <PlanPanel entries={state.plan} />
-          </div>
-          <ToolCallTimeline
-            tools={state.tools}
-            debugRaw={state.server.debugRaw}
-            onCopyToolValue={copyEventExport}
-          />
-          <BackgroundTasksPanel tools={state.tools} />
-          <ThoughtPanel thoughts={state.thoughts} />
-          <div className="feature-grid">
-            <PermissionCockpit
-              permissions={state.permissions}
+        <>
+          <ErrorBoundary label="Inspector">
+            <InspectorRail
+              entry={selectedTimelineEntry}
+              entries={timelineEntries}
               debugRaw={state.server.debugRaw}
-              rules={permissionRules}
-              onDecision={(requestId, decision) => {
-                connectionRef.current?.send({ type: "permission", requestId, decision });
-                emitSafetyAudit(
-                  "permission_decision",
-                  String(requestId),
-                  decision === "approved" ? "approved" : "denied",
-                  `Permission request ${decision}.`
-                );
-              }}
+              onCopy={copySelectedEvent}
             />
-            <div data-panel-target="mcps" tabIndex={-1}>
-              <McpExplorer
-                servers={mcpSnapshot?.servers ?? []}
-                loading={mcpLoading}
-                error={mcpError}
-                onRefresh={() => void loadMcpServers()}
-                onUnsupportedAction={blockUnsupportedMcpAction}
+          </ErrorBoundary>
+          <ErrorBoundary label="Inspector panels">
+          <div data-panel-target="plan" tabIndex={-1}>
+            <PanelBoundary label="Plan panel">
+              <PlanPanel entries={state.plan} />
+            </PanelBoundary>
+          </div>
+          <PanelBoundary label="Tool timeline panel">
+            <ToolCallTimeline
+              tools={state.tools}
+              debugRaw={state.server.debugRaw}
+              onCopyToolValue={copyEventExport}
+            />
+          </PanelBoundary>
+          <PanelBoundary label="Background tasks panel">
+            <BackgroundTasksPanel tools={state.tools} />
+          </PanelBoundary>
+          <PanelBoundary label="Thought panel">
+            <ThoughtPanel thoughts={state.thoughts} />
+          </PanelBoundary>
+          <div className="feature-grid">
+            <PanelBoundary label="Permission cockpit panel">
+              <PermissionCockpit
+                permissions={state.permissions}
+                debugRaw={state.server.debugRaw}
+                rules={permissionRules}
+                onDecision={(requestId, decision) => {
+                  connectionRef.current?.send({ type: "permission", requestId, decision });
+                  emitSafetyAudit(
+                    "permission_decision",
+                    String(requestId),
+                    decision === "approved" ? "approved" : "denied",
+                    `Permission request ${decision}.`
+                  );
+                }}
               />
+            </PanelBoundary>
+            <div data-panel-target="mcps" tabIndex={-1}>
+              <PanelBoundary label="MCP explorer panel">
+                <McpExplorer
+                  servers={mcpSnapshot?.servers ?? []}
+                  loading={mcpLoading}
+                  error={mcpError}
+                  onRefresh={() => void loadMcpServers()}
+                  onUnsupportedAction={blockUnsupportedMcpAction}
+                />
+              </PanelBoundary>
             </div>
-            <ConfigPanel
-              snapshot={configOverviewSnapshot}
-              loading={configOverviewLoading}
-              error={configOverviewError}
-              onRefresh={() => void loadConfigOverview()}
-              onUnsupportedAction={blockUnsupportedConfigAction}
-            />
-            <RulesInspector
-              rules={configOverviewSnapshot?.projectRules ?? []}
-              loading={configOverviewLoading}
-              error={configOverviewError}
-              onRefresh={() => void loadConfigOverview()}
-            />
-            <div data-panel-target="theme" tabIndex={-1}>
-              <ThemeSettings
+            <PanelBoundary label="Config panel">
+              <ConfigPanel
                 snapshot={configOverviewSnapshot}
                 loading={configOverviewLoading}
                 error={configOverviewError}
                 onRefresh={() => void loadConfigOverview()}
-                onSwitchTheme={(theme) => blockUnsupportedConfigAction("switch-theme", theme)}
+                onUnsupportedAction={blockUnsupportedConfigAction}
               />
-            </div>
-            <div data-panel-target="terminal-setup" tabIndex={-1}>
-              <TerminalDiagnosticsPanel
-                diagnostics={configOverviewSnapshot?.terminal ?? []}
+            </PanelBoundary>
+            <PanelBoundary label="Rules inspector panel">
+              <RulesInspector
+                rules={configOverviewSnapshot?.projectRules ?? []}
                 loading={configOverviewLoading}
                 error={configOverviewError}
                 onRefresh={() => void loadConfigOverview()}
               />
+            </PanelBoundary>
+            <div data-panel-target="theme" tabIndex={-1}>
+              <PanelBoundary label="Theme settings panel">
+                <ThemeSettings
+                  snapshot={configOverviewSnapshot}
+                  loading={configOverviewLoading}
+                  error={configOverviewError}
+                  onRefresh={() => void loadConfigOverview()}
+                  onSwitchTheme={(theme) => blockUnsupportedConfigAction("switch-theme", theme)}
+                />
+              </PanelBoundary>
             </div>
-            <HeadlessLab
-              onCopyCommand={copyHeadlessCommand}
-              onUnsupportedAction={blockUnsupportedHeadlessAction}
-            />
-            <PerformanceDiagnosticsPanel
-              snapshot={performanceSnapshot}
-              loading={diagnosticsLoading}
-              error={diagnosticsError}
-              onRefresh={() => void loadDiagnostics()}
-              onResetBrowserState={resetBrowserState}
-            />
-            <ConnectionRecoveryPanel
-              state={state.server}
-              diagnostics={diagnosticsSnapshot}
-              loading={diagnosticsLoading}
-              error={diagnosticsError}
-              onRefresh={() => void loadDiagnostics()}
-            />
-            <SandboxPanel
-              config={configOverviewSnapshot}
-              doctor={doctorReport}
-              loading={configOverviewLoading || doctorLoading}
-              error={configOverviewError || doctorError}
-              onRefresh={() => {
-                void loadConfigOverview();
-                void loadDoctor();
-              }}
-            />
-            <div data-panel-target="memory" tabIndex={-1}>
-              <MemoryBrowser
-                snapshot={memorySnapshot}
-                loading={memoryLoading}
-                error={memoryError}
-                onRefresh={() => void loadMemory()}
-                onUnsupportedAction={blockUnsupportedMemoryAction}
+            <div data-panel-target="terminal-setup" tabIndex={-1}>
+              <PanelBoundary label="Terminal diagnostics panel">
+                <TerminalDiagnosticsPanel
+                  diagnostics={configOverviewSnapshot?.terminal ?? []}
+                  loading={configOverviewLoading}
+                  error={configOverviewError}
+                  onRefresh={() => void loadConfigOverview()}
+                />
+              </PanelBoundary>
+            </div>
+            <PanelBoundary label="Headless lab panel">
+              <HeadlessLab
+                onCopyCommand={copyHeadlessCommand}
+                onUnsupportedAction={blockUnsupportedHeadlessAction}
               />
+            </PanelBoundary>
+            <PanelBoundary label="Performance diagnostics panel">
+              <PerformanceDiagnosticsPanel
+                snapshot={performanceSnapshot}
+                loading={diagnosticsLoading}
+                error={diagnosticsError}
+                onRefresh={() => void loadDiagnostics()}
+                onResetBrowserState={resetBrowserState}
+              />
+            </PanelBoundary>
+            <PanelBoundary label="Connection recovery panel">
+              <ConnectionRecoveryPanel
+                state={state.server}
+                diagnostics={diagnosticsSnapshot}
+                loading={diagnosticsLoading}
+                error={diagnosticsError}
+                onRefresh={() => void loadDiagnostics()}
+              />
+            </PanelBoundary>
+            <PanelBoundary label="Sandbox panel">
+              <SandboxPanel
+                config={configOverviewSnapshot}
+                doctor={doctorReport}
+                loading={configOverviewLoading || doctorLoading}
+                error={configOverviewError || doctorError}
+                onRefresh={() => {
+                  void loadConfigOverview();
+                  void loadDoctor();
+                }}
+              />
+            </PanelBoundary>
+            <div data-panel-target="memory" tabIndex={-1}>
+              <PanelBoundary label="Memory browser panel">
+                <MemoryBrowser
+                  snapshot={memorySnapshot}
+                  loading={memoryLoading}
+                  error={memoryError}
+                  onRefresh={() => void loadMemory()}
+                  onUnsupportedAction={blockUnsupportedMemoryAction}
+                />
+              </PanelBoundary>
             </div>
             <div data-panel-target="hooks plugins" tabIndex={-1}>
-              <HookPluginInspector
-                snapshot={hookPluginSnapshot}
-                loading={hookPluginLoading}
-                error={hookPluginError}
-                onRefresh={() => void loadHookPlugins()}
-                onUnsupportedAction={blockUnsupportedHookPluginAction}
-              />
+              <PanelBoundary label="Hook/plugin inspector panel">
+                <HookPluginInspector
+                  snapshot={hookPluginSnapshot}
+                  loading={hookPluginLoading}
+                  error={hookPluginError}
+                  onRefresh={() => void loadHookPlugins()}
+                  onUnsupportedAction={blockUnsupportedHookPluginAction}
+                />
+              </PanelBoundary>
             </div>
-            <SubagentsPanel
-              snapshot={skillsAgentsSnapshot}
-              tools={state.tools}
-              previews={skillPreviews}
-              previewLoadingId={skillPreviewLoadingId}
-              previewErrors={skillPreviewErrors}
-              loading={skillsAgentsLoading}
-              error={skillsAgentsError}
-              onRefresh={() => void loadSkillsAgents()}
-              onPreviewSkill={(skill) => void loadSkillPreview(skill)}
-              onUnsupportedAction={blockUnsupportedSkillsAgentsAction}
-              onLoadSession={loadSessionFromUi}
-            />
-            <DadPanel state={dadUnavailable} />
+            <PanelBoundary label="Subagents panel">
+              <SubagentsPanel
+                snapshot={skillsAgentsSnapshot}
+                tools={state.tools}
+                previews={skillPreviews}
+                previewLoadingId={skillPreviewLoadingId}
+                previewErrors={skillPreviewErrors}
+                loading={skillsAgentsLoading}
+                error={skillsAgentsError}
+                onRefresh={() => void loadSkillsAgents()}
+                onPreviewSkill={(skill) => void loadSkillPreview(skill)}
+                onUnsupportedAction={blockUnsupportedSkillsAgentsAction}
+                onLoadSession={loadSessionFromUi}
+              />
+            </PanelBoundary>
+            <PanelBoundary label="DAD panel">
+              <DadPanel state={dadUnavailable} />
+            </PanelBoundary>
+            <ExtensionPanelHost />
           </div>
-          <EventLog
-            events={state.events}
-            debugRaw={state.server.debugRaw}
-            state={state.server}
-            onCopyExport={copyEventExport}
-            onReplayImport={importReplayEvents}
-            onAudit={emitSafetyAudit}
-          />
-        </ErrorBoundary>
+          <PanelBoundary label="Event log panel">
+            <EventLog
+              events={state.events}
+              debugRaw={state.server.debugRaw}
+              state={state.server}
+              onCopyExport={copyEventExport}
+              onReplayImport={importReplayEvents}
+              onAudit={emitSafetyAudit}
+            />
+          </PanelBoundary>
+          </ErrorBoundary>
+        </>
       }
       promptDock={
         <ErrorBoundary label="Prompt dock">
@@ -1038,8 +1084,13 @@ export function App() {
           <StatusBar state={state.server} errors={errors} />
         </ErrorBoundary>
       }
-    />
+      />
+    </ErrorBoundary>
   );
+}
+
+function PanelBoundary({ label, children }: { label: string; children: ReactNode }) {
+  return <ErrorBoundary label={label}>{children}</ErrorBoundary>;
 }
 
 function formatMcpAction(action: McpUnsupportedAction): string {

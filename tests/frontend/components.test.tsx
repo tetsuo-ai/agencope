@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "../../src/components/AppShell";
 import { BackgroundTasksPanel } from "../../src/components/BackgroundTasksPanel";
 import { CommandPalette } from "../../src/components/CommandPalette";
@@ -11,6 +11,7 @@ import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { EventLog } from "../../src/components/EventLog";
 import { EventInspector } from "../../src/components/EventInspector";
 import { ExportDialog } from "../../src/components/ExportDialog";
+import { ExtensionPanelHost } from "../../src/components/ExtensionPanelHost";
 import { HeadlessLab } from "../../src/components/HeadlessLab";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { InspectorRail } from "../../src/components/InspectorRail";
@@ -51,6 +52,11 @@ import { initialServerState } from "../../src/lib/dashboardState";
 import { PROMPT_DRAFT_MAX_CHARS } from "../../src/lib/browserStorage";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
+import {
+  clearExtensionRegistryForTests,
+  registerPanel,
+  registerTimelineRenderer
+} from "../../src/lib/extensions";
 import { createReplayBundle } from "../../src/lib/observability";
 import { createPerformanceSnapshot } from "../../src/lib/performance";
 import { promptTemplates } from "../../src/lib/promptTemplates";
@@ -64,6 +70,10 @@ import type {
 } from "../../src/lib/events";
 
 describe("dashboard components", () => {
+  afterEach(() => {
+    clearExtensionRegistryForTests();
+  });
+
   it("renders the cockpit shell slots with landmarks", () => {
     const { container } = render(
       <AppShell
@@ -149,6 +159,49 @@ describe("dashboard components", () => {
     expect(screen.getByText("Session ready")).toBeInTheDocument();
     expect(screen.getByText("raw/method")).toBeInTheDocument();
     expect(screen.getByText("E_TEST")).toBeInTheDocument();
+  });
+
+  it("contains extension timeline renderer failures inline", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    function StableRenderer() {
+      return <span>Extension renderer output</span>;
+    }
+    function BrokenRenderer() {
+      throw new Error("extension renderer crashed");
+      return <span />;
+    }
+    registerTimelineRenderer({
+      id: "stable-renderer",
+      eventType: "agent_message_chunk",
+      component: StableRenderer,
+      priority: 10
+    });
+    registerTimelineRenderer({
+      id: "broken-renderer",
+      eventType: "agent_message_chunk",
+      component: BrokenRenderer,
+      priority: 5
+    });
+
+    render(
+      <RunTimeline
+        events={[{
+          id: "msg",
+          type: "agent_message_chunk",
+          timestamp: "2026-05-18T00:00:00.000Z",
+          text: "hello from extension host"
+        }]}
+        selectedId="msg"
+        debugRaw={true}
+        {...defaultTimelineProps(vi.fn())}
+      />
+    );
+
+    expect(screen.getByText("Extension renderer output")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Timeline extension broken-renderer failed: extension renderer crashed"
+    );
+    consoleError.mockRestore();
   });
 
   it("surfaces MCP search_tool and use_tool events in timeline, inspector, and tools panel", () => {
@@ -902,6 +955,26 @@ describe("dashboard components", () => {
     );
     expect(screen.getByRole("alert")).toHaveTextContent("Timeline failed");
     expect(screen.getByText("timeline crashed")).toBeInTheDocument();
+    consoleError.mockRestore();
+  });
+
+  it("contains extension panel failures without hiding healthy panels", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    function HealthyPanel() {
+      return <p>Healthy extension panel</p>;
+    }
+    function BrokenPanel() {
+      throw new Error("extension panel crashed");
+      return <p />;
+    }
+    registerPanel("healthy", "Healthy", HealthyPanel);
+    registerPanel("broken", "Broken", BrokenPanel);
+
+    render(<ExtensionPanelHost />);
+
+    expect(screen.getByText("Healthy extension panel")).toBeInTheDocument();
+    expect(screen.getByText("Broken extension failed")).toBeInTheDocument();
+    expect(screen.getByText("extension panel crashed")).toBeInTheDocument();
     consoleError.mockRestore();
   });
 

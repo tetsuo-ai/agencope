@@ -17,6 +17,7 @@ interface RunTimelineProps {
   filters: TimelineFilterState;
   followStream: boolean;
   scrollAnchorId: string | null;
+  debugRaw?: boolean;
   onSelect: (entry: TimelineEntry) => void;
   onQueryChange: (query: string) => void;
   onFilterChange: (filter: TimelineFilterKey, enabled: boolean) => void;
@@ -31,6 +32,7 @@ export function RunTimeline({
   filters,
   followStream,
   scrollAnchorId,
+  debugRaw = false,
   onSelect,
   onQueryChange,
   onFilterChange,
@@ -132,6 +134,7 @@ export function RunTimeline({
               key={entry.id}
               entry={entry}
               selected={entry.id === selectedId}
+              debugRaw={debugRaw}
               onSelect={onSelect}
             />
           ))}
