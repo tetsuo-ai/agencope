@@ -51,6 +51,9 @@ export interface McpServerConfig {
   env?: Record<string, string>;
   headers?: Record<string, string>;
   tools?: McpToolSummary[];
+  resources?: McpResourceSummary[];
+  prompts?: McpPromptSummary[];
+  capabilities?: McpCapabilitySummary;
   startupTimeoutSec?: number;
   toolTimeoutSec?: number;
   toolTimeouts?: Record<string, number>;
@@ -62,6 +65,33 @@ export interface McpToolSummary {
   name: string;
   description?: string;
   risk?: string;
+  inputSchema?: McpSchemaSummary;
+  outputSchema?: McpSchemaSummary;
+}
+
+export interface McpResourceSummary {
+  uri: string;
+  name?: string;
+  mimeType?: string;
+}
+
+export interface McpPromptSummary {
+  name: string;
+  description?: string;
+  arguments?: string[];
+}
+
+export interface McpCapabilitySummary {
+  tools?: boolean;
+  resources?: boolean;
+  prompts?: boolean;
+  sampling?: boolean;
+}
+
+export interface McpSchemaSummary {
+  type?: string;
+  required?: string[];
+  properties?: string[];
 }
 
 export interface AcpSession {

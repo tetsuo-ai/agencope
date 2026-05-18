@@ -73,5 +73,7 @@ All notable changes to AgentScope will be documented in this file.
   redaction.
 - Added browser-validated MCP metadata loading with refresh, loading, and error
   states in the MCP panel.
+- Added MCP tool schema, resource, prompt, and capability summaries with
+  browser validation before rendering.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

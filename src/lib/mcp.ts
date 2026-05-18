@@ -78,6 +78,9 @@ function mcpServer(value: unknown): McpServerConfig | null {
     "env",
     "headers",
     "tools",
+    "resources",
+    "prompts",
+    "capabilities",
     "startupTimeoutSec",
     "toolTimeoutSec",
     "toolTimeouts",
@@ -98,6 +101,9 @@ function mcpServer(value: unknown): McpServerConfig | null {
     !optionalStringRecord(value.env) ||
     !optionalStringRecord(value.headers) ||
     !optionalMcpTools(value.tools) ||
+    !optionalMcpResources(value.resources) ||
+    !optionalMcpPrompts(value.prompts) ||
+    !optionalMcpCapabilities(value.capabilities) ||
     !optionalPositiveNumber(value.startupTimeoutSec) ||
     !optionalPositiveNumber(value.toolTimeoutSec) ||
     !optionalNumberRecord(value.toolTimeouts) ||
@@ -118,6 +124,9 @@ function mcpServer(value: unknown): McpServerConfig | null {
     env: value.env,
     headers: value.headers,
     tools: value.tools,
+    resources: value.resources,
+    prompts: value.prompts,
+    capabilities: value.capabilities,
     startupTimeoutSec: value.startupTimeoutSec,
     toolTimeoutSec: value.toolTimeoutSec,
     toolTimeouts: value.toolTimeouts,
@@ -132,12 +141,69 @@ function optionalMcpTools(value: unknown): value is McpToolSummary[] | undefined
       Array.isArray(value) &&
       value.every((tool) =>
         isRecord(tool) &&
-        hasOnlyKeys(tool, ["name", "description", "risk"]) &&
+        hasOnlyKeys(tool, ["name", "description", "risk", "inputSchema", "outputSchema"]) &&
         typeof tool.name === "string" &&
         optionalString(tool.description) &&
-        optionalString(tool.risk)
+        optionalString(tool.risk) &&
+        optionalMcpSchema(tool.inputSchema) &&
+        optionalMcpSchema(tool.outputSchema)
       )
     );
+}
+
+function optionalMcpResources(value: unknown): value is McpServerConfig["resources"] | undefined {
+  return value === undefined ||
+    (
+      Array.isArray(value) &&
+      value.every((resource) =>
+        isRecord(resource) &&
+        hasOnlyKeys(resource, ["uri", "name", "mimeType"]) &&
+        typeof resource.uri === "string" &&
+        optionalString(resource.name) &&
+        optionalString(resource.mimeType)
+      )
+    );
+}
+
+function optionalMcpPrompts(value: unknown): value is McpServerConfig["prompts"] | undefined {
+  return value === undefined ||
+    (
+      Array.isArray(value) &&
+      value.every((prompt) =>
+        isRecord(prompt) &&
+        hasOnlyKeys(prompt, ["name", "description", "arguments"]) &&
+        typeof prompt.name === "string" &&
+        optionalString(prompt.description) &&
+        optionalStringArray(prompt.arguments)
+      )
+    );
+}
+
+function optionalMcpCapabilities(value: unknown): value is McpServerConfig["capabilities"] | undefined {
+  return value === undefined ||
+    (
+      isRecord(value) &&
+      hasOnlyKeys(value, ["tools", "resources", "prompts", "sampling"]) &&
+      optionalBoolean(value.tools) &&
+      optionalBoolean(value.resources) &&
+      optionalBoolean(value.prompts) &&
+      optionalBoolean(value.sampling)
+    );
+}
+
+function optionalMcpSchema(value: unknown): value is NonNullable<McpToolSummary["inputSchema"]> | undefined {
+  return value === undefined ||
+    (
+      isRecord(value) &&
+      hasOnlyKeys(value, ["type", "required", "properties"]) &&
+      optionalString(value.type) &&
+      optionalStringArray(value.required) &&
+      optionalStringArray(value.properties)
+    );
+}
+
+function optionalBoolean(value: unknown): value is boolean | undefined {
+  return value === undefined || typeof value === "boolean";
 }
 
 function optionalTransport(value: unknown): value is McpServerConfig["transport"] | undefined {

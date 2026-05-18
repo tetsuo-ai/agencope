@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import type { McpServerConfig } from "./acp/AcpTypes";
+import type { McpSchemaSummary, McpServerConfig } from "./acp/AcpTypes";
 
 export interface AgentScopeConfig {
   host: string;
@@ -256,6 +256,9 @@ function normalizeMcpServers(
         env: isStringRecord(entry.env) ? redactSecrets(entry.env) : undefined,
         headers: isStringRecord(entry.headers) ? redactSecrets(entry.headers) : undefined,
         tools: parseMcpTools(entry.tools),
+        resources: parseMcpResources(entry.resources),
+        prompts: parseMcpPrompts(entry.prompts),
+        capabilities: parseMcpCapabilities(entry.capabilities),
         startupTimeoutSec: positiveNumber(entry.startup_timeout_sec),
         toolTimeoutSec: positiveNumber(entry.tool_timeout_sec),
         toolTimeouts: isNumberRecord(entry.tool_timeouts) ? entry.tool_timeouts : undefined,
@@ -342,8 +345,84 @@ function parseMcpTools(value: unknown): McpServerConfig["tools"] {
     .map((tool) => ({
       name: String(tool.name ?? "unnamed"),
       description: typeof tool.description === "string" ? tool.description : undefined,
-      risk: typeof tool.risk === "string" ? tool.risk : undefined
+      risk: typeof tool.risk === "string" ? tool.risk : undefined,
+      inputSchema: schemaSummary(tool.inputSchema ?? tool.input_schema),
+      outputSchema: schemaSummary(tool.outputSchema ?? tool.output_schema)
     }));
+}
+
+function parseMcpResources(value: unknown): McpServerConfig["resources"] {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  return value
+    .filter((resource): resource is Record<string, unknown> =>
+      Boolean(resource && typeof resource === "object" && !Array.isArray(resource))
+    )
+    .filter((resource) => typeof resource.uri === "string")
+    .map((resource) => ({
+      uri: String(resource.uri),
+      name: typeof resource.name === "string" ? resource.name : undefined,
+      mimeType: typeof resource.mimeType === "string"
+        ? resource.mimeType
+        : typeof resource.mime_type === "string" ? resource.mime_type : undefined
+    }));
+}
+
+function parseMcpPrompts(value: unknown): McpServerConfig["prompts"] {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  return value
+    .filter((prompt): prompt is Record<string, unknown> =>
+      Boolean(prompt && typeof prompt === "object" && !Array.isArray(prompt))
+    )
+    .filter((prompt) => typeof prompt.name === "string")
+    .map((prompt) => ({
+      name: String(prompt.name),
+      description: typeof prompt.description === "string" ? prompt.description : undefined,
+      arguments: Array.isArray(prompt.arguments)
+        ? prompt.arguments.filter((argument): argument is string => typeof argument === "string")
+        : undefined
+    }));
+}
+
+function parseMcpCapabilities(value: unknown): McpServerConfig["capabilities"] {
+  const record = asRecord(value);
+  if (!record) {
+    return undefined;
+  }
+  const capabilities = {
+    tools: optionalBoolean(record.tools),
+    resources: optionalBoolean(record.resources),
+    prompts: optionalBoolean(record.prompts),
+    sampling: optionalBoolean(record.sampling)
+  };
+  return Object.values(capabilities).some((entry) => entry !== undefined)
+    ? capabilities
+    : undefined;
+}
+
+function optionalBoolean(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined;
+}
+
+function schemaSummary(value: unknown): McpSchemaSummary | undefined {
+  const record = asRecord(value);
+  if (!record) {
+    return undefined;
+  }
+  const properties = asRecord(record.properties);
+  const summary = {
+    type: typeof record.type === "string" ? record.type : undefined,
+    required: Array.isArray(record.required)
+      ? record.required.filter((entry): entry is string => typeof entry === "string")
+      : undefined,
+    properties: properties ? Object.keys(properties) : undefined
+  };
+  return Object.values(summary).some((entry) => entry !== undefined)
+    ? summary
+    : undefined;
 }
 
 function positiveNumber(value: unknown): number | undefined {

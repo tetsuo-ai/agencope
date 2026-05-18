@@ -52,6 +52,9 @@ export function McpExplorer({
               {server.toolTimeouts && (
                 <p className="muted">per-tool timeouts {formatToolTimeouts(server.toolTimeouts)}</p>
               )}
+              {server.capabilities && (
+                <p className="muted">capabilities {formatCapabilities(server.capabilities)}</p>
+              )}
               {(server.env || server.headers) && (
                 <p className="muted">
                   {server.env ? `${Object.keys(server.env).length} env values` : "0 env values"}
@@ -63,6 +66,19 @@ export function McpExplorer({
                 {(server.tools ?? []).map((tool) => (
                   <li key={tool.name}>
                     {tool.name} {tool.description && <span className="muted">{tool.description}</span>} {tool.risk && <span className="risk unknown">{tool.risk}</span>}
+                    {tool.inputSchema && <span className="muted"> input {formatSchema(tool.inputSchema)}</span>}
+                    {tool.outputSchema && <span className="muted"> output {formatSchema(tool.outputSchema)}</span>}
+                  </li>
+                ))}
+                {(server.resources ?? []).map((resource) => (
+                  <li key={resource.uri}>
+                    resource {resource.name ?? resource.uri} <span className="muted">{resource.mimeType ?? resource.uri}</span>
+                  </li>
+                ))}
+                {(server.prompts ?? []).map((prompt) => (
+                  <li key={prompt.name}>
+                    prompt {prompt.name} {prompt.description && <span className="muted">{prompt.description}</span>}
+                    {prompt.arguments && <span className="muted"> args {prompt.arguments.join(", ")}</span>}
                   </li>
                 ))}
               </ul>
@@ -78,4 +94,20 @@ function formatToolTimeouts(timeouts: Record<string, number>): string {
   return Object.entries(timeouts)
     .map(([tool, timeout]) => `${tool} ${timeout}s`)
     .join(", ");
+}
+
+function formatCapabilities(capabilities: NonNullable<McpServerConfig["capabilities"]>): string {
+  return Object.entries(capabilities)
+    .filter(([, enabled]) => enabled !== undefined)
+    .map(([name, enabled]) => `${name} ${enabled ? "on" : "off"}`)
+    .join(", ");
+}
+
+function formatSchema(schema: NonNullable<NonNullable<McpServerConfig["tools"]>[number]["inputSchema"]>): string {
+  const parts = [
+    schema.type ?? "unknown",
+    schema.properties?.length ? `props ${schema.properties.join(", ")}` : "",
+    schema.required?.length ? `required ${schema.required.join(", ")}` : ""
+  ].filter(Boolean);
+  return parts.join("; ");
 }

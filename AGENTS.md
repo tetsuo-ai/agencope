@@ -251,7 +251,8 @@ errors; update tests before changing those caps.
 - MCP config discovery covers AgentScope env JSON, user/project
   Claude-compatible JSON, project `.mcp.json`, global `~/.grok/config.toml`,
   and project `.grok/config.toml`. Preserve native Grok TOML source priority,
-  show timeout/OAuth metadata, and never read `~/.grok/mcp_credentials.json`.
+  show timeout/OAuth/tool schema/resource/prompt/capability metadata, and never
+  read `~/.grok/mcp_credentials.json`.
 - Browser storage must be schema-versioned, bounded, and normalized before it
   reaches React state. Persisted UI state includes timeline search, category
   filters, follow-stream state, selected entries, and scroll anchors. Do not

@@ -20,7 +20,18 @@ describe("MCP browser API", () => {
           enabled: true,
           env: { API_KEY: "[redacted]" },
           headers: { Authorization: "[redacted]" },
-          tools: [{ name: "read_repo", description: "Read", risk: "read" }],
+          tools: [
+            {
+              name: "read_repo",
+              description: "Read",
+              risk: "read",
+              inputSchema: { type: "object", required: ["path"], properties: ["path"] },
+              outputSchema: { type: "object", properties: ["contents"] }
+            }
+          ],
+          resources: [{ uri: "file:///repo", name: "Repo", mimeType: "text/plain" }],
+          prompts: [{ name: "review", description: "Review", arguments: ["path"] }],
+          capabilities: { tools: true, resources: true, prompts: false, sampling: false },
           startupTimeoutSec: 10,
           toolTimeoutSec: 60,
           toolTimeouts: { slow: 120 },
@@ -62,6 +73,10 @@ describe("MCP browser API", () => {
       { schemaVersion: 1, servers: [{ ...validServer, tools: "none" }] },
       { schemaVersion: 1, servers: [{ ...validServer, tools: [{ name: 1 }] }] },
       { schemaVersion: 1, servers: [{ ...validServer, tools: [{ name: "x", extra: true }] }] },
+      { schemaVersion: 1, servers: [{ ...validServer, tools: [{ name: "x", inputSchema: { type: 1 } }] }] },
+      { schemaVersion: 1, servers: [{ ...validServer, resources: [{ uri: 1 }] }] },
+      { schemaVersion: 1, servers: [{ ...validServer, prompts: [{ name: 1 }] }] },
+      { schemaVersion: 1, servers: [{ ...validServer, capabilities: { tools: "yes" } }] },
       { schemaVersion: 1, servers: [{ ...validServer, startupTimeoutSec: 0 }] },
       { schemaVersion: 1, servers: [{ ...validServer, toolTimeoutSec: "60" }] },
       { schemaVersion: 1, servers: [{ ...validServer, toolTimeouts: { slow: -1 } }] },

@@ -134,7 +134,31 @@ describe("config", () => {
           headers: { Authorization: "Bearer token" },
           enabled: true,
           status: "connected",
-          tools: [{ name: "read_repo", description: "Read repository", risk: "read" }]
+          tools: [
+            {
+              name: "read_repo",
+              description: "Read repository",
+              risk: "read",
+              inputSchema: {
+                type: "object",
+                required: ["path"],
+                properties: { path: { type: "string" }, ignored: false }
+              },
+              output_schema: { type: "object", properties: { contents: { type: "string" } } }
+            }
+          ],
+          resources: [
+            { uri: "file:///repo", name: "Repo", mime_type: "text/plain" },
+            { uri: "file:///cache", mimeType: "application/json" },
+            { uri: "file:///plain" },
+            {}
+          ],
+          prompts: [
+            { name: "review", description: "Review", arguments: ["path", 1] },
+            { name: "plain" },
+            {}
+          ],
+          capabilities: { tools: true, resources: true, prompts: false, sampling: "no" }
         },
         {
           name: "remote",
@@ -174,7 +198,25 @@ describe("config", () => {
       headers: { Authorization: "[redacted]" },
       enabled: true,
       status: "connected",
-      tools: [{ name: "read_repo", description: "Read repository", risk: "read" }]
+      tools: [
+        {
+          name: "read_repo",
+          description: "Read repository",
+          risk: "read",
+          inputSchema: { type: "object", required: ["path"], properties: ["path", "ignored"] },
+          outputSchema: { type: "object", properties: ["contents"] }
+        }
+      ],
+      resources: [
+        { uri: "file:///repo", name: "Repo", mimeType: "text/plain" },
+        { uri: "file:///cache", mimeType: "application/json" },
+        { uri: "file:///plain", mimeType: undefined }
+      ],
+      prompts: [
+        { name: "review", description: "Review", arguments: ["path"] },
+        { name: "plain", arguments: undefined }
+      ],
+      capabilities: { tools: true, resources: true, prompts: false, sampling: undefined }
     });
     expect(servers[1]).toMatchObject({
       name: "remote",
@@ -205,6 +247,9 @@ describe("config", () => {
       transport: "unknown",
       status: "unknown"
     });
+    expect(
+      parseMcpServers(JSON.stringify([{ name: "empty-meta", tools: [{ name: "x", inputSchema: {} }], capabilities: { tools: "yes" } }]))
+    ).toMatchObject([{ name: "empty-meta", tools: [{ name: "x", inputSchema: undefined }], capabilities: undefined }]);
   });
 
   it("ignores invalid MCP JSON and non-array MCP config", () => {

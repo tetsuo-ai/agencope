@@ -806,7 +806,18 @@ describe("dashboard components", () => {
             toolTimeoutSec: 60,
             toolTimeouts: { slow_analysis: 120 },
             oauthStatus: "required",
-            tools: [{ name: "read_repo", description: "Read repository", risk: "read" }]
+            capabilities: { tools: true, resources: true, prompts: false, sampling: false },
+            tools: [
+              {
+                name: "read_repo",
+                description: "Read repository",
+                risk: "read",
+                inputSchema: { type: "object", required: ["path"], properties: ["path"] },
+                outputSchema: { type: "object", properties: ["contents"] }
+              }
+            ],
+            resources: [{ uri: "file:///repo", name: "Repo", mimeType: "text/plain" }],
+            prompts: [{ name: "review", description: "Review prompt", arguments: ["path"] }]
           }
         ]}
       />
@@ -819,7 +830,13 @@ describe("dashboard components", () => {
     expect(screen.getByText("oauth required")).toBeInTheDocument();
     expect(screen.getByText("startup 10s / tool 60s")).toBeInTheDocument();
     expect(screen.getByText("per-tool timeouts slow_analysis 120s")).toBeInTheDocument();
+    expect(screen.getByText("capabilities tools on, resources on, prompts off, sampling off")).toBeInTheDocument();
     expect(screen.getByText("Read repository")).toBeInTheDocument();
+    expect(screen.getByText(/input object; props path; required path/i)).toBeInTheDocument();
+    expect(screen.getByText(/output object; props contents/i)).toBeInTheDocument();
+    expect(screen.getByText("resource Repo")).toBeInTheDocument();
+    expect(screen.getByText("prompt review")).toBeInTheDocument();
+    expect(screen.getByText(/args path/i)).toBeInTheDocument();
 
     render(<MemoryBrowser items={memoryFixtures} />);
     expect(screen.getByText("Architecture decision")).toBeInTheDocument();
@@ -914,6 +931,14 @@ describe("dashboard components", () => {
             name: "tool-only",
             enabled: true,
             toolTimeoutSec: 15
+          },
+          {
+            name: "schema-fallbacks",
+            enabled: true,
+            tools: [{ name: "lookup", inputSchema: { required: ["id"] } }],
+            resources: [{ uri: "file:///fallback" }],
+            prompts: [{ name: "plain" }],
+            capabilities: { tools: true }
           }
         ]}
       />
@@ -927,6 +952,10 @@ describe("dashboard components", () => {
     expect(screen.getByText("0 env values / 1 headers")).toBeInTheDocument();
     expect(screen.getByText("startup 5s / tool defaults")).toBeInTheDocument();
     expect(screen.getByText("startup defaults / tool 15s")).toBeInTheDocument();
+    expect(screen.getByText(/input unknown; required id/i)).toBeInTheDocument();
+    expect(screen.getByText(/resource file:\/\/\/fallback/i)).toBeInTheDocument();
+    expect(screen.getByText("prompt plain")).toBeInTheDocument();
+    expect(screen.getByText("capabilities tools on")).toBeInTheDocument();
   });
 
   it("renders safety and session controls", () => {

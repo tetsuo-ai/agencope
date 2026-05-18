@@ -59,7 +59,9 @@ Claude-compatible JSON, project `.mcp.json`, global `~/.grok/config.toml`, or
 project `.grok/config.toml` provides read-only config. It redacts env/header
 values and credential-bearing URLs before rendered config or ACP session setup,
 records the source path, displays timeout/OAuth metadata without reading
-`~/.grok/mcp_credentials.json`, and treats MCP as an allowlist/trust surface.
+`~/.grok/mcp_credentials.json`, validates tool schema/resource/prompt and
+capability summaries before rendering them, and treats MCP as an
+allowlist/trust surface.
 
 ## Read-Only Prompts
 

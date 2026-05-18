@@ -77,7 +77,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/lib/mcp.ts`: browser-side validator and local API client for `/api/mcp`.
   It rejects unsupported response schemas, malformed servers, invalid transport
   or status values, malformed timeout/OAuth metadata, and malformed
-  env/header/tool metadata before MCP config reaches React panels.
+  env/header/tool schema/resource/prompt/capability metadata before MCP config
+  reaches React panels.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
   drafts, UI preferences, selected panel state, timeline controls, demo fixture
   state, and recent session IDs. It migrates v1 browser state to v2 timeline
@@ -128,7 +129,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   previews.
 - `src/components/McpExplorer.tsx`: renders the browser-validated MCP snapshot
   with loading, empty, refresh, error, source, transport, status, redacted
-  env/header counts, timeout, OAuth, and tool summary states.
+  env/header counts, timeout, OAuth, tool schema, resource, prompt, capability,
+  and tool summary states.
 
 ## Failure Modes
 
