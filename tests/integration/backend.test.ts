@@ -1,9 +1,8 @@
-import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
-import { createApp } from "../../server/index";
+import { createApp } from "../../server/app";
 import { loadConfig } from "../../server/config";
 import type { AgentScopeRuntime } from "../../server/runtime";
 import type { AgentScopeServerMessage } from "../../src/lib/events";
@@ -245,8 +244,9 @@ async function startTestApp(options: StartOptions = {}): Promise<TestApp> {
       }
       runtime.dispose();
       server.closeAllConnections();
-      server.close();
-      await once(server, "close").catch(() => undefined);
+      if (server.listening) {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
     }
   };
 }

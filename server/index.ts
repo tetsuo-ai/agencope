@@ -1,22 +1,4 @@
-import http from "node:http";
-import express from "express";
-import { loadConfig } from "./config";
-import { registerHealthRoutes } from "./routes/health";
-import { registerWebSocket } from "./routes/websocket";
-import { AgentScopeRuntime } from "./runtime";
-import type { AgentScopeConfig } from "./config";
-
-export function createApp(config: AgentScopeConfig = loadConfig()) {
-  const app = express();
-  const server = http.createServer(app);
-  const runtime = new AgentScopeRuntime(config);
-
-  app.use(express.json({ limit: "128kb" }));
-  registerHealthRoutes(app, runtime);
-  registerWebSocket(server, runtime, config);
-
-  return { app, server, runtime, config };
-}
+import { createApp } from "./app";
 
 const { app, server, runtime, config } = createApp();
 
@@ -50,3 +32,4 @@ if (process.env.NODE_ENV !== "test") {
 }
 
 export { app, server, runtime };
+export { createApp };
