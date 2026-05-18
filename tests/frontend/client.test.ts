@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { connectAgentScope, websocketUrl } from "../../src/lib/client";
+import { connectAgentScope, httpApiUrl, websocketUrl } from "../../src/lib/client";
 import type { AgentScopeState } from "../../src/lib/events";
 
 describe("client websocketUrl", () => {
@@ -26,6 +26,21 @@ describe("client websocketUrl", () => {
 
     expect(websocketUrl(location, "ws://127.0.0.1:9999/ws")).toBe(
       "ws://127.0.0.1:9999/ws"
+    );
+  });
+});
+
+describe("client httpApiUrl", () => {
+  it("uses relative API paths without an explicit backend WebSocket URL", () => {
+    expect(httpApiUrl("/api/doctor", undefined)).toBe("/api/doctor");
+  });
+
+  it("derives HTTP API URLs from configured WebSocket URLs", () => {
+    expect(httpApiUrl("/api/doctor", "ws://127.0.0.1:6179/ws")).toBe(
+      "http://127.0.0.1:6179/api/doctor"
+    );
+    expect(httpApiUrl("/health", "wss://agent.example.test/ws?debug=1")).toBe(
+      "https://agent.example.test/health"
     );
   });
 });

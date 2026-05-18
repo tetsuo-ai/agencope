@@ -32,6 +32,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 
 - `server/config.ts`: environment parsing, local-only defaults, origin checks,
   secret redaction, and display-size sanitization.
+- `server/app.ts`: Express app construction and local-only HTTP CORS guard for
+  browser calls to the bridge API.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
   response, notification, timeout, cancellation, stdin backpressure, max-line,
   stderr, and shutdown handling.
@@ -40,6 +42,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping
   with redacted, size-limited raw/debug payloads and tool arguments.
 - `server/routes/health.ts`: health, session, and MCP metadata endpoints.
+- `server/setupDoctor.ts`: shared setup diagnostics for CLI, `/api/doctor`, and
+  the React Setup Doctor panel. Reports are versioned, include remediation
+  metadata, and only check Grok auth presence without reading credentials.
 - `server/routes/httpSchemas.ts`: versioned HTTP request/response envelopes,
   request validators, and JSON body parser error handling.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
@@ -61,11 +66,15 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   session IDs. It rejects unsupported versions, malformed payloads,
   secret-looking drafts, oversized drafts, and unusable browser storage before
   values reach React state.
+- `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
+  `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
 ## Failure Modes
 
 - Missing Grok binary: surfaced as a recoverable setup error.
 - Missing local auth: surfaced as an authentication/setup error.
+- Unsafe local setup: surfaced in `npm run doctor`, `/api/doctor`, and the
+  persistent Setup Doctor panel with remediation text.
 - Malformed JSON-RPC line: emitted as a stream error without crashing the
   process.
 - Grok process exit: pending requests reject and the UI receives disconnected

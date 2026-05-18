@@ -12,6 +12,7 @@ import { PromptComposer } from "../../src/components/PromptComposer";
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
 import { SessionHeader } from "../../src/components/SessionHeader";
+import { SetupDoctor } from "../../src/components/SetupDoctor";
 import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
@@ -340,6 +341,91 @@ describe("dashboard components", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /^load$/i }));
     expect(onLoad).toHaveBeenCalledWith("existing");
+  });
+
+  it("renders setup doctor pending, success, error, and remediation states", () => {
+    const onRefresh = vi.fn();
+    const { rerender } = render(
+      <SetupDoctor
+        report={null}
+        loading={true}
+        error=""
+        onRefresh={onRefresh}
+      />
+    );
+
+    expect(screen.getByText("Setup Doctor")).toBeInTheDocument();
+    expect(screen.getByText(/Checking local setup/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /refresh setup doctor/i })).toBeDisabled();
+
+    rerender(
+      <SetupDoctor
+        report={{
+          schemaVersion: 1,
+          ok: true,
+          generatedAt: "2026-05-18T00:00:00.000Z",
+          checks: [{ id: "node-version", ok: true, severity: "error", message: "Node ok." }]
+        }}
+        loading={false}
+        error=""
+        onRefresh={onRefresh}
+      />
+    );
+    expect(screen.getByText("ready")).toBeInTheDocument();
+    expect(screen.getByText("node-version")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /refresh setup doctor/i }));
+    expect(onRefresh).toHaveBeenCalledOnce();
+
+    rerender(
+      <SetupDoctor
+        report={{
+          schemaVersion: 1,
+          ok: false,
+          generatedAt: "2026-05-18T00:00:00.000Z",
+          checks: [
+            {
+              id: "grok-binary",
+              ok: false,
+              severity: "warning",
+              message: "Grok missing.",
+              remediation: {
+                label: "Install Grok.",
+                command: "curl -fsSL https://x.ai/cli/install.sh | bash",
+                docs: "~/.grok/README.md#installation"
+              }
+            },
+            {
+              id: "raw-debug",
+              ok: false,
+              severity: "error",
+              message: "Raw debug enabled."
+            },
+            {
+              id: "envrc",
+              ok: false,
+              severity: "warning",
+              message: "Review envrc.",
+              remediation: {
+                label: "Review shell env.",
+                docs: "docs/safety.md"
+              }
+            }
+          ]
+        }}
+        loading={false}
+        error="doctor failed"
+        onRefresh={onRefresh}
+      />
+    );
+
+    expect(screen.getByText("needs attention")).toBeInTheDocument();
+    expect(screen.getByText("doctor failed")).toBeInTheDocument();
+    const command = screen.getByDisplayValue("curl -fsSL https://x.ai/cli/install.sh | bash");
+    fireEvent.focus(command);
+    expect(command).toBeInTheDocument();
+    expect(screen.getByText("~/.grok/README.md#installation")).toBeInTheDocument();
+    expect(screen.getByText("Raw debug enabled.")).toBeInTheDocument();
+    expect(screen.getByText("docs/safety.md")).toBeInTheDocument();
   });
 
   it("renders warning safety states, session errors, and header actions", () => {

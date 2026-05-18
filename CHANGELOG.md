@@ -40,3 +40,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added optional schema-versioned `.agentscope/` local state with redacted replay
   metadata, retention limits, legacy migration, corruption backups, export, and
   safe deletion through the local API.
+- Added a versioned Setup Doctor contract shared by `npm run doctor`,
+  `/api/doctor`, and the React panel, with remediation metadata for Grok,
+  workspace, safety, MCP, local-state, platform, Playwright, and validation
+  prerequisites.
+- Added a local-only HTTP CORS guard so browser API calls can reach the bridge
+  across dev ports while rejecting non-local origins.

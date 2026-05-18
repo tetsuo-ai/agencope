@@ -66,11 +66,11 @@
       "section": "Setup Doctor",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["scripts/doctor.ts", "server/config.ts"],
-      "testFiles": ["tests/server/config.test.ts", "tests/foundation.test.ts"],
-      "docs": ["README.md", "docs/safety.md"],
-      "manualVerification": ["Run npm run doctor and inspect JSON diagnostics for local setup failures and remediation text."],
-      "notes": "First-run and persistent diagnostics for local prerequisites and unsafe configuration."
+      "targetFiles": ["src/lib/setupDoctor.ts", "server/setupDoctor.ts", "scripts/doctor.ts", "server/routes/health.ts", "src/components/SetupDoctor.tsx", "src/App.tsx"],
+      "testFiles": ["tests/server/setupDoctor.test.ts", "tests/server/routes.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/contract/checkers.test.ts"],
+      "docs": ["README.md", "docs/safety.md", "docs/architecture.md"],
+      "manualVerification": ["Run npm run doctor and inspect JSON diagnostics plus the persistent Setup Doctor panel for local setup failures and remediation text."],
+      "notes": "First-run and persistent diagnostics for local prerequisites, unsafe configuration, Grok install/auth presence without token reads, workspace/local-state writability, MCP JSON, platform, Playwright, and port availability."
     },
     {
       "section": "UI Vision",

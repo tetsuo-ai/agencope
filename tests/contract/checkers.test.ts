@@ -34,10 +34,11 @@ describe("completion contract checkers", () => {
     expect(checkGrokDocCoverage()).toContain("~/.grok/docs/user-guide/14-agent-mode.md");
   });
 
-  it("runs the setup doctor without exposing unsafe defaults", () => {
-    const checks = runDoctor();
+  it("runs the setup doctor without exposing unsafe defaults", async () => {
+    const report = await runDoctor();
 
-    expect(checks).toEqual(
+    expect(report.ok).toBe(true);
+    expect(report.checks).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: "node-version", ok: true }),
         expect.objectContaining({ id: "local-bind", ok: true }),

@@ -1,12 +1,18 @@
 import type { Express } from "express";
+import type { AgentScopeConfig } from "../config";
 import type { AgentScopeRuntime } from "../runtime";
+import { runDoctor } from "../setupDoctor";
 import {
   AGENTSCOPE_HTTP_SCHEMA_VERSION,
   httpError,
   validateLoadSessionRequest
 } from "./httpSchemas";
 
-export function registerHealthRoutes(app: Express, runtime: AgentScopeRuntime): void {
+export function registerHealthRoutes(
+  app: Express,
+  runtime: AgentScopeRuntime,
+  config: AgentScopeConfig
+): void {
   app.get("/health", (_request, response) => {
     const state = runtime.state();
     response.json({
@@ -45,6 +51,14 @@ export function registerHealthRoutes(app: Express, runtime: AgentScopeRuntime): 
       state: snapshot.state,
       warnings: snapshot.warnings
     });
+  });
+
+  app.get("/api/doctor", async (_request, response) => {
+    response.json(await runDoctor(process.env, {
+      config,
+      checkServerPort: false,
+      cwd: process.cwd()
+    }));
   });
 
   app.delete("/api/local-state", (_request, response) => {

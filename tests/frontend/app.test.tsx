@@ -4,6 +4,7 @@ import { App, copySessionToClipboard } from "../../src/App";
 import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
 import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
 import type { AgentScopeEvent, AgentScopeState } from "../../src/lib/events";
+import type { DoctorReport } from "../../src/lib/setupDoctor";
 
 const client = vi.hoisted(() => ({
   handlers: undefined as AgentScopeClientHandlers | undefined,
@@ -20,7 +21,8 @@ vi.mock("../../src/lib/client", () => ({
       send: client.send,
       close: client.close
     };
-  })
+  }),
+  httpApiUrl: vi.fn((path: string) => path)
 }));
 
 describe("App", () => {
@@ -33,6 +35,15 @@ describe("App", () => {
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       value: testLocalStorage
+    });
+    const fetchMock = vi.fn(() => new Promise<Response>(() => undefined));
+    Object.defineProperty(globalThis, "fetch", {
+      configurable: true,
+      value: fetchMock
+    });
+    Object.defineProperty(window, "fetch", {
+      configurable: true,
+      value: fetchMock
     });
   });
 
@@ -252,6 +263,48 @@ describe("App", () => {
     expect(stored.promptDraft).toBeNull();
     expect(screen.getByText(/looks sensitive/i)).toBeInTheDocument();
   });
+
+  it("loads and refreshes setup doctor diagnostics", async () => {
+    vi.mocked(window.fetch).mockResolvedValueOnce(jsonResponse(doctorReport({
+      ok: false,
+      checks: [
+        {
+          id: "grok-binary",
+          ok: false,
+          severity: "warning",
+          message: "Grok missing.",
+          remediation: {
+            label: "Install Grok.",
+            command: "curl -fsSL https://x.ai/cli/install.sh | bash"
+          }
+        }
+      ]
+    })));
+
+    render(<App />);
+
+    expect(await screen.findByText("Grok missing.")).toBeInTheDocument();
+    expect(screen.getByText("needs attention")).toBeInTheDocument();
+
+    vi.mocked(window.fetch).mockResolvedValueOnce(jsonResponse(doctorReport()));
+    fireEvent.click(screen.getByRole("button", { name: /refresh setup doctor/i }));
+
+    expect(await screen.findByText("Node ok.")).toBeInTheDocument();
+    expect(window.fetch).toHaveBeenCalledWith("/api/doctor");
+  });
+
+  it("renders setup doctor HTTP and thrown failures", async () => {
+    vi.mocked(window.fetch).mockResolvedValueOnce(new Response("failed", { status: 500 }));
+    const { unmount } = render(<App />);
+
+    expect(await screen.findByText(/HTTP 500/i)).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(window.fetch).mockRejectedValueOnce("network down");
+    render(<App />);
+
+    expect(await screen.findByText("Setup doctor failed.")).toBeInTheDocument();
+  });
 });
 
 function emitState(state: AgentScopeState): void {
@@ -277,6 +330,30 @@ function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeSta
     errors: [],
     ...overrides
   };
+}
+
+function doctorReport(overrides: Partial<DoctorReport> = {}): DoctorReport {
+  return {
+    schemaVersion: 1,
+    ok: true,
+    generatedAt: "2026-05-18T00:00:00.000Z",
+    checks: [
+      {
+        id: "node-version",
+        ok: true,
+        severity: "error",
+        message: "Node ok."
+      }
+    ],
+    ...overrides
+  };
+}
+
+function jsonResponse(value: unknown): Response {
+  return new Response(JSON.stringify(value), {
+    status: 200,
+    headers: { "content-type": "application/json" }
+  });
 }
 
 function memoryLocalStorage() {

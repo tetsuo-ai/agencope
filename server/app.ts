@@ -1,8 +1,8 @@
 import http from "node:http";
-import express from "express";
-import { loadConfig, type AgentScopeConfig } from "./config";
+import express, { type RequestHandler } from "express";
+import { isAllowedOrigin, loadConfig, type AgentScopeConfig } from "./config";
 import { registerHealthRoutes } from "./routes/health";
-import { jsonBodyErrorHandler } from "./routes/httpSchemas";
+import { AGENTSCOPE_HTTP_SCHEMA_VERSION, jsonBodyErrorHandler } from "./routes/httpSchemas";
 import { registerWebSocket } from "./routes/websocket";
 import { AgentScopeRuntime } from "./runtime";
 
@@ -11,10 +11,41 @@ export function createApp(config: AgentScopeConfig = loadConfig()) {
   const server = http.createServer(app);
   const runtime = new AgentScopeRuntime(config);
 
+  app.use(localHttpCors(config));
   app.use(express.json({ limit: "128kb" }));
   app.use(jsonBodyErrorHandler);
-  registerHealthRoutes(app, runtime);
+  registerHealthRoutes(app, runtime, config);
   registerWebSocket(server, runtime, config);
 
   return { app, server, runtime, config };
+}
+
+export function localHttpCors(config: AgentScopeConfig): RequestHandler {
+  return (request, response, next) => {
+    const origin = request.headers.origin;
+    if (!isAllowedOrigin(origin, config.allowedOrigins)) {
+      response.status(403).json({
+        schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+        error: {
+          code: "HTTP_ORIGIN_FORBIDDEN",
+          message: "Only localhost browser origins may call the AgentScope bridge."
+        }
+      });
+      return;
+    }
+
+    if (origin) {
+      response.setHeader("Access-Control-Allow-Origin", origin);
+      response.setHeader("Vary", "Origin");
+      response.setHeader("Access-Control-Allow-Headers", "content-type");
+      response.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
+    }
+
+    if (request.method === "OPTIONS") {
+      response.status(204).end();
+      return;
+    }
+
+    next();
+  };
 }

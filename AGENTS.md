@@ -127,6 +127,8 @@ features.
 ## Backend Boundaries
 
 - The browser must never spawn or directly own a local stdio process.
+- HTTP browser calls to the bridge must keep the local-only CORS guard and
+  reject non-localhost origins.
 - `JsonRpcStream` owns child process stdio, JSON-RPC framing, request IDs,
   response correlation, timeouts, cancellation, stdin backpressure, max-line
   guards, stderr capture, parse errors, exit handling, and shutdown.
@@ -137,9 +139,14 @@ features.
   `AgentScopeEvent` values.
 - `runtime.ts` owns connection state, current session metadata, prompt running
   state, recoverable setup errors, and event fanout.
+- `setupDoctor.ts` owns local prerequisite and unsafe-configuration diagnostics
+  for the CLI, `/api/doctor`, and the persistent React Setup Doctor panel. It
+  must not read private Grok credential contents; report only presence and
+  remediation.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
-- Current HTTP surface is `/health`, `/api/session`, `/api/mcp`, and
+- Current HTTP surface is `/health`, `/api/session`, `/api/mcp`,
+  `/api/local-state`, `/api/doctor`, `DELETE /api/local-state`, and
   `POST /api/session/load`. HTTP responses carry
   `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session bodies are validated in
   `server/routes/httpSchemas.ts` and reject unsupported schema versions,
@@ -318,7 +325,7 @@ Current scripts:
 - `npm run check:e2e-coverage`: verifies every TODO row has E2E or non-browser
   contract coverage.
 - `npm run check:schemas`: verifies event, WebSocket, config, export/replay,
-  local-state, and extension schema contracts.
+  local-state, setup-doctor, and extension schema contracts.
 - `npm run check:docs`: verifies docs, env vars, package scripts, and safety
   claims do not drift.
 - `npm run snapshot:grok-docs`: refreshes the local Grok docs inventory and

@@ -76,3 +76,19 @@ export function websocketUrl(
 
   return `${protocol}//${location.host}/ws`;
 }
+
+export function httpApiUrl(
+  path: string,
+  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+): string {
+  if (!configuredWebSocketUrl) {
+    return path;
+  }
+
+  const url = new URL(configuredWebSocketUrl);
+  url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+  url.pathname = path;
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}

@@ -42,6 +42,7 @@ Requirements:
 
 ```bash
 npm install
+npm run doctor
 npm run dev
 ```
 
@@ -52,7 +53,8 @@ busy. Pass a different Vite port with `npm run dev:web -- --port 5174` and set
 
 In development, the browser connects directly to `ws://127.0.0.1:5179/ws` to
 avoid noisy WebSocket proxy shutdown errors from Vite. If you change
-`AGENTSCOPE_PORT`, set `VITE_AGENTSCOPE_WS_URL` as well.
+`AGENTSCOPE_PORT`, set `VITE_AGENTSCOPE_WS_URL` as well; browser HTTP calls such
+as `/api/doctor` derive their backend origin from that WebSocket URL.
 
 Useful environment variables:
 
@@ -74,6 +76,13 @@ AGENTSCOPE_REAL_GROK_TIMEOUT_MS=120000
 VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:5179/ws
 ```
 
+`npm run doctor` prints a versioned JSON setup report. The running app also
+shows the same diagnostics in the Setup Doctor panel, including Node/npm,
+workspace, Grok binary, Grok auth presence, local bind, raw-debug, `--yolo`,
+MCP JSON, local-state writability, platform, Playwright, and validation-script
+checks. The doctor never reads private Grok credential contents; it only checks
+presence and renders remediation commands or local docs references.
+
 ## Safety Model
 
 AgentScope starts a local Grok process that may have filesystem and terminal
@@ -82,14 +91,21 @@ capabilities through Grok itself. The app is local-only by default, does not use
 `AGENTSCOPE_DEBUG_RAW=1`, and fails closed on unsupported ACP permission/request
 messages. Raw debug payloads and normalized tool arguments are redacted before
 display; oversized values are replaced with truncation metadata and a bounded
-preview. Browser storage is schema-versioned and only keeps safe prompt drafts,
-UI preferences, selected panel state, demo fixture state, and recent session IDs;
-secret-looking or oversized drafts are refused.
+preview. HTTP API calls from the browser only allow localhost origins. Browser
+storage is schema-versioned and only keeps safe prompt drafts, UI preferences,
+selected panel state, demo fixture state, and recent session IDs; secret-looking
+or oversized drafts are refused.
 
 Workspace-local `.agentscope/state.json` persistence is disabled by default.
 When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope stores redacted replay
 metadata and recent ACP sessions with retention limits, corrupt-state backups,
 schema migration, JSON export support, and a local delete route.
+
+The Setup Doctor flags unsafe local configuration before a prompt is sent. It
+warns about missing Grok install/auth presence, invalid MCP JSON, public bind
+attempts, raw debug mode, `--yolo`, workspace readability, local-state
+writability, platform support, Playwright dependency availability, and occupied
+server ports when run from the CLI.
 
 For first runs, use a disposable repo or a read-only prompt:
 
@@ -110,6 +126,9 @@ surface.
   fanout adds sequence/source/correlation metadata and target-client routing.
 - HTTP API: `server/routes/httpSchemas.ts` versions HTTP envelopes and fails
   closed for malformed, oversized, unknown-field, or unsupported-version input.
+- Setup diagnostics: `server/setupDoctor.ts`, `src/lib/setupDoctor.ts`,
+  `/api/doctor`, `scripts/doctor.ts`, and `src/components/SetupDoctor.tsx`
+  share one versioned report schema.
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
   state and `/health` without exposing local credentials.
 - Prompt lifecycle: duplicate sends are rejected while a turn is running, and

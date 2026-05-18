@@ -177,6 +177,7 @@ h2 {
 }
 
 .panel-title,
+.title-with-icon,
 .timeline-head,
 .button-row,
 .inline-form,
@@ -191,8 +192,32 @@ h2 {
   justify-content: space-between;
 }
 
+.title-with-icon {
+  min-width: 0;
+}
+
 .button-row {
   flex-wrap: wrap;
+}
+
+.setup-doctor .stack-list {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.remediation {
+  display: grid;
+  gap: 7px;
+}
+
+.remediation input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.remediation code {
+  color: #8ee6d2;
+  overflow-wrap: anywhere;
 }
 
 .inline-form {

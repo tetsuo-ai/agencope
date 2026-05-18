@@ -7,6 +7,7 @@ tool, not a hosted service.
 
 - Server binds to `127.0.0.1`.
 - Non-localhost browser origins are refused.
+- HTTP API responses allow browser CORS only for localhost origins.
 - `--yolo` is not enabled by default.
 - Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
 - Raw debug payloads and normalized tool arguments are redacted and
@@ -18,6 +19,21 @@ tool, not a hosted service.
 - Optional `.agentscope/` local state is schema-versioned, redacted, retained
   within fixed limits, backed up before corruption reset, and deletable through
   the local API.
+- The Setup Doctor runs as both `npm run doctor` and `/api/doctor`, then renders
+  persistently in the UI so unsafe local configuration is visible before prompts
+  are sent.
+
+## Setup Doctor
+
+The doctor checks Node/npm, lockfile integrity, workspace presence/readability,
+local-state writability when enabled, local bind, Grok command shape, Grok
+binary availability, Grok auth file presence, raw-debug mode, `--yolo`, MCP JSON,
+`.envrc`, supported platform, Playwright dependency availability, TODO source
+presence, validation-script parity, and CLI port conflicts.
+
+Credential files such as `~/.grok/auth.json` are never read or displayed. The
+doctor only reports presence or absence and shows remediation commands such as
+the local Grok install command or `grok login`.
 
 ## Permissions
 

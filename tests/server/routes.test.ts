@@ -18,6 +18,34 @@ describe("routes", () => {
     expect(runtime.state().session.workspace).toBe(process.cwd());
   });
 
+  it("allows localhost HTTP origins and rejects remote browser origins", async () => {
+    const allowed = await fetchFromApp("/api/doctor", {
+      headers: { origin: "http://127.0.0.1:6173" }
+    });
+
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers.get("access-control-allow-origin")).toBe("http://127.0.0.1:6173");
+
+    const preflight = await fetchFromApp("/api/doctor", {
+      method: "OPTIONS",
+      headers: { origin: "http://localhost:6173" }
+    });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-methods")).toBe("GET,POST,DELETE,OPTIONS");
+
+    const rejected = await fetchFromApp("/api/doctor", {
+      headers: { origin: "https://example.com" }
+    });
+    expect(rejected.status).toBe(403);
+    await expect(rejected.json()).resolves.toMatchObject({
+      schemaVersion: 1,
+      error: {
+        code: "HTTP_ORIGIN_FORBIDDEN",
+        message: "Only localhost browser origins may call the AgentScope bridge."
+      }
+    });
+  });
+
   it("returns MCP metadata and loads sessions through HTTP routes", async () => {
     const config = loadConfig(
       {
@@ -37,6 +65,13 @@ describe("routes", () => {
       await expect(fetchJson(`${baseUrl}/api/mcp`)).resolves.toMatchObject({
         schemaVersion: 1,
         servers: [{ name: "local", command: "node" }]
+      });
+      await expect(fetchJson(`${baseUrl}/api/doctor`)).resolves.toMatchObject({
+        schemaVersion: 1,
+        ok: false,
+        checks: expect.arrayContaining([
+          expect.objectContaining({ id: "grok-command", ok: false })
+        ])
       });
       const loaded = await fetch(`${baseUrl}/api/session/load`, {
         method: "POST",
@@ -233,14 +268,14 @@ describe("routes", () => {
 
 });
 
-async function fetchFromApp(path: string): Promise<Response> {
+async function fetchFromApp(path: string, init?: RequestInit): Promise<Response> {
   return new Promise((resolve) => {
     const server = app.listen(0, "127.0.0.1", async () => {
       const address = server.address();
       if (!address || typeof address === "string") {
         throw new Error("missing server address");
       }
-      const response = await fetch(`http://127.0.0.1:${address.port}${path}`);
+      const response = await fetch(`http://127.0.0.1:${address.port}${path}`, init);
       server.close();
       resolve(response);
     });

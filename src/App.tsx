@@ -13,10 +13,11 @@ import { SafetyBanner } from "./components/SafetyBanner";
 import { SessionControls } from "./components/SessionControls";
 import { SessionHeader } from "./components/SessionHeader";
 import { SessionsPanel } from "./components/SessionsPanel";
+import { SetupDoctor } from "./components/SetupDoctor";
 import { StatusBar } from "./components/StatusBar";
 import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
-import { connectAgentScope, type AgentScopeConnection } from "./lib/client";
+import { connectAgentScope, httpApiUrl, type AgentScopeConnection } from "./lib/client";
 import {
   addRecentSession,
   loadBrowserStorage,
@@ -31,6 +32,7 @@ import {
 import { dadUnavailable, emptyMcpServers, memoryFixtures, pluginFixtures } from "./lib/featureFixtures";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
+import type { DoctorReport } from "./lib/setupDoctor";
 
 type DashboardAction =
   | { type: "state"; state: AgentScopeState }
@@ -61,6 +63,9 @@ export function App() {
   const [copied, setCopied] = useState(false);
   const [browserStorageState, setBrowserStorageState] = useState(() => loadBrowserStorage().state);
   const [storageWarning, setStorageWarning] = useState(() => loadBrowserStorage().warnings[0] ?? "");
+  const [doctorReport, setDoctorReport] = useState<DoctorReport | null>(null);
+  const [doctorLoading, setDoctorLoading] = useState(false);
+  const [doctorError, setDoctorError] = useState("");
   const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
   const connectionRef = useRef<AgentScopeConnection | null>(null);
   const templates = useMemo(() => getPromptTemplates(), []);
@@ -122,6 +127,26 @@ export function App() {
     };
   }, []);
 
+  const loadDoctor = async () => {
+    setDoctorLoading(true);
+    setDoctorError("");
+    try {
+      const response = await fetch(httpApiUrl("/api/doctor"));
+      if (!response.ok) {
+        throw new Error(`Setup doctor failed with HTTP ${response.status}.`);
+      }
+      setDoctorReport(await response.json() as DoctorReport);
+    } catch (error) {
+      setDoctorError(error instanceof Error ? error.message : "Setup doctor failed.");
+    } finally {
+      setDoctorLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadDoctor();
+  }, []);
+
   useEffect(() => {
     const sessionId = state.server.session.sessionId;
     if (sessionId) {
@@ -152,6 +177,12 @@ export function App() {
       sidebar={
         <>
           <SafetyBanner state={state.server} />
+          <SetupDoctor
+            report={doctorReport}
+            loading={doctorLoading}
+            error={doctorError}
+            onRefresh={() => void loadDoctor()}
+          />
           <PromptComposer
             templates={templates}
             disabled={state.server.connection !== "connected"}
