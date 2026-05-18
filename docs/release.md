@@ -70,6 +70,10 @@ release.
   notes, fresh clone quick start, and safe demo prompt.
 - [ ] Security notes are reviewed.
 
+`npm run check:docs` validates public docs, templates, package scripts, CI, and
+`AGENTS.md` for required files, package-script references, local path
+references, env-var docs, safety claims, and AgentScope event names.
+
 ## Artifacts
 
 Do not publish local-only artifacts by default. Static build output from

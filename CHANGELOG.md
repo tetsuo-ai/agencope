@@ -251,3 +251,5 @@ All notable changes to AgentScope will be documented in this file.
   copy paths.
 - Added explicit MCP env-expansion metadata across config parsing, browser
   validation, docs, and the MCP panel.
+- Expanded the docs drift contract to catch stale public-doc commands, local
+  paths, package script paths, CI/template references, and event names.

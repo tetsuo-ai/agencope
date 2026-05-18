@@ -19,6 +19,18 @@
     "docs/schema-contracts.json",
     ".github/workflows/ci.yml"
   ],
+  "referenceSurfaces": [
+    "README.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "TODO.md",
+    "docs",
+    "examples/prompts",
+    ".github",
+    "package.json"
+  ],
   "packageScripts": [
     "check:validation",
     "check:grok-docs",
@@ -50,6 +62,20 @@
     "AGENTSCOPE_ENABLE_DAD_PANEL",
     "AGENTSCOPE_REAL_GROK_TIMEOUT_MS",
     "VITE_AGENTSCOPE_WS_URL"
+  ],
+  "eventNames": [
+    "session_ready",
+    "agent_message_chunk",
+    "agent_thought_chunk",
+    "tool_call",
+    "plan_updated",
+    "permission_requested",
+    "unsupported_request",
+    "error",
+    "process_lifecycle",
+    "raw_acp_event",
+    "permission_audit",
+    "safety_audit"
   ],
   "claims": [
     {

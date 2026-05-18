@@ -782,7 +782,7 @@ side panels explain, steer, and audit the timeline.
   event schema migrations, breaking changes, and deprecation windows.
 - [x] Add dependency update workflow for React, Vite, Express, `ws`, Playwright,
   Vitest, TypeScript, and Grok compatibility.
-- [ ] Add tests or checks that public docs, templates, package scripts, CI, and
+- [x] Add tests or checks that public docs, templates, package scripts, CI, and
   `AGENTS.md` do not reference removed commands or stale paths.
 
 ## Accessibility

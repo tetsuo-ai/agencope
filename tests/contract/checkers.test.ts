@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkDocsContract } from "../../scripts/check-docs-contract";
@@ -61,6 +61,66 @@ describe("completion contract checkers", () => {
       ])
     );
     expect(checkGrokDocCoverage()).toContain("~/.grok/docs/user-guide/14-agent-mode.md");
+  });
+
+  it("rejects stale docs commands, paths, package script paths, and event names", () => {
+    const cwd = process.cwd();
+    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-docs-contract-"));
+    try {
+      mkdirSync(join(tempDir, "docs"), { recursive: true });
+      mkdirSync(join(tempDir, "scripts"), { recursive: true });
+      mkdirSync(join(tempDir, "src/lib"), { recursive: true });
+      writeFileSync(
+        join(tempDir, "package.json"),
+        JSON.stringify({
+          scripts: {
+            present: "tsx scripts/present.ts",
+            broken: "tsx scripts/missing.ts"
+          }
+        })
+      );
+      writeFileSync(join(tempDir, "scripts/present.ts"), "export {};\n");
+      writeFileSync(join(tempDir, ".env.example"), "");
+      writeFileSync(
+        join(tempDir, "README.md"),
+        [
+          "Claim text.",
+          "`npm run missing`",
+          "[Missing](missing.md)",
+          "`src/missing.ts`"
+        ].join("\n")
+      );
+      writeFileSync(join(tempDir, "src/lib/events.ts"), 'export interface Known { type: "known_event"; }\n');
+      writeFileSync(
+        join(tempDir, "docs/docs-contract.json"),
+        JSON.stringify({
+          version: 1,
+          requiredFiles: ["README.md"],
+          referenceSurfaces: ["README.md", "package.json"],
+          packageScripts: ["present"],
+          envVars: [],
+          eventNames: ["removed_event"],
+          claims: [{ id: "claim", docs: ["README.md"], requiredText: ["Claim text."] }]
+        })
+      );
+
+      process.chdir(tempDir);
+      let message = "";
+      try {
+        checkDocsContract("docs/docs-contract.json");
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message).toContain("references missing npm script 'missing'");
+      expect(message).toContain("markdown link references missing path 'missing.md'");
+      expect(message).toContain("inline path references missing path 'src/missing.ts'");
+      expect(message).toContain("package script 'broken' references missing path 'scripts/missing.ts'");
+      expect(message).toContain("missing AgentScope event 'removed_event'");
+    } finally {
+      process.chdir(cwd);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("rejects skipped or focused tests", () => {
