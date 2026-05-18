@@ -85,6 +85,16 @@ surface.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.
 
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [ACP event map](docs/acp-event-map.md)
+- [Extending](docs/extending.md)
+- [Safety](docs/safety.md)
+- [Scope](docs/scope.md)
+- [Forking](docs/forking.md)
+- [Release](docs/release.md)
+
 ## Official Grok Build Links
 
 - xAI launch post: https://x.ai/news/grok-build-cli

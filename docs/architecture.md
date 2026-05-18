@@ -1,0 +1,62 @@
+# Architecture
+
+AgentScope is a local React + Node app for building ACP-powered Grok Build
+agent apps.
+
+```text
+Browser React UI
+  WebSocket
+Node bridge server
+  JSON-RPC over stdio
+grok agent stdio
+```
+
+The browser does not spawn or control a local process. The Node bridge owns
+`grok agent stdio`, speaks JSON-RPC over stdin/stdout, normalizes ACP updates,
+and forwards app-safe events to the browser.
+
+## ACP Lifecycle
+
+The bridge follows the documented Grok Build ACP lifecycle:
+
+1. Send `initialize`.
+2. Create a session with `session/new` or load one with `session/load`.
+3. Send prompts with `session/prompt`.
+4. Receive `session/update` notifications.
+5. Handle permission/request messages fail-closed unless the request type is
+   deliberately implemented.
+
+Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
+
+## Server Modules
+
+- `server/config.ts`: environment parsing, local-only defaults, origin checks,
+  and secret redaction.
+- `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
+  response, notification, timeout, stderr, and shutdown handling.
+- `server/acp/AcpClient.ts`: ACP lifecycle and session methods.
+- `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping.
+- `server/routes/health.ts`: health, session, and MCP metadata endpoints.
+- `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
+  messages and streamed events.
+- `server/runtime.ts`: server state, session lifecycle, and event broadcast.
+
+## Failure Modes
+
+- Missing Grok binary: surfaced as a recoverable setup error.
+- Missing local auth: surfaced as an authentication/setup error.
+- Malformed JSON-RPC line: emitted as a stream error without crashing the
+  process.
+- Grok process exit: pending requests reject and the UI receives disconnected
+  state.
+- Unknown host request: blocked and rendered as unsupported permission/request
+  state.
+
+## Session Lifecycle
+
+AgentScope creates a fresh session by default. `AGENTSCOPE_SESSION_ID` loads an
+existing session on startup, and the UI can load another session ID through the
+WebSocket bridge.
+
+Session persistence is owned by Grok Build. AgentScope may track local recent
+sessions in `.agentscope/` only when explicit local state is enabled.

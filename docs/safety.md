@@ -1,0 +1,42 @@
+# Safety
+
+AgentScope controls a local Grok Build process. Treat it as a local developer
+tool, not a hosted service.
+
+## Defaults
+
+- Server binds to `127.0.0.1`.
+- Non-localhost browser origins are refused.
+- `--yolo` is not enabled by default.
+- Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
+- Unsupported host permission/request messages fail closed.
+- `.agentscope/` runtime data is ignored by git.
+
+## Permissions
+
+ACP includes permission handling. AgentScope first blocks unsupported host
+requests and renders them in the permission panel. Known request types should
+only get approve/deny controls after they are mapped, tested, and documented.
+
+Never auto-approve permission requests.
+
+## MCP
+
+MCP servers can expose external tools and credentials. AgentScope starts with
+`mcpServers: []`, redacts secrets in rendered config, and treats MCP as an
+allowlist/trust surface.
+
+## Read-Only Prompts
+
+Read-only prompts are useful demos, but they are not enforcement. Stronger
+controls require Grok permission rules, tool filtering, sandboxing, or a mapped
+permission UI.
+
+## Secrets
+
+Do not paste secrets, private session logs, raw ACP payloads, or sensitive local
+paths into public issues or PRs. Debug raw mode should be used sparingly and
+only with redaction.
+
+Source basis: Grok Build sandbox docs, ACP permission handling, and plugin trust
+model in the local Grok docs.

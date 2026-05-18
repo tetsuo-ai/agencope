@@ -1,0 +1,42 @@
+# AgentScope Scope
+
+AgentScope is the product name and the scope. It is not framed as a separate
+minimal label.
+
+## Core Dashboard
+
+- Local Express + `ws` bridge.
+- `grok agent stdio` ACP subprocess.
+- Session create/load.
+- Prompt submission.
+- Normalized events.
+- Message stream.
+- Thought stream.
+- Tool timeline.
+- Plan panel.
+- Event log.
+- Safety banner.
+
+## Control Surfaces
+
+- Permission panel with fail-closed defaults.
+- MCP explorer with redacted config and allowlist guidance.
+- Sessions and workspace panel.
+- Explicit worktree flows.
+- Memory browser.
+- Hook/plugin inspector.
+- Optional DAD panel/example.
+
+## Stable Fork Points
+
+- `src/lib/events.ts` for normalized events.
+- `server/acp/*` for ACP lifecycle and transport.
+- `src/lib/extensions.tsx` for panels, event handlers, and prompt templates.
+- `examples/prompts/*` for workflow prompts.
+
+## Example Forks
+
+- Code review console.
+- Security audit dashboard.
+- Migration assistant.
+- Release checklist agent.
