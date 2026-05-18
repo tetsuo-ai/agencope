@@ -18,3 +18,5 @@ All notable changes to AgentScope will be documented in this file.
   contract gates for the completion system.
 - Added heading-level Grok documentation inventory snapshots and feature matrix
   validation.
+- Added versioned WebSocket message and AgentScope event envelopes with shared
+  client/server boundary validators.

@@ -1,3 +1,6 @@
+export const AGENTSCOPE_EVENT_SCHEMA_VERSION = 1;
+export const AGENTSCOPE_MESSAGE_SCHEMA_VERSION = 1;
+
 export type ConnectionState =
   | "idle"
   | "connecting"
@@ -16,6 +19,13 @@ export type PermissionStatus =
   | "denied"
   | "expired"
   | "unsupported";
+
+export type AgentScopeEventSource =
+  | "agent_scope"
+  | "acp"
+  | "client"
+  | "grok"
+  | "runtime";
 
 export interface SessionMetadata {
   sessionId: string | null;
@@ -36,9 +46,15 @@ export interface AgentScopeState {
 }
 
 export interface BaseAgentScopeEvent {
+  schemaVersion?: number;
   id: string;
   type: string;
   timestamp: string;
+  sequence?: number;
+  correlationId?: string;
+  parentId?: string;
+  targetClientId?: string;
+  source?: AgentScopeEventSource;
   raw?: unknown;
 }
 
@@ -135,20 +151,24 @@ export type AgentScopeEvent =
   | PermissionAuditEvent;
 
 export interface ClientPromptMessage {
+  schemaVersion?: number;
   type: "prompt";
   text: string;
 }
 
 export interface ClientResetSessionMessage {
+  schemaVersion?: number;
   type: "resetSession";
 }
 
 export interface ClientLoadSessionMessage {
+  schemaVersion?: number;
   type: "loadSession";
   sessionId: string;
 }
 
 export interface ClientPermissionMessage {
+  schemaVersion?: number;
   type: "permission";
   requestId: string | number;
   decision: "approved" | "denied";
@@ -161,11 +181,13 @@ export type AgentScopeClientMessage =
   | ClientPermissionMessage;
 
 export interface ServerStateMessage {
+  schemaVersion?: number;
   type: "state";
   state: AgentScopeState;
 }
 
 export interface ServerEventMessage {
+  schemaVersion?: number;
   type: "event";
   event: AgentScopeEvent;
 }
@@ -176,4 +198,303 @@ export function makeEventId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random()
     .toString(36)
     .slice(2, 10)}`;
+}
+
+export type MessageValidationResult<T> =
+  | { ok: true; message: T }
+  | { ok: false; error: string };
+
+export function serializeClientMessage(message: AgentScopeClientMessage): string {
+  return JSON.stringify({
+    ...message,
+    schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION
+  });
+}
+
+export function versionAgentScopeEvent(event: AgentScopeEvent): AgentScopeEvent {
+  return {
+    ...event,
+    schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION
+  };
+}
+
+export function serverStateMessage(state: AgentScopeState): ServerStateMessage {
+  return {
+    schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+    type: "state",
+    state
+  };
+}
+
+export function serverEventMessage(event: AgentScopeEvent): ServerEventMessage {
+  return {
+    schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+    type: "event",
+    event: versionAgentScopeEvent(event)
+  };
+}
+
+export function parseClientMessageJson(value: string): MessageValidationResult<AgentScopeClientMessage> {
+  try {
+    return validateClientMessage(JSON.parse(value) as unknown);
+  } catch {
+    return { ok: false, error: "Invalid WebSocket JSON message." };
+  }
+}
+
+export function parseServerMessageJson(value: unknown): AgentScopeServerMessage | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  try {
+    return validateServerMessage(JSON.parse(value) as unknown);
+  } catch {
+    return null;
+  }
+}
+
+export function validateClientMessage(value: unknown): MessageValidationResult<AgentScopeClientMessage> {
+  if (!isRecord(value)) {
+    return { ok: false, error: "Invalid WebSocket message shape." };
+  }
+  if (!isSupportedSchemaVersion(value.schemaVersion)) {
+    return { ok: false, error: "Unsupported WebSocket message schema version." };
+  }
+
+  switch (value.type) {
+    case "prompt":
+      if (!hasOnlyKeys(value, ["schemaVersion", "type", "text"])) {
+        return { ok: false, error: "Prompt message contains unsupported fields." };
+      }
+      return typeof value.text === "string"
+        ? { ok: true, message: { type: "prompt", text: value.text, schemaVersion: schemaVersion(value) } }
+        : { ok: false, error: "Prompt message requires a text field." };
+    case "resetSession":
+      return hasOnlyKeys(value, ["schemaVersion", "type"])
+        ? { ok: true, message: { type: "resetSession", schemaVersion: schemaVersion(value) } }
+        : { ok: false, error: "Reset session message contains unsupported fields." };
+    case "loadSession":
+      if (!hasOnlyKeys(value, ["schemaVersion", "type", "sessionId"])) {
+        return { ok: false, error: "Load session message contains unsupported fields." };
+      }
+      return typeof value.sessionId === "string"
+        ? {
+            ok: true,
+            message: {
+              type: "loadSession",
+              sessionId: value.sessionId,
+              schemaVersion: schemaVersion(value)
+            }
+          }
+        : { ok: false, error: "Load session message requires a sessionId field." };
+    case "permission":
+      if (!hasOnlyKeys(value, ["schemaVersion", "type", "requestId", "decision"])) {
+        return { ok: false, error: "Permission message contains unsupported fields." };
+      }
+      if (
+        (typeof value.requestId === "string" || typeof value.requestId === "number") &&
+        (value.decision === "approved" || value.decision === "denied")
+      ) {
+        return {
+          ok: true,
+          message: {
+            type: "permission",
+            requestId: value.requestId,
+            decision: value.decision,
+            schemaVersion: schemaVersion(value)
+          }
+        };
+      }
+      return { ok: false, error: "Permission message requires requestId and decision fields." };
+    default:
+      return { ok: false, error: "Unknown WebSocket message type." };
+  }
+}
+
+export function validateServerMessage(value: unknown): AgentScopeServerMessage | null {
+  if (!isRecord(value) || !isSupportedSchemaVersion(value.schemaVersion)) {
+    return null;
+  }
+  if (value.type === "state" && hasOnlyKeys(value, ["schemaVersion", "type", "state"])) {
+    return isAgentScopeState(value.state)
+      ? { type: "state", state: value.state, schemaVersion: schemaVersion(value) }
+      : null;
+  }
+  if (value.type === "event" && hasOnlyKeys(value, ["schemaVersion", "type", "event"])) {
+    return isAgentScopeEvent(value.event)
+      ? { type: "event", event: value.event, schemaVersion: schemaVersion(value) }
+      : null;
+  }
+  return null;
+}
+
+function schemaVersion(value: Record<string, unknown>): number | undefined {
+  return typeof value.schemaVersion === "number" ? value.schemaVersion : undefined;
+}
+
+function isSupportedSchemaVersion(value: unknown): boolean {
+  return value === undefined || value === AGENTSCOPE_MESSAGE_SCHEMA_VERSION;
+}
+
+function isSupportedEventSchemaVersion(value: unknown): boolean {
+  return value === undefined || value === AGENTSCOPE_EVENT_SCHEMA_VERSION;
+}
+
+function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {
+  return Object.keys(value).every((key) => keys.includes(key));
+}
+
+function isAgentScopeState(value: unknown): value is AgentScopeState {
+  return isRecord(value) &&
+    isConnectionState(value.connection) &&
+    isPromptStatus(value.promptStatus) &&
+    isSessionMetadata(value.session) &&
+    typeof value.debugRaw === "boolean" &&
+    typeof value.localOnly === "boolean" &&
+    typeof value.yoloWarning === "boolean" &&
+    Array.isArray(value.errors) &&
+    value.errors.every((entry) => typeof entry === "string");
+}
+
+function isSessionMetadata(value: unknown): value is SessionMetadata {
+  return isRecord(value) &&
+    (typeof value.sessionId === "string" || value.sessionId === null) &&
+    typeof value.workspace === "string";
+}
+
+function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
+  if (!isBaseAgentScopeEvent(value)) {
+    return false;
+  }
+
+  switch (value.type) {
+    case "session_ready":
+      return hasOnlyEventKeys(value, ["session"]) &&
+        isSessionMetadata(value.session);
+    case "agent_message_chunk":
+    case "agent_thought_chunk":
+      return hasOnlyEventKeys(value, ["sessionId", "text"]) &&
+        isOptionalString(value.sessionId) &&
+        typeof value.text === "string";
+    case "tool_call":
+      return hasOnlyEventKeys(value, ["sessionId", "name", "status", "arguments", "risk"]) &&
+        isOptionalString(value.sessionId) &&
+        typeof value.name === "string" &&
+        typeof value.status === "string" &&
+        isToolRisk(value.risk);
+    case "plan_updated":
+      return hasOnlyEventKeys(value, ["sessionId", "entries"]) &&
+        isOptionalString(value.sessionId) &&
+        Array.isArray(value.entries) &&
+        value.entries.every(isPlanEntry);
+    case "permission_requested":
+      return hasOnlyEventKeys(value, ["requestId", "method", "status", "summary", "workspace", "risk", "reason"]) &&
+        isRequestId(value.requestId) &&
+        typeof value.method === "string" &&
+        isPermissionStatus(value.status) &&
+        typeof value.summary === "string" &&
+        typeof value.workspace === "string" &&
+        isToolRisk(value.risk) &&
+        isOptionalString(value.reason);
+    case "unsupported_request":
+      return hasOnlyEventKeys(value, ["requestId", "method", "summary", "workspace", "risk"]) &&
+        isRequestId(value.requestId) &&
+        typeof value.method === "string" &&
+        typeof value.summary === "string" &&
+        typeof value.workspace === "string" &&
+        isToolRisk(value.risk);
+    case "error":
+      return hasOnlyEventKeys(value, ["message", "code", "recoverable"]) &&
+        typeof value.message === "string" &&
+        isOptionalString(value.code) &&
+        typeof value.recoverable === "boolean";
+    case "raw_acp_event":
+      return hasOnlyEventKeys(value, ["method", "label", "payload"]) &&
+        isOptionalString(value.method) &&
+        typeof value.label === "string";
+    case "permission_audit":
+      return hasOnlyEventKeys(value, ["requestId", "method", "status", "summary"]) &&
+        isRequestId(value.requestId) &&
+        typeof value.method === "string" &&
+        isPermissionStatus(value.status) &&
+        typeof value.summary === "string";
+    default:
+      return false;
+  }
+}
+
+function isBaseAgentScopeEvent(value: unknown): value is Record<string, unknown> {
+  return isRecord(value) &&
+    isSupportedEventSchemaVersion(value.schemaVersion) &&
+    typeof value.id === "string" &&
+    typeof value.type === "string" &&
+    typeof value.timestamp === "string" &&
+    isOptionalNumber(value.sequence) &&
+    isOptionalString(value.correlationId) &&
+    isOptionalString(value.parentId) &&
+    isOptionalString(value.targetClientId) &&
+    isOptionalEventSource(value.source);
+}
+
+const BASE_EVENT_KEYS = [
+  "schemaVersion",
+  "id",
+  "type",
+  "timestamp",
+  "sequence",
+  "correlationId",
+  "parentId",
+  "targetClientId",
+  "source",
+  "raw"
+];
+
+function hasOnlyEventKeys(value: Record<string, unknown>, keys: string[]): boolean {
+  return hasOnlyKeys(value, [...BASE_EVENT_KEYS, ...keys]);
+}
+
+function isPlanEntry(value: unknown): value is PlanEntry {
+  return isRecord(value) &&
+    hasOnlyKeys(value, ["id", "text", "status"]) &&
+    typeof value.id === "string" &&
+    typeof value.text === "string" &&
+    isOptionalString(value.status);
+}
+
+function isRequestId(value: unknown): value is string | number | null {
+  return typeof value === "string" || typeof value === "number" || value === null;
+}
+
+function isOptionalString(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
+}
+
+function isOptionalNumber(value: unknown): value is number | undefined {
+  return value === undefined || typeof value === "number";
+}
+
+function isOptionalEventSource(value: unknown): value is AgentScopeEventSource | undefined {
+  return value === undefined ||
+    ["agent_scope", "acp", "client", "grok", "runtime"].includes(String(value));
+}
+
+function isToolRisk(value: unknown): value is ToolRisk {
+  return ["unknown", "read", "write", "execute", "network"].includes(String(value));
+}
+
+function isPermissionStatus(value: unknown): value is PermissionStatus {
+  return ["pending", "blocked", "approved", "denied", "expired", "unsupported"].includes(String(value));
+}
+
+function isConnectionState(value: unknown): value is ConnectionState {
+  return ["idle", "connecting", "connected", "disconnected", "error"].includes(String(value));
+}
+
+function isPromptStatus(value: unknown): value is PromptStatus {
+  return ["idle", "running", "complete", "error"].includes(String(value));
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }

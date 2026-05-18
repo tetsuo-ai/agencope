@@ -143,6 +143,9 @@ features.
 - Current WebSocket client messages are `prompt`, `resetSession`, `loadSession`,
   and `permission`. Add new browser commands through typed messages in
   `src/lib/events.ts`, then update the WebSocket route, runtime, and tests.
+- WebSocket envelopes must carry `AGENTSCOPE_MESSAGE_SCHEMA_VERSION`; streamed
+  event payloads must carry `AGENTSCOPE_EVENT_SCHEMA_VERSION`. Unsupported
+  schema versions fail closed at the shared validators in `src/lib/events.ts`.
 
 ## Event Model
 

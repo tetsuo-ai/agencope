@@ -15,8 +15,14 @@ type AgentScopeEvent =
   | PermissionRequestedEvent
   | UnsupportedRequestEvent
   | ErrorEvent
-  | RawAcpEvent;
+  | RawAcpEvent
+  | PermissionAuditEvent;
 ```
+
+All WebSocket envelopes carry `AGENTSCOPE_MESSAGE_SCHEMA_VERSION`. Event
+payloads sent over the WebSocket carry `AGENTSCOPE_EVENT_SCHEMA_VERSION`.
+Unversioned browser messages remain readable for the initial compatibility
+window, but unsupported message or event versions fail closed at the boundary.
 
 ## Mapping
 
@@ -28,6 +34,7 @@ type AgentScopeEvent =
 | `session/update` + `plan` | `PlanUpdatedEvent` | Plan panel |
 | Unknown `session/update` | `RawAcpEvent` | Event log |
 | Host JSON-RPC request | `UnsupportedRequestEvent` and `PermissionRequestedEvent` | Permission panel |
+| Permission decision result | `PermissionAuditEvent` | Permission panel |
 
 ## Examples
 

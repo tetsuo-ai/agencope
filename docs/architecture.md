@@ -38,7 +38,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping.
 - `server/routes/health.ts`: health, session, and MCP metadata endpoints.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
-  messages and streamed events.
+  messages and streamed events. It uses the shared validators in
+  `src/lib/events.ts` so unsupported message or event schema versions fail
+  closed before reaching React panels.
 - `server/runtime.ts`: server state, session lifecycle, and event broadcast.
 
 ## Failure Modes

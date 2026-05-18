@@ -1,0 +1,334 @@
+import { describe, expect, it } from "vitest";
+import {
+  AGENTSCOPE_EVENT_SCHEMA_VERSION,
+  AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+  parseClientMessageJson,
+  parseServerMessageJson,
+  serializeClientMessage,
+  serverEventMessage,
+  serverStateMessage,
+  validateClientMessage,
+  validateServerMessage,
+  versionAgentScopeEvent,
+  type AgentScopeEvent,
+  type AgentScopeState
+} from "../../src/lib/events";
+
+describe("message and event schema contracts", () => {
+  it("serializes client messages and server envelopes with current schema versions", () => {
+    expect(JSON.parse(serializeClientMessage({ type: "prompt", text: "hello" }))).toEqual({
+      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      type: "prompt",
+      text: "hello"
+    });
+    expect(JSON.parse(serializeClientMessage({ schemaVersion: 99, type: "resetSession" }))).toEqual({
+      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      type: "resetSession"
+    });
+
+    expect(serverStateMessage(connectedState())).toEqual({
+      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      type: "state",
+      state: connectedState()
+    });
+
+    const event = baseEvent("agent_message_chunk", {
+      text: "hello",
+      source: "runtime",
+      sequence: 7,
+      correlationId: "turn-1",
+      parentId: "parent-1",
+      targetClientId: "client-1",
+      raw: { redacted: true }
+    });
+    expect(versionAgentScopeEvent(event).schemaVersion).toBe(AGENTSCOPE_EVENT_SCHEMA_VERSION);
+    expect(serverEventMessage(event)).toMatchObject({
+      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      type: "event",
+      event: { schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION, text: "hello" }
+    });
+  });
+
+  it("accepts valid client messages and preserves legacy unversioned clients", () => {
+    expect(parseClientMessageJson(JSON.stringify({ type: "prompt", text: "hello" }))).toEqual({
+      ok: true,
+      message: { type: "prompt", text: "hello" }
+    });
+    expect(validateClientMessage({ schemaVersion: 1, type: "resetSession" })).toEqual({
+      ok: true,
+      message: { schemaVersion: 1, type: "resetSession" }
+    });
+    expect(validateClientMessage({ schemaVersion: 1, type: "loadSession", sessionId: "s1" })).toEqual({
+      ok: true,
+      message: { schemaVersion: 1, type: "loadSession", sessionId: "s1" }
+    });
+    expect(validateClientMessage({
+      schemaVersion: 1,
+      type: "permission",
+      requestId: 123,
+      decision: "approved"
+    })).toEqual({
+      ok: true,
+      message: { schemaVersion: 1, type: "permission", requestId: 123, decision: "approved" }
+    });
+    expect(validateClientMessage({
+      schemaVersion: 1,
+      type: "permission",
+      requestId: "req-1",
+      decision: "denied"
+    })).toEqual({
+      ok: true,
+      message: { schemaVersion: 1, type: "permission", requestId: "req-1", decision: "denied" }
+    });
+  });
+
+  it("rejects malformed client messages with stable errors", () => {
+    const cases: Array<[unknown, string]> = [
+      [null, "Invalid WebSocket message shape."],
+      [{ schemaVersion: 2, type: "prompt", text: "hello" }, "Unsupported WebSocket message schema version."],
+      [{ type: "prompt", text: "hello", extra: true }, "Prompt message contains unsupported fields."],
+      [{ type: "prompt" }, "Prompt message requires a text field."],
+      [{ type: "resetSession", extra: true }, "Reset session message contains unsupported fields."],
+      [{ type: "loadSession", sessionId: "s1", extra: true }, "Load session message contains unsupported fields."],
+      [{ type: "loadSession", sessionId: 1 }, "Load session message requires a sessionId field."],
+      [{ type: "permission", requestId: "req-1", decision: "approved", extra: true }, "Permission message contains unsupported fields."],
+      [{ type: "permission", requestId: true, decision: "approved" }, "Permission message requires requestId and decision fields."],
+      [{ type: "permission", requestId: "req-1", decision: "maybe" }, "Permission message requires requestId and decision fields."],
+      [{ type: "unknown" }, "Unknown WebSocket message type."]
+    ];
+
+    expect(parseClientMessageJson("{")).toEqual({
+      ok: false,
+      error: "Invalid WebSocket JSON message."
+    });
+    for (const [message, error] of cases) {
+      expect(validateClientMessage(message)).toEqual({ ok: false, error });
+    }
+  });
+
+  it("parses valid server state and event messages", () => {
+    const state = connectedState();
+    expect(parseServerMessageJson(JSON.stringify(serverStateMessage(state)))).toEqual({
+      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      type: "state",
+      state
+    });
+
+    for (const event of validEvents()) {
+      const parsed = parseServerMessageJson(JSON.stringify(serverEventMessage(event)));
+      expect(parsed).toMatchObject({
+        schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+        type: "event",
+        event: {
+          schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+          type: event.type
+        }
+      });
+    }
+  });
+
+  it("rejects malformed server state messages", () => {
+    expect(parseServerMessageJson({ not: "a string" })).toBeNull();
+    expect(parseServerMessageJson("{")).toBeNull();
+    expect(validateServerMessage(null)).toBeNull();
+    expect(validateServerMessage({ schemaVersion: 2, type: "state", state: connectedState() })).toBeNull();
+    expect(validateServerMessage({ type: "state", state: connectedState(), extra: true })).toBeNull();
+    expect(validateServerMessage({ type: "event", event: validEvents()[0], extra: true })).toBeNull();
+    expect(validateServerMessage({ type: "unknown" })).toBeNull();
+
+    const invalidStates = [
+      "not-state",
+      { ...connectedState(), connection: "lost" },
+      { ...connectedState(), promptStatus: "waiting" },
+      { ...connectedState(), session: { sessionId: "s1" } },
+      { ...connectedState(), debugRaw: "false" },
+      { ...connectedState(), localOnly: "true" },
+      { ...connectedState(), yoloWarning: "false" },
+      { ...connectedState(), errors: "none" },
+      { ...connectedState(), errors: ["ok", 1] }
+    ];
+
+    for (const invalidState of invalidStates) {
+      expect(validateServerMessage({ type: "state", state: invalidState })).toBeNull();
+    }
+  });
+
+  it("rejects malformed server events fail-closed", () => {
+    const invalidEvents = [
+      null,
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), schemaVersion: 2 },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), id: 1 },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), type: 1 },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), timestamp: 1 },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), sequence: "1" },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), correlationId: 1 },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), parentId: 1 },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), targetClientId: 1 },
+      { ...baseEvent("agent_message_chunk", { text: "hello" }), source: "remote" },
+      baseEvent("unknown"),
+      { ...baseEvent("session_ready", { session: connectedState().session }), extra: true },
+      baseEvent("session_ready", { session: { sessionId: "s1" } }),
+      baseEvent("agent_message_chunk"),
+      baseEvent("agent_thought_chunk", { sessionId: 1, text: "thinking" }),
+      baseEvent("tool_call", { sessionId: "s1", name: "read", status: "done", risk: "destructive" }),
+      baseEvent("tool_call", { name: 1, status: "done", risk: "read" }),
+      baseEvent("tool_call", { name: "read", status: 1, risk: "read" }),
+      baseEvent("plan_updated", { entries: [{ id: "p1", text: "Plan", extra: true }] }),
+      baseEvent("plan_updated", { entries: [{ id: "p1", text: 1 }] }),
+      baseEvent("plan_updated", { sessionId: 1, entries: [] }),
+      baseEvent("permission_requested", {
+        requestId: true,
+        method: "fs.write",
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: 1,
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "waiting",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "pending",
+        summary: 1,
+        workspace: "/repo",
+        risk: "write"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "pending",
+        summary: "Write",
+        workspace: 1,
+        risk: "write"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "danger"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write",
+        reason: 1
+      }),
+      baseEvent("unsupported_request", {
+        requestId: "req-1",
+        method: 1,
+        summary: "Unsupported",
+        workspace: "/repo",
+        risk: "unknown"
+      }),
+      baseEvent("unsupported_request", {
+        requestId: "req-1",
+        method: "unknown",
+        summary: 1,
+        workspace: "/repo",
+        risk: "unknown"
+      }),
+      baseEvent("unsupported_request", {
+        requestId: "req-1",
+        method: "unknown",
+        summary: "Unsupported",
+        workspace: 1,
+        risk: "unknown"
+      }),
+      baseEvent("unsupported_request", {
+        requestId: "req-1",
+        method: "unknown",
+        summary: "Unsupported",
+        workspace: "/repo",
+        risk: "danger"
+      }),
+      baseEvent("error", { message: 1, recoverable: true }),
+      baseEvent("error", { message: "Boom", code: 1, recoverable: true }),
+      baseEvent("error", { message: "Boom", recoverable: "yes" }),
+      baseEvent("raw_acp_event", { method: 1, label: "payload" }),
+      baseEvent("raw_acp_event", { label: 1 }),
+      baseEvent("permission_audit", { requestId: true, method: "fs.write", status: "denied", summary: "Denied" }),
+      baseEvent("permission_audit", { requestId: "req-1", method: 1, status: "denied", summary: "Denied" }),
+      baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "waiting", summary: "Denied" }),
+      baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "denied", summary: 1 })
+    ];
+
+    for (const event of invalidEvents) {
+      expect(validateServerMessage({ type: "event", event })).toBeNull();
+    }
+  });
+});
+
+function connectedState(): AgentScopeState {
+  return {
+    connection: "connected",
+    promptStatus: "idle",
+    session: { sessionId: "s1", workspace: "/repo" },
+    debugRaw: false,
+    localOnly: true,
+    yoloWarning: false,
+    errors: []
+  };
+}
+
+function baseEvent(type: string, overrides: Record<string, unknown> = {}): AgentScopeEvent {
+  return {
+    id: `${type}-1`,
+    type,
+    timestamp: "2026-05-18T00:00:00.000Z",
+    ...overrides
+  } as AgentScopeEvent;
+}
+
+function validEvents(): AgentScopeEvent[] {
+  return [
+    baseEvent("session_ready", { session: { sessionId: null, workspace: "/repo", createdAt: "now" } }),
+    baseEvent("agent_message_chunk", { sessionId: "s1", text: "hello" }),
+    baseEvent("agent_thought_chunk", { text: "thinking" }),
+    baseEvent("tool_call", { sessionId: "s1", name: "read_file", status: "complete", risk: "read", arguments: { path: "README.md" } }),
+    baseEvent("plan_updated", { sessionId: "s1", entries: [{ id: "p1", text: "Plan", status: "done" }] }),
+    baseEvent("permission_requested", {
+      requestId: null,
+      method: "fs.write",
+      status: "pending",
+      summary: "Write file",
+      workspace: "/repo",
+      risk: "write",
+      reason: "requires approval"
+    }),
+    baseEvent("unsupported_request", {
+      requestId: 2,
+      method: "host.remote",
+      summary: "Remote request",
+      workspace: "/repo",
+      risk: "network"
+    }),
+    baseEvent("error", { message: "Boom", code: "E_TEST", recoverable: false }),
+    baseEvent("raw_acp_event", { method: "session/update", label: "Raw event", payload: { redacted: true } }),
+    baseEvent("permission_audit", {
+      requestId: "req-1",
+      method: "fs.write",
+      status: "denied",
+      summary: "Denied"
+    })
+  ];
+}

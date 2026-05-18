@@ -95,7 +95,9 @@ describe("connectAgentScope", () => {
     connection.send({ type: "prompt", text: "ignored" });
     connection.close();
 
-    expect(socket.sent).toEqual([JSON.stringify({ type: "prompt", text: "hello" })]);
+    expect(socket.sent.map((message) => JSON.parse(message))).toEqual([
+      { schemaVersion: 1, type: "prompt", text: "hello" }
+    ]);
     expect(socket.closed).toBe(true);
   });
 });

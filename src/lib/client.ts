@@ -1,9 +1,9 @@
 import type {
   AgentScopeClientMessage,
   AgentScopeEvent,
-  AgentScopeServerMessage,
   AgentScopeState
 } from "./events";
+import { parseServerMessageJson, serializeClientMessage } from "./events";
 
 export interface AgentScopeClientHandlers {
   onState: (state: AgentScopeState) => void;
@@ -28,7 +28,7 @@ export function connectAgentScope(
   ws.addEventListener("close", () => handlers.onClose?.());
   ws.addEventListener("error", () => handlers.onError?.("WebSocket connection failed."));
   ws.addEventListener("message", (message) => {
-    const parsed = parseServerMessage(message.data);
+    const parsed = parseServerMessageJson(message.data);
     if (!parsed) {
       return;
     }
@@ -43,7 +43,7 @@ export function connectAgentScope(
   return {
     send(message) {
       if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify(message));
+        ws.send(serializeClientMessage(message));
       }
     },
     close() {
@@ -75,17 +75,4 @@ export function websocketUrl(
   }
 
   return `${protocol}//${location.host}/ws`;
-}
-
-function parseServerMessage(value: unknown): AgentScopeServerMessage | null {
-  if (typeof value !== "string") {
-    return null;
-  }
-
-  try {
-    const parsed = JSON.parse(value) as AgentScopeServerMessage;
-    return parsed.type === "state" || parsed.type === "event" ? parsed : null;
-  } catch {
-    return null;
-  }
 }
