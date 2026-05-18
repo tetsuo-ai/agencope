@@ -4,9 +4,9 @@ import { loadConfig } from "./config";
 import { registerHealthRoutes } from "./routes/health";
 import { registerWebSocket } from "./routes/websocket";
 import { AgentScopeRuntime } from "./runtime";
+import type { AgentScopeConfig } from "./config";
 
-export function createApp() {
-  const config = loadConfig();
+export function createApp(config: AgentScopeConfig = loadConfig()) {
   const app = express();
   const server = http.createServer(app);
   const runtime = new AgentScopeRuntime(config);

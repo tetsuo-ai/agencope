@@ -145,6 +145,10 @@ export class AgentScopeRuntime {
     await this.acp.sendPermissionDecision(requestId, decision);
   }
 
+  reportClientError(message: string, code = "CLIENT_MESSAGE_INVALID"): void {
+    this.recordError(message, code, true);
+  }
+
   mcpServers(): McpServerConfig[] {
     return this.config.mcpServers;
   }

@@ -7,6 +7,11 @@ const rl = readline.createInterface({
 });
 
 const sessionId = "mock-session-001";
+const mode = process.env.AGENTSCOPE_FAKE_GROK_MODE ?? "normal";
+
+if (mode === "exit") {
+  process.exit(42);
+}
 
 rl.on("line", (line) => {
   if (!line.trim()) {
@@ -14,12 +19,19 @@ rl.on("line", (line) => {
   }
 
   const message = JSON.parse(line);
+  if (!message.method) {
+    return;
+  }
+
   switch (message.method) {
     case "initialize":
       respond(message.id, {
         protocolVersion: "1",
         serverInfo: { name: "mock-grok-agent", version: "0.0.0" }
       });
+      if (mode === "unknown-response") {
+        respond("skills-reload", { ok: true });
+      }
       break;
     case "session/new":
       respond(message.id, { sessionId });
@@ -28,9 +40,17 @@ rl.on("line", (line) => {
       respond(message.id, { sessionId: message.params?.sessionId ?? sessionId });
       break;
     case "session/prompt":
+      if (mode === "permission-request") {
+        write({
+          jsonrpc: "2.0",
+          id: "host-request-1",
+          method: "x.ai/terminal/create",
+          params: { command: "npm test" }
+        });
+      }
       emitUpdate("agent_thought_chunk", { content: { text: "Inspecting repository context. " } });
       emitUpdate("tool_call", {
-        name: "x.ai/fs/list",
+        tool: "x.ai/fs/list",
         arguments: { path: "." },
         status: "completed"
       });
@@ -59,7 +79,7 @@ function emitUpdate(type, update) {
     params: {
       sessionId,
       update: {
-        type,
+        sessionUpdate: type,
         ...update
       }
     }

@@ -36,10 +36,13 @@ export function registerWebSocket(
     send(ws, { type: "state", state: runtime.state() });
 
     ws.on("message", async (data) => {
-      const message = parseClientMessage(data.toString());
-      if (!message) {
+      const parsed = parseClientMessage(data.toString());
+      if (!parsed.ok) {
+        runtime.reportClientError(parsed.error);
+        send(ws, { type: "state", state: runtime.state() });
         return;
       }
+      const message = parsed.message;
 
       switch (message.type) {
         case "prompt":
@@ -75,20 +78,50 @@ function send(ws: WebSocket, message: AgentScopeServerMessage): void {
   }
 }
 
-function parseClientMessage(value: string): AgentScopeClientMessage | null {
+type ParseResult =
+  | { ok: true; message: AgentScopeClientMessage }
+  | { ok: false; error: string };
+
+function parseClientMessage(value: string): ParseResult {
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(value) as AgentScopeClientMessage;
-    if (
-      parsed.type === "prompt" ||
-      parsed.type === "resetSession" ||
-      parsed.type === "loadSession" ||
-      parsed.type === "permission"
-    ) {
-      return parsed;
-    }
+    parsed = JSON.parse(value) as AgentScopeClientMessage;
   } catch {
-    return null;
+    return { ok: false, error: "Invalid WebSocket JSON message." };
   }
 
-  return null;
+  if (!parsed || typeof parsed !== "object") {
+    return { ok: false, error: "Invalid WebSocket message shape." };
+  }
+
+  const message = parsed as Record<string, unknown>;
+  switch (message.type) {
+    case "prompt":
+      return typeof message.text === "string"
+        ? { ok: true, message: { type: "prompt", text: message.text } }
+        : { ok: false, error: "Prompt message requires a text field." };
+    case "resetSession":
+      return { ok: true, message: { type: "resetSession" } };
+    case "loadSession":
+      return typeof message.sessionId === "string"
+        ? { ok: true, message: { type: "loadSession", sessionId: message.sessionId } }
+        : { ok: false, error: "Load session message requires a sessionId field." };
+    case "permission":
+      if (
+        (typeof message.requestId === "string" || typeof message.requestId === "number") &&
+        (message.decision === "approved" || message.decision === "denied")
+      ) {
+        return {
+          ok: true,
+          message: {
+            type: "permission",
+            requestId: message.requestId,
+            decision: message.decision
+          }
+        };
+      }
+      return { ok: false, error: "Permission message requires requestId and decision fields." };
+    default:
+      return { ok: false, error: "Unknown WebSocket message type." };
+  }
 }
