@@ -632,6 +632,7 @@ describe("dashboard components", () => {
     render(<ToolCallTimeline tools={[tool("x.ai/fs/read_file")]} debugRaw={false} />);
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
     expect(screen.getByText("read")).toBeInTheDocument();
+    expect(screen.getByText("filesystem")).toBeInTheDocument();
 
     render(<PlanPanel entries={[{ id: "1", text: "Inspect repo", status: "done" }]} />);
     expect(screen.getByText("Inspect repo")).toBeInTheDocument();
@@ -646,7 +647,9 @@ describe("dashboard components", () => {
             ...tool("x.ai/fs/write_file"),
             status: "completed",
             risk: "write",
+            category: "filesystem",
             arguments: { path: "TODO.md" },
+            output: { truncated: true, preview: "wrote TODO.md" },
             raw: { safe: true }
           },
           {
@@ -661,9 +664,36 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("x.ai/fs/write_file")).toBeInTheDocument();
-    expect(screen.getByText(/TODO.md/)).toBeInTheDocument();
+    expect(screen.getAllByText(/TODO.md/).length).toBeGreaterThan(0);
+    expect(screen.getByText("wrote TODO.md")).toBeInTheDocument();
     expect(screen.getByText("Raw")).toBeInTheDocument();
     expect(screen.getByText("x.ai/unknown")).toBeInTheDocument();
+  });
+
+  it("renders terminal task ids and string output", () => {
+    const { container } = render(
+      <ToolCallTimeline
+        debugRaw={false}
+        tools={[
+          {
+            ...tool("x.ai/terminal/run"),
+            category: "terminal",
+            taskId: "task-1",
+            output: "npm test passed"
+          },
+          {
+            ...tool("x.ai/terminal/symbol"),
+            category: "terminal",
+            output: Symbol("non-json")
+          }
+        ]}
+      />
+    );
+
+    expect(screen.getAllByText("terminal").length).toBeGreaterThan(0);
+    expect(screen.getByText("task task-1")).toBeInTheDocument();
+    expect(screen.getByText("npm test passed")).toBeInTheDocument();
+    expect(container.querySelectorAll(".tool-output")[1]?.textContent).toBe("");
   });
 
   it("renders permission states and blocks unsupported approval", () => {
@@ -994,7 +1024,8 @@ function tool(name: string): ToolCallEvent {
     timestamp: new Date().toISOString(),
     name,
     status: "started",
-    risk: "read"
+    risk: "read",
+    category: "filesystem"
   };
 }
 
@@ -1082,7 +1113,8 @@ function allTimelineEvents(): AgentScopeEvent[] {
       timestamp,
       name: "x.ai/fs/read_file",
       status: "completed",
-      risk: "read"
+      risk: "read",
+      category: "filesystem"
     },
     {
       id: "plan",

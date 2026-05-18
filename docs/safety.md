@@ -10,8 +10,8 @@ tool, not a hosted service.
 - HTTP API responses allow browser CORS only for localhost origins.
 - `--yolo` is not enabled by default.
 - Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
-- Raw debug payloads and normalized tool arguments are redacted and
-  size-limited before display.
+- Raw debug payloads, normalized tool arguments, and tool output are redacted
+  and size-limited before display.
 - Unsupported host permission/request messages fail closed.
 - `.agentscope/` runtime data is ignored by git.
 - Browser storage is schema-versioned and refuses secret-looking or oversized
@@ -67,8 +67,10 @@ permission UI.
 
 Do not paste secrets, private session logs, raw ACP payloads, or sensitive local
 paths into public issues or PRs. Debug raw mode should be used sparingly and
-only with redaction. Oversized raw/debug values are exposed as truncation
-metadata with a bounded preview, not as the full payload.
+only with redaction. Tool output display strips ANSI escapes, drops unsafe
+control characters, redacts binary-looking strings, and truncates extremely long
+lines before applying size limits. Oversized raw/debug values are exposed as
+truncation metadata with a bounded preview, not as the full payload.
 
 Browser-local prompt drafts are convenience state, not a secret store.
 AgentScope refuses drafts that look like tokens, API keys, bearer values,

@@ -62,5 +62,7 @@ All notable changes to AgentScope will be documented in this file.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
+- Added typed tool event categories, task IDs, and sanitized tool-output
+  rendering for terminal, background, scheduler, and built-in tool activity.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

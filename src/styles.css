@@ -637,6 +637,15 @@ pre {
   line-height: 1.5;
 }
 
+.tool-output {
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #0b1017;
+  padding: 8px;
+}
+
 .stream-text.subdued {
   color: var(--muted);
 }

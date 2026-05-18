@@ -12,6 +12,20 @@ export type PromptStatus = "idle" | "running" | "complete" | "error";
 
 export type ToolRisk = "unknown" | "read" | "write" | "execute" | "network";
 
+export type ToolCategory =
+  | "filesystem"
+  | "git"
+  | "search"
+  | "terminal"
+  | "web"
+  | "todo"
+  | "task"
+  | "memory"
+  | "mcp"
+  | "background"
+  | "scheduler"
+  | "unknown";
+
 export type ProcessLifecyclePhase =
   | "starting"
   | "ready"
@@ -101,6 +115,9 @@ export interface ToolCallEvent extends BaseAgentScopeEvent {
   status: string;
   arguments?: unknown;
   risk: ToolRisk;
+  category: ToolCategory;
+  taskId?: string;
+  output?: unknown;
 }
 
 export interface PlanEntry {
@@ -429,11 +446,13 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         isOptionalString(value.sessionId) &&
         typeof value.text === "string";
     case "tool_call":
-      return hasOnlyEventKeys(value, ["sessionId", "name", "status", "arguments", "risk"]) &&
+      return hasOnlyEventKeys(value, ["sessionId", "name", "status", "arguments", "risk", "category", "taskId", "output"]) &&
         isOptionalString(value.sessionId) &&
         typeof value.name === "string" &&
         typeof value.status === "string" &&
-        isToolRisk(value.risk);
+        isToolRisk(value.risk) &&
+        isToolCategory(value.category) &&
+        isOptionalString(value.taskId);
     case "plan_updated":
       return hasOnlyEventKeys(value, ["sessionId", "entries"]) &&
         isOptionalString(value.sessionId) &&
@@ -536,6 +555,23 @@ function isOptionalEventSource(value: unknown): value is AgentScopeEventSource |
 
 function isToolRisk(value: unknown): value is ToolRisk {
   return ["unknown", "read", "write", "execute", "network"].includes(String(value));
+}
+
+function isToolCategory(value: unknown): value is ToolCategory {
+  return [
+    "filesystem",
+    "git",
+    "search",
+    "terminal",
+    "web",
+    "todo",
+    "task",
+    "memory",
+    "mcp",
+    "background",
+    "scheduler",
+    "unknown"
+  ].includes(String(value));
 }
 
 function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase {

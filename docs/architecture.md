@@ -40,7 +40,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/acp/AcpClient.ts`: ACP lifecycle, sanitized stderr handling, process
   lifecycle events, and session methods.
 - `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping
-  with redacted, size-limited raw/debug payloads and tool arguments.
+  with redacted, size-limited raw/debug payloads, tool arguments, and sanitized
+  tool output. Tool calls are classified into stable display categories and
+  expose task IDs when terminal, background, scheduler, or task updates provide
+  them.
 - `server/routes/health.ts`: health, session, and MCP metadata endpoints.
 - `server/setupDoctor.ts`: shared setup diagnostics for CLI, `/api/doctor`, and
   the React Setup Doctor panel. Reports are versioned, include remediation

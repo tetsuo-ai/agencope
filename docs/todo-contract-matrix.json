@@ -146,11 +146,11 @@
       "section": "Tools, Terminal, Background Tasks, And Scheduler",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/acp/normalizeUpdate.ts", "src/components/ToolCallTimeline.tsx"],
-      "testFiles": ["tests/server/normalizeUpdate.test.ts", "tests/frontend/components.test.tsx"],
-      "docs": ["docs/acp-event-map.md"],
-      "manualVerification": ["Inspect tool cards, command output truncation, background lifecycle, and terminal diagnostics in timeline and inspector."],
-      "notes": "Tool and terminal event rendering, output safety, scheduler, and background tasks."
+      "targetFiles": ["server/acp/normalizeUpdate.ts", "src/lib/events.ts", "src/components/ToolCallTimeline.tsx"],
+      "testFiles": ["tests/server/normalizeUpdate.test.ts", "tests/frontend/events.test.ts", "tests/frontend/components.test.tsx", "tests/integration/backend.test.ts"],
+      "docs": ["docs/acp-event-map.md", "docs/architecture.md", "docs/safety.md"],
+      "manualVerification": ["Inspect tool cards, category/risk labels, task IDs, command output truncation, ANSI/control/binary output sanitization, background lifecycle, and terminal diagnostics in timeline and inspector."],
+      "notes": "Tool events now carry display categories, task IDs, and sanitized output; remaining row scope still includes richer file diff cards, queue pane parity, scheduler actions, kill confirmations, terminal diagnostics, and background polling."
     },
     {
       "section": "MCP Explorer",

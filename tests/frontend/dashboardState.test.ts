@@ -21,7 +21,8 @@ describe("dashboard state", () => {
       timestamp: new Date().toISOString(),
       name: "x.ai/fs/read_file",
       status: "done",
-      risk: "read"
+      risk: "read",
+      category: "filesystem"
     });
     const withUnsupported = reduceEvent(withTool, {
       id: "u1",

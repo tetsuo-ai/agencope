@@ -88,7 +88,8 @@ describe("App", () => {
       timestamp: new Date().toISOString(),
       name: "x.ai/fs/read_file",
       status: "completed",
-      risk: "read"
+      risk: "read",
+      category: "filesystem"
     });
     emitEvent({
       id: "p1",

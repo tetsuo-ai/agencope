@@ -97,9 +97,11 @@ AgentScope starts a local Grok process that may have filesystem and terminal
 capabilities through Grok itself. The app is local-only by default, does not use
 `--yolo` by default, keeps raw ACP payloads disabled unless
 `AGENTSCOPE_DEBUG_RAW=1`, and fails closed on unsupported ACP permission/request
-messages. Raw debug payloads and normalized tool arguments are redacted before
-display; oversized values are replaced with truncation metadata and a bounded
-preview. HTTP API calls from the browser only allow localhost origins. Browser
+messages. Raw debug payloads, normalized tool arguments, and tool output are
+redacted before display; tool output also strips ANSI/control characters,
+redacts binary-looking strings, and truncates long lines. Oversized values are
+replaced with truncation metadata and a bounded preview. HTTP API calls from
+the browser only allow localhost origins. Browser
 storage is schema-versioned and only keeps safe prompt drafts, UI preferences,
 selected panel state, demo fixture state, and recent session IDs; secret-looking
 or oversized drafts are refused.

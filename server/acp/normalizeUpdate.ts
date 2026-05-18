@@ -8,6 +8,7 @@ import type {
   PlanUpdatedEvent,
   RawAcpEvent,
   ToolCallEvent,
+  ToolCategory,
   ToolRisk,
   UnsupportedRequestEvent
 } from "../../src/lib/events";
@@ -102,6 +103,49 @@ export function classifyToolRisk(name: string): ToolRisk {
   return "unknown";
 }
 
+export function classifyToolCategory(name: string): ToolCategory {
+  const normalized = name.toLowerCase();
+  if (/(scheduler|scheduled)/.test(normalized)) {
+    return "scheduler";
+  }
+  if (/(background|monitor|queue|loop)/.test(normalized)) {
+    return "background";
+  }
+  if (/(terminal|shell|bash|exec|run|process|spawn|command)/.test(normalized)) {
+    return "terminal";
+  }
+  if (/(mcp)/.test(normalized)) {
+    return "mcp";
+  }
+  if (/(memory|remember|recall|forget)/.test(normalized)) {
+    return "memory";
+  }
+  if (/(todo|plan)/.test(normalized)) {
+    return "todo";
+  }
+  if (/(task|subagent|agent)/.test(normalized)) {
+    return "task";
+  }
+  if (/(git|commit|branch|diff|status|worktree)/.test(normalized)) {
+    return "git";
+  }
+  if (/(grep|search|find|ripgrep|rg)/.test(normalized)) {
+    return "search";
+  }
+  if (/(fetch|http|network|web|url|oauth|browser)/.test(normalized)) {
+    return "web";
+  }
+  if (/(fs|file|read|write|edit|delete|remove|create|patch|rename|move|list|open|exists)/.test(normalized)) {
+    return "filesystem";
+  }
+  return "unknown";
+}
+
+const ANSI_ESCAPE_PATTERN =
+  /[\u001B\u009B][[\]()#;?]*(?:(?:(?:[a-zA-Z\d]*(?:;[a-zA-Z\d]*)*)?\u0007)|(?:(?:\d{1,4}(?:;\d{0,4})*)?[\dA-PR-TZcf-nq-uy=><~]))/g;
+const DISPLAY_CONTROL_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const LONG_OUTPUT_LINE_CHARS = 2_000;
+
 function messageChunk(
   update: Record<string, unknown>,
   metadata: AcpEventMetadata,
@@ -148,6 +192,8 @@ function toolCall(
   const args =
     update.arguments ?? update.args ?? update.input ?? asRecord(update.call).arguments;
   const status = String(update.status ?? update.state ?? "unknown");
+  const output = update.output ?? update.result ?? update.stdout ?? update.stderr ?? asRecord(update.call).output;
+  const category = classifyToolCategory(name);
 
   return {
     id: makeEventId("tool"),
@@ -158,8 +204,67 @@ function toolCall(
     status,
     arguments: sanitizeForDisplay(args),
     risk: classifyToolRisk(name),
+    category,
+    taskId: extractTaskId(update, args, category),
+    output: output === undefined ? undefined : sanitizeForDisplay(sanitizeToolOutput(output)),
     raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
+}
+
+function sanitizeToolOutput(value: unknown): unknown {
+  if (typeof value === "string") {
+    return sanitizeToolOutputText(value);
+  }
+  if (Array.isArray(value)) {
+    return value.map(sanitizeToolOutput);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, nested]) => [key, sanitizeToolOutput(nested)])
+    );
+  }
+  return value;
+}
+
+function sanitizeToolOutputText(value: string): string {
+  const withoutAnsi = value.replace(ANSI_ESCAPE_PATTERN, "");
+  if (isBinaryLookingText(withoutAnsi)) {
+    return "[binary-looking output redacted]";
+  }
+  return truncateLongOutputLines(withoutAnsi.replace(DISPLAY_CONTROL_PATTERN, ""));
+}
+
+function isBinaryLookingText(value: string): boolean {
+  return value.includes("\u0000");
+}
+
+function truncateLongOutputLines(value: string): string {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.length > LONG_OUTPUT_LINE_CHARS
+      ? `${line.slice(0, LONG_OUTPUT_LINE_CHARS)} ... [line truncated]`
+      : line)
+    .join("\n");
+}
+
+function extractTaskId(
+  update: Record<string, unknown>,
+  args: unknown,
+  category: ToolCategory
+): string | undefined {
+  if (!["background", "scheduler", "terminal", "task"].includes(category)) {
+    return undefined;
+  }
+  const argRecord = asRecord(args);
+  return stringOrUndefined(
+    update.taskId ??
+      update.task_id ??
+      update.backgroundTaskId ??
+      update.schedulerId ??
+      argRecord.taskId ??
+      argRecord.task_id ??
+      argRecord.id
+  );
 }
 
 function planUpdated(

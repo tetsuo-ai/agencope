@@ -23,9 +23,16 @@ export function ToolCallTimeline({
                 <strong>{tool.name}</strong>
                 <span className={`risk ${tool.risk}`}>{tool.risk}</span>
               </div>
-              <span className="muted">{tool.status}</span>
+              <div className="timeline-tags">
+                <span>{tool.category}</span>
+                <span>{tool.status}</span>
+                {tool.taskId && <span>task {tool.taskId}</span>}
+              </div>
               {tool.arguments !== undefined && (
-                <code>{JSON.stringify(tool.arguments).slice(0, 180)}</code>
+                <code>{formatToolValue(tool.arguments)}</code>
+              )}
+              {tool.output !== undefined && (
+                <pre className="tool-output">{formatToolValue(tool.output)}</pre>
               )}
               {debugRaw && tool.raw !== undefined && (
                 <details>
@@ -39,4 +46,21 @@ export function ToolCallTimeline({
       )}
     </section>
   );
+}
+
+function formatToolValue(value: unknown): string {
+  if (isTruncatedDisplayValue(value)) {
+    return value.preview;
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  return JSON.stringify(value, null, 2) ?? "";
+}
+
+function isTruncatedDisplayValue(value: unknown): value is { truncated: true; preview: string } {
+  return Boolean(value) &&
+    typeof value === "object" &&
+    (value as { truncated?: unknown }).truncated === true &&
+    typeof (value as { preview?: unknown }).preview === "string";
 }

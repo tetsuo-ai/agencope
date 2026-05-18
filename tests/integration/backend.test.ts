@@ -80,7 +80,7 @@ describe("backend integration", () => {
     });
     expect(toolEvent).toMatchObject({
       type: "event",
-      event: { type: "tool_call", name: "x.ai/fs/list", risk: "read" }
+      event: { type: "tool_call", name: "x.ai/fs/list", risk: "read", category: "filesystem" }
     });
     expect(planEvent).toMatchObject({
       type: "event",

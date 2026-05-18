@@ -200,6 +200,9 @@ Current mapping:
 - Raw `session/update` + `agent_message_chunk` -> `AgentMessageChunkEvent`.
 - Raw `session/update` + `agent_thought_chunk` -> `AgentThoughtChunkEvent`.
 - Raw `session/update` + `tool_call` -> `ToolCallEvent`.
+- `ToolCallEvent` includes conservative `risk`, stable `category`, optional
+  `taskId`, and sanitized optional `output`; do not render raw tool output
+  directly.
 - Raw `session/update` + `plan` -> `PlanUpdatedEvent`.
 - Unknown updates -> `RawAcpEvent` without payload unless debug raw mode is on.
 - Unsupported host JSON-RPC requests -> `UnsupportedRequestEvent`,

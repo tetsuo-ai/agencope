@@ -1,9 +1,11 @@
 # ACP Event Map
 
 AgentScope keeps raw ACP payloads out of React panels unless
-`AGENTSCOPE_DEBUG_RAW=1`. Debug raw payloads and normalized tool arguments are
-redacted before display. Oversized values are replaced with truncation metadata
-and a bounded preview instead of the full payload.
+`AGENTSCOPE_DEBUG_RAW=1`. Debug raw payloads, normalized tool arguments, and
+tool output are redacted before display. Tool output also strips ANSI escape
+sequences, drops unsafe control characters, redacts binary-looking output, and
+truncates extremely long lines. Oversized values are replaced with truncation
+metadata and a bounded preview instead of the full payload.
 
 ## Normalized Events
 
@@ -70,6 +72,14 @@ Normalized event:
   "text": "Hello"
 }
 ```
+
+`ToolCallEvent` carries a conservative `risk` and a `category` so forks can
+render built-in tools, MCP calls, terminal work, background tasks, and scheduler
+activity without inspecting raw ACP payloads. Initial categories are
+`filesystem`, `git`, `search`, `terminal`, `web`, `todo`, `task`, `memory`,
+`mcp`, `background`, `scheduler`, and `unknown`. Terminal, background,
+scheduler, and task events include `taskId` when Grok exposes one. Tool output
+is optional and always sanitized before display.
 
 Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by

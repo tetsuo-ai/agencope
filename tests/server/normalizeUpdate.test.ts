@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { JsonRpcNotification, JsonRpcRequest } from "../../server/acp/AcpTypes";
 import {
+  classifyToolCategory,
   classifyToolRisk,
   normalizeUnsupportedRequest,
   normalizeUpdate
@@ -102,11 +103,12 @@ describe("normalizeUpdate", () => {
     expect(event).toMatchObject({
       name: "x.ai/fs/read_file",
       status: "started",
-      risk: "read"
+      risk: "read",
+      category: "filesystem"
     });
   });
 
-  it("redacts normalized tool arguments even when raw debug is disabled", () => {
+  it("redacts normalized tool arguments and output even when raw debug is disabled", () => {
     const [event] = normalizeUpdate(
       {
         jsonrpc: "2.0",
@@ -119,6 +121,10 @@ describe("normalizeUpdate", () => {
             arguments: {
               path: "README.md",
               Authorization: "Bearer secret"
+            },
+            output: {
+              stdout: "safe",
+              token: "sk-secret"
             }
           }
         }
@@ -131,6 +137,10 @@ describe("normalizeUpdate", () => {
       arguments: {
         path: "README.md",
         Authorization: "[redacted]"
+      },
+      output: {
+        stdout: "safe",
+        token: "[redacted]"
       },
       raw: undefined
     });
@@ -172,6 +182,7 @@ describe("normalizeUpdate", () => {
       status: "running",
       arguments: { path: "TODO.md" },
       risk: "write",
+      category: "filesystem",
       raw: expect.any(Object)
     });
     expect(callObject).toMatchObject({
@@ -179,7 +190,77 @@ describe("normalizeUpdate", () => {
       name: "x.ai/terminal/run",
       status: "unknown",
       arguments: { command: "npm test" },
-      risk: "execute"
+      risk: "execute",
+      category: "terminal"
+    });
+  });
+
+  it("normalizes tool task ids and sanitized command output", () => {
+    const longLine = "x".repeat(2_050);
+    const [terminal] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "tool_call",
+            name: "x.ai/terminal/run",
+            taskId: "task-1",
+            stdout: `\u001b[31mok\u001b[0m\u0007\n${longLine}`
+          }
+        }
+      },
+      options
+    );
+    const [binary] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "tool_call",
+            name: "x.ai/background/output",
+            args: { id: "bg-1" },
+            output: ["safe", "bad\u0000value"]
+          }
+        }
+      },
+      options
+    );
+    const [numeric] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "tool_call",
+            name: "x.ai/terminal/run",
+            output: 0
+          }
+        }
+      },
+      options
+    );
+
+    expect(terminal).toMatchObject({
+      type: "tool_call",
+      category: "terminal",
+      taskId: "task-1",
+      output: expect.stringContaining("ok")
+    });
+    expect(String((terminal as { output: unknown }).output)).not.toContain("\u001b");
+    expect(String((terminal as { output: unknown }).output)).not.toContain("\u0007");
+    expect(String((terminal as { output: unknown }).output)).toContain("[line truncated]");
+    expect(binary).toMatchObject({
+      type: "tool_call",
+      category: "background",
+      taskId: "bg-1",
+      output: ["safe", "[binary-looking output redacted]"]
+    });
+    expect(numeric).toMatchObject({
+      type: "tool_call",
+      category: "terminal",
+      output: 0
     });
   });
 
@@ -201,7 +282,7 @@ describe("normalizeUpdate", () => {
       options
     );
 
-    expect(toolEvent).toMatchObject({ type: "tool_call", name: "unknown" });
+    expect(toolEvent).toMatchObject({ type: "tool_call", name: "unknown", category: "unknown" });
     expect(messageEvent).toMatchObject({ type: "agent_message_chunk", text: "" });
   });
 
@@ -243,7 +324,8 @@ describe("normalizeUpdate", () => {
     expect(toolEvent).toMatchObject({
       type: "tool_call",
       name: "x.ai/fs/list",
-      risk: "read"
+      risk: "read",
+      category: "filesystem"
     });
   });
 
@@ -446,6 +528,7 @@ describe("normalizeUpdate", () => {
 
     expect(event).toMatchObject({
       type: "tool_call",
+      category: "filesystem",
       arguments: {
         truncated: true,
         maxBytes: 32 * 1024,
@@ -508,6 +591,21 @@ describe("normalizeUpdate", () => {
     expect(classifyToolRisk("x.ai/terminal/create")).toBe("execute");
     expect(classifyToolRisk("x.ai/oauth/get_url")).toBe("network");
     expect(classifyToolRisk("unknown")).toBe("unknown");
+  });
+
+  it("classifies tool categories", () => {
+    expect(classifyToolCategory("x.ai/scheduler/create")).toBe("scheduler");
+    expect(classifyToolCategory("x.ai/background/list")).toBe("background");
+    expect(classifyToolCategory("x.ai/terminal/run")).toBe("terminal");
+    expect(classifyToolCategory("x.ai/mcp/search_tool")).toBe("mcp");
+    expect(classifyToolCategory("x.ai/memory/recall")).toBe("memory");
+    expect(classifyToolCategory("x.ai/todo/update")).toBe("todo");
+    expect(classifyToolCategory("x.ai/subagent/task")).toBe("task");
+    expect(classifyToolCategory("x.ai/git/status")).toBe("git");
+    expect(classifyToolCategory("x.ai/search/rg")).toBe("search");
+    expect(classifyToolCategory("x.ai/web/fetch")).toBe("web");
+    expect(classifyToolCategory("x.ai/fs/read_file")).toBe("filesystem");
+    expect(classifyToolCategory("unknown")).toBe("unknown");
   });
 });
 
