@@ -102,6 +102,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(page.getByText("x.ai/terminal/create", { exact: true })).toBeVisible();
   await expect(page.getByText("unsupported").first()).toBeVisible();
 
+  await page.getByLabel(/prompt text/i).fill("/yolo");
+  await page.getByRole("button", { name: /send prompt/i }).click();
+  await expect(page.getByText("/yolo is not supported by AgentScope.").first()).toBeVisible();
+
   await page.getByLabel(/load session id/i).fill("existing-session-123");
   await page.getByRole("button", { name: /^load$/i }).click();
   await expect(page.getByText("existing-session-123").first()).toBeVisible();

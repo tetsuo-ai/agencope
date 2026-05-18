@@ -95,6 +95,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   explicitly enabled.
 - `src/components/PromptDock.tsx`: keeps the prompt composer anchored with
   visible local/raw/yolo/stop-retry safety state.
+- `src/lib/slashCommands.ts`: versioned local slash-command contract for
+  prompt-dock suggestions, command routing, argument validation, and
+  fail-closed unsupported command errors before text is sent to Grok.
 - `src/components/CommandPalette.tsx`: exposes keyboard and mouse command
   paths for session, setup, and copy actions.
 - `src/components/SessionsPanel.tsx`: renders the active workspace, current

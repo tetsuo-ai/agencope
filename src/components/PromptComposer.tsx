@@ -1,6 +1,7 @@
 import { CircleStop, Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { PromptTemplate } from "../lib/promptTemplates";
+import { slashCommandHints } from "../lib/slashCommands";
 
 interface PromptComposerProps {
   templates: PromptTemplate[];
@@ -32,6 +33,7 @@ export function PromptComposer({
     [defaultTemplate, templateId, templates]
   );
   const [text, setText] = useState(initialText ?? selected?.body ?? "");
+  const slashHints = useMemo(() => slashCommandHints(text), [text]);
 
   const updateDraft = (nextTemplateId: string, nextText: string) => {
     onDraftChange?.({ templateId: nextTemplateId, text: nextText });
@@ -69,6 +71,24 @@ export function PromptComposer({
         rows={7}
         aria-label="Prompt text"
       />
+      {slashHints.length > 0 && (
+        <div className="slash-hints" role="listbox" aria-label="Slash command suggestions">
+          {slashHints.map((command) => (
+            <button
+              key={command.name}
+              type="button"
+              role="option"
+              onClick={() => {
+                setText(command.usage);
+                updateDraft(templateId, command.usage);
+              }}
+            >
+              <strong>{command.usage}</strong>
+              <span>{command.description}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {draftPersistenceWarning && <p className="inline-error">{draftPersistenceWarning}</p>}
       <div className="button-row">
         <button

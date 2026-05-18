@@ -526,6 +526,13 @@ describe("dashboard components", () => {
 
     expect(onSubmit).toHaveBeenCalledWith(expect.stringContaining("Explore this repository"));
     expect(screen.getByRole("button", { name: /^stop$/i })).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText(/prompt text/i), {
+      target: { value: "/lo" }
+    });
+    expect(screen.getByRole("listbox", { name: /slash command suggestions/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: /\/load <session-id>/i }));
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("/load <session-id>");
   });
 
   it("handles prompt template changes, empty templates, and disabled submits", () => {

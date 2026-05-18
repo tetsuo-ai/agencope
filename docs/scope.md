@@ -18,6 +18,8 @@ minimal label.
 - Right inspector rail for the selected timeline item.
 - Sticky prompt dock.
 - Command palette.
+- Prompt slash-command suggestions and local command routing for supported
+  AgentScope commands.
 - Message stream.
 - Thought stream.
 - Tool timeline.

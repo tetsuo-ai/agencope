@@ -31,6 +31,9 @@ All notable changes to AgentScope will be documented in this file.
   capability, and compatibility-warning state.
 - Added prompt duplicate-submit prevention and `cancelPrompt` stop handling
   across the browser, WebSocket route, runtime, and ACP request layer.
+- Added versioned local slash-command parsing with prompt-dock suggestions,
+  local routing for `/new`, `/load`, `/doctor`, `/copy-session`, and `/stop`,
+  plus visible fail-closed errors for unsupported commands.
 - Added display sanitization for raw debug payloads and normalized tool
   arguments with redaction, size limits, and truncation metadata.
 - Added process lifecycle events for Grok start, ready, stderr, error, exit,

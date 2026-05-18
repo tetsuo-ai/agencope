@@ -110,6 +110,7 @@ src/
     featureFixtures.ts      # temporary placeholder data for future surfaces
     localState.ts           # browser local-state API validation/client
     promptTemplates.ts      # built-in prompt templates
+    slashCommands.ts        # local slash-command parser and suggestions
     timeline.ts             # timeline control policy and filter mapping
   styles.css                # all app styling
 examples/prompts/           # safe read-only prompt templates
@@ -264,6 +265,9 @@ errors; update tests before changing those caps.
   and no overlapping text.
 - Browser code should use `src/lib/client.ts` and typed
   `AgentScopeClientMessage` values rather than parsing ACP directly.
+- Prompt slash commands must route through `src/lib/slashCommands.ts`; do not
+  send unsupported slash commands to Grok. Unsupported commands must surface as
+  visible recoverable errors.
 - `VITE_AGENTSCOPE_WS_URL` overrides the default WebSocket URL; local Vite
   development connects to backend port `5179` by default.
 - `src/lib/extensions.tsx` currently supports `registerPanel`,

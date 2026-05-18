@@ -42,6 +42,7 @@ import {
   fetchLocalStateSnapshot,
   type LocalStateApiSnapshot
 } from "./lib/localState";
+import { parsePromptInput } from "./lib/slashCommands";
 import type { DoctorReport } from "./lib/setupDoctor";
 import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterState } from "./lib/timeline";
 
@@ -227,6 +228,42 @@ export function App() {
     void navigator.clipboard?.writeText(value);
   };
 
+  const submitPromptText = (text: string) => {
+    const parsed = parsePromptInput(text);
+    switch (parsed.kind) {
+      case "prompt":
+        connectionRef.current?.send({ type: "prompt", text: parsed.text });
+        return;
+      case "newSession":
+        connectionRef.current?.send({ type: "resetSession" });
+        return;
+      case "loadSession":
+        connectionRef.current?.send({ type: "loadSession", sessionId: parsed.sessionId });
+        return;
+      case "refreshDoctor":
+        void loadDoctor();
+        return;
+      case "copySession":
+        copySession();
+        return;
+      case "cancelPrompt":
+        connectionRef.current?.send({ type: "cancelPrompt" });
+        return;
+      case "unsupported":
+        dispatch({
+          type: "event",
+          event: {
+            id: `slash-${Date.now()}`,
+            type: "error",
+            timestamp: new Date().toISOString(),
+            message: parsed.reason,
+            code: "SLASH_COMMAND_UNSUPPORTED",
+            recoverable: true
+          }
+        });
+    }
+  };
+
   const selectTimelineEntry = (entry: TimelineEntry) => {
     setSelectedTimelineId(entry.id);
     updateTimelineState({
@@ -405,7 +442,7 @@ export function App() {
                 }
               })
             }
-            onSubmit={(text) => connectionRef.current?.send({ type: "prompt", text })}
+            onSubmit={submitPromptText}
             onCancel={() => connectionRef.current?.send({ type: "cancelPrompt" })}
           />
         </PromptDock>

@@ -81,6 +81,16 @@
       "expectedExports": ["AGENTSCOPE_DOCTOR_SCHEMA_VERSION", "DoctorSeverity", "DoctorRemediation", "DoctorCheck", "DoctorReport", "DoctorOptions", "runDoctor", "SetupDoctor"]
     },
     {
+      "id": "slash-command-contract",
+      "versioned": true,
+      "sources": ["src/lib/slashCommands.ts", "src/components/PromptComposer.tsx"],
+      "consumers": ["src/App.tsx", "README.md", "docs/architecture.md"],
+      "tests": ["tests/frontend/slashCommands.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "migrations": "Local slash-command parsing carries AGENTSCOPE_SLASH_COMMAND_SCHEMA_VERSION. Future command additions must update definitions, suggestions, parsing, App routing, unsupported-command failures, docs, and tests together before command text can reach Grok.",
+      "validation": "Slash command parser, component, app, docs, and schema contract checks.",
+      "expectedExports": ["AGENTSCOPE_SLASH_COMMAND_SCHEMA_VERSION", "SLASH_COMMANDS", "ParsedPromptInput", "parsePromptInput", "slashCommandHints"]
+    },
+    {
       "id": "extension-api",
       "versioned": true,
       "sources": ["src/lib/extensions.tsx"],

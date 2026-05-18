@@ -142,6 +142,42 @@ describe("App", () => {
     expect(screen.getByText("Errors: 1")).toBeInTheDocument();
   });
 
+  it("routes prompt slash commands locally and blocks unsupported commands", async () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText }
+    });
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      return Promise.resolve(jsonResponse(localStateApiResponse()));
+    });
+
+    render(<App />);
+    emitState(connectedState());
+
+    submitComposerText("/new");
+    expect(client.send).toHaveBeenCalledWith({ type: "resetSession" });
+    submitComposerText("/load session-from-slash");
+    expect(client.send).toHaveBeenCalledWith({
+      type: "loadSession",
+      sessionId: "session-from-slash"
+    });
+    submitComposerText("/doctor");
+    expect(await screen.findByText("Node ok.")).toBeInTheDocument();
+    submitComposerText("/copy-session");
+    expect(writeText).toHaveBeenCalledWith("session-1");
+    submitComposerText("/stop");
+    expect(client.send).toHaveBeenCalledWith({ type: "cancelPrompt" });
+
+    const sendCount = client.send.mock.calls.length;
+    submitComposerText("/yolo");
+    expect(client.send).toHaveBeenCalledTimes(sendCount);
+    expect(screen.getAllByText("/yolo is not supported by AgentScope.").length).toBeGreaterThan(0);
+  });
+
   it("handles WebSocket errors, new sessions, permission decisions, and copy feedback", () => {
     vi.useFakeTimers();
     const writeText = vi.fn();
@@ -455,6 +491,13 @@ function emitState(state: AgentScopeState): void {
 
 function emitEvent(event: AgentScopeEvent): void {
   act(() => client.handlers?.onEvent(event));
+}
+
+function submitComposerText(text: string): void {
+  fireEvent.change(screen.getByLabelText(/prompt text/i), {
+    target: { value: text }
+  });
+  fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 }
 
 function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeState {
