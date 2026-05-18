@@ -12,7 +12,7 @@ import type {
   UnsupportedRequestEvent
 } from "../../src/lib/events";
 import { makeEventId } from "../../src/lib/events";
-import { redactSecrets } from "../config";
+import { sanitizeForDisplay } from "../config";
 import type { JsonRpcNotification, JsonRpcRequest } from "./AcpTypes";
 
 export interface NormalizeOptions {
@@ -81,7 +81,7 @@ export function normalizeUnsupportedRequest(
     workspace: options.workspace,
     risk,
     ...metadata,
-    raw: options.debugRaw ? redactSecrets(request) : undefined
+    raw: options.debugRaw ? sanitizeForDisplay(request) : undefined
   };
 }
 
@@ -113,7 +113,7 @@ function messageChunk(
     timestamp: new Date().toISOString(),
     ...metadata,
     text: extractText(update),
-    raw: options.debugRaw ? redactSecrets(update) : undefined
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
 }
 
@@ -128,7 +128,7 @@ function thoughtChunk(
     timestamp: new Date().toISOString(),
     ...metadata,
     text: extractText(update),
-    raw: options.debugRaw ? redactSecrets(update) : undefined
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
 }
 
@@ -156,9 +156,9 @@ function toolCall(
     ...metadata,
     name,
     status,
-    arguments: options.debugRaw ? redactSecrets(args) : args,
+    arguments: sanitizeForDisplay(args),
     risk: classifyToolRisk(name),
-    raw: options.debugRaw ? redactSecrets(update) : undefined
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
 }
 
@@ -192,7 +192,7 @@ function planUpdated(
     timestamp: new Date().toISOString(),
     ...metadata,
     entries,
-    raw: options.debugRaw ? redactSecrets(update) : undefined
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
 }
 
@@ -218,8 +218,8 @@ function rawEvent(
     parentId,
     targetClientId,
     source,
-    payload: options.debugRaw ? redactSecrets(payload) : undefined,
-    raw: options.debugRaw ? redactSecrets(payload) : undefined
+    payload: options.debugRaw ? sanitizeForDisplay(payload) : undefined,
+    raw: options.debugRaw ? sanitizeForDisplay(payload) : undefined
   };
 }
 

@@ -220,11 +220,13 @@ before changing those caps.
 - Do not read or expose private Grok credential files such as
   `~/.grok/auth.json` or `~/.grok/mcp_credentials.json`; only show presence,
   health, and redacted metadata.
-- If raw debug payload capture is enabled, keep it explicitly gated and redact
-  obvious secrets where practical.
+- If raw debug payload capture is enabled, keep it explicitly gated, redact
+  obvious secrets where practical, and apply display size limits with
+  truncation metadata before exposing payloads.
 - Treat normalized tool arguments, MCP config, health errors, stderr output,
   raw payloads, exports, screenshots, and test fixtures as potentially
-  secret-bearing. Use `redactSecrets` or an equivalent before display/logging.
+  secret-bearing. Use `sanitizeForDisplay`, `redactSecrets`, or an equivalent
+  before display/logging.
 
 ## Frontend Rules
 

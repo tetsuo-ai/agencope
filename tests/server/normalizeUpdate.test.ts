@@ -106,6 +106,36 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("redacts normalized tool arguments even when raw debug is disabled", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            type: "tool_call",
+            name: "x.ai/fs/read_file",
+            arguments: {
+              path: "README.md",
+              Authorization: "Bearer secret"
+            }
+          }
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "tool_call",
+      arguments: {
+        path: "README.md",
+        Authorization: "[redacted]"
+      },
+      raw: undefined
+    });
+  });
+
   it("normalizes tool call fallbacks for tool objects, call objects, args, and state", () => {
     const [toolObject] = normalizeUpdate(
       {
@@ -368,6 +398,62 @@ describe("normalizeUpdate", () => {
     );
 
     expect(event.raw).toMatchObject({ api_key: "[redacted]" });
+  });
+
+  it("truncates oversized raw debug payloads before exposing them", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "telemetry/update",
+        params: {
+          payload: "x".repeat(40_000),
+          api_key: "sk-secret"
+        }
+      },
+      { ...options, debugRaw: true }
+    );
+
+    expect(event).toMatchObject({
+      type: "raw_acp_event",
+      raw: {
+        truncated: true,
+        maxBytes: 32 * 1024,
+        originalBytes: expect.any(Number),
+        preview: expect.any(String)
+      }
+    });
+    expect(JSON.stringify(event.raw)).not.toContain("sk-secret");
+  });
+
+  it("truncates oversized normalized tool arguments", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "tool_call",
+            name: "x.ai/fs/write_file",
+            arguments: {
+              content: "x".repeat(40_000),
+              password: "secret"
+            }
+          }
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "tool_call",
+      arguments: {
+        truncated: true,
+        maxBytes: 32 * 1024,
+        originalBytes: expect.any(Number),
+        preview: expect.any(String)
+      }
+    });
+    expect(JSON.stringify(event)).not.toContain("secret");
   });
 
   it("normalizes unsupported requests fail-closed", () => {

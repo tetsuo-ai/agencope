@@ -22,6 +22,15 @@ export interface AgentScopeConfig {
   workspaceExists: boolean;
 }
 
+export interface TruncatedDisplayValue {
+  truncated: true;
+  originalBytes: number;
+  maxBytes: number;
+  preview: string;
+}
+
+export const DISPLAY_VALUE_MAX_BYTES = 32 * 1024;
+
 export function loadConfig(
   env: NodeJS.ProcessEnv = process.env,
   cwd = process.cwd()
@@ -186,4 +195,42 @@ export function redactSecrets<T>(value: T): T {
   }
 
   return value;
+}
+
+export function sanitizeForDisplay<T>(
+  value: T,
+  maxBytes = DISPLAY_VALUE_MAX_BYTES
+): T | TruncatedDisplayValue {
+  const redacted = redactSecrets(value);
+  const serialized = stringifyDisplayValue(redacted);
+  const size = Buffer.byteLength(serialized, "utf8");
+  if (size <= maxBytes) {
+    return redacted;
+  }
+
+  return {
+    truncated: true,
+    originalBytes: size,
+    maxBytes,
+    preview: truncateUtf8(serialized, maxBytes)
+  };
+}
+
+function stringifyDisplayValue(value: unknown): string {
+  const serialized = JSON.stringify(value);
+  return typeof serialized === "string" ? serialized : String(value);
+}
+
+function truncateUtf8(value: string, maxBytes: number): string {
+  let bytes = 0;
+  let output = "";
+  for (const char of value) {
+    const next = Buffer.byteLength(char, "utf8");
+    if (bytes + next > maxBytes) {
+      break;
+    }
+    output += char;
+    bytes += next;
+  }
+  return output;
 }

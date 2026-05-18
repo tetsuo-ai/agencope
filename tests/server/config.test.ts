@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  DISPLAY_VALUE_MAX_BYTES,
   isAllowedOrigin,
   loadConfig,
   parseArgs,
   parseBoolean,
   parseMcpServers,
-  redactSecrets
+  redactSecrets,
+  sanitizeForDisplay
 } from "../../server/config";
 
 describe("config", () => {
@@ -174,5 +176,46 @@ describe("config", () => {
 
   it("redacts secret-looking strings and nested arrays", () => {
     expect(redactSecrets(["safe", "xai-secret-token"])).toEqual(["safe", "[redacted]"]);
+  });
+
+  it("sanitizes display values with redaction and leaves small values intact", () => {
+    expect(
+      sanitizeForDisplay({
+        Authorization: "Bearer secret",
+        nested: { value: "safe" }
+      })
+    ).toEqual({
+      Authorization: "[redacted]",
+      nested: { value: "safe" }
+    });
+    expect(DISPLAY_VALUE_MAX_BYTES).toBe(32 * 1024);
+  });
+
+  it("truncates large display values with UTF-8-safe metadata", () => {
+    const result = sanitizeForDisplay(
+      {
+        message: "abcdef😀abcdef",
+        api_key: "sk-secret"
+      },
+      20
+    );
+
+    expect(result).toMatchObject({
+      truncated: true,
+      maxBytes: 20,
+      originalBytes: expect.any(Number),
+      preview: expect.any(String)
+    });
+    expect(Buffer.byteLength((result as { preview: string }).preview, "utf8")).toBeLessThanOrEqual(20);
+    expect((result as { preview: string }).preview).not.toContain("sk-secret");
+  });
+
+  it("sanitizes non-JSON display values without throwing", () => {
+    expect(sanitizeForDisplay(undefined, 2)).toEqual({
+      truncated: true,
+      originalBytes: 9,
+      maxBytes: 2,
+      preview: "un"
+    });
   });
 });

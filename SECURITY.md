@@ -26,8 +26,10 @@ unless `AGENTSCOPE_DEBUG_RAW=1`.
 
 When raw payloads are enabled, AgentScope redacts obvious token, password,
 authorization, cookie, and API key fields before exposing payloads in app-owned
-events. Raw payloads may still contain sensitive local context, so do not share
-debug screenshots or logs publicly.
+events. Raw payloads and normalized tool arguments also pass through display
+size limits; oversized values are replaced with truncation metadata and a
+bounded preview. Raw payloads may still contain sensitive local context, so do
+not share debug screenshots or logs publicly.
 
 Read-only prompts are not enforcement. Use Grok permission rules, tool filters,
 sandboxing, or AgentScope's permission control surface for stronger controls.

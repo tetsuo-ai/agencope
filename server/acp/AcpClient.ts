@@ -5,7 +5,7 @@ import type {
   SessionReadyEvent
 } from "../../src/lib/events";
 import { makeEventId } from "../../src/lib/events";
-import { redactSecrets, type AgentScopeConfig } from "../config";
+import { redactSecrets, sanitizeForDisplay, type AgentScopeConfig } from "../config";
 import type {
   AcpSession,
   AcpNegotiation,
@@ -235,7 +235,7 @@ export class AcpClient {
       source: "acp",
       targetClientId: unsupported.targetClientId,
       correlationId: unsupported.correlationId,
-      raw: this.options.config.debugRaw ? redactSecrets(request) : undefined
+      raw: this.options.config.debugRaw ? sanitizeForDisplay(request) : undefined
     };
     this.emit(permission);
     this.stream.respondError(
@@ -263,7 +263,7 @@ export class AcpClient {
       source: "acp",
       targetClientId: stringOrUndefined(asRecord(params._meta).targetClientId),
       correlationId: stringOrUndefined(asRecord(params._meta).correlationId),
-      raw: this.options.config.debugRaw ? redactSecrets(request) : undefined
+      raw: this.options.config.debugRaw ? sanitizeForDisplay(request) : undefined
     };
   }
 

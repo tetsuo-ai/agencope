@@ -1,7 +1,9 @@
 # ACP Event Map
 
 AgentScope keeps raw ACP payloads out of React panels unless
-`AGENTSCOPE_DEBUG_RAW=1`.
+`AGENTSCOPE_DEBUG_RAW=1`. Debug raw payloads and normalized tool arguments are
+redacted before display. Oversized values are replaced with truncation metadata
+and a bounded preview instead of the full payload.
 
 ## Normalized Events
 

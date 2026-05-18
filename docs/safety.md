@@ -9,6 +9,8 @@ tool, not a hosted service.
 - Non-localhost browser origins are refused.
 - `--yolo` is not enabled by default.
 - Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
+- Raw debug payloads and normalized tool arguments are redacted and
+  size-limited before display.
 - Unsupported host permission/request messages fail closed.
 - `.agentscope/` runtime data is ignored by git.
 
@@ -36,7 +38,8 @@ permission UI.
 
 Do not paste secrets, private session logs, raw ACP payloads, or sensitive local
 paths into public issues or PRs. Debug raw mode should be used sparingly and
-only with redaction.
+only with redaction. Oversized raw/debug values are exposed as truncation
+metadata with a bounded preview, not as the full payload.
 
 Source basis: Grok Build sandbox docs, ACP permission handling, and plugin trust
 model in the local Grok docs.

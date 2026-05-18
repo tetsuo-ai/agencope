@@ -37,9 +37,9 @@
       "sources": ["server/config.ts", ".env.example"],
       "consumers": ["server/runtime.ts", "server/acp/AcpClient.ts", "README.md", "docs/safety.md"],
       "tests": ["tests/server/config.test.ts"],
-      "migrations": "New env vars must be added to server/config.ts, .env.example, README, docs, and tests with safe defaults.",
+      "migrations": "New env vars must be added to server/config.ts, .env.example, README, docs, and tests with safe defaults. New display surfaces must use the redaction and truncation contract before exposing potentially secret-bearing values.",
       "validation": "Config tests, docs drift checks, and check:schemas.",
-      "expectedExports": ["AgentScopeConfig", "loadConfig", "redactSecrets"]
+      "expectedExports": ["AgentScopeConfig", "TruncatedDisplayValue", "DISPLAY_VALUE_MAX_BYTES", "loadConfig", "redactSecrets", "sanitizeForDisplay"]
     },
     {
       "id": "export-and-replay-bundles",

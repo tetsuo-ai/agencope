@@ -31,3 +31,5 @@ All notable changes to AgentScope will be documented in this file.
   capability, and compatibility-warning state.
 - Added prompt duplicate-submit prevention and `cancelPrompt` stop handling
   across the browser, WebSocket route, runtime, and ACP request layer.
+- Added display sanitization for raw debug payloads and normalized tool
+  arguments with redaction, size limits, and truncation metadata.

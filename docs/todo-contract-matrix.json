@@ -239,8 +239,8 @@
       "targetFiles": ["server/config.ts", "server/acp/normalizeUpdate.ts", "server/routes/websocket.ts"],
       "testFiles": ["tests/server/config.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/integration/backend.test.ts"],
       "docs": ["SECURITY.md", "docs/safety.md"],
-      "manualVerification": ["Review threat model, origin rejection, payload limits, redaction, audit trail, and no secrets in artifacts."],
-      "notes": "Security/privacy controls across local process, browser bridge, credentials, exports, and replay."
+      "manualVerification": ["Review threat model, origin rejection, payload limits, redaction, truncation metadata, audit trail, and no secrets in artifacts."],
+      "notes": "Security/privacy controls across local process, browser bridge, credentials, display sanitization, exports, and replay."
     },
     {
       "section": "Open Source Reference App",

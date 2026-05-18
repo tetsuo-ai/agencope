@@ -80,7 +80,9 @@ AgentScope starts a local Grok process that may have filesystem and terminal
 capabilities through Grok itself. The app is local-only by default, does not use
 `--yolo` by default, keeps raw ACP payloads disabled unless
 `AGENTSCOPE_DEBUG_RAW=1`, and fails closed on unsupported ACP permission/request
-messages.
+messages. Raw debug payloads and normalized tool arguments are redacted before
+display; oversized values are replaced with truncation metadata and a bounded
+preview.
 
 For first runs, use a disposable repo or a read-only prompt:
 
