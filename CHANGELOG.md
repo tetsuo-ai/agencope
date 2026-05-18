@@ -118,6 +118,9 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Performance, Reliability, And Local Data TODO coverage
   for shared performance budgets and `.agentscope/` corruption recovery,
   schema migration, unsupported-version fallback, and safe deletion.
+- Reconciled completed Security, Privacy, And Abuse Resistance TODO coverage
+  for the threat model, security review checklist, local browser hardening,
+  payload limits, safety audit trail entries, and disclosure/private-data docs.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

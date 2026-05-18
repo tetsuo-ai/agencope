@@ -722,23 +722,23 @@ side panels explain, steer, and audit the timeline.
 
 ## Security, Privacy, And Abuse Resistance
 
-- [ ] Maintain a threat model for local process ownership, browser bridge,
+- [x] Maintain a threat model for local process ownership, browser bridge,
   WebSocket origins, ACP host requests, MCP credentials, hooks, plugins,
   memory, exports, screenshots, and replay bundles.
-- [ ] Add a security review checklist for every change that expands local
+- [x] Add a security review checklist for every change that expands local
   process, filesystem, network, MCP, permission, hook, plugin, memory,
   export/import, or headless behavior.
 - [ ] Add tests that secrets are redacted from normalized events, raw payloads,
   tool args/results, command output, MCP config, auth state, memory previews,
   exports, screenshots, logs, errors, and fixtures.
-- [ ] Add CSP and browser hardening appropriate for a local Vite/production
+- [x] Add CSP and browser hardening appropriate for a local Vite/production
   build without blocking the WebSocket bridge.
-- [ ] Add request-size limits, payload-size limits, output truncation limits,
+- [x] Add request-size limits, payload-size limits, output truncation limits,
   import-size limits, and clear errors when limits are exceeded.
-- [ ] Add audit trail entries for every safety-sensitive action: permission
+- [x] Add audit trail entries for every safety-sensitive action: permission
   decision, session load, replay import, export, memory reveal, hook/plugin
   action, MCP action, headless command, and destructive confirmation.
-- [ ] Document security disclosure, private-data handling, local-only limits,
+- [x] Document security disclosure, private-data handling, local-only limits,
   and safe demo guidance in README, SECURITY, and docs.
 
 ## Open Source Reference App
