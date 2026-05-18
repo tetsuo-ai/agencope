@@ -151,6 +151,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
+    expect(screen.getByText("hook Safe Shell allowed stdout ok")).toBeInTheDocument();
     expect(screen.getByText("Plan update")).toBeInTheDocument();
     expect(screen.getByText("Permission request")).toBeInTheDocument();
     expect(screen.getByText("Unsupported request")).toBeInTheDocument();
@@ -3602,7 +3603,15 @@ function allTimelineEvents(): AgentScopeEvent[] {
       name: "x.ai/fs/read_file",
       status: "completed",
       risk: "read",
-      category: "filesystem"
+      category: "filesystem",
+      annotations: [
+        {
+          source: "hook",
+          label: "Safe Shell",
+          status: "allowed",
+          output: "stdout ok"
+        }
+      ]
     },
     {
       id: "plan",

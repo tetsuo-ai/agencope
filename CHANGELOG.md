@@ -119,6 +119,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added complete Hooks & Plugins display coverage for hook event/matcher/type,
   target, timeout, source, enablement, status/result fallback, and plugin
   name/version/scope/description/components/conflicts/trust/source metadata.
+- Rendered redacted hook annotations on tool-call timeline entries, including
+  hook label, decision/status, and compact output text.
 - Reconciled completed Memory Browser TODO coverage for force-disabled states,
   redacted global/workspace/session metadata, and no automatic memory previews.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO

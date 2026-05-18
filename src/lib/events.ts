@@ -134,6 +134,14 @@ export interface ToolCallEvent extends BaseAgentScopeEvent {
   category: ToolCategory;
   taskId?: string;
   output?: unknown;
+  annotations?: ToolCallAnnotation[];
+}
+
+export interface ToolCallAnnotation {
+  source: "hook" | "plugin" | "agent" | "unknown";
+  label: string;
+  status?: string;
+  output?: string;
 }
 
 export interface PlanEntry {
@@ -488,13 +496,14 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         isOptionalString(value.sessionId) &&
         typeof value.text === "string";
     case "tool_call":
-      return hasOnlyEventKeys(value, ["sessionId", "name", "status", "arguments", "risk", "category", "taskId", "output"]) &&
+      return hasOnlyEventKeys(value, ["sessionId", "name", "status", "arguments", "risk", "category", "taskId", "output", "annotations"]) &&
         isOptionalString(value.sessionId) &&
         typeof value.name === "string" &&
         typeof value.status === "string" &&
         isToolRisk(value.risk) &&
         isToolCategory(value.category) &&
-        isOptionalString(value.taskId);
+        isOptionalString(value.taskId) &&
+        isOptionalToolCallAnnotations(value.annotations);
     case "plan_updated":
       return hasOnlyEventKeys(value, ["sessionId", "entries"]) &&
         isOptionalString(value.sessionId) &&
@@ -591,6 +600,19 @@ function isRequestId(value: unknown): value is string | number | null {
 
 function isOptionalString(value: unknown): value is string | undefined {
   return value === undefined || typeof value === "string";
+}
+
+function isOptionalToolCallAnnotations(value: unknown): value is ToolCallAnnotation[] | undefined {
+  return value === undefined ||
+    (
+      Array.isArray(value) &&
+      value.every((annotation) => isRecord(annotation) &&
+        hasOnlyKeys(annotation, ["source", "label", "status", "output"]) &&
+        ["hook", "plugin", "agent", "unknown"].includes(String(annotation.source)) &&
+        typeof annotation.label === "string" &&
+        isOptionalString(annotation.status) &&
+        isOptionalString(annotation.output))
+    );
 }
 
 function isOptionalNumber(value: unknown): value is number | undefined {

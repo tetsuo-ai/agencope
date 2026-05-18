@@ -192,6 +192,9 @@ describe("message and event schema contracts", () => {
       baseEvent("tool_call", { name: "read", status: 1, risk: "read", category: "filesystem" }),
       baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "danger" }),
       baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "filesystem", taskId: 1 }),
+      baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "filesystem", annotations: "hook" }),
+      baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "filesystem", annotations: [{ source: "remote", label: "hook" }] }),
+      baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "filesystem", annotations: [{ source: "hook", label: 1 }] }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: "Plan", extra: true }] }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: 1 }] }),
       baseEvent("plan_updated", { sessionId: 1, entries: [] }),
@@ -354,7 +357,15 @@ function validEvents(): AgentScopeEvent[] {
       category: "filesystem",
       taskId: "task-1",
       arguments: { path: "README.md" },
-      output: { preview: "done" }
+      output: { preview: "done" },
+      annotations: [
+        {
+          source: "hook",
+          label: "Safe shell",
+          status: "allowed",
+          output: "stdout ok"
+        }
+      ]
     }),
     baseEvent("plan_updated", { sessionId: "s1", entries: [{ id: "p1", text: "Plan", status: "done" }] }),
     baseEvent("permission_requested", {

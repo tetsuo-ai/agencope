@@ -1,5 +1,5 @@
 import { AlertTriangle, Brain, CheckSquare, Circle, FileText, Shield, Terminal, Wrench } from "lucide-react";
-import type { AgentScopeEvent } from "../lib/events";
+import type { AgentScopeEvent, ToolCallAnnotation } from "../lib/events";
 import { getTimelineRenderers } from "../lib/extensions";
 import type { ToolRisk } from "../lib/events";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -12,6 +12,7 @@ export interface TimelineEntry {
   timestamp: string;
   status?: string;
   risk?: ToolRisk;
+  annotations?: ToolCallAnnotation[];
   payload: unknown;
 }
 
@@ -48,6 +49,15 @@ export function TimelineItem({ entry, selected, debugRaw = false, onSelect }: Ti
             <span className="badge">{entry.type}</span>
             {entry.status && <span className="badge">{entry.status}</span>}
             {entry.risk && <span className={`risk ${entry.risk}`}>{entry.risk}</span>}
+            {entry.annotations?.map((annotation, index) => (
+              <span
+                key={`${annotation.source}-${annotation.label}-${index}`}
+                className="badge"
+                title={annotation.output}
+              >
+                {annotationBadgeText(annotation)}
+              </span>
+            ))}
           </span>
           {event && extensionRenderers.length > 0 && (
             <span className="timeline-extension-renderers" aria-label="Extension timeline renderers">
@@ -73,6 +83,19 @@ export function TimelineItem({ entry, selected, debugRaw = false, onSelect }: Ti
       </button>
     </li>
   );
+}
+
+function annotationBadgeText(annotation: ToolCallAnnotation): string {
+  return [
+    annotation.source,
+    annotation.label,
+    annotation.status,
+    annotation.output ? compactAnnotationOutput(annotation.output) : undefined
+  ].filter(Boolean).join(" ");
+}
+
+function compactAnnotationOutput(value: string): string {
+  return value.length > 80 ? `${value.slice(0, 77)}...` : value;
 }
 
 function eventFromPayload(payload: unknown): AgentScopeEvent | null {

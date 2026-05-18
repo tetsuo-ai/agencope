@@ -297,6 +297,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   conflicts, marketplace source labels, hook source/transport/status/result
   metadata, failure-policy metadata, loading/error/empty/search states, and
   fail-closed mutation controls.
+- Hook annotations from ACP tool-call updates are normalized onto
+  `ToolCallEvent.annotations`, redacted with the same event redaction path as
+  tool output, and rendered as timeline badges with source, label, decision, and
+  compact output text.
 - `src/components/SubagentsPanel.tsx`: renders the browser-validated
   skills/agents snapshot with skill priority/conflict/source metadata, explicit
   redacted previews, built-in/custom agents, personas, subagent settings, task

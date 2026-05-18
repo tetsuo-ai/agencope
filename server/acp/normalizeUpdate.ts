@@ -7,6 +7,7 @@ import type {
   PlanEntry,
   PlanUpdatedEvent,
   RawAcpEvent,
+  ToolCallAnnotation,
   ToolCallEvent,
   ToolCategory,
   ToolRisk,
@@ -194,6 +195,7 @@ function toolCall(
   const status = String(update.status ?? update.state ?? "unknown");
   const output = update.output ?? update.result ?? update.stdout ?? update.stderr ?? asRecord(update.call).output;
   const category = classifyToolCategory(name);
+  const annotations = extractToolAnnotations(update);
 
   return {
     id: makeEventId("tool"),
@@ -207,8 +209,95 @@ function toolCall(
     category,
     taskId: extractTaskId(update, args, category),
     output: output === undefined ? undefined : sanitizeForDisplay(sanitizeToolOutput(output)),
+    annotations: annotations.length > 0 ? annotations : undefined,
     raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
+}
+
+function extractToolAnnotations(update: Record<string, unknown>): ToolCallAnnotation[] {
+  const values = [
+    ...annotationValues(update.hookAnnotations, "hook"),
+    ...annotationValues(update.hook_annotations, "hook"),
+    ...annotationValues(update.annotations, "hook"),
+    ...annotationValues(asRecord(update.call).annotations, "hook")
+  ];
+  return values.slice(0, 12);
+}
+
+function annotationValues(value: unknown, fallbackSource: ToolCallAnnotation["source"]): ToolCallAnnotation[] {
+  const values = Array.isArray(value) ? value : value === undefined ? [] : [value];
+  return values.flatMap((entry) => {
+    const annotation = annotationFromUnknown(entry, fallbackSource);
+    return annotation ? [annotation] : [];
+  });
+}
+
+function annotationFromUnknown(
+  value: unknown,
+  fallbackSource: ToolCallAnnotation["source"]
+): ToolCallAnnotation | null {
+  if (typeof value === "string") {
+    const label = annotationText(value);
+    return label ? { source: fallbackSource, label } : null;
+  }
+
+  const record = asRecord(value);
+  if (Object.keys(record).length === 0) {
+    return null;
+  }
+
+  const source = annotationSource(record.source ?? record.kind ?? record.type, fallbackSource);
+  const label = annotationText(
+    record.label ??
+      record.title ??
+      record.name ??
+      record.hookName ??
+      record.hook ??
+      record.message ??
+      record.text ??
+      source
+  );
+  if (!label) {
+    return null;
+  }
+
+  const status = annotationText(record.status ?? record.decision ?? record.result ?? record.outcome);
+  const output = annotationText(record.output ?? record.stdout ?? record.stderr);
+
+  return {
+    source,
+    label,
+    status,
+    output
+  };
+}
+
+function annotationSource(
+  value: unknown,
+  fallbackSource: ToolCallAnnotation["source"]
+): ToolCallAnnotation["source"] {
+  const source = stringOrUndefined(value)?.toLowerCase();
+  if (!source) {
+    return fallbackSource;
+  }
+  if (source.includes("hook")) {
+    return "hook";
+  }
+  if (source.includes("plugin")) {
+    return "plugin";
+  }
+  if (source.includes("agent")) {
+    return "agent";
+  }
+  return "unknown";
+}
+
+function annotationText(value: unknown): string | undefined {
+  const text = stringOrUndefined(value);
+  if (!text) {
+    return undefined;
+  }
+  return redactEventText(sanitizeToolOutputText(text));
 }
 
 function sanitizeToolOutput(value: unknown): unknown {

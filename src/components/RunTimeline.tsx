@@ -154,6 +154,7 @@ export function timelineEntriesFromEvents(events: AgentScopeEvent[]): TimelineEn
     timestamp: event.timestamp,
     status: eventStatus(event),
     risk: "risk" in event ? event.risk : undefined,
+    annotations: event.type === "tool_call" ? event.annotations : undefined,
     payload: event
   }));
 }

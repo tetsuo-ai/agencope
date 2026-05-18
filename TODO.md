@@ -589,7 +589,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Show trust requirements for project hooks and plugins.
 - [x] Render hook event, matcher, type, command or URL, timeout, source, enabled
   state, status, and last result.
-- [ ] Render hook annotations in the timeline.
+- [x] Render hook annotations in the timeline.
 - [ ] Render hook stdin envelopes, stdout decisions, exit code behavior,
   fail-open errors, reload state, and trust state without leaking env secrets.
 - [x] Support reload, enable/disable, add, remove, trust, and untrust when safe

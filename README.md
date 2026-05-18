@@ -133,8 +133,8 @@ without reading hook script bodies or running plugin code. The Hooks & Plugins
 panel validates `/api/hooks-plugins` in the browser, shows trust requirements,
 plugin contents, conflicts, marketplace source labels, hook status,
 last-result fallback, hook failure policy, redacted commands or URLs, and
-fail-closed controls for reload, add, remove, trust, install, update, and
-uninstall workflows.
+redacted hook annotations in the live timeline. Reload, add, remove, trust,
+install, update, and uninstall workflows remain visible as fail-closed controls.
 
 Skills and subagents are metadata-only by default. AgentScope discovers local,
 repo, user, Claude-compatible, plugin, bundled, and extra skill directories,

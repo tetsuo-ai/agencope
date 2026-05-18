@@ -206,7 +206,15 @@ describe("normalizeUpdate", () => {
             output: {
               stdout: "safe",
               token: "sk-secret"
-            }
+            },
+            hookAnnotations: [
+              {
+                source: "PreToolUse hook",
+                hookName: "Safe Shell",
+                decision: "allowed",
+                stdout: "ok token=sk-secret"
+              }
+            ]
           }
         }
       },
@@ -223,8 +231,17 @@ describe("normalizeUpdate", () => {
         stdout: "safe",
         token: "[redacted]"
       },
+      annotations: [
+        {
+          source: "hook",
+          label: "Safe Shell",
+          status: "allowed",
+          output: "ok [redacted]"
+        }
+      ],
       raw: undefined
     });
+    expect(JSON.stringify(event)).not.toContain("sk-secret");
   });
 
   it("normalizes tool call fallbacks for tool objects, call objects, args, and state", () => {
