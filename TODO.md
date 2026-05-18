@@ -295,31 +295,31 @@ so new Grok docs cannot be ignored.
 
 ## Setup Doctor
 
-- [ ] Add `npm run doctor`.
-- [ ] Build `SetupDoctor.tsx` as a first-run and persistent diagnostics surface.
-- [ ] Check Node version, npm version, package install, Grok binary path,
+- [x] Add `npm run doctor`.
+- [x] Build `SetupDoctor.tsx` as a first-run and persistent diagnostics surface.
+- [x] Check Node version, npm version, package install, Grok binary path,
   `grok --version`, `grok agent stdio` startup, auth presence, workspace path,
   port availability, local bind address, env vars, raw debug mode, and sandbox
   availability.
-- [ ] Check supported OS, browser support, filesystem permissions, workspace
+- [x] Check supported OS, browser support, filesystem permissions, workspace
   readability, `.agentscope/` writability when local state is enabled, disk
   space, lockfile/package integrity, Playwright browser install, and CI/runtime
   parity.
-- [ ] Detect missing Grok install and render the official install command from
+- [x] Detect missing Grok install and render the official install command from
   the local docs.
-- [ ] Detect missing or expired auth without exposing tokens.
-- [ ] Detect port conflicts for Vite and the WebSocket server with clear
+- [x] Detect missing or expired auth without exposing tokens.
+- [x] Detect port conflicts for Vite and the WebSocket server with clear
   remediation.
 - [ ] Detect stale or incompatible Grok versions, unsupported ACP protocol
   versions, missing required capabilities, and extension-method mismatches.
-- [ ] Detect unsafe public bind addresses.
-- [ ] Detect unsupported OS/platform sandbox status.
-- [ ] Detect `.envrc` and environment loading behavior.
-- [ ] Detect unsafe env/config values such as raw debug enabled, yolo args,
+- [x] Detect unsafe public bind addresses.
+- [x] Detect unsupported OS/platform sandbox status.
+- [x] Detect `.envrc` and environment loading behavior.
+- [x] Detect unsafe env/config values such as raw debug enabled, yolo args,
   public hostnames, secret-looking values in displayable config, and invalid
   MCP JSON.
-- [ ] Add doctor JSON output for tests and CI.
-- [ ] Add doctor remediation actions with copyable commands and docs links for
+- [x] Add doctor JSON output for tests and CI.
+- [x] Add doctor remediation actions with copyable commands and docs links for
   every failed check.
 - [ ] Add unit, integration, and Playwright tests for every doctor outcome.
 
