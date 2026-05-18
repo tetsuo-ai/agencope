@@ -1040,6 +1040,112 @@ summary {
   }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .top-bar,
+  .status-row,
+  .prompt-dock {
+    background: var(--surface);
+  }
+
+  .theme-light .top-bar,
+  .theme-light .status-row,
+  .theme-light .prompt-dock {
+    background: var(--surface);
+  }
+
+  .palette-popover {
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  body,
+  .app-frame,
+  .top-bar,
+  .status-row,
+  .prompt-dock,
+  .left-rail,
+  .run-stage,
+  .inspector-rail,
+  .panel,
+  .inspector-panel,
+  .timeline-toolbar,
+  .timeline-search,
+  .follow-toggle,
+  .filter-chip,
+  .timeline-item,
+  .code-block,
+  .json-preview,
+  .tool-output,
+  .stack-list > li,
+  .timeline > li,
+  .plan-list > li {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  button,
+  select,
+  input,
+  textarea {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  button.primary {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  button:focus,
+  button:focus-visible,
+  select:focus,
+  select:focus-visible,
+  input:focus,
+  input:focus-visible,
+  textarea:focus,
+  textarea:focus-visible,
+  .timeline-item.selected {
+    outline-color: Highlight;
+  }
+
+  .badge,
+  .risk {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+@media (pointer: coarse) {
+  button,
+  select,
+  input,
+  textarea,
+  summary,
+  .filter-chip,
+  .follow-toggle {
+    min-height: 44px;
+  }
+
+  .icon-button {
+    width: 44px;
+  }
+
+  .command-list button,
+  .slash-hints button {
+    min-height: 48px;
+  }
+
+  .filter-chip input {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 @media (max-width: 1180px) {
   .cockpit-grid {
     grid-template-columns: 72px minmax(0, 1fr) minmax(280px, 360px);
@@ -1104,6 +1210,33 @@ summary {
   .event-log-controls,
   .event-log li {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .session-header,
+  .prompt-dock,
+  .left-rail,
+  .run-stage,
+  .inspector-rail {
+    padding: 10px;
+  }
+
+  .code-block,
+  .json-preview,
+  .tool-output {
+    max-width: 100%;
+    max-height: 220px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .diff-line {
+    padding: 0 4px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 }
 

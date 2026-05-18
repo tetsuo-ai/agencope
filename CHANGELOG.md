@@ -138,6 +138,9 @@ All notable changes to AgentScope will be documented in this file.
   with React and browser smoke coverage for readable inverted surfaces.
 - Added compact cockpit density mapped from browser storage and Grok compact-mode
   metadata, with React and browser smoke coverage.
+- Added visual accessibility CSS for forced colors, coarse-pointer touch
+  targets, reduced transparency, zoom-equivalent reflow, and small-screen code
+  wrapping, with browser smoke coverage.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

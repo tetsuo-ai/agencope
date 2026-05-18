@@ -379,7 +379,7 @@ side panels explain, steer, and audit the timeline.
   loading states, empty states, and error states.
 - [x] Respect `prefers-reduced-motion`.
 - [x] Add visual regression screenshots for desktop, tablet, and mobile.
-- [ ] Support 200% browser zoom, high-contrast mode, touch targets, reduced
+- [x] Support 200% browser zoom, high-contrast mode, touch targets, reduced
   transparency needs, and readable code blocks on small screens.
 - [ ] Define print/export transcript styles for Markdown, JSON preview, and
   local static replay views.

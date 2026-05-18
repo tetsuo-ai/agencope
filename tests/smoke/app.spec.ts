@@ -56,6 +56,42 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return animationName;
   });
   expect(reducedMotionSpin).toBe("none");
+  const visualAccessibilityMediaIssues = await page.evaluate(() => {
+    const cssText = [...document.styleSheets].flatMap((sheet) => {
+      try {
+        return [...sheet.cssRules].map((rule) => rule.cssText);
+      } catch {
+        return [];
+      }
+    }).join("\n");
+    const requiredMedia = [
+      "forced-colors: active",
+      "pointer: coarse",
+      "prefers-reduced-transparency: reduce",
+      "max-width: 640px"
+    ];
+    return requiredMedia.filter((media) => !cssText.includes(media));
+  });
+  expect(visualAccessibilityMediaIssues).toEqual([]);
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  expect(await page.evaluate(() => window.matchMedia("(forced-colors: active)").matches)).toBe(true);
+  const forcedColorIssues = await page.evaluate(() => {
+    const panel = document.querySelector(".panel");
+    const button = document.querySelector("button");
+    if (!(panel instanceof HTMLElement) || !(button instanceof HTMLElement)) {
+      return ["forced-colors probe target missing"];
+    }
+    const issues: string[] = [];
+    if (getComputedStyle(panel).borderTopStyle === "none") {
+      issues.push("forced-colors panel border is not visible");
+    }
+    if (getComputedStyle(button).borderTopStyle === "none") {
+      issues.push("forced-colors button border is not visible");
+    }
+    return issues;
+  });
+  expect(forcedColorIssues).toEqual([]);
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
   const semanticTokenIssues = await page.evaluate(() => {
     const requiredTokens = [
       "--surface",
@@ -474,6 +510,58 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return issues;
   });
   expect(compactDensityIssues).toEqual([]);
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 640, height: 720 });
+  const zoomReflowIssues = await page.evaluate(() => {
+    const issues: string[] = [];
+    const root = document.documentElement;
+    if (root.scrollWidth - root.clientWidth > 4) {
+      issues.push("zoom-equivalent viewport has horizontal document overflow");
+    }
+    const cockpit = document.querySelector(".cockpit-grid");
+    const columns = cockpit
+      ? getComputedStyle(cockpit).gridTemplateColumns.split(/\s+/).filter(Boolean)
+      : [];
+    if (columns.length !== 1) {
+      issues.push("zoom-equivalent viewport does not reflow to one column");
+    }
+
+    const probe = document.createElement("pre");
+    probe.className = "code-block";
+    probe.textContent = "const longIdentifier = 'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz';";
+    document.querySelector(".run-stage")?.append(probe);
+    const style = getComputedStyle(probe);
+    const rect = probe.getBoundingClientRect();
+    if (rect.width > root.clientWidth) {
+      issues.push("small-screen code block exceeds viewport width");
+    }
+    if (style.whiteSpace !== "pre-wrap") {
+      issues.push("small-screen code block does not wrap preserved whitespace");
+    }
+    if (style.overflowWrap !== "anywhere") {
+      issues.push("small-screen code block does not allow long-token wrapping");
+    }
+    probe.remove();
+    return issues;
+  });
+  expect(zoomReflowIssues).toEqual([]);
+  if (originalViewport) {
+    await page.setViewportSize(originalViewport);
+  }
+  const touchTargetIssues = await page.evaluate(() => {
+    if (!window.matchMedia("(pointer: coarse)").matches) {
+      return [];
+    }
+
+    return [...document.querySelectorAll("button")].flatMap((button) => {
+      const rect = button.getBoundingClientRect();
+      const visible = rect.width > 0 && rect.height > 0;
+      return visible && (rect.width < 44 || rect.height < 44)
+        ? [`${button.textContent?.trim() || button.getAttribute("aria-label") || "button"} below 44px touch target`]
+        : [];
+    });
+  });
+  expect(touchTargetIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();

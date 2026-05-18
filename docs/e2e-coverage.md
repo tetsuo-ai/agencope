@@ -30,7 +30,10 @@ npm run test:security
 assertions for semantic landmarks, accessible form/button names, icon-button
 tooltip labels, visible focus outlines, keyboard activation, live status, and
 text risk labels that do not depend on color alone, plus reduced-motion mode
-with disabled spinner animations.
+with disabled spinner animations. It also checks visual accessibility CSS
+coverage for forced-colors mode, coarse-pointer touch targets, reduced
+transparency, zoom-equivalent reflow, and readable wrapping code blocks on
+small screens.
 
 `npm run test:visual` runs deterministic Playwright screenshot regression
 coverage through `playwright.visual.config.ts`. The visual gate starts the mock
