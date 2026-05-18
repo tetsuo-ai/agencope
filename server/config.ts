@@ -319,13 +319,27 @@ function mcpTransport(
 }
 
 function mcpStatus(value: unknown): McpServerConfig["status"] {
-  return value === "connected" ||
-    value === "disconnected" ||
-    value === "auth_error" ||
-    value === "disabled" ||
-    value === "unknown"
-    ? value
-    : "unknown";
+  switch (value) {
+    case "connected":
+    case "running":
+      return "running";
+    case "disconnected":
+    case "stopped":
+      return "stopped";
+    case "disabled":
+      return "disabled";
+    case "auth_error":
+    case "auth-error":
+      return "auth_error";
+    case "crashed":
+    case "crash":
+    case "error":
+      return "crashed";
+    case "unknown":
+      return "unknown";
+    default:
+      return "unknown";
+  }
 }
 
 function mcpEnvExpansion(value: unknown): NonNullable<McpServerConfig["envExpansion"]> {

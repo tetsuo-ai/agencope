@@ -37,7 +37,7 @@ describe("MCP browser API", () => {
           toolTimeoutSec: 60,
           toolTimeouts: { slow: 120 },
           oauthStatus: "required",
-          status: "connected"
+          status: "running"
         }
       ]
     };
@@ -83,7 +83,8 @@ describe("MCP browser API", () => {
       { schemaVersion: 1, servers: [{ ...validServer, toolTimeoutSec: "60" }] },
       { schemaVersion: 1, servers: [{ ...validServer, toolTimeouts: { slow: -1 } }] },
       { schemaVersion: 1, servers: [{ ...validServer, oauthStatus: "expired" }] },
-      { schemaVersion: 1, servers: [{ ...validServer, status: "starting" }] }
+      { schemaVersion: 1, servers: [{ ...validServer, status: "starting" }] },
+      { schemaVersion: 1, servers: [{ ...validServer, status: "connected" }] }
     ];
 
     for (const value of cases) {

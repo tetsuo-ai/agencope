@@ -59,7 +59,7 @@ export interface McpServerConfig {
   toolTimeoutSec?: number;
   toolTimeouts?: Record<string, number>;
   oauthStatus?: "unknown" | "required" | "authenticated" | "failed" | "not_required";
-  status?: "unknown" | "connected" | "disconnected" | "auth_error" | "disabled";
+  status?: "unknown" | "running" | "stopped" | "disabled" | "auth_error" | "crashed";
 }
 
 export interface McpToolSummary {

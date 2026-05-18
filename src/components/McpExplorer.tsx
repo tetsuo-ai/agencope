@@ -41,7 +41,9 @@ export function McpExplorer({
             <li key={server.name}>
               <div className="timeline-head">
                 <strong>{server.name}</strong>
-                <span className="badge">{server.status ?? (server.enabled ? "unknown" : "disabled")}</span>
+                <span className={`badge ${statusClass(server)}`}>
+                  {formatRuntimeStatus(server)}
+                </span>
               </div>
               <div className="timeline-tags">
                 <span>{server.transport ?? "unknown"}</span>
@@ -137,6 +139,24 @@ function formatCapabilities(capabilities: NonNullable<McpServerConfig["capabilit
     .filter(([, enabled]) => enabled !== undefined)
     .map(([name, enabled]) => `${name} ${enabled ? "on" : "off"}`)
     .join(", ");
+}
+
+function formatRuntimeStatus(server: McpServerConfig): string {
+  return (server.status ?? (server.enabled ? "unknown" : "disabled")).replace("_", " ");
+}
+
+function statusClass(server: McpServerConfig): string {
+  const status = server.status ?? (server.enabled ? "unknown" : "disabled");
+  if (status === "running") {
+    return "good";
+  }
+  if (status === "auth_error" || status === "crashed") {
+    return "danger";
+  }
+  if (status === "stopped" || status === "unknown") {
+    return "warn";
+  }
+  return "";
 }
 
 function formatSchema(schema: NonNullable<NonNullable<McpServerConfig["tools"]>[number]["inputSchema"]>): string {

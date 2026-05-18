@@ -547,7 +547,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Show stdio, HTTP/SSE, and streamable HTTP transports.
 - [x] Show enabled/disabled state, startup timeout, tool timeout, per-tool
   timeouts, env expansion, and source path.
-- [ ] Show runtime status: running, stopped, disabled, auth error, crashed, and
+- [x] Show runtime status: running, stopped, disabled, auth error, crashed, and
   unknown.
 - [x] Show OAuth required/authenticated/failed state without exposing tokens.
 - [x] Show namespaced tools and descriptions.

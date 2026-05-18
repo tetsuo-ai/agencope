@@ -133,6 +133,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added a cross-surface redaction contract covering normalized events, raw
   payloads, tool data, command output, MCP config, auth state, memory metadata,
   exports, screenshots, logs, errors, fixtures, and headless output.
+- Updated MCP runtime status to the required running, stopped, disabled, auth
+  error, crashed, and unknown states across server parsing, browser validation,
+  docs, and UI rendering.
 - Reconciled completed Accessibility TODO coverage for responsive overflow
   prevention, zoom/mobile/touch/high-contrast/reduced-motion support, risk
   label accessibility, and automated accessibility smoke checks.

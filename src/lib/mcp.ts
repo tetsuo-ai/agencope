@@ -221,10 +221,11 @@ function optionalTransport(value: unknown): value is McpServerConfig["transport"
 function optionalMcpStatus(value: unknown): value is McpServerConfig["status"] | undefined {
   return value === undefined ||
     value === "unknown" ||
-    value === "connected" ||
-    value === "disconnected" ||
+    value === "running" ||
+    value === "stopped" ||
     value === "auth_error" ||
-    value === "disabled";
+    value === "disabled" ||
+    value === "crashed";
 }
 
 function optionalEnvExpansion(value: unknown): value is McpServerConfig["envExpansion"] | undefined {

@@ -133,7 +133,7 @@ describe("config", () => {
           env: { API_KEY: "sk-test", PATH: "${HOME}/bin" },
           headers: { Authorization: "Bearer token" },
           enabled: true,
-          status: "connected",
+          status: "running",
           tools: [
             {
               name: "read_repo",
@@ -198,7 +198,7 @@ describe("config", () => {
       envExpansion: "references",
       headers: { Authorization: "[redacted]" },
       enabled: true,
-      status: "connected",
+      status: "running",
       tools: [
         {
           name: "read_repo",
@@ -315,7 +315,7 @@ Authorization = "Bearer local"
           sourcePath: join(workspace, ".claude.json"),
           transport: "streamable_http",
           url: "http://127.0.0.1:3000/mcp",
-          status: "disconnected",
+          status: "stopped",
           tools: [{ name: "list_sessions" }]
         },
         {

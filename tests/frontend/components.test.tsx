@@ -1259,7 +1259,7 @@ describe("dashboard components", () => {
             env: { API_KEY: "[redacted]" },
             envExpansion: "references",
             headers: { Authorization: "[redacted]" },
-            status: "connected",
+            status: "running",
             startupTimeoutSec: 10,
             toolTimeoutSec: 60,
             toolTimeouts: { slow_analysis: 120 },
@@ -1288,6 +1288,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("source AGENTSCOPE_MCP_SERVERS_JSON")).toBeInTheDocument();
     expect(screen.getByText("1 env values / 1 headers")).toBeInTheDocument();
     expect(screen.getByText("env expansion references")).toBeInTheDocument();
+    expect(screen.getByText("running")).toBeInTheDocument();
     expect(screen.getByText("oauth required")).toBeInTheDocument();
     expect(screen.getByText("startup 10s / tool 60s")).toBeInTheDocument();
     expect(screen.getByText("per-tool timeouts slow_analysis 120s")).toBeInTheDocument();
@@ -2059,6 +2060,9 @@ describe("dashboard components", () => {
         servers={[
           { name: "unknown", enabled: true },
           { name: "disabled", enabled: false },
+          { name: "stopped", enabled: true, status: "stopped" },
+          { name: "auth", enabled: true, status: "auth_error" },
+          { name: "crashed", enabled: true, status: "crashed" },
           {
             name: "remote",
             enabled: true,
@@ -2100,6 +2104,9 @@ describe("dashboard components", () => {
 
     expect(screen.getAllByText("unknown").length).toBeGreaterThan(1);
     expect(screen.getAllByText("disabled").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("stopped").length).toBeGreaterThan(1);
+    expect(screen.getByText("auth error")).toBeInTheDocument();
+    expect(screen.getAllByText("crashed").length).toBeGreaterThan(1);
     expect(screen.getByText("http://127.0.0.1:3000/mcp")).toBeInTheDocument();
     expect(screen.getAllByText("local MCP server")).not.toHaveLength(0);
     expect(screen.getByText("list_sessions")).toBeInTheDocument();
