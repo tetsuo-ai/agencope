@@ -38,6 +38,10 @@ Grok bridge, fixes the workspace to `/tmp`, stubs setup-doctor output, and
 compares committed cockpit and command-palette screenshots for desktop, tablet,
 and mobile projects.
 
+The smoke flow also checks visual-system invariants that are easier to assert
+directly than compare by pixels, including the 8px maximum radius for cards and
+panels.
+
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be
 checked off.

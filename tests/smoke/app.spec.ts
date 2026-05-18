@@ -186,6 +186,33 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   });
   expect(iconButtonIssues).toEqual([]);
 
+  const radiusIssues = await page.evaluate(() => {
+    const issues: string[] = [];
+    const selectors = [
+      ".panel",
+      ".inspector-panel",
+      ".timeline-item",
+      ".stack-list > li",
+      ".timeline > li",
+      ".plan-list > li",
+      ".palette-popover"
+    ].join(",");
+    for (const element of document.querySelectorAll<HTMLElement>(selectors)) {
+      const style = getComputedStyle(element);
+      const maxRadius = Math.max(
+        Number.parseFloat(style.borderTopLeftRadius),
+        Number.parseFloat(style.borderTopRightRadius),
+        Number.parseFloat(style.borderBottomRightRadius),
+        Number.parseFloat(style.borderBottomLeftRadius)
+      );
+      if (maxRadius > 8) {
+        issues.push(`${element.className || element.tagName} radius ${maxRadius}px`);
+      }
+    }
+    return issues;
+  });
+  expect(radiusIssues).toEqual([]);
+
   const screenshot = await page.screenshot();
   expect(screenshot.byteLength).toBeGreaterThan(10_000);
 
