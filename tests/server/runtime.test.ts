@@ -217,6 +217,7 @@ describe("AgentScopeRuntime failure modes", () => {
       acp: {
         newSession: () => Promise<never>;
         loadSession: () => Promise<never>;
+        dispose: () => void;
       };
     }).acp = {
       newSession: async () => {

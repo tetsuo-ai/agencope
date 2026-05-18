@@ -28,6 +28,7 @@ describe("AcpClient", () => {
       {
         name: "local",
         command: "node",
+        enabled: true,
         env: { API_KEY: "sk-secret" },
         headers: { Authorization: "Bearer secret" }
       }
