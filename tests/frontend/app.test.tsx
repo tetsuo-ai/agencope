@@ -68,6 +68,27 @@ describe("App", () => {
     expect(client.send).toHaveBeenCalledWith({ type: "cancelPrompt" });
   });
 
+  it("supports prompt keyboard shortcuts", () => {
+    render(<App />);
+    emitState(connectedState());
+
+    const prompt = screen.getByLabelText(/prompt text/i);
+    fireEvent.change(prompt, { target: { value: "" } });
+    fireEvent.keyDown(window, { key: "/" });
+
+    expect(prompt).toHaveFocus();
+    expect(prompt).toHaveValue("/");
+    expect(screen.getByRole("listbox", { name: /slash command suggestions/i })).toBeInTheDocument();
+
+    fireEvent.change(prompt, { target: { value: "Keyboard shortcut prompt." } });
+    fireEvent.keyDown(prompt, { key: "Enter", ctrlKey: true });
+
+    expect(client.send).toHaveBeenCalledWith({
+      type: "prompt",
+      text: "Keyboard shortcut prompt."
+    });
+  });
+
   it("renders streamed messages, thoughts, tools, plans, permissions, and errors", () => {
     render(<App />);
     emitState(connectedState({ debugRaw: true }));

@@ -242,3 +242,5 @@ All notable changes to AgentScope will be documented in this file.
 - Added repository governance documentation for maintainer responsibilities,
   issue triage, support boundaries, release ownership, and sensitive data that
   users should never share.
+- Added prompt keyboard shortcuts for `Ctrl+Enter` submit and `/` slash-command
+  focus, with existing command-palette `Ctrl+K` and `Esc` behavior documented.

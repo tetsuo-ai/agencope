@@ -1,5 +1,5 @@
 import { CircleStop, ListChecks, RotateCcw, Send, ShieldCheck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PromptTemplate } from "../lib/promptTemplates";
 import { slashCommandHints } from "../lib/slashCommands";
 
@@ -30,6 +30,7 @@ export function PromptComposer({
   onCancel,
   onRetry
 }: PromptComposerProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const defaultTemplate = templates[0];
   const [templateId, setTemplateId] = useState(initialTemplateId ?? defaultTemplate?.id ?? "");
   const [planFirst, setPlanFirst] = useState(false);
@@ -44,6 +45,38 @@ export function PromptComposer({
   const updateDraft = (nextTemplateId: string, nextText: string) => {
     onDraftChange?.({ templateId: nextTemplateId, text: nextText });
   };
+
+  const canSubmit = !disabled && !running && text.trim().length > 0;
+  const submitCurrentPrompt = () => {
+    if (canSubmit) {
+      onSubmit(promptTextForSubmit(text, planFirst));
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.shiftKey ||
+        isEditableTarget(event.target)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      textareaRef.current?.focus();
+      if (text.trim().length === 0) {
+        setText("/");
+        updateDraft(templateId, "/");
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [templateId, text, onDraftChange]);
 
   return (
     <section className="panel prompt-panel">
@@ -104,10 +137,17 @@ export function PromptComposer({
         )}
       </div>
       <textarea
+        ref={textareaRef}
         value={text}
         onChange={(event) => {
           setText(event.target.value);
           updateDraft(templateId, event.target.value);
+        }}
+        onKeyDown={(event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            event.preventDefault();
+            submitCurrentPrompt();
+          }
         }}
         rows={7}
         aria-label="Prompt text"
@@ -135,8 +175,8 @@ export function PromptComposer({
         <button
           className="primary"
           type="button"
-          disabled={disabled || running || text.trim().length === 0}
-          onClick={() => onSubmit(promptTextForSubmit(text, planFirst))}
+          disabled={!canSubmit}
+          onClick={submitCurrentPrompt}
         >
           <Send size={16} aria-hidden="true" />
           Send prompt
@@ -171,4 +211,13 @@ function promptTextForSubmit(text: string, planFirst: boolean): string {
     return text;
   }
   return `${text}\n\nPlan first: propose the plan, risks, and verification before implementation.`;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  return Boolean(
+    target.closest("input, textarea, select, [contenteditable='true']")
+  );
 }

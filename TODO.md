@@ -435,7 +435,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Add double-confirmation for destructive actions: rewind, kill task,
   clear run, discard, worktree apply/remove, memory delete, plugin uninstall,
   and hook remove.
-- [ ] Add keyboard shortcuts: `Ctrl+K` command palette, `Ctrl+Enter` send,
+- [x] Add keyboard shortcuts: `Ctrl+K` command palette, `Ctrl+Enter` send,
   `Esc` close modal/drawer, `/` focus command autocomplete, and documented
   navigation shortcuts.
 - [ ] Ensure every mouse action has a keyboard path.

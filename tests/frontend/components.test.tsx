@@ -713,6 +713,30 @@ describe("dashboard components", () => {
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("/load <session-id>");
   });
 
+  it("supports prompt composer keyboard shortcuts", () => {
+    const onSubmit = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <PromptComposer
+        templates={[{ id: "blank", label: "Blank", body: "", readOnly: true }]}
+        disabled={false}
+        running={false}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+      />
+    );
+
+    const prompt = screen.getByLabelText(/prompt text/i);
+    fireEvent.keyDown(window, { key: "/" });
+    expect(prompt).toHaveFocus();
+    expect(prompt).toHaveValue("/");
+    expect(screen.getByRole("listbox", { name: /slash command suggestions/i })).toBeInTheDocument();
+
+    fireEvent.change(prompt, { target: { value: "Send from keyboard" } });
+    fireEvent.keyDown(prompt, { key: "Enter", ctrlKey: true });
+    expect(onSubmit).toHaveBeenCalledWith("Send from keyboard");
+  });
+
   it("handles prompt template changes, empty templates, and disabled submits", () => {
     const onSubmit = vi.fn();
     const onCancel = vi.fn();

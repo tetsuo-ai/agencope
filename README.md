@@ -271,7 +271,10 @@ surface.
   the prompt panel exposes a Stop action backed by `cancelPrompt`. Local slash
   commands are parsed before reaching Grok: `/new`, `/load <session-id>`,
   `/doctor`, `/copy-session`, and `/stop` route locally, while unsupported
-  slash commands render visible fail-closed errors.
+  slash commands render visible fail-closed errors. Keyboard paths cover
+  `Ctrl+K` for the command palette, `Ctrl+Enter` for prompt submit, `Esc` for
+  closing the palette dialog, and `/` for focusing an empty prompt into
+  slash-command autocomplete.
 - React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.
