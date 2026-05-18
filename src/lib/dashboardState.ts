@@ -75,10 +75,6 @@ export function reduceEvent(state: DashboardState, event: AgentScopeEvent): Dash
       return {
         ...state,
         errors: [event, ...state.errors].slice(0, 20),
-        server: {
-          ...state.server,
-          errors: [event.message, ...state.server.errors].slice(0, 20)
-        },
         events
       };
     default:

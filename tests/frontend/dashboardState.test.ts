@@ -44,5 +44,6 @@ describe("dashboard state", () => {
 
     expect(withError.permissions).toHaveLength(1);
     expect(withError.errors[0].message).toBe("missing grok");
+    expect(withError.server.errors).toEqual([]);
   });
 });
