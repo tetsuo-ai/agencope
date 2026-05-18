@@ -404,7 +404,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Build `HookPluginInspector.tsx` from real inspect/config data.
 - [x] Build `BackgroundTasksPanel.tsx`.
 - [x] Build `SubagentsPanel.tsx`.
-- [ ] Build `SandboxPanel.tsx`.
+- [x] Build `SandboxPanel.tsx`.
 - [x] Build `ConfigPanel.tsx`.
 - [x] Build `TerminalDiagnosticsPanel.tsx`.
 - [x] Build `HeadlessLab.tsx`.

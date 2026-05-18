@@ -78,8 +78,8 @@ All notable changes to AgentScope will be documented in this file.
   cockpit timeline, inspector rail, event inspector, prompt dock, command
   palette, diff viewer, setup doctor, diagnostics, connection recovery, MCP,
   memory, hook/plugin, background task, session browser, local-state manager,
-  permission cockpit, rules inspector, subagent, config, headless, export
-  dialog, and event-log panels.
+  permission cockpit, sandbox panel, rules inspector, subagent, config,
+  headless, export dialog, and event-log panels.
 - Reconciled completed Interaction Model TODO coverage for timeline selection,
   filters, search, follow-scroll behavior, transcript export, stop, and retry.
 - Reconciled completed Sessions And Replay TODO coverage for ACP session load

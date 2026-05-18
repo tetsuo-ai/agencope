@@ -30,6 +30,7 @@ import {
   timelineEntriesFromEvents
 } from "../../src/components/RunTimeline";
 import { RulesInspector } from "../../src/components/RulesInspector";
+import { SandboxPanel } from "../../src/components/SandboxPanel";
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
 import { SessionBrowser } from "../../src/components/SessionBrowser";
@@ -1364,6 +1365,78 @@ describe("dashboard components", () => {
       />
     );
     expect(screen.getByText("Diagnostics failed.")).toBeInTheDocument();
+  });
+
+  it("renders sandbox metadata from config overview and doctor checks", () => {
+    const onRefresh = vi.fn();
+    const config = configOverviewResponse({
+      effectiveSettings: [
+        ...configOverviewResponse().effectiveSettings,
+        {
+          id: "tools.sandbox",
+          label: "Sandbox profile",
+          category: "tools" as const,
+          value: "workspace",
+          source: "CLI flags",
+          precedence: 100,
+          redacted: true as const,
+          details: []
+        }
+      ],
+      projectFeatures: [
+        ...configOverviewResponse().projectFeatures,
+        {
+          id: "sandbox",
+          label: "Sandbox",
+          path: "/repo/.grok/sandbox.toml",
+          exists: true,
+          source: "project .grok",
+          redacted: true as const,
+          details: ["44 bytes"]
+        }
+      ]
+    });
+    const doctor = {
+      schemaVersion: 1 as const,
+      ok: true,
+      generatedAt: "2026-05-18T00:00:00.000Z",
+      checks: [
+        {
+          id: "platform",
+          ok: true,
+          severity: "warning" as const,
+          message: "Platform linux is supported for local development."
+        },
+        {
+          id: "sandbox-availability",
+          ok: true,
+          severity: "warning" as const,
+          message: "Sandbox diagnostics are supported on linux; events file is present."
+        }
+      ]
+    };
+    const { rerender } = render(
+      <SandboxPanel
+        config={config}
+        doctor={doctor}
+        loading={false}
+        error=""
+        onRefresh={onRefresh}
+      />
+    );
+
+    expect(screen.getByText("Sandbox")).toBeInTheDocument();
+    expect(screen.getByText(/workspace \(CLI flags\)/)).toBeInTheDocument();
+    expect(screen.getByText(/sandbox-events.jsonl present/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
+    expect(onRefresh).toHaveBeenCalledOnce();
+
+    rerender(<SandboxPanel config={null} doctor={null} loading={true} onRefresh={onRefresh} />);
+    expect(screen.getByText(/Loading sandbox metadata/i)).toBeInTheDocument();
+    rerender(<SandboxPanel config={null} doctor={null} error="Sandbox metadata failed." />);
+    expect(screen.getByText("Sandbox metadata failed.")).toBeInTheDocument();
+    rerender(<SandboxPanel config={null} doctor={null} />);
+    expect(screen.getByText(/Sandbox metadata has not loaded yet/i)).toBeInTheDocument();
   });
 
   it("renders empty streams and scrolls when the DOM supports it", () => {

@@ -228,6 +228,9 @@ or ACP capabilities, invalid MCP JSON, public bind/browser URLs, invalid or
 secret-looking AgentScope env values, raw debug mode, `--yolo`, workspace
 readability, local-state writability, platform/sandbox support, Playwright
 browser availability, and occupied bridge/Vite ports when run from the CLI.
+`SandboxPanel.tsx` surfaces the configured sandbox profile, `.grok/sandbox.toml`
+presence, platform support, sandbox availability, and sandbox event-log presence
+from setup/config metadata without reading sandbox event contents.
 
 For first runs, use a disposable repo or a read-only prompt:
 

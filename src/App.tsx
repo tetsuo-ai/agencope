@@ -29,6 +29,7 @@ import { PromptDock } from "./components/PromptDock";
 import { PromptComposer } from "./components/PromptComposer";
 import { RunTimeline, timelineEntriesFromEvents } from "./components/RunTimeline";
 import { RulesInspector } from "./components/RulesInspector";
+import { SandboxPanel } from "./components/SandboxPanel";
 import { SafetyBanner } from "./components/SafetyBanner";
 import { SessionControls } from "./components/SessionControls";
 import { SessionHeader } from "./components/SessionHeader";
@@ -938,6 +939,16 @@ export function App() {
               loading={diagnosticsLoading}
               error={diagnosticsError}
               onRefresh={() => void loadDiagnostics()}
+            />
+            <SandboxPanel
+              config={configOverviewSnapshot}
+              doctor={doctorReport}
+              loading={configOverviewLoading || doctorLoading}
+              error={configOverviewError || doctorError}
+              onRefresh={() => {
+                void loadConfigOverview();
+                void loadDoctor();
+              }}
             />
             <div data-panel-target="memory" tabIndex={-1}>
               <MemoryBrowser
