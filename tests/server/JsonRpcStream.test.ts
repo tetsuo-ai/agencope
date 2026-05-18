@@ -109,6 +109,28 @@ describe("JsonRpcStream", () => {
     vi.useRealTimers();
   });
 
+  it("cancels pending requests and ignores their late responses", async () => {
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child
+    });
+    const errors: string[] = [];
+    stream.onError((error) => errors.push(error.message));
+
+    const resultPromise = stream.request("session/prompt").catch((error) => error);
+    const requestId = JSON.parse(child.writes[0]).id as number;
+
+    expect(stream.cancelRequest(requestId, "user cancelled")).toBe(true);
+    expect(stream.cancelRequest(requestId)).toBe(false);
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: requestId, result: { late: true } }) + "\n");
+
+    await expect(resultPromise).resolves.toMatchObject({ message: "user cancelled" });
+    expect(errors).toEqual([]);
+  });
+
   it("routes notifications and agent requests", () => {
     const child = fakeChild();
     const stream = new JsonRpcStream({
@@ -157,6 +179,23 @@ describe("JsonRpcStream", () => {
     ]);
   });
 
+  it("queues writes while child stdin is applying backpressure", () => {
+    const child = fakeChild({ backpressureWrites: 1 });
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child
+    });
+
+    stream.notify("first");
+    stream.notify("second");
+
+    expect(child.writes.map((write) => JSON.parse(write).method)).toEqual(["first"]);
+    child.emitStdinDrain();
+    expect(child.writes.map((write) => JSON.parse(write).method)).toEqual(["first", "second"]);
+  });
+
   it("handles empty, malformed, and unsupported JSON without crashing", () => {
     const child = fakeChild();
     const stream = new JsonRpcStream({
@@ -174,6 +213,23 @@ describe("JsonRpcStream", () => {
 
     expect(errors[0]).toContain("Malformed JSON-RPC line");
     expect(errors[1]).toBe("Unsupported JSON-RPC message shape");
+  });
+
+  it("rejects oversized JSON-RPC lines before parsing", () => {
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child,
+      maxLineBytes: 8
+    });
+    const errors: string[] = [];
+    stream.onError((error) => errors.push(error.message));
+
+    child.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", method: "session/update" })}\n`);
+
+    expect(errors).toEqual(["JSON-RPC line exceeded maximum size: 8 bytes"]);
   });
 
   it("forwards stderr lines", () => {
@@ -263,28 +319,40 @@ describe("JsonRpcStream", () => {
   });
 });
 
-function fakeChild(): RpcChild & {
+function fakeChild(options: { backpressureWrites?: number } = {}): RpcChild & {
   writes: string[];
   stdout: PassThrough;
   stderr: PassThrough;
   emit: (event: "exit" | "error", ...args: unknown[]) => void;
+  emitStdinDrain: () => void;
   kill: ReturnType<typeof vi.fn>;
 } {
   const stdout = new PassThrough();
   const stderr = new PassThrough();
   const writes: string[] = [];
   const listeners = new Map<string, Function[]>();
+  const stdinListeners = new Map<string, Function[]>();
+  let backpressureWrites = options.backpressureWrites ?? 0;
   const child: RpcChild & {
     writes: string[];
     stdout: PassThrough;
     stderr: PassThrough;
     emit: (event: "exit" | "error", ...args: unknown[]) => void;
+    emitStdinDrain: () => void;
     kill: ReturnType<typeof vi.fn>;
   } = {
     stdin: {
       write(chunk: string | Uint8Array): boolean {
         writes.push(String(chunk).trim());
+        if (backpressureWrites > 0) {
+          backpressureWrites -= 1;
+          return false;
+        }
         return true;
+      },
+      once(event: string, listener: Function) {
+        stdinListeners.set(event, [...(stdinListeners.get(event) ?? []), listener]);
+        return this;
       }
     } as NodeJS.WritableStream,
     stdout,
@@ -298,6 +366,13 @@ function fakeChild(): RpcChild & {
     emit(event: "exit" | "error", ...args: unknown[]) {
       for (const listener of listeners.get(event) ?? []) {
         listener(...args);
+      }
+    },
+    emitStdinDrain() {
+      const drainListeners = stdinListeners.get("drain") ?? [];
+      stdinListeners.delete("drain");
+      for (const listener of drainListeners) {
+        listener();
       }
     }
   };

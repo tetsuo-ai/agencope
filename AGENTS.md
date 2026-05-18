@@ -128,8 +128,8 @@ features.
 
 - The browser must never spawn or directly own a local stdio process.
 - `JsonRpcStream` owns child process stdio, JSON-RPC framing, request IDs,
-  response correlation, timeouts, stderr capture, parse errors, exit handling,
-  and shutdown.
+  response correlation, timeouts, cancellation, stdin backpressure, max-line
+  guards, stderr capture, parse errors, exit handling, and shutdown.
 - `AcpClient` owns ACP methods, session lifecycle, prompts, known permission
   requests, and fail-closed host request handling.
 - `normalizeUpdate.ts` owns conversion from raw ACP notifications/requests to

@@ -33,7 +33,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/config.ts`: environment parsing, local-only defaults, origin checks,
   and secret redaction.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
-  response, notification, timeout, stderr, and shutdown handling.
+  response, notification, timeout, cancellation, stdin backpressure, max-line,
+  stderr, and shutdown handling.
 - `server/acp/AcpClient.ts`: ACP lifecycle and session methods.
 - `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping.
 - `server/routes/health.ts`: health, session, and MCP metadata endpoints.

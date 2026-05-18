@@ -25,3 +25,5 @@ All notable changes to AgentScope will be documented in this file.
 - Added versioned HTTP route envelopes and fail-closed load-session request
   validation for malformed, oversized, unknown-field, and unsupported-version
   bodies.
+- Added JSON-RPC transport cancellation, max-line protection, and stdin
+  backpressure queuing.

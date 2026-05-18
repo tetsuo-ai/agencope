@@ -23,6 +23,7 @@ export interface JsonRpcStreamOptions {
   args: string[];
   cwd: string;
   requestTimeoutMs?: number;
+  maxLineBytes?: number;
   childFactory?: (command: string, args: string[], cwd: string) => RpcChild;
   onStderr?: (line: string) => void;
 }
@@ -49,11 +50,15 @@ export class JsonRpcStream {
   private readonly errorHandlers = new Set<ErrorHandler>();
   private readonly exitHandlers = new Set<ExitHandler>();
   private readonly requestTimeoutMs: number;
+  private readonly maxLineBytes: number;
+  private readonly writeQueue: string[] = [];
   private nextId = 1;
   private disposed = false;
+  private waitingForDrain = false;
 
   constructor(private readonly options: JsonRpcStreamOptions) {
     this.requestTimeoutMs = options.requestTimeoutMs ?? 30_000;
+    this.maxLineBytes = options.maxLineBytes ?? 1024 * 1024;
     this.child =
       options.childFactory?.(options.command, options.args, options.cwd) ??
       spawn(options.command, options.args, {
@@ -108,6 +113,18 @@ export class JsonRpcStream {
     });
   }
 
+  cancelRequest(id: JsonRpcId, reason = "JSON-RPC request cancelled"): boolean {
+    const pending = this.pending.get(id);
+    if (!pending) {
+      return false;
+    }
+
+    clearTimeout(pending.timeout);
+    this.pending.delete(id);
+    pending.reject(new Error(reason));
+    return true;
+  }
+
   notify(method: string, params?: unknown): void {
     this.write({ jsonrpc: "2.0", method, params });
   }
@@ -158,6 +175,10 @@ export class JsonRpcStream {
 
   private handleLine(line: string): void {
     if (!line.trim()) {
+      return;
+    }
+    if (Buffer.byteLength(line, "utf8") > this.maxLineBytes) {
+      this.emitError(new Error(`JSON-RPC line exceeded maximum size: ${this.maxLineBytes} bytes`));
       return;
     }
 
@@ -213,7 +234,30 @@ export class JsonRpcStream {
   }
 
   private write(message: JsonRpcMessage): void {
-    this.child.stdin.write(`${JSON.stringify(message)}\n`);
+    const line = `${JSON.stringify(message)}\n`;
+    if (this.waitingForDrain) {
+      this.writeQueue.push(line);
+      return;
+    }
+
+    this.writeLine(line);
+  }
+
+  private writeLine(line: string): void {
+    const ready = this.child.stdin.write(line);
+    if (ready) {
+      return;
+    }
+
+    this.waitingForDrain = true;
+    this.child.stdin.once?.("drain", () => this.flushWriteQueue());
+  }
+
+  private flushWriteQueue(): void {
+    this.waitingForDrain = false;
+    while (!this.waitingForDrain && this.writeQueue.length > 0) {
+      this.writeLine(this.writeQueue.shift() as string);
+    }
   }
 
   private rejectAll(error: Error): void {
