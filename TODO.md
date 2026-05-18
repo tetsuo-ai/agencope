@@ -409,7 +409,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Build `TerminalDiagnosticsPanel.tsx`.
 - [x] Build `HeadlessLab.tsx`.
 - [ ] Build `RulesInspector.tsx`.
-- [ ] Build `ThemeSettings.tsx`.
+- [x] Build `ThemeSettings.tsx`.
 - [ ] Build `ExportDialog.tsx`.
 - [x] Keep `EventLog.tsx` as an advanced/debug table, not the primary UI.
 

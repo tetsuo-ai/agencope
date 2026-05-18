@@ -34,6 +34,7 @@ import {
   subagentTasksFromTools
 } from "../../src/components/SubagentsPanel";
 import { TerminalDiagnosticsPanel } from "../../src/components/TerminalDiagnosticsPanel";
+import { ThemeSettings } from "../../src/components/ThemeSettings";
 import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
@@ -1941,6 +1942,44 @@ describe("dashboard components", () => {
     expect(screen.getByText("Terminal scan failed.")).toBeInTheDocument();
     render(<TerminalDiagnosticsPanel diagnostics={[]} />);
     expect(screen.getByText(/No terminal diagnostics have been reported/i)).toBeInTheDocument();
+
+    const onSwitchTheme = vi.fn();
+    render(
+      <ThemeSettings
+        snapshot={{
+          ...configOverviewResponse(),
+          themes: [
+            {
+              ...configOverviewResponse().themes[0],
+              active: true,
+              compact: true
+            },
+            {
+              ...configOverviewResponse().themes[0],
+              id: "grokday",
+              label: "GrokDay",
+              active: false,
+              syntaxStyle: "grok-day.tmTheme"
+            }
+          ]
+        }}
+        onSwitchTheme={onSwitchTheme}
+      />
+    );
+    const themePanel = screen.getByRole("heading", { name: "Theme settings" }).closest("section") as HTMLElement;
+    expect(within(themePanel).getByText("active GrokNight")).toBeInTheDocument();
+    expect(within(themePanel).getByText("density normal")).toBeInTheDocument();
+    expect(within(themePanel).getByText("grok-day.tmTheme")).toBeInTheDocument();
+    fireEvent.click(within(themePanel).getAllByRole("button", { name: /switch theme/i })[1]);
+    expect(onSwitchTheme).toHaveBeenCalledWith(expect.objectContaining({ label: "GrokDay" }));
+    expect(within(themePanel).getAllByRole("button", { name: /switch theme/i })[0]).toBeDisabled();
+
+    render(<ThemeSettings snapshot={null} />);
+    expect(screen.getByText(/Theme settings have not loaded yet/i)).toBeInTheDocument();
+    render(<ThemeSettings snapshot={configOverviewResponse()} loading={true} />);
+    expect(screen.getByText(/Loading theme settings/i)).toBeInTheDocument();
+    render(<ThemeSettings snapshot={configOverviewResponse()} error="Theme scan failed." />);
+    expect(screen.getByText("Theme scan failed.")).toBeInTheDocument();
 
     render(
       <SubagentsPanel

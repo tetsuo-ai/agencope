@@ -179,6 +179,10 @@ Terminal diagnostics are visible as a dedicated panel. AgentScope reports
 truecolor, tmux, SSH, clipboard, OSC 52, alternate-screen, Zellij, Byobu, known
 terminal brand, and `TERM` metadata from environment signals without probing the
 terminal interactively.
+Theme settings are also split into a dedicated panel that renders active,
+built-in, custom-web, compact, density, reduced-motion, and syntax-style
+metadata from the validated config overview. Browser theme switching stays
+fail-closed unless Grok exposes a safe mutation surface.
 
 Release metadata is visible in health output and the cockpit header. AgentScope
 reports its package version, build mode, raw-debug state, negotiated ACP

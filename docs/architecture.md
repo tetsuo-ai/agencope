@@ -248,6 +248,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/TerminalDiagnosticsPanel.tsx`: renders validated terminal
   support metadata for truecolor, tmux, SSH, clipboard, OSC 52, alternate
   screen, Zellij, Byobu, detected terminal brands, and `TERM`.
+- `src/components/ThemeSettings.tsx`: renders active, built-in, custom-web,
+  compact, density, reduced-motion, and syntax-style metadata from the
+  browser-validated config overview, with fail-closed theme switch controls.
 - `src/components/HeadlessLab.tsx`: renders a structured `grok -p` command
   builder with copy-only/dry-run modes, output-format previews, session ID
   extraction, CI/pre-commit examples, tool filters, allow/deny rules, yolo

@@ -38,6 +38,7 @@ import {
   type SubagentTaskNode
 } from "./components/SubagentsPanel";
 import { TerminalDiagnosticsPanel } from "./components/TerminalDiagnosticsPanel";
+import { ThemeSettings } from "./components/ThemeSettings";
 import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
 import type { TimelineEntry } from "./components/TimelineItem";
@@ -887,13 +888,20 @@ export function App() {
                 onUnsupportedAction={blockUnsupportedMcpAction}
               />
             </div>
+            <ConfigPanel
+              snapshot={configOverviewSnapshot}
+              loading={configOverviewLoading}
+              error={configOverviewError}
+              onRefresh={() => void loadConfigOverview()}
+              onUnsupportedAction={blockUnsupportedConfigAction}
+            />
             <div data-panel-target="theme" tabIndex={-1}>
-              <ConfigPanel
+              <ThemeSettings
                 snapshot={configOverviewSnapshot}
                 loading={configOverviewLoading}
                 error={configOverviewError}
                 onRefresh={() => void loadConfigOverview()}
-                onUnsupportedAction={blockUnsupportedConfigAction}
+                onSwitchTheme={(theme) => blockUnsupportedConfigAction("switch-theme", theme)}
               />
             </div>
             <div data-panel-target="terminal-setup" tabIndex={-1}>
