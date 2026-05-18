@@ -10,6 +10,12 @@ minimal label.
 - Session create/load.
 - Prompt submission.
 - Normalized events.
+- Timeline-first cockpit shell.
+- Center run timeline for messages, thoughts, tools, plans, permissions,
+  lifecycle events, raw-debug events, and errors.
+- Right inspector rail for the selected timeline item.
+- Sticky prompt dock.
+- Command palette.
 - Message stream.
 - Thought stream.
 - Tool timeline.

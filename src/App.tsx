@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { AppShell } from "./components/AppShell";
+import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
 import { DadPanel } from "./components/DadPanel";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { EventLog } from "./components/EventLog";
 import { HookPluginInspector } from "./components/HookPluginInspector";
+import { InspectorRail } from "./components/InspectorRail";
 import { McpExplorer } from "./components/McpExplorer";
 import { MemoryBrowser } from "./components/MemoryBrowser";
-import { MessageStream } from "./components/MessageStream";
 import { PermissionPanel } from "./components/PermissionPanel";
 import { PlanPanel } from "./components/PlanPanel";
+import { PromptDock } from "./components/PromptDock";
 import { PromptComposer } from "./components/PromptComposer";
+import { RunTimeline, timelineEntriesFromEvents } from "./components/RunTimeline";
 import { SafetyBanner } from "./components/SafetyBanner";
 import { SessionControls } from "./components/SessionControls";
 import { SessionHeader } from "./components/SessionHeader";
@@ -17,6 +21,7 @@ import { SetupDoctor } from "./components/SetupDoctor";
 import { StatusBar } from "./components/StatusBar";
 import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
+import type { TimelineEntry } from "./components/TimelineItem";
 import { connectAgentScope, httpApiUrl, type AgentScopeConnection } from "./lib/client";
 import {
   addRecentSession,
@@ -66,9 +71,18 @@ export function App() {
   const [doctorReport, setDoctorReport] = useState<DoctorReport | null>(null);
   const [doctorLoading, setDoctorLoading] = useState(false);
   const [doctorError, setDoctorError] = useState("");
+  const [selectedTimelineId, setSelectedTimelineId] = useState<string | null>(null);
   const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
   const connectionRef = useRef<AgentScopeConnection | null>(null);
   const templates = useMemo(() => getPromptTemplates(), []);
+  const timelineEntries = useMemo(
+    () => timelineEntriesFromEvents(state.events),
+    [state.events]
+  );
+  const selectedTimelineEntry =
+    timelineEntries.find((entry) => entry.id === selectedTimelineId) ??
+    timelineEntries.at(-1) ??
+    null;
 
   const commitBrowserStorage = (next: BrowserStorageState) => {
     const result = saveBrowserStorage(next);
@@ -160,6 +174,38 @@ export function App() {
     window.setTimeout(() => setCopied(false), Number(copiedSession) * 1200);
   };
 
+  const copySelectedEvent = (value: string) => {
+    void navigator.clipboard?.writeText(value);
+  };
+
+  const selectTimelineEntry = (entry: TimelineEntry) => {
+    setSelectedTimelineId(entry.id);
+  };
+
+  const commandItems: CommandPaletteItem[] = [
+    {
+      id: "new-session",
+      label: "New session",
+      description: "Start a fresh ACP session",
+      shortcut: "/new",
+      onRun: () => connectionRef.current?.send({ type: "resetSession" })
+    },
+    {
+      id: "refresh-doctor",
+      label: "Refresh setup doctor",
+      description: "Run local setup diagnostics again",
+      shortcut: "doctor",
+      onRun: () => void loadDoctor()
+    },
+    {
+      id: "copy-session",
+      label: "Copy session ID",
+      description: "Copy the active session identifier",
+      shortcut: "copy",
+      onRun: copySession
+    }
+  ];
+
   const errors = [
     ...state.server.errors,
     ...state.errors.map((error) => error.message)
@@ -168,14 +214,17 @@ export function App() {
   return (
     <AppShell
       header={
-        <SessionHeader
-          state={state.server}
-          copied={copied}
-          onCopySession={copySession}
-        />
+        <ErrorBoundary label="System bar">
+          <SessionHeader
+            state={state.server}
+            copied={copied}
+            onCopySession={copySession}
+          />
+        </ErrorBoundary>
       }
-      sidebar={
-        <>
+      leftRail={
+        <ErrorBoundary label="Left rail">
+          <CommandPalette items={commandItems} />
           <SafetyBanner state={state.server} />
           <SetupDoctor
             report={doctorReport}
@@ -183,6 +232,54 @@ export function App() {
             error={doctorError}
             onRefresh={() => void loadDoctor()}
           />
+          <SessionControls
+            state={state.server}
+            onNewSession={() => connectionRef.current?.send({ type: "resetSession" })}
+            onLoadSession={(sessionId) =>
+              connectionRef.current?.send({ type: "loadSession", sessionId })
+            }
+            onCopySession={copySession}
+          />
+          <SessionsPanel state={state.server} />
+        </ErrorBoundary>
+      }
+      timeline={
+        <ErrorBoundary label="Run timeline">
+          <RunTimeline
+            events={state.events}
+            selectedId={selectedTimelineEntry?.id ?? null}
+            onSelect={selectTimelineEntry}
+          />
+        </ErrorBoundary>
+      }
+      inspector={
+        <ErrorBoundary label="Inspector">
+          <InspectorRail
+            entry={selectedTimelineEntry}
+            debugRaw={state.server.debugRaw}
+            onCopy={copySelectedEvent}
+          />
+          <PlanPanel entries={state.plan} />
+          <ToolCallTimeline tools={state.tools} debugRaw={state.server.debugRaw} />
+          <ThoughtPanel thoughts={state.thoughts} />
+          <div className="feature-grid">
+            <PermissionPanel
+              permissions={state.permissions}
+              debugRaw={state.server.debugRaw}
+              onDecision={(requestId, decision) =>
+                connectionRef.current?.send({ type: "permission", requestId, decision })
+              }
+            />
+            <McpExplorer servers={emptyMcpServers} />
+            <MemoryBrowser items={memoryFixtures} />
+            <HookPluginInspector plugins={pluginFixtures} />
+            <DadPanel state={dadUnavailable} />
+          </div>
+          <EventLog events={state.events} debugRaw={state.server.debugRaw} />
+        </ErrorBoundary>
+      }
+      promptDock={
+        <PromptDock state={state.server}>
           <PromptComposer
             templates={templates}
             disabled={state.server.connection !== "connected"}
@@ -202,38 +299,7 @@ export function App() {
             onSubmit={(text) => connectionRef.current?.send({ type: "prompt", text })}
             onCancel={() => connectionRef.current?.send({ type: "cancelPrompt" })}
           />
-          <SessionControls
-            state={state.server}
-            onNewSession={() => connectionRef.current?.send({ type: "resetSession" })}
-            onLoadSession={(sessionId) =>
-              connectionRef.current?.send({ type: "loadSession", sessionId })
-            }
-            onCopySession={copySession}
-          />
-          <PlanPanel entries={state.plan} />
-          <ToolCallTimeline tools={state.tools} debugRaw={state.server.debugRaw} />
-          <ThoughtPanel thoughts={state.thoughts} />
-        </>
-      }
-      main={
-        <>
-          <MessageStream messages={state.messages} />
-          <div className="feature-grid">
-            <PermissionPanel
-              permissions={state.permissions}
-              debugRaw={state.server.debugRaw}
-              onDecision={(requestId, decision) =>
-                connectionRef.current?.send({ type: "permission", requestId, decision })
-              }
-            />
-            <McpExplorer servers={emptyMcpServers} />
-            <SessionsPanel state={state.server} />
-            <MemoryBrowser items={memoryFixtures} />
-            <HookPluginInspector plugins={pluginFixtures} />
-            <DadPanel state={dadUnavailable} />
-          </div>
-          <EventLog events={state.events} debugRaw={state.server.debugRaw} />
-        </>
+        </PromptDock>
       }
       status={<StatusBar state={state.server} errors={errors} />}
     />

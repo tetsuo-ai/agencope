@@ -1,4 +1,4 @@
-import { Check, Clipboard, LoaderCircle, WifiOff } from "lucide-react";
+import { Check, Clipboard, Database, LoaderCircle, Shield, WifiOff } from "lucide-react";
 import type { AgentScopeState } from "../lib/events";
 
 interface SessionHeaderProps {
@@ -24,6 +24,26 @@ export function SessionHeader({ state, copied, onCopySession }: SessionHeaderPro
         <span className="badge">
           {state.promptStatus === "running" && <LoaderCircle size={14} className="spin" />}
           prompt {state.promptStatus}
+        </span>
+        <span className="badge">
+          <Shield size={14} />
+          {state.localOnly ? "local" : "non-local"}
+        </span>
+        <span className="badge">
+          <Database size={14} />
+          memory observed
+        </span>
+        <span className={`badge ${state.debugRaw ? "warn" : ""}`}>
+          raw {state.debugRaw ? "on" : "off"}
+        </span>
+        <span className={`badge ${state.yoloWarning ? "warn" : "good"}`}>
+          {state.yoloWarning ? "yolo" : "guarded"}
+        </span>
+        <span className="badge">
+          model {state.session.model ?? "default"}
+        </span>
+        <span className="badge">
+          {state.session.sessionId ?? "new session"}
         </span>
         <span className="workspace-path" title={state.session.workspace}>
           {state.session.workspace}

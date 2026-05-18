@@ -70,6 +70,28 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
   `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
+## Frontend Modules
+
+- `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
+  runs setup-doctor refreshes, stores safe browser draft/session metadata, and
+  wires prompt, session, permission, inspector-copy, and command-palette
+  actions.
+- `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
+  center run stage, right inspector rail, sticky prompt dock, and status row.
+- `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
+  AgentScope events into bounded timeline entries for the latest run activity.
+- `src/components/InspectorRail.tsx`: renders the selected timeline item's
+  summary metadata and only shows JSON payload details when raw debug is
+  explicitly enabled.
+- `src/components/PromptDock.tsx`: keeps the prompt composer anchored with
+  visible local/raw/yolo/stop-retry safety state.
+- `src/components/CommandPalette.tsx`: exposes keyboard and mouse command
+  paths for session, setup, and copy actions.
+- `src/components/ErrorBoundary.tsx`: contains failures in the shell, rails,
+  timeline, inspector, and prompt areas so one panel cannot blank the app.
+- `src/components/EventLog.tsx`: remains the advanced/debug event table rather
+  than the primary run surface.
+
 ## Failure Modes
 
 - Missing Grok binary: surfaced as a recoverable setup error.

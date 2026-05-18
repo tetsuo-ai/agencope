@@ -53,8 +53,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Inspect timeline-first cockpit layout across breakpoints."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Inspect timeline-first cockpit layout, rails, inspector, command palette, prompt dock, and error boundaries across breakpoints."]
     },
     {
       "section": "Visual Design System",
@@ -62,8 +62,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify screenshots, color/risk labels, focus, contrast, and overflow behavior."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify screenshots, semantic color/risk labels, focus, contrast, reduced motion, and overflow behavior."]
     },
     {
       "section": "Core UI Components",
@@ -71,8 +71,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Exercise each cockpit component and panel."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Exercise AppShell, RunTimeline, TimelineItem, InspectorRail, PromptDock, CommandPalette, ErrorBoundary, and each existing panel."]
     },
     {
       "section": "Interaction Model",
@@ -80,8 +80,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify filters, search, copy, keyboard, reconnect, and destructive confirmations."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify timeline selection, inspector copy, command palette keyboard/mouse paths, filters, search, reconnect, and destructive confirmations."]
     },
     {
       "section": "Sessions And Replay",
@@ -98,7 +98,7 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
+      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
       "manualVerification": ["Verify prompt submit, command palette, slash commands, and safety preview."]
     },
     {

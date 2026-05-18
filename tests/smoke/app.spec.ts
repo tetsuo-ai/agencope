@@ -46,6 +46,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: /Grok Build ACP cockpit/i })).toBeVisible();
+  await expect(page.getByLabel("Agent run timeline")).toBeVisible();
+  await expect(page.getByLabel("Selected event inspector")).toBeVisible();
+  await expect(page.getByLabel("Prompt dock")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
   await expect(page.getByText("connected").first()).toBeVisible();
   await expect(page.getByText("normalized", { exact: true })).toBeVisible();
   await expect
@@ -58,11 +62,24 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
 
   await page.getByRole("button", { name: /send prompt/i }).click();
 
-  await expect(page.getByText(/mocked Grok Build ACP events/i)).toBeVisible();
+  await expect(page.getByText(/mocked Grok Build ACP events/i).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Assistant message/i }).first()).toBeVisible();
   await expect(page.getByText("x.ai/fs/list").first()).toBeVisible();
+  await page.getByRole("button", { name: /x\.ai\/fs\/list/i }).first().click();
+  await expect(
+    page.getByLabel("Selected event inspector").getByRole("heading", { name: "x.ai/fs/list" })
+  ).toBeVisible();
   await expect(page.getByText("Read repository structure")).toBeVisible();
   await page.getByText("Thought Stream").click();
-  await expect(page.getByText(/Inspecting repository context/i)).toBeVisible();
+  await expect(page.getByText(/Inspecting repository context/i).first()).toBeVisible();
+
+  await page.getByRole("button", { name: /search commands/i }).click();
+  const palette = page.getByRole("dialog", { name: /command palette/i });
+  await expect(palette).toBeVisible();
+  await palette.getByLabel(/command search/i).fill("doctor");
+  await expect(palette.getByRole("button", { name: /Refresh setup doctor/i })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(palette).toBeHidden();
 
   await page.getByLabel(/prompt text/i).fill("Trigger permission request.");
   await page.getByRole("button", { name: /send prompt/i }).click();

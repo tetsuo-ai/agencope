@@ -138,11 +138,15 @@ surface.
 - Setup diagnostics: `server/setupDoctor.ts`, `src/lib/setupDoctor.ts`,
   `/api/doctor`, `scripts/doctor.ts`, and `src/components/SetupDoctor.tsx`
   share one versioned report schema.
+- React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
+  `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
+  `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`
+  remains the advanced/debug event table.
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
   state and `/health` without exposing local credentials.
 - Prompt lifecycle: duplicate sends are rejected while a turn is running, and
   the prompt panel exposes a Stop action backed by `cancelPrompt`.
-- React panels: `src/components/*`.
+- React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.
 

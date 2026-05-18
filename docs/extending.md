@@ -5,6 +5,16 @@ prompt workflows away from ACP process plumbing.
 
 ## Add A Panel
 
+The primary app surface is the cockpit shell:
+
+- `RunTimeline` is the primary run activity surface.
+- `InspectorRail` is the selected-event detail surface.
+- `PromptDock` owns prompt entry and safety state.
+- `EventLog` is the advanced/debug table, not the primary timeline.
+
+Forks can keep the shell and replace individual panels as their product scope
+gets more specific.
+
 ```tsx
 import { registerPanel } from "../src/lib/extensions";
 

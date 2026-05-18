@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App, copySessionToClipboard } from "../../src/App";
 import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
@@ -116,10 +116,10 @@ describe("App", () => {
     });
 
     expect(screen.getByText("Visible answer")).toBeInTheDocument();
-    expect(screen.getByText("Visible thought")).toBeInTheDocument();
-    expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
-    expect(screen.getByText("Inspect repo")).toBeInTheDocument();
-    expect(screen.getByText("Request blocked")).toBeInTheDocument();
+    expect(screen.getAllByText("Visible thought").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("x.ai/fs/read_file").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("Inspect repo").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Request blocked").length).toBeGreaterThan(0);
     expect(screen.getByText("Errors: 1")).toBeInTheDocument();
     expect(screen.getByText("raw allowed")).toBeInTheDocument();
   });
@@ -186,6 +186,49 @@ describe("App", () => {
     vi.useRealTimers();
   });
 
+  it("selects timeline entries, copies inspector JSON, and runs app commands", async () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText }
+    });
+    vi.mocked(window.fetch).mockResolvedValue(jsonResponse(doctorReport()));
+
+    render(<App />);
+    emitState(connectedState());
+    emitEvent({
+      id: "copy-event",
+      type: "agent_message_chunk",
+      timestamp: new Date().toISOString(),
+      text: "Copy this timeline entry"
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
+    fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("copy-event"));
+
+    fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
+    let palette = screen.getByRole("dialog", { name: /command palette/i });
+    fireEvent.click(within(palette).getByRole("button", { name: /New session/i }));
+    expect(client.send).toHaveBeenCalledWith({ type: "resetSession" });
+
+    fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
+    palette = screen.getByRole("dialog", { name: /command palette/i });
+    fireEvent.change(within(palette).getByLabelText(/command search/i), {
+      target: { value: "doctor" }
+    });
+    fireEvent.click(within(palette).getByRole("button", { name: /Refresh setup doctor/i }));
+    expect(await screen.findByText("Node ok.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
+    palette = screen.getByRole("dialog", { name: /command palette/i });
+    fireEvent.change(within(palette).getByLabelText(/command search/i), {
+      target: { value: "copy" }
+    });
+    fireEvent.click(within(palette).getByRole("button", { name: /Copy session ID/i }));
+    expect(writeText).toHaveBeenCalledWith("session-1");
+  });
+
   it("does not copy when there is no active session", () => {
     const writeText = vi.fn();
     Object.defineProperty(navigator, "clipboard", {
@@ -228,7 +271,7 @@ describe("App", () => {
     emitState(connectedState({
       session: { sessionId: "reconnected-session", workspace: "/repo" }
     }));
-    expect(screen.getByText("reconnected-session")).toBeInTheDocument();
+    expect(screen.getAllByText("reconnected-session").length).toBeGreaterThan(1);
     vi.useRealTimers();
   });
 

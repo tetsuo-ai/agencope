@@ -1,31 +1,286 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { AppShell } from "../../src/components/AppShell";
+import { CommandPalette } from "../../src/components/CommandPalette";
 import { DadPanel } from "../../src/components/DadPanel";
+import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { EventLog } from "../../src/components/EventLog";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
+import { InspectorRail } from "../../src/components/InspectorRail";
 import { McpExplorer } from "../../src/components/McpExplorer";
 import { MemoryBrowser } from "../../src/components/MemoryBrowser";
 import { MessageStream } from "../../src/components/MessageStream";
 import { PermissionPanel } from "../../src/components/PermissionPanel";
 import { PlanPanel } from "../../src/components/PlanPanel";
 import { PromptComposer } from "../../src/components/PromptComposer";
+import { PromptDock } from "../../src/components/PromptDock";
+import { RunTimeline, timelineEntriesFromEvents } from "../../src/components/RunTimeline";
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
 import { SessionHeader } from "../../src/components/SessionHeader";
 import { SetupDoctor } from "../../src/components/SetupDoctor";
 import { ThoughtPanel } from "../../src/components/ThoughtPanel";
+import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
 import { dadUnavailable, memoryFixtures, pluginFixtures } from "../../src/lib/featureFixtures";
 import { promptTemplates } from "../../src/lib/promptTemplates";
 import type {
   AgentMessageChunkEvent,
+  AgentScopeEvent,
   AgentThoughtChunkEvent,
   PermissionRequestedEvent,
   ToolCallEvent
 } from "../../src/lib/events";
 
 describe("dashboard components", () => {
+  it("renders the cockpit shell slots with landmarks", () => {
+    render(
+      <AppShell
+        header={<div>Header slot</div>}
+        leftRail={<div>Left rail slot</div>}
+        timeline={<div>Timeline slot</div>}
+        inspector={<div>Inspector slot</div>}
+        promptDock={<div>Prompt dock slot</div>}
+        status={<div>Status slot</div>}
+      />
+    );
+
+    expect(screen.getByText("Header slot")).toBeInTheDocument();
+    expect(screen.getByLabelText("AgentScope navigation and setup")).toHaveTextContent("Left rail slot");
+    expect(screen.getByLabelText("Agent run timeline")).toHaveTextContent("Timeline slot");
+    expect(screen.getByLabelText("Selected event inspector")).toHaveTextContent("Inspector slot");
+    expect(screen.getByText("Prompt dock slot")).toBeInTheDocument();
+    expect(screen.getByText("Status slot")).toBeInTheDocument();
+  });
+
+  it("renders run timeline states and selects entries", () => {
+    const onSelect = vi.fn();
+    const events = allTimelineEvents();
+    render(<RunTimeline events={[]} selectedId={null} onSelect={onSelect} />);
+    expect(screen.getByText(/No run activity yet/i)).toBeInTheDocument();
+
+    render(<RunTimeline events={events} selectedId="tool" onSelect={onSelect} />);
+    fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
+
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
+    expect(screen.getByText("latest 11")).toBeInTheDocument();
+    expect(screen.getByText("Assistant message")).toBeInTheDocument();
+    expect(screen.getByText("Thought")).toBeInTheDocument();
+    expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
+    expect(screen.getByText("Plan update")).toBeInTheDocument();
+    expect(screen.getByText("Permission request")).toBeInTheDocument();
+    expect(screen.getByText("Unsupported request")).toBeInTheDocument();
+    expect(screen.getByText("Permission audit")).toBeInTheDocument();
+    expect(screen.getByText("Process lifecycle")).toBeInTheDocument();
+    expect(screen.getByText("Session ready")).toBeInTheDocument();
+    expect(screen.getByText("raw/method")).toBeInTheDocument();
+    expect(screen.getByText("E_TEST")).toBeInTheDocument();
+  });
+
+  it("maps timeline event metadata, truncates long text, and limits retained events", () => {
+    const longMessage = "x".repeat(170);
+    const manyEvents: AgentScopeEvent[] = Array.from({ length: 151 }, (_, index) => ({
+      id: `event-${index}`,
+      type: "agent_message_chunk",
+      timestamp: new Date().toISOString(),
+      text: index === 150 ? longMessage : `message ${index}`
+    }));
+    const entries = timelineEntriesFromEvents([
+      ...manyEvents,
+      {
+        id: "raw-no-method",
+        type: "raw_acp_event",
+        timestamp: new Date().toISOString(),
+        label: "Raw without method"
+      }
+    ]);
+
+    expect(entries).toHaveLength(150);
+    expect(entries[0].id).toBe("event-2");
+    expect(entries.at(-2)?.summary).toHaveLength(160);
+    expect(entries.at(-2)?.summary.endsWith("...")).toBe(true);
+    expect(entries.at(-1)).toMatchObject({
+      id: "raw-no-method",
+      title: "Raw ACP event",
+      summary: "Raw without method",
+      status: undefined,
+      risk: undefined
+    });
+
+    expect(timelineEntriesFromEvents([
+      {
+        id: "session-without-id",
+        type: "session_ready",
+        timestamp: new Date().toISOString(),
+        session: { sessionId: null, workspace: "/repo" }
+      }
+    ])[0].summary).toBe("New session");
+  });
+
+  it("renders timeline item icon branches and selection state", () => {
+    const onSelect = vi.fn();
+    const baseEntry: TimelineEntry = {
+      id: "custom",
+      type: "custom_event",
+      title: "Custom event",
+      summary: "Custom summary",
+      timestamp: new Date().toISOString(),
+      payload: { ok: true }
+    };
+
+    render(<TimelineItem entry={baseEntry} selected={true} onSelect={onSelect} />);
+    const selectedButton = screen.getByRole("button", { name: /Custom event/i });
+    expect(selectedButton).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(selectedButton);
+    expect(onSelect).toHaveBeenCalledWith(baseEntry);
+
+    for (const type of [
+      "agent_thought_chunk",
+      "tool_call",
+      "permission_requested",
+      "plan_updated",
+      "process_lifecycle",
+      "error",
+      "unsupported_request",
+      "agent_message_chunk"
+    ]) {
+      render(
+        <TimelineItem
+          entry={{ ...baseEntry, id: type, type, title: type }}
+          selected={false}
+          onSelect={onSelect}
+        />
+      );
+      expect(screen.getByRole("button", { name: new RegExp(type) })).toHaveAttribute(
+        "aria-pressed",
+        "false"
+      );
+    }
+  });
+
+  it("renders inspector states and copies selected event JSON", () => {
+    const onCopy = vi.fn();
+    const entry = timelineEntriesFromEvents([message("Inspect me")])[0];
+    const { rerender } = render(
+      <InspectorRail entry={null} debugRaw={false} onCopy={onCopy} />
+    );
+
+    expect(screen.getByText("No selection")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /copy selected event json/i })).toBeDisabled();
+
+    rerender(<InspectorRail entry={entry} debugRaw={false} onCopy={onCopy} />);
+    expect(screen.getByText(/Raw payload display is disabled/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
+    expect(onCopy).toHaveBeenCalledWith(expect.stringContaining("Inspect me"));
+
+    rerender(<InspectorRail entry={entry} debugRaw={true} onCopy={onCopy} />);
+    expect(screen.getAllByText(/Inspect me/).length).toBeGreaterThan(1);
+  });
+
+  it("runs command palette commands through click and keyboard paths", () => {
+    const runNew = vi.fn();
+    const runRefresh = vi.fn();
+    render(
+      <CommandPalette
+        items={[
+          {
+            id: "new",
+            label: "New session",
+            description: "Start a clean run",
+            shortcut: "/new",
+            onRun: runNew
+          },
+          {
+            id: "refresh",
+            label: "Refresh setup",
+            description: "Run diagnostics again",
+            onRun: runRefresh
+          }
+        ]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
+    expect(screen.getByRole("dialog", { name: /command palette/i })).toBeInTheDocument();
+    expect(screen.getByText("New session")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/command search/i), {
+      target: { value: "diagnostics" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Refresh setup/i }));
+    expect(runRefresh).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(screen.getByRole("dialog", { name: /command palette/i })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/command search/i), {
+      target: { value: "missing" }
+    });
+    expect(screen.getByText(/No matching commands/i)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "K", metaKey: true });
+    fireEvent.change(screen.getByLabelText(/command search/i), {
+      target: { value: "new" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /New session/i }));
+    expect(runNew).toHaveBeenCalledOnce();
+  });
+
+  it("renders prompt dock safety badges for guarded and risky states", () => {
+    const { rerender } = render(
+      <PromptDock state={initialServerState}>
+        <div>Composer slot</div>
+      </PromptDock>
+    );
+
+    expect(screen.getByText("local bridge")).toBeInTheDocument();
+    expect(screen.getByText("raw off")).toBeInTheDocument();
+    expect(screen.getByText("no yolo")).toBeInTheDocument();
+    expect(screen.getByText("Composer slot")).toBeInTheDocument();
+
+    rerender(
+      <PromptDock
+        state={{
+          ...initialServerState,
+          localOnly: false,
+          debugRaw: true,
+          yoloWarning: true
+        }}
+      >
+        <div>Composer slot</div>
+      </PromptDock>
+    );
+    expect(screen.getByText("review bind")).toBeInTheDocument();
+    expect(screen.getByText("raw on")).toBeInTheDocument();
+    expect(screen.getByText("--yolo configured")).toBeInTheDocument();
+  });
+
+  it("contains render failures inside error boundaries", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const ThrowingChild = () => {
+      throw new Error("timeline crashed");
+    };
+
+    const { rerender } = render(
+      <ErrorBoundary label="Timeline">
+        <div>Stable child</div>
+      </ErrorBoundary>
+    );
+    expect(screen.getByText("Stable child")).toBeInTheDocument();
+
+    rerender(
+      <ErrorBoundary label="Timeline">
+        <ThrowingChild />
+      </ErrorBoundary>
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Timeline failed");
+    expect(screen.getByText("timeline crashed")).toBeInTheDocument();
+    consoleError.mockRestore();
+  });
+
   it("sends prompt text from composer", () => {
     const onSubmit = vi.fn();
     const onCancel = vi.fn();
@@ -518,4 +773,94 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
     workspace: "/repo",
     risk: "unknown"
   };
+}
+
+function allTimelineEvents(): AgentScopeEvent[] {
+  const timestamp = new Date().toISOString();
+  return [
+    {
+      id: "msg",
+      type: "agent_message_chunk",
+      timestamp,
+      text: "Visible answer"
+    },
+    {
+      id: "thought",
+      type: "agent_thought_chunk",
+      timestamp,
+      text: "Visible thought"
+    },
+    {
+      id: "tool",
+      type: "tool_call",
+      timestamp,
+      name: "x.ai/fs/read_file",
+      status: "completed",
+      risk: "read"
+    },
+    {
+      id: "plan",
+      type: "plan_updated",
+      timestamp,
+      entries: [{ id: "todo", text: "Inspect repo", status: "done" }]
+    },
+    {
+      id: "permission",
+      type: "permission_requested",
+      timestamp,
+      requestId: "request-1",
+      method: "x.ai/terminal/create",
+      status: "pending",
+      summary: "Review terminal request",
+      workspace: "/repo",
+      risk: "execute"
+    },
+    {
+      id: "unsupported",
+      type: "unsupported_request",
+      timestamp,
+      requestId: "request-2",
+      method: "x.ai/unsafe",
+      summary: "Blocked unsupported request",
+      workspace: "/repo",
+      risk: "unknown"
+    },
+    {
+      id: "audit",
+      type: "permission_audit",
+      timestamp,
+      requestId: "request-1",
+      method: "x.ai/terminal/create",
+      status: "denied",
+      summary: "Denied terminal request"
+    },
+    {
+      id: "process",
+      type: "process_lifecycle",
+      timestamp,
+      phase: "ready",
+      summary: "Grok ready"
+    },
+    {
+      id: "session",
+      type: "session_ready",
+      timestamp,
+      session: { sessionId: "session-1", workspace: "/repo" }
+    },
+    {
+      id: "raw",
+      type: "raw_acp_event",
+      timestamp,
+      method: "raw/method",
+      label: "Raw debug event"
+    },
+    {
+      id: "error",
+      type: "error",
+      timestamp,
+      message: "Recoverable error",
+      code: "E_TEST",
+      recoverable: true
+    }
+  ];
 }

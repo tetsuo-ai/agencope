@@ -76,11 +76,11 @@
       "section": "UI Vision",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/App.tsx", "src/components/AppShell.tsx", "src/styles.css"],
-      "testFiles": ["tests/frontend/app.test.tsx", "tests/smoke/app.spec.ts"],
-      "docs": ["docs/scope.md", "README.md"],
-      "manualVerification": ["Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming."],
-      "notes": "Timeline-first cockpit direction and layout behavior."
+      "targetFiles": ["src/App.tsx", "src/components/AppShell.tsx", "src/components/RunTimeline.tsx", "src/components/TimelineItem.tsx", "src/components/InspectorRail.tsx", "src/components/PromptDock.tsx", "src/components/CommandPalette.tsx", "src/components/ErrorBoundary.tsx", "src/styles.css"],
+      "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
+      "docs": ["docs/scope.md", "docs/architecture.md", "README.md"],
+      "manualVerification": ["Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming, selected timeline items, the inspector rail, command palette, and sticky prompt dock."],
+      "notes": "Timeline-first cockpit shell with top system bar, left setup rail, center run timeline, right inspector, prompt dock, responsive layout, and contained shell errors."
     },
     {
       "section": "Visual Design System",
@@ -89,28 +89,28 @@
       "targetFiles": ["src/styles.css"],
       "testFiles": ["tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
       "docs": ["docs/scope.md"],
-      "manualVerification": ["Capture deterministic screenshots across viewports and verify no overflow or unreadable labels."],
-      "notes": "Plain CSS tokens, density, color semantics, state styling, and visual regression expectations."
+      "manualVerification": ["Capture deterministic screenshots across viewports and verify semantic cockpit colors, focus states, no overflow, and readable labels."],
+      "notes": "Neutral dark cockpit CSS tokens, density, risk color semantics, state styling, reduced motion, responsive rails, and visual regression expectations."
     },
     {
       "section": "Core UI Components",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/components/AppShell.tsx", "src/components/EventLog.tsx", "src/components/PromptComposer.tsx"],
+      "targetFiles": ["src/components/AppShell.tsx", "src/components/RunTimeline.tsx", "src/components/TimelineItem.tsx", "src/components/InspectorRail.tsx", "src/components/PromptDock.tsx", "src/components/CommandPalette.tsx", "src/components/ErrorBoundary.tsx", "src/components/EventLog.tsx", "src/components/PromptComposer.tsx", "src/components/SetupDoctor.tsx", "src/components/SessionsPanel.tsx", "src/components/PermissionPanel.tsx", "src/components/McpExplorer.tsx", "src/components/MemoryBrowser.tsx", "src/components/HookPluginInspector.tsx", "src/components/DadPanel.tsx"],
       "testFiles": ["tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
       "docs": ["docs/extending.md", "docs/scope.md"],
-      "manualVerification": ["Verify each required panel renders real data or remains visibly blocked until implemented."],
-      "notes": "Component inventory for the cockpit and advanced panels."
+      "manualVerification": ["Verify each cockpit component renders real data or remains visibly blocked until implemented, and that EventLog remains an advanced/debug table."],
+      "notes": "Implemented cockpit foundation components plus advanced panels that still require real backend/store data for full TODO completion."
     },
     {
       "section": "Interaction Model",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/App.tsx", "src/lib/client.ts", "src/lib/dashboardState.ts", "src/lib/browserStorage.ts"],
+      "targetFiles": ["src/App.tsx", "src/components/RunTimeline.tsx", "src/components/InspectorRail.tsx", "src/components/CommandPalette.tsx", "src/lib/client.ts", "src/lib/dashboardState.ts", "src/lib/browserStorage.ts"],
       "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/client.test.ts", "tests/frontend/browserStorage.test.ts", "tests/smoke/app.spec.ts"],
       "docs": ["docs/scope.md"],
-      "manualVerification": ["Exercise keyboard, mouse, reconnect, copy, export, filter, and destructive-confirmation flows."],
-      "notes": "Expected behavior for user interactions, browser storage policy, and safety-sensitive actions."
+      "manualVerification": ["Exercise keyboard and mouse command palette paths, timeline selection, inspector copy, reconnect, prompt draft persistence, export, filter, and destructive-confirmation flows."],
+      "notes": "Expected behavior for user interactions, browser storage policy, timeline selection, command palette, and safety-sensitive actions."
     },
     {
       "section": "Sessions And Replay",
@@ -126,7 +126,7 @@
       "section": "Prompt, Slash Commands, And Command Palette",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/components/PromptComposer.tsx", "src/lib/promptTemplates.ts", "src/lib/events.ts", "server/runtime.ts", "server/acp/AcpClient.ts", "server/routes/websocket.ts"],
+      "targetFiles": ["src/components/PromptComposer.tsx", "src/components/PromptDock.tsx", "src/components/CommandPalette.tsx", "src/lib/promptTemplates.ts", "src/lib/events.ts", "server/runtime.ts", "server/acp/AcpClient.ts", "server/routes/websocket.ts"],
       "testFiles": ["tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/events.test.ts", "tests/server/runtime.test.ts", "tests/server/AcpClient.test.ts", "tests/integration/backend.test.ts"],
       "docs": ["README.md", "examples/prompts/repo-architecture.md"],
       "manualVerification": ["Submit read-only prompts, slash commands, large pasted drafts, unsupported commands, and keyboard shortcuts."],

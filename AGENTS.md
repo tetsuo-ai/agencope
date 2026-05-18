@@ -116,11 +116,11 @@ tests/                      # Vitest, integration, Playwright, fixtures
 scripts/                    # validation and real-Grok smoke helpers
 ```
 
-The UI is currently transitional: it is a working dashboard with panels and
-feature fixtures. `TODO.md` defines the target timeline-first cockpit with
-`RunTimeline`, `TimelineItem`, `InspectorRail`, `PromptDock`, setup doctor, and
-other full product surfaces. Build new cockpit components under
-`src/components/`, keep `EventLog.tsx` as an advanced/debug view, and replace
+The UI now uses the target cockpit shell foundation: left setup rail, center
+`RunTimeline`, right `InspectorRail`, sticky `PromptDock`, `CommandPalette`,
+and app-level `ErrorBoundary` wrappers. It is still transitional because several
+advanced panels are fixture-backed or visibly blocked until real backend/store
+data exists. Keep `EventLog.tsx` as an advanced/debug view, and replace
 fixture-backed panels with real backend/store data when implementing those
 features.
 

@@ -48,5 +48,8 @@ All notable changes to AgentScope will be documented in this file.
   permissions, disk space, Grok version and ACP startup, auth freshness,
   unsafe host/env values, sandbox readiness, browser support, Playwright
   browser cache, Vite port conflicts, and non-spawning UI refresh behavior.
+- Added the timeline-first cockpit shell with a left setup rail, center run
+  timeline, right inspector rail, sticky prompt dock, command palette, and
+  app-level error boundaries.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
