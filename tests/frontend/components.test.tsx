@@ -37,6 +37,7 @@ import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
+import { PROMPT_DRAFT_MAX_CHARS } from "../../src/lib/browserStorage";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
 import { createReplayBundle } from "../../src/lib/observability";
@@ -794,6 +795,8 @@ describe("dashboard components", () => {
     const onSubmit = vi.fn();
     const onCancel = vi.fn();
     const onRetry = vi.fn();
+    const onDraftChange = vi.fn();
+    const onDraftClear = vi.fn();
     render(
       <PromptComposer
         templates={[
@@ -803,17 +806,37 @@ describe("dashboard components", () => {
         ]}
         disabled={false}
         running={false}
+        initialText="Saved draft"
         lastPrompt="Previous prompt"
+        onDraftChange={onDraftChange}
+        onDraftClear={onDraftClear}
         onSubmit={onSubmit}
         onCancel={onCancel}
         onRetry={onRetry}
       />
     );
 
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Saved draft");
     fireEvent.change(screen.getByLabelText(/prompt template/i), {
       target: { value: "read" }
     });
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Read code");
+    fireEvent.change(screen.getByLabelText(/prompt text/i), {
+      target: { value: "Changed draft" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /clear draft/i }));
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("");
+    expect(onDraftClear).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: /restore draft/i }));
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Changed draft");
+    expect(onDraftChange).toHaveBeenLastCalledWith({ templateId: "read", text: "Changed draft" });
+    const largePaste = "x".repeat(PROMPT_DRAFT_MAX_CHARS + 12);
+    fireEvent.change(screen.getByLabelText(/prompt text/i), { target: { value: "" } });
+    fireEvent.paste(screen.getByLabelText(/prompt text/i), {
+      clipboardData: { getData: () => largePaste }
+    });
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("x".repeat(PROMPT_DRAFT_MAX_CHARS));
+    expect(screen.getByText(/Large paste truncated/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/prompt template/i), {
       target: { value: "missing" }
     });

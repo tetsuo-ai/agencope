@@ -481,7 +481,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Add prompt safety preview that shows workspace, mode, raw-debug state,
   yolo state, likely tool risk, and whether the prompt is read-only guidance or
   enforced policy.
-- [ ] Add draft autosave, clear draft, restore last draft, and paste-large-text
+- [x] Add draft autosave, clear draft, restore last draft, and paste-large-text
   handling.
 - [x] Add `/btw` behavior if ACP exposes it; otherwise record as unsupported.
 - [ ] Add `/theme`, `/mcps`, `/hooks`, `/plugins`, `/memory`, `/plan`, and

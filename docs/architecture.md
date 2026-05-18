@@ -130,7 +130,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   state, and recent session IDs. It migrates v1 browser state to v2 timeline
   defaults and rejects unsupported versions, malformed payloads,
   secret-looking drafts, oversized drafts, and unusable browser storage before
-  values reach React state.
+  values reach React state. The prompt dock pairs that policy with autosave,
+  clear, restore, and large-paste truncation controls.
 - `src/lib/commandRegistry.ts`: typed command registry for the command palette.
   It keeps core app commands reusable and lets forks register additional
   commands with duplicate-ID conflict handling rather than wiring command

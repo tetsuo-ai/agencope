@@ -935,6 +935,12 @@ export function App() {
                   }
                 })
               }
+              onDraftClear={() =>
+                commitBrowserStorage({
+                  ...browserStorageRef.current,
+                  promptDraft: null
+                })
+              }
               onSubmit={submitPromptText}
               onCancel={() => connectionRef.current?.send({ type: "cancelPrompt" })}
               onRetry={retryLastPrompt}

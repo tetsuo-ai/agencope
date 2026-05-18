@@ -1,5 +1,6 @@
-import { CircleStop, ListChecks, RotateCcw, Send, ShieldCheck } from "lucide-react";
+import { CircleStop, Eraser, ListChecks, RotateCcw, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PROMPT_DRAFT_MAX_CHARS } from "../lib/browserStorage";
 import type { PromptTemplate } from "../lib/promptTemplates";
 import { SLASH_COMMANDS, slashCommandHints, type SlashCommandDefinition } from "../lib/slashCommands";
 
@@ -13,6 +14,7 @@ interface PromptComposerProps {
   draftPersistenceWarning?: string;
   lastPrompt?: string;
   onDraftChange?: (draft: { templateId: string; text: string }) => void;
+  onDraftClear?: () => void;
   onSubmit: (text: string) => void;
   onCancel: () => void;
   onRetry?: () => void;
@@ -28,6 +30,7 @@ export function PromptComposer({
   draftPersistenceWarning,
   lastPrompt,
   onDraftChange,
+  onDraftClear,
   onSubmit,
   onCancel,
   onRetry
@@ -42,6 +45,8 @@ export function PromptComposer({
     [defaultTemplate, templateId, templates]
   );
   const [text, setText] = useState(initialText ?? selected?.body ?? "");
+  const [restorableDraft, setRestorableDraft] = useState(initialText ?? "");
+  const [pasteWarning, setPasteWarning] = useState("");
   const slashHints = useMemo(() => slashCommandHints(text, slashCommands), [text, slashCommands]);
 
   const updateDraft = (nextTemplateId: string, nextText: string) => {
@@ -53,6 +58,24 @@ export function PromptComposer({
     if (canSubmit) {
       onSubmit(promptTextForSubmit(text, planFirst));
     }
+  };
+  const clearDraft = () => {
+    if (text.length > 0) {
+      setRestorableDraft(text);
+    }
+    setText("");
+    setPasteWarning("");
+    onDraftClear?.();
+    textareaRef.current?.focus();
+  };
+  const restoreDraft = () => {
+    if (restorableDraft.length === 0) {
+      return;
+    }
+    setText(restorableDraft);
+    setPasteWarning("");
+    updateDraft(templateId, restorableDraft);
+    textareaRef.current?.focus();
   };
 
   useEffect(() => {
@@ -145,6 +168,26 @@ export function PromptComposer({
           setText(event.target.value);
           updateDraft(templateId, event.target.value);
         }}
+        onPaste={(event) => {
+          const pasted = event.clipboardData.getData("text");
+          if (pasted.length === 0) {
+            return;
+          }
+          const start = event.currentTarget.selectionStart;
+          const end = event.currentTarget.selectionEnd;
+          const selectedChars = Math.max(0, end - start);
+          const available = PROMPT_DRAFT_MAX_CHARS - (text.length - selectedChars);
+          if (available >= pasted.length) {
+            setPasteWarning("");
+            return;
+          }
+          event.preventDefault();
+          const inserted = pasted.slice(0, Math.max(0, available));
+          const nextText = `${text.slice(0, start)}${inserted}${text.slice(end)}`;
+          setText(nextText);
+          updateDraft(templateId, nextText);
+          setPasteWarning(`Large paste truncated to ${PROMPT_DRAFT_MAX_CHARS} characters for safe draft autosave.`);
+        }}
         onKeyDown={(event) => {
           if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
             event.preventDefault();
@@ -176,6 +219,7 @@ export function PromptComposer({
         </div>
       )}
       {draftPersistenceWarning && <p className="inline-error">{draftPersistenceWarning}</p>}
+      {pasteWarning && <p className="inline-error">{pasteWarning}</p>}
       <div className="button-row">
         <button
           className="primary"
@@ -201,6 +245,14 @@ export function PromptComposer({
         >
           <RotateCcw size={16} aria-hidden="true" data-icon-role="retry" />
           Retry
+        </button>
+        <button type="button" disabled={text.length === 0} onClick={clearDraft}>
+          <Eraser size={16} aria-hidden="true" />
+          Clear draft
+        </button>
+        <button type="button" disabled={restorableDraft.length === 0 || restorableDraft === text} onClick={restoreDraft}>
+          <RotateCcw size={16} aria-hidden="true" />
+          Restore draft
         </button>
       </div>
       <p className="muted">

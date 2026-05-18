@@ -423,6 +423,14 @@ describe("App", () => {
     unmount();
     render(<App />);
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Persist this draft.");
+    fireEvent.click(screen.getByRole("button", { name: /clear draft/i }));
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("");
+    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptDraft).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /restore draft/i }));
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Persist this draft.");
+    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptDraft).toMatchObject({
+      text: "Persist this draft."
+    });
   });
 
   it("refuses to persist secret-looking prompt drafts", () => {
