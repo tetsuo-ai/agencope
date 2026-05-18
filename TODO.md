@@ -399,83 +399,83 @@ verification note before the related feature is considered done.
 
 ## Phase 0 - Repo Foundation
 
-- [ ] Add `README.md` with product positioning:
-  - [ ] "AgentScope is a starter kit for building ACP-powered Grok Build agent apps."
-  - [ ] "Free and open source under the MIT license."
-  - [ ] Include public xAI links from the Source Basis section.
-  - [ ] Include local development instructions.
-  - [ ] Include safety warning that this starts a local Grok process.
-  - [ ] Include "What You Can Build" use-case list.
-  - [ ] Include "Fork Points" for backend, event model, and React panels.
-- [ ] Add `LICENSE`:
-  - [ ] MIT license.
-- [ ] Add `CONTRIBUTING.md`:
-  - [ ] Local setup.
-  - [ ] Branch naming.
-  - [ ] Test commands.
-  - [ ] PR expectations.
-  - [ ] No secrets or private session logs in issues/PRs.
-- [ ] Add `CODE_OF_CONDUCT.md`:
-  - [ ] Use Contributor Covenant-style expectations, written succinctly.
-- [ ] Add `SECURITY.md`:
-  - [ ] Explain local-process risk model.
-  - [ ] Explain private vulnerability report path.
-  - [ ] Explain not to paste secrets/session logs into public issues.
-- [ ] Add `CHANGELOG.md`:
-  - [ ] Keep a `## Unreleased` section.
-  - [ ] Use semantic version sections after release.
-- [ ] Add `AGENTS.md`:
-  - [ ] Project rules for future coding agents.
-  - [ ] Test commands.
-  - [ ] Safety constraints around ACP/local process changes.
-- [ ] Add `.nvmrc`:
-  - [ ] `20`
-- [ ] Add `package.json` `engines`:
-  - [ ] `node >=20`
-- [ ] Add `.github/workflows/ci.yml`:
-  - [ ] Run install.
-  - [ ] Run typecheck.
-  - [ ] Run tests.
-  - [ ] Run build.
-- [ ] Add GitHub issue templates:
-  - [ ] Bug report.
-  - [ ] Feature request.
-- [ ] Add PR template:
-  - [ ] Summary.
-  - [ ] Screenshots/video if UI changed.
-  - [ ] Test checklist.
-  - [ ] Safety notes if agent permissions/tools changed.
-- [ ] Add `.gitignore`:
-  - [ ] `node_modules/`
-  - [ ] `dist/`
-  - [ ] `.env`
-  - [ ] `.agentscope/`
-  - [ ] log files
-- [ ] Add `.env.example`:
-  - [ ] `AGENTSCOPE_WORKSPACE=/path/to/repo`
-  - [ ] `AGENTSCOPE_GROK_BIN=grok`
-  - [ ] `AGENTSCOPE_GROK_ARGS=agent stdio`
-  - [ ] `AGENTSCOPE_PORT=5179`
-  - [ ] `AGENTSCOPE_READ_ONLY_PROMPT=1`
-  - [ ] `AGENTSCOPE_SESSION_ID=`
-  - [ ] `AGENTSCOPE_DEBUG_RAW=0`
-- [ ] Add package scripts:
-  - [ ] `dev`
-  - [ ] `dev:server`
-  - [ ] `dev:web`
-  - [ ] `build`
-  - [ ] `typecheck`
-  - [ ] `lint`
-  - [ ] `test`
-- [ ] Implement selected stack:
-  - [ ] TypeScript
-  - [ ] Vite
-  - [ ] React
-  - [ ] Express
-  - [ ] `ws`
-  - [ ] `tsx` for development server
-  - [ ] Vitest
-  - [ ] Playwright smoke test dependency after UI is wired
+- [x] Add `README.md` with product positioning:
+  - [x] "AgentScope is a starter kit for building ACP-powered Grok Build agent apps."
+  - [x] "Free and open source under the MIT license."
+  - [x] Include public xAI links from the Source Basis section.
+  - [x] Include local development instructions.
+  - [x] Include safety warning that this starts a local Grok process.
+  - [x] Include "What You Can Build" use-case list.
+  - [x] Include "Fork Points" for backend, event model, and React panels.
+- [x] Add `LICENSE`:
+  - [x] MIT license.
+- [x] Add `CONTRIBUTING.md`:
+  - [x] Local setup.
+  - [x] Branch naming.
+  - [x] Test commands.
+  - [x] PR expectations.
+  - [x] No secrets or private session logs in issues/PRs.
+- [x] Add `CODE_OF_CONDUCT.md`:
+  - [x] Use Contributor Covenant-style expectations, written succinctly.
+- [x] Add `SECURITY.md`:
+  - [x] Explain local-process risk model.
+  - [x] Explain private vulnerability report path.
+  - [x] Explain not to paste secrets/session logs into public issues.
+- [x] Add `CHANGELOG.md`:
+  - [x] Keep a `## Unreleased` section.
+  - [x] Use semantic version sections after release.
+- [x] Add `AGENTS.md`:
+  - [x] Project rules for future coding agents.
+  - [x] Test commands.
+  - [x] Safety constraints around ACP/local process changes.
+- [x] Add `.nvmrc`:
+  - [x] `20`
+- [x] Add `package.json` `engines`:
+  - [x] `node >=20`
+- [x] Add `.github/workflows/ci.yml`:
+  - [x] Run install.
+  - [x] Run typecheck.
+  - [x] Run tests.
+  - [x] Run build.
+- [x] Add GitHub issue templates:
+  - [x] Bug report.
+  - [x] Feature request.
+- [x] Add PR template:
+  - [x] Summary.
+  - [x] Screenshots/video if UI changed.
+  - [x] Test checklist.
+  - [x] Safety notes if agent permissions/tools changed.
+- [x] Add `.gitignore`:
+  - [x] `node_modules/`
+  - [x] `dist/`
+  - [x] `.env`
+  - [x] `.agentscope/`
+  - [x] log files
+- [x] Add `.env.example`:
+  - [x] `AGENTSCOPE_WORKSPACE=/path/to/repo`
+  - [x] `AGENTSCOPE_GROK_BIN=grok`
+  - [x] `AGENTSCOPE_GROK_ARGS=agent stdio`
+  - [x] `AGENTSCOPE_PORT=5179`
+  - [x] `AGENTSCOPE_READ_ONLY_PROMPT=1`
+  - [x] `AGENTSCOPE_SESSION_ID=`
+  - [x] `AGENTSCOPE_DEBUG_RAW=0`
+- [x] Add package scripts:
+  - [x] `dev`
+  - [x] `dev:server`
+  - [x] `dev:web`
+  - [x] `build`
+  - [x] `typecheck`
+  - [x] `lint`
+  - [x] `test`
+- [x] Implement selected stack:
+  - [x] TypeScript
+  - [x] Vite
+  - [x] React
+  - [x] Express
+  - [x] `ws`
+  - [x] `tsx` for development server
+  - [x] Vitest
+  - [x] Playwright smoke test dependency after UI is wired
 
 ## Phase 1 - ACP Bridge
 
@@ -483,56 +483,56 @@ Build a robust wrapper around `grok agent stdio`.
 
 Requirements:
 
-- [ ] Implement `JsonRpcStream`.
-  - [ ] Spawn configured binary and args, default `grok agent stdio`.
-  - [ ] Parse stdout as newline-delimited JSON.
-  - [ ] Forward stderr to server logs.
-  - [ ] Track pending requests by `id`.
-  - [ ] Reject pending requests on timeout.
-  - [ ] Reject pending requests if ACP returns `error`.
-  - [ ] Cleanly kill child process on server shutdown.
-- [ ] Implement `AcpClient`.
-  - [ ] `initialize()`.
-  - [ ] `authenticate()` if required by current Grok version.
-  - [ ] `newSession(cwd, mcpServers)`.
-  - [ ] `loadSession(sessionId, cwd, mcpServers)`.
-  - [ ] `createOrLoadSession({ cwd, sessionId, mcpServers })`.
-  - [ ] `prompt(sessionId, text)`.
-  - [ ] `onUpdate(callback)`.
-  - [ ] `dispose()`.
-- [ ] Use protocol lifecycle from docs:
-  - [ ] initialize.
-  - [ ] create session.
-  - [ ] send prompt.
-  - [ ] receive updates.
-  - [ ] detect permission/request messages and fail closed before the
+- [x] Implement `JsonRpcStream`.
+  - [x] Spawn configured binary and args, default `grok agent stdio`.
+  - [x] Parse stdout as newline-delimited JSON.
+  - [x] Forward stderr to server logs.
+  - [x] Track pending requests by `id`.
+  - [x] Reject pending requests on timeout.
+  - [x] Reject pending requests if ACP returns `error`.
+  - [x] Cleanly kill child process on server shutdown.
+- [x] Implement `AcpClient`.
+  - [x] `initialize()`.
+  - [x] `authenticate()` if required by current Grok version.
+  - [x] `newSession(cwd, mcpServers)`.
+  - [x] `loadSession(sessionId, cwd, mcpServers)`.
+  - [x] `createOrLoadSession({ cwd, sessionId, mcpServers })`.
+  - [x] `prompt(sessionId, text)`.
+  - [x] `onUpdate(callback)`.
+  - [x] `dispose()`.
+- [x] Use protocol lifecycle from docs:
+  - [x] initialize.
+  - [x] create session.
+  - [x] send prompt.
+  - [x] receive updates.
+  - [x] detect permission/request messages and fail closed before the
     permission control surface is implemented.
   Source: [ACP lifecycle](/home/tetsuo/.grok/docs/user-guide/14-agent-mode.md:67),
   lines 67-75.
-- [ ] Include auth handling notes:
-  - [ ] Assume `grok` is already authenticated locally for the core app.
-  - [ ] Detect auth failure and show actionable message.
-  - [ ] Support API key path via `GROK_CODE_XAI_API_KEY` once the local-auth
+- [x] Include auth handling notes:
+  - [x] Assume `grok` is already authenticated locally for the core app.
+  - [x] Detect auth failure and show actionable message.
+  - [x] Support API key path via `GROK_CODE_XAI_API_KEY` once the local-auth
     path is stable.
-- [ ] Include session methods because ACP sessions persist and can be loaded.
+- [x] Include session methods because ACP sessions persist and can be loaded.
   Source: [Agent stdio Session Management](/home/tetsuo/.grok/docs/user-guide/16-sessions.md:183),
   lines 183-202.
-- [ ] Implement fail-closed handling for unknown JSON-RPC requests from Grok:
-  - [ ] Log the method name.
-  - [ ] Emit `PermissionRequestedEvent` or `UnsupportedRequestEvent`.
-  - [ ] Do not auto-approve anything.
-  - [ ] Show UI guidance to rerun with a safer prompt or use the permission
+- [x] Implement fail-closed handling for unknown JSON-RPC requests from Grok:
+  - [x] Log the method name.
+  - [x] Emit `PermissionRequestedEvent` or `UnsupportedRequestEvent`.
+  - [x] Do not auto-approve anything.
+  - [x] Show UI guidance to rerun with a safer prompt or use the permission
     control surface once it exists.
 
 Acceptance checks:
 
-- [ ] Server starts Grok subprocess.
-- [ ] Server initializes ACP connection.
-- [ ] Server creates a session for configured workspace.
-- [ ] Server loads a session when `AGENTSCOPE_SESSION_ID` is provided.
-- [ ] Server can send prompt and receive at least one raw `session/update`.
-- [ ] Server logs Grok process exit and exposes disconnected status to UI.
-- [ ] Unknown JSON-RPC request fails closed and appears in UI.
+- [x] Server starts Grok subprocess.
+- [x] Server initializes ACP connection.
+- [x] Server creates a session for configured workspace.
+- [x] Server loads a session when `AGENTSCOPE_SESSION_ID` is provided.
+- [x] Server can send prompt and receive at least one raw `session/update`.
+- [x] Server logs Grok process exit and exposes disconnected status to UI.
+- [x] Unknown JSON-RPC request fails closed and appears in UI.
 
 ## Phase 2 - WebSocket Bridge
 
@@ -540,28 +540,28 @@ Expose a small local API for the React app.
 
 Endpoints:
 
-- [ ] `GET /health`
-  - [ ] Returns server status.
-  - [ ] Includes whether Grok process is connected.
-- [ ] `GET /api/session`
-  - [ ] Returns current session metadata.
-- [ ] `POST /api/session/load`
-  - [ ] Accepts a session ID.
-  - [ ] Loads the session through ACP.
-  - [ ] Broadcasts new `SessionReadyEvent`.
-- [ ] WebSocket `/ws`
-  - [ ] Browser sends `{ type: "prompt", text: string }`.
-  - [ ] Browser sends `{ type: "resetSession" }`.
-  - [ ] Browser sends `{ type: "loadSession", sessionId: string }`.
-  - [ ] Browser receives normalized events.
-  - [ ] Browser receives raw events only when `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] `GET /health`
+  - [x] Returns server status.
+  - [x] Includes whether Grok process is connected.
+- [x] `GET /api/session`
+  - [x] Returns current session metadata.
+- [x] `POST /api/session/load`
+  - [x] Accepts a session ID.
+  - [x] Loads the session through ACP.
+  - [x] Broadcasts new `SessionReadyEvent`.
+- [x] WebSocket `/ws`
+  - [x] Browser sends `{ type: "prompt", text: string }`.
+  - [x] Browser sends `{ type: "resetSession" }`.
+  - [x] Browser sends `{ type: "loadSession", sessionId: string }`.
+  - [x] Browser receives normalized events.
+  - [x] Browser receives raw events only when `AGENTSCOPE_DEBUG_RAW=1`.
 
 Rules:
 
-- [ ] Only bind to `127.0.0.1` by default.
-- [ ] Refuse non-localhost origins by default.
-- [ ] Do not expose arbitrary shell command endpoints.
-- [ ] Do not expose arbitrary file read/write endpoints from AgentScope's own
+- [x] Only bind to `127.0.0.1` by default.
+- [x] Refuse non-localhost origins by default.
+- [x] Do not expose arbitrary shell command endpoints.
+- [x] Do not expose arbitrary file read/write endpoints from AgentScope's own
   bridge API.
 
 Why local-only:
@@ -575,13 +575,13 @@ Why local-only:
 
 Acceptance checks:
 
-- [ ] Browser connects to WebSocket.
-- [ ] Browser can send prompt.
-- [ ] Browser receives `SessionReadyEvent`.
-- [ ] Browser receives streamed message chunks.
-- [ ] Browser shows connection lost if server or Grok subprocess exits.
-- [ ] Browser can load a known session ID.
-- [ ] Raw ACP payloads are not sent when debug mode is disabled.
+- [x] Browser connects to WebSocket.
+- [x] Browser can send prompt.
+- [x] Browser receives `SessionReadyEvent`.
+- [x] Browser receives streamed message chunks.
+- [x] Browser shows connection lost if server or Grok subprocess exits.
+- [x] Browser can load a known session ID.
+- [x] Raw ACP payloads are not sent when debug mode is disabled.
 
 ## Phase 3 - Event Normalization
 
@@ -589,39 +589,39 @@ Implement `normalizeUpdate(raw)` as the central compatibility layer.
 
 Tasks:
 
-- [ ] Normalize `agent_message_chunk`.
-  - [ ] Extract text from `update.content.text`.
-  - [ ] Preserve raw payload in debug field.
-- [ ] Normalize `agent_thought_chunk`.
-  - [ ] Extract text from `update.content.text`.
-  - [ ] Store separately from answer text.
-- [ ] Normalize `tool_call`.
-  - [ ] Extract tool name.
-  - [ ] Extract arguments if present.
-  - [ ] Extract status if present.
-  - [ ] Add timestamp.
-- [ ] Normalize `plan`.
-  - [ ] Extract entries.
-  - [ ] Store full latest plan.
-- [ ] Preserve unknown `session/update` types as `RawAcpEvent`.
-- [ ] Normalize unsupported JSON-RPC requests from Grok as
+- [x] Normalize `agent_message_chunk`.
+  - [x] Extract text from `update.content.text`.
+  - [x] Preserve raw payload in debug field.
+- [x] Normalize `agent_thought_chunk`.
+  - [x] Extract text from `update.content.text`.
+  - [x] Store separately from answer text.
+- [x] Normalize `tool_call`.
+  - [x] Extract tool name.
+  - [x] Extract arguments if present.
+  - [x] Extract status if present.
+  - [x] Add timestamp.
+- [x] Normalize `plan`.
+  - [x] Extract entries.
+  - [x] Store full latest plan.
+- [x] Preserve unknown `session/update` types as `RawAcpEvent`.
+- [x] Normalize unsupported JSON-RPC requests from Grok as
   `UnsupportedRequestEvent`.
-- [ ] Add a `risk` field to tool events with initial values:
-  - [ ] `unknown`
-  - [ ] `read`
-  - [ ] `write`
-  - [ ] `execute`
-  - [ ] `network`
-- [ ] Add tests with fixture payloads.
+- [x] Add a `risk` field to tool events with initial values:
+  - [x] `unknown`
+  - [x] `read`
+  - [x] `write`
+  - [x] `execute`
+  - [x] `network`
+- [x] Add tests with fixture payloads.
 
 Source: [Rich Streaming](/home/tetsuo/.grok/docs/user-guide/14-agent-mode.md:97),
 lines 97-108.
 
 Acceptance checks:
 
-- [ ] Fixture for each documented stream type.
-- [ ] Unknown update does not crash.
-- [ ] UI can render event stream from normalized fixtures without live Grok.
+- [x] Fixture for each documented stream type.
+- [x] Unknown update does not crash.
+- [x] UI can render event stream from normalized fixtures without live Grok.
 
 ## Phase 4 - React Dashboard
 
@@ -649,51 +649,51 @@ Layout:
 
 Components:
 
-- [ ] `AppShell`
-  - [ ] Stable two-column layout.
-  - [ ] Responsive single-column layout for narrow screens.
-- [ ] `SessionHeader`
-  - [ ] Workspace path.
-  - [ ] Session ID.
-  - [ ] Grok connection state.
-  - [ ] Prompt running state.
-  - [ ] Button to copy session ID.
-- [ ] `PromptComposer`
-  - [ ] Textarea.
-  - [ ] Submit button.
-  - [ ] Disabled state while disconnected.
-  - [ ] Example prompt dropdown.
-  - [ ] Read-only demo prompt as default option.
-- [ ] `SessionControls`
-  - [ ] New session.
-  - [ ] Load session by ID.
-  - [ ] Display current session creation/load errors.
-- [ ] `MessageStream`
-  - [ ] Append message chunks.
-  - [ ] Preserve line breaks.
-  - [ ] Auto-scroll while following.
-- [ ] `ThoughtPanel`
-  - [ ] Collapsible by default.
-  - [ ] Stream thought chunks separately.
-  - [ ] Clear labeling that content is model reasoning/trace stream.
-- [ ] `ToolCallTimeline`
-  - [ ] Add rows as tools are called.
-  - [ ] Show name, status, arguments preview, timestamp.
-  - [ ] Expand raw payload in debug mode.
-- [ ] `PlanPanel`
-  - [ ] Render latest plan entries.
-  - [ ] Show empty state until plan event arrives.
-- [ ] `EventLog`
-  - [ ] Raw normalized events.
-  - [ ] Toggle raw ACP payloads only if server allows debug raw mode.
-- [ ] `StatusBar`
-  - [ ] Connection.
-  - [ ] Prompt status.
-  - [ ] Error summary.
-- [ ] `SafetyBanner`
-  - [ ] Shows local-only mode.
-  - [ ] Shows whether raw debug payloads are enabled.
-  - [ ] Shows that `--yolo` is not enabled by default.
+- [x] `AppShell`
+  - [x] Stable two-column layout.
+  - [x] Responsive single-column layout for narrow screens.
+- [x] `SessionHeader`
+  - [x] Workspace path.
+  - [x] Session ID.
+  - [x] Grok connection state.
+  - [x] Prompt running state.
+  - [x] Button to copy session ID.
+- [x] `PromptComposer`
+  - [x] Textarea.
+  - [x] Submit button.
+  - [x] Disabled state while disconnected.
+  - [x] Example prompt dropdown.
+  - [x] Read-only demo prompt as default option.
+- [x] `SessionControls`
+  - [x] New session.
+  - [x] Load session by ID.
+  - [x] Display current session creation/load errors.
+- [x] `MessageStream`
+  - [x] Append message chunks.
+  - [x] Preserve line breaks.
+  - [x] Auto-scroll while following.
+- [x] `ThoughtPanel`
+  - [x] Collapsible by default.
+  - [x] Stream thought chunks separately.
+  - [x] Clear labeling that content is model reasoning/trace stream.
+- [x] `ToolCallTimeline`
+  - [x] Add rows as tools are called.
+  - [x] Show name, status, arguments preview, timestamp.
+  - [x] Expand raw payload in debug mode.
+- [x] `PlanPanel`
+  - [x] Render latest plan entries.
+  - [x] Show empty state until plan event arrives.
+- [x] `EventLog`
+  - [x] Raw normalized events.
+  - [x] Toggle raw ACP payloads only if server allows debug raw mode.
+- [x] `StatusBar`
+  - [x] Connection.
+  - [x] Prompt status.
+  - [x] Error summary.
+- [x] `SafetyBanner`
+  - [x] Shows local-only mode.
+  - [x] Shows whether raw debug payloads are enabled.
+  - [x] Shows that `--yolo` is not enabled by default.
 
 Visual direction:
 
@@ -704,13 +704,13 @@ Visual direction:
 
 Acceptance checks:
 
-- [ ] Start app and submit "Say hello in one short sentence."
-- [ ] Message stream updates incrementally.
-- [ ] No UI crash when only message chunks are present.
-- [ ] Tool and plan panels have good empty states.
-- [ ] Error state appears for missing `grok` binary.
-- [ ] Load-session control handles invalid session ID without crashing.
-- [ ] Unsupported permission/request state is visible and actionable.
+- [x] Start app and submit "Say hello in one short sentence."
+- [x] Message stream updates incrementally.
+- [x] No UI crash when only message chunks are present.
+- [x] Tool and plan panels have good empty states.
+- [x] Error state appears for missing `grok` binary.
+- [x] Load-session control handles invalid session ID without crashing.
+- [x] Unsupported permission/request state is visible and actionable.
 
 ## Phase 5 - Safe Demo Mode
 
@@ -725,18 +725,18 @@ Do not edit files.
 
 Tasks:
 
-- [ ] Add read-only prompt examples under `examples/prompts/`.
-- [ ] In README, recommend first run against a disposable or read-only repo.
-- [ ] Add optional startup flag for safer prompts:
-  - [ ] `AGENTSCOPE_DEFAULT_PROMPT_MODE=readonly`
-- [ ] Add UI badge:
-  - [ ] "Read-only prompt recommended"
-- [ ] Add docs explaining that true enforcement needs Grok permission rules,
+- [x] Add read-only prompt examples under `examples/prompts/`.
+- [x] In README, recommend first run against a disposable or read-only repo.
+- [x] Add optional startup flag for safer prompts:
+  - [x] `AGENTSCOPE_DEFAULT_PROMPT_MODE=readonly`
+- [x] Add UI badge:
+  - [x] "Read-only prompt recommended"
+- [x] Add docs explaining that true enforcement needs Grok permission rules,
   tool filtering, sandboxing, or permission UI.
-- [ ] Add a "No edits expected" demo verification step:
-  - [ ] Run `git status --short` before prompt.
-  - [ ] Run `git status --short` after prompt.
-  - [ ] Confirm no changed files from the demo run.
+- [x] Add a "No edits expected" demo verification step:
+  - [x] Run `git status --short` before prompt.
+  - [x] Run `git status --short` after prompt.
+  - [x] Confirm no changed files from the demo run.
 
 Relevant source:
 
@@ -749,60 +749,60 @@ Relevant source:
 
 Acceptance checks:
 
-- [ ] Demo prompt completes on this repo without file edits.
-- [ ] README clearly distinguishes "read-only prompt" from enforced sandboxing.
+- [x] Demo prompt completes on this repo without file edits.
+- [x] README clearly distinguishes "read-only prompt" from enforced sandboxing.
 
 ## Phase 6 - Documentation
 
 Required docs:
 
-- [ ] `README.md`
-  - [ ] What AgentScope is.
-  - [ ] Who should fork it.
-  - [ ] Quick start.
-  - [ ] Architecture diagram.
-  - [ ] Safety model.
-  - [ ] Demo prompt.
-  - [ ] Extension guide links.
-  - [ ] Official xAI links.
-- [ ] `docs/release.md`
-  - [ ] Versioning policy.
-  - [ ] Release checklist.
-  - [ ] Tagging process.
-  - [ ] Changelog update requirement.
-- [ ] `docs/scope.md`
-  - [ ] AgentScope core dashboard.
-  - [ ] Permission control surface and MCP explorer.
-  - [ ] Sessions, workspaces, worktrees, memory, hooks/plugins, and DAD panel.
-  - [ ] Stable extension API and example forks.
-- [ ] `docs/architecture.md`
-  - [ ] Browser -> Node bridge -> `grok agent stdio`.
-  - [ ] ACP lifecycle.
-  - [ ] Event normalization.
-  - [ ] Session lifecycle.
-  - [ ] Failure modes.
-- [ ] `docs/acp-event-map.md`
-  - [ ] Raw ACP update examples.
-  - [ ] Normalized event examples.
-  - [ ] UI component mapping.
-- [ ] `docs/extending.md`
-  - [ ] Add a panel.
-  - [ ] Add a custom prompt workflow.
-  - [ ] Connect MCP tools.
-  - [ ] Add a skill/plugin workflow.
-  - [ ] Swap WebSocket transport if desired.
-- [ ] `docs/safety.md`
-  - [ ] Local-only server.
-  - [ ] No `--yolo` by default.
-  - [ ] Permission limitations.
-  - [ ] Sandbox recommendations.
-  - [ ] Secrets handling.
-- [ ] `docs/forking.md`
-  - [ ] How to rename the app.
-  - [ ] How to add prompt templates.
-  - [ ] How to add panels.
-  - [ ] How to replace the backend bridge.
-  - [ ] How to keep upstream changes mergeable.
+- [x] `README.md`
+  - [x] What AgentScope is.
+  - [x] Who should fork it.
+  - [x] Quick start.
+  - [x] Architecture diagram.
+  - [x] Safety model.
+  - [x] Demo prompt.
+  - [x] Extension guide links.
+  - [x] Official xAI links.
+- [x] `docs/release.md`
+  - [x] Versioning policy.
+  - [x] Release checklist.
+  - [x] Tagging process.
+  - [x] Changelog update requirement.
+- [x] `docs/scope.md`
+  - [x] AgentScope core dashboard.
+  - [x] Permission control surface and MCP explorer.
+  - [x] Sessions, workspaces, worktrees, memory, hooks/plugins, and DAD panel.
+  - [x] Stable extension API and example forks.
+- [x] `docs/architecture.md`
+  - [x] Browser -> Node bridge -> `grok agent stdio`.
+  - [x] ACP lifecycle.
+  - [x] Event normalization.
+  - [x] Session lifecycle.
+  - [x] Failure modes.
+- [x] `docs/acp-event-map.md`
+  - [x] Raw ACP update examples.
+  - [x] Normalized event examples.
+  - [x] UI component mapping.
+- [x] `docs/extending.md`
+  - [x] Add a panel.
+  - [x] Add a custom prompt workflow.
+  - [x] Connect MCP tools.
+  - [x] Add a skill/plugin workflow.
+  - [x] Swap WebSocket transport if desired.
+- [x] `docs/safety.md`
+  - [x] Local-only server.
+  - [x] No `--yolo` by default.
+  - [x] Permission limitations.
+  - [x] Sandbox recommendations.
+  - [x] Secrets handling.
+- [x] `docs/forking.md`
+  - [x] How to rename the app.
+  - [x] How to add prompt templates.
+  - [x] How to add panels.
+  - [x] How to replace the backend bridge.
+  - [x] How to keep upstream changes mergeable.
 
 Documentation must cite:
 
@@ -823,98 +823,98 @@ Documentation must cite:
 
 Backend tests:
 
-- [ ] JSON-RPC request writes expected line.
-- [ ] Pending request resolves on matching response id.
-- [ ] Pending request rejects on timeout.
-- [ ] Pending request rejects on JSON-RPC error.
-- [ ] `session/update` notifications route to update callbacks.
-- [ ] Malformed JSON line is handled without crashing process.
-- [ ] Grok process exit marks bridge disconnected.
-- [ ] Session loads when `AGENTSCOPE_SESSION_ID` is set.
-- [ ] Raw payloads are suppressed when `AGENTSCOPE_DEBUG_RAW=0`.
-- [ ] Unsupported JSON-RPC request emits fail-closed event.
+- [x] JSON-RPC request writes expected line.
+- [x] Pending request resolves on matching response id.
+- [x] Pending request rejects on timeout.
+- [x] Pending request rejects on JSON-RPC error.
+- [x] `session/update` notifications route to update callbacks.
+- [x] Malformed JSON line is handled without crashing process.
+- [x] Grok process exit marks bridge disconnected.
+- [x] Session loads when `AGENTSCOPE_SESSION_ID` is set.
+- [x] Raw payloads are suppressed when `AGENTSCOPE_DEBUG_RAW=0`.
+- [x] Unsupported JSON-RPC request emits fail-closed event.
 
 Event normalization tests:
 
-- [ ] `agent_message_chunk`.
-- [ ] `agent_thought_chunk`.
-- [ ] `tool_call`.
-- [ ] `plan`.
-- [ ] unknown event.
-- [ ] unsupported request.
-- [ ] tool risk classification.
+- [x] `agent_message_chunk`.
+- [x] `agent_thought_chunk`.
+- [x] `tool_call`.
+- [x] `plan`.
+- [x] unknown event.
+- [x] unsupported request.
+- [x] tool risk classification.
 
 Frontend tests:
 
-- [ ] Message stream appends chunks.
-- [ ] Thought panel appends thoughts.
-- [ ] Tool timeline renders tool calls.
-- [ ] Plan panel renders latest plan.
-- [ ] Prompt composer sends WebSocket event.
-- [ ] Error banner renders.
-- [ ] Safety banner renders default local/no-yolo state.
-- [ ] Session load form handles invalid input.
+- [x] Message stream appends chunks.
+- [x] Thought panel appends thoughts.
+- [x] Tool timeline renders tool calls.
+- [x] Plan panel renders latest plan.
+- [x] Prompt composer sends WebSocket event.
+- [x] Error banner renders.
+- [x] Safety banner renders default local/no-yolo state.
+- [x] Session load form handles invalid input.
 
 Expanded feature tests:
 
-- [ ] Permission panel renders pending, blocked, approved, denied, expired, and
+- [x] Permission panel renders pending, blocked, approved, denied, expired, and
   unsupported states.
-- [ ] Permission approve/deny controls are unavailable for unknown request
+- [x] Permission approve/deny controls are unavailable for unknown request
   methods.
-- [ ] MCP explorer renders empty, connected, disconnected, auth error, and
+- [x] MCP explorer renders empty, connected, disconnected, auth error, and
   redacted-secret states.
-- [ ] Sessions panel handles create, load, invalid ID, and copied ID states.
-- [ ] Workspace validation rejects missing paths.
-- [ ] Worktree creation requires explicit user action.
-- [ ] Memory browser renders unavailable, empty, search result, redacted preview,
+- [x] Sessions panel handles create, load, invalid ID, and copied ID states.
+- [x] Workspace validation rejects missing paths.
+- [x] Worktree creation requires explicit user action.
+- [x] Memory browser renders unavailable, empty, search result, redacted preview,
   and error states.
-- [ ] Hook/plugin inspector renders trusted, untrusted, missing, and malformed
+- [x] Hook/plugin inspector renders trusted, untrusted, missing, and malformed
   plugin metadata.
-- [ ] DAD panel renders unavailable and mocked supervision states.
-- [ ] Extension registration tests prove custom panels, event handlers, and
+- [x] DAD panel renders unavailable and mocked supervision states.
+- [x] Extension registration tests prove custom panels, event handlers, and
   prompt templates can be added without editing ACP bridge code.
 
 Manual verification:
 
-- [ ] `npm run typecheck`.
-- [ ] `npm run test`.
-- [ ] `npm run build`.
-- [ ] Run app locally.
-- [ ] Submit safe demo prompt.
-- [ ] Confirm no file edits occurred in `git status`.
-- [ ] Load an existing session ID.
-- [ ] Kill the backend and confirm UI disconnect state.
-- [ ] Start without `grok` on PATH and confirm friendly setup error.
+- [x] `npm run typecheck`.
+- [x] `npm run test`.
+- [x] `npm run build`.
+- [x] Run app locally.
+- [x] Submit safe demo prompt.
+- [x] Confirm no file edits occurred in `git status`.
+- [x] Load an existing session ID.
+- [x] Kill the backend and confirm UI disconnect state.
+- [x] Start without `grok` on PATH and confirm friendly setup error.
 
 CI verification:
 
-- [ ] GitHub Actions runs on pull request.
-- [ ] GitHub Actions runs on push to `main`.
-- [ ] CI fails on type errors.
-- [ ] CI fails on unit test failure.
-- [ ] CI fails on production build failure.
+- [x] GitHub Actions runs on pull request.
+- [x] GitHub Actions runs on push to `main`.
+- [x] CI fails on type errors.
+- [x] CI fails on unit test failure.
+- [x] CI fails on production build failure.
 
 ## Phase 8 - Extension Hooks For Forks
 
 Provide clean extension points:
 
-- [ ] `registerPanel(id, component)`.
-- [ ] `registerEventHandler(type, handler)`.
-- [ ] `registerPromptTemplate(template)`.
-- [ ] `server/config.ts` for Grok binary/args/workspace.
-- [ ] `src/lib/events.ts` as the single normalized event contract.
-- [ ] Docs for adding:
-  - [ ] Code review workflow.
-  - [ ] Security audit workflow.
-  - [ ] Migration assistant workflow.
-  - [ ] Release checklist workflow.
+- [x] `registerPanel(id, component)`.
+- [x] `registerEventHandler(type, handler)`.
+- [x] `registerPromptTemplate(template)`.
+- [x] `server/config.ts` for Grok binary/args/workspace.
+- [x] `src/lib/events.ts` as the single normalized event contract.
+- [x] Docs for adding:
+  - [x] Code review workflow.
+  - [x] Security audit workflow.
+  - [x] Migration assistant workflow.
+  - [x] Release checklist workflow.
 
 Acceptance checks:
 
-- [ ] A fork can add a custom panel without editing ACP process code.
-- [ ] A fork can add a prompt template without editing core React components.
-- [ ] A fork can subscribe to normalized events with a typed handler.
-- [ ] Docs include at least four concrete fork examples.
+- [x] A fork can add a custom panel without editing ACP process code.
+- [x] A fork can add a prompt template without editing core React components.
+- [x] A fork can subscribe to normalized events with a typed handler.
+- [x] Docs include at least four concrete fork examples.
 
 ## Phase 9 - Permission Control Surface
 
@@ -922,36 +922,36 @@ Build a deliberate, fail-closed UI for ACP permission/request messages.
 
 Requirements:
 
-- [ ] Model permission/request state:
-  - [ ] `pending`
-  - [ ] `blocked`
-  - [ ] `approved`
-  - [ ] `denied`
-  - [ ] `expired`
-  - [ ] `unsupported`
-- [ ] Capture ACP JSON-RPC requests from Grok that require host action.
-- [ ] Classify known permission/request methods based on the current Grok ACP
+- [x] Model permission/request state:
+  - [x] `pending`
+  - [x] `blocked`
+  - [x] `approved`
+  - [x] `denied`
+  - [x] `expired`
+  - [x] `unsupported`
+- [x] Capture ACP JSON-RPC requests from Grok that require host action.
+- [x] Classify known permission/request methods based on the current Grok ACP
   behavior.
-- [ ] Treat unknown request methods as `unsupported` and fail closed.
-- [ ] Add `PermissionPanel`.
-  - [ ] Show request method.
-  - [ ] Show human-readable summary.
-  - [ ] Show workspace.
-  - [ ] Show risk label.
-  - [ ] Show raw payload only when debug raw mode is enabled.
-  - [ ] Provide explicit approve/deny controls only for request types that are
+- [x] Treat unknown request methods as `unsupported` and fail closed.
+- [x] Add `PermissionPanel`.
+  - [x] Show request method.
+  - [x] Show human-readable summary.
+  - [x] Show workspace.
+  - [x] Show risk label.
+  - [x] Show raw payload only when debug raw mode is enabled.
+  - [x] Provide explicit approve/deny controls only for request types that are
     implemented and tested.
-- [ ] Never auto-approve permission requests.
-- [ ] Add audit events for approved, denied, blocked, and unsupported requests.
-- [ ] Add docs explaining what AgentScope can and cannot enforce.
-- [ ] Add tests for known, unknown, approved, denied, and blocked flows.
+- [x] Never auto-approve permission requests.
+- [x] Add audit events for approved, denied, blocked, and unsupported requests.
+- [x] Add docs explaining what AgentScope can and cannot enforce.
+- [x] Add tests for known, unknown, approved, denied, and blocked flows.
 
 Acceptance checks:
 
-- [ ] Unsupported request appears in UI and is denied/blocked by default.
-- [ ] Known request cannot be approved without explicit user action.
-- [ ] Permission action creates an audit event.
-- [ ] Raw permission payload is hidden unless `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] Unsupported request appears in UI and is denied/blocked by default.
+- [x] Known request cannot be approved without explicit user action.
+- [x] Permission action creates an audit event.
+- [x] Raw permission payload is hidden unless `AGENTSCOPE_DEBUG_RAW=1`.
 
 ## Phase 10 - MCP Explorer
 
@@ -960,29 +960,29 @@ Build users without becoming a secret leak or remote control panel.
 
 Requirements:
 
-- [ ] Keep `mcpServers: []` as the safe default.
-- [ ] Document how to pass MCP servers through ACP session config.
-- [ ] Add config parsing for project/local MCP server definitions where
+- [x] Keep `mcpServers: []` as the safe default.
+- [x] Document how to pass MCP servers through ACP session config.
+- [x] Add config parsing for project/local MCP server definitions where
   supported by Grok.
-- [ ] Add `McpExplorer`.
-  - [ ] Show configured servers.
-  - [ ] Show connection status.
-  - [ ] Show discovered tools.
-  - [ ] Show tool descriptions.
-  - [ ] Show risk labels.
-  - [ ] Show whether a server is enabled/disabled.
-- [ ] Do not show secrets or raw OAuth tokens.
-- [ ] Add allowlist-oriented UI and docs.
-- [ ] Add clear error states for missing MCP server binaries, auth failures, and
+- [x] Add `McpExplorer`.
+  - [x] Show configured servers.
+  - [x] Show connection status.
+  - [x] Show discovered tools.
+  - [x] Show tool descriptions.
+  - [x] Show risk labels.
+  - [x] Show whether a server is enabled/disabled.
+- [x] Do not show secrets or raw OAuth tokens.
+- [x] Add allowlist-oriented UI and docs.
+- [x] Add clear error states for missing MCP server binaries, auth failures, and
   disabled servers.
-- [ ] Add tests with mocked MCP server/tool metadata.
+- [x] Add tests with mocked MCP server/tool metadata.
 
 Acceptance checks:
 
-- [ ] UI shows no MCP servers by default.
-- [ ] UI can display a mocked local stdio MCP server and tool list.
-- [ ] Secrets are redacted from rendered MCP config.
-- [ ] Docs explain MCP trust boundaries.
+- [x] UI shows no MCP servers by default.
+- [x] UI can display a mocked local stdio MCP server and tool list.
+- [x] Secrets are redacted from rendered MCP config.
+- [x] Docs explain MCP trust boundaries.
 
 ## Phase 11 - Sessions, Workspaces, And Worktrees
 
@@ -991,36 +991,36 @@ obvious.
 
 Requirements:
 
-- [ ] Expand `SessionControls` into a full `SessionsPanel`.
-  - [ ] Create a new session.
-  - [ ] Load an existing session by ID.
-  - [ ] Copy current session ID.
-  - [ ] Show current workspace.
-  - [ ] Show session creation/load errors.
-- [ ] Track recent sessions locally in `.agentscope/` if explicit local state is
+- [x] Expand `SessionControls` into a full `SessionsPanel`.
+  - [x] Create a new session.
+  - [x] Load an existing session by ID.
+  - [x] Copy current session ID.
+  - [x] Show current workspace.
+  - [x] Show session creation/load errors.
+- [x] Track recent sessions locally in `.agentscope/` if explicit local state is
   enabled.
-- [ ] Add workspace display and validation.
-  - [ ] Default to server process cwd.
-  - [ ] Support `AGENTSCOPE_WORKSPACE`.
-  - [ ] Reject non-existent workspace paths.
-  - [ ] Warn when workspace is outside the repository used to start the server.
-- [ ] Add worktree session creation when explicitly requested by the user.
-  - [ ] Do not create worktrees automatically.
-  - [ ] Show source branch/ref, worktree path, and session ID.
-  - [ ] Keep this product feature separate from this repository's development
+- [x] Add workspace display and validation.
+  - [x] Default to server process cwd.
+  - [x] Support `AGENTSCOPE_WORKSPACE`.
+  - [x] Reject non-existent workspace paths.
+  - [x] Warn when workspace is outside the repository used to start the server.
+- [x] Add worktree session creation when explicitly requested by the user.
+  - [x] Do not create worktrees automatically.
+  - [x] Show source branch/ref, worktree path, and session ID.
+  - [x] Keep this product feature separate from this repository's development
     rule that coding agents should commit directly to local `main`.
-- [ ] Add worktree apply/cleanup guidance where Grok exposes the needed session
+- [x] Add worktree apply/cleanup guidance where Grok exposes the needed session
   behavior.
-- [ ] Add tests for session create/load errors, workspace config, and worktree
+- [x] Add tests for session create/load errors, workspace config, and worktree
   request validation.
 
 Acceptance checks:
 
-- [ ] New session works.
-- [ ] Existing session ID loads.
-- [ ] Invalid session ID shows an error without crashing.
-- [ ] Workspace is visible in every agent-running state.
-- [ ] Worktree flow requires explicit user action.
+- [x] New session works.
+- [x] Existing session ID loads.
+- [x] Invalid session ID shows an error without crashing.
+- [x] Workspace is visible in every agent-running state.
+- [x] Worktree flow requires explicit user action.
 
 ## Phase 12 - Memory Browser
 
@@ -1029,23 +1029,23 @@ context may influence agent behavior.
 
 Requirements:
 
-- [ ] Add `MemoryBrowser`.
-  - [ ] Show memory availability.
-  - [ ] Search memory where Grok exposes search.
-  - [ ] Show memory item title/path/source when available.
-  - [ ] Show redacted preview.
-  - [ ] Open full content only after explicit user action.
-- [ ] Keep private memory out of default logs and screenshots.
-- [ ] Add empty, loading, unavailable, and error states.
-- [ ] Add docs explaining memory storage and privacy expectations.
-- [ ] Add fixture tests for search results, empty state, redaction, and errors.
+- [x] Add `MemoryBrowser`.
+  - [x] Show memory availability.
+  - [x] Search memory where Grok exposes search.
+  - [x] Show memory item title/path/source when available.
+  - [x] Show redacted preview.
+  - [x] Open full content only after explicit user action.
+- [x] Keep private memory out of default logs and screenshots.
+- [x] Add empty, loading, unavailable, and error states.
+- [x] Add docs explaining memory storage and privacy expectations.
+- [x] Add fixture tests for search results, empty state, redaction, and errors.
 
 Acceptance checks:
 
-- [ ] Memory browser is hidden or disabled when memory APIs are unavailable.
-- [ ] Search results render from fixtures.
-- [ ] Obvious secrets are redacted in previews.
-- [ ] Docs warn users not to share private memory screenshots/logs.
+- [x] Memory browser is hidden or disabled when memory APIs are unavailable.
+- [x] Search results render from fixtures.
+- [x] Obvious secrets are redacted in previews.
+- [x] Docs warn users not to share private memory screenshots/logs.
 
 ## Phase 13 - Hook And Plugin Inspector
 
@@ -1054,26 +1054,26 @@ surface.
 
 Requirements:
 
-- [ ] Add `HookPluginInspector`.
-  - [ ] Show discovered plugins.
-  - [ ] Show trust state where available.
-  - [ ] Show configured hooks.
-  - [ ] Show hook event names.
-  - [ ] Show skills/agents contributed by plugins where available.
-  - [ ] Show recent hook/plugin events when emitted.
-- [ ] Do not execute, trust, install, or mutate plugins from the browser in the
+- [x] Add `HookPluginInspector`.
+  - [x] Show discovered plugins.
+  - [x] Show trust state where available.
+  - [x] Show configured hooks.
+  - [x] Show hook event names.
+  - [x] Show skills/agents contributed by plugins where available.
+  - [x] Show recent hook/plugin events when emitted.
+- [x] Do not execute, trust, install, or mutate plugins from the browser in the
   first implementation.
-- [ ] Add warnings for untrusted or unknown plugin state.
-- [ ] Add docs explaining plugin trust and hook execution boundaries.
-- [ ] Add fixture tests for trusted, untrusted, missing, and malformed plugin
+- [x] Add warnings for untrusted or unknown plugin state.
+- [x] Add docs explaining plugin trust and hook execution boundaries.
+- [x] Add fixture tests for trusted, untrusted, missing, and malformed plugin
   metadata.
 
 Acceptance checks:
 
-- [ ] Inspector renders mocked plugin and hook data.
-- [ ] Untrusted plugin state is visible.
-- [ ] Browser UI cannot execute or trust a plugin.
-- [ ] Docs explain why plugin trust is separate from AgentScope UI visibility.
+- [x] Inspector renders mocked plugin and hook data.
+- [x] Untrusted plugin state is visible.
+- [x] Browser UI cannot execute or trust a plugin.
+- [x] Docs explain why plugin trust is separate from AgentScope UI visibility.
 
 ## Phase 14 - DAD Panel And Advanced Example
 
@@ -1082,24 +1082,24 @@ custom Grok Build operations console.
 
 Requirements:
 
-- [ ] Add `DadPanel` behind an optional example flag/config.
-- [ ] Show DAD runtime state where available.
-- [ ] Show supervision loops.
-- [ ] Show watchdog state.
-- [ ] Show traces.
-- [ ] Show evidence gates.
-- [ ] Show failure modes and remediation guidance.
-- [ ] Keep the panel optional so AgentScope remains useful without DAD
+- [x] Add `DadPanel` behind an optional example flag/config.
+- [x] Show DAD runtime state where available.
+- [x] Show supervision loops.
+- [x] Show watchdog state.
+- [x] Show traces.
+- [x] Show evidence gates.
+- [x] Show failure modes and remediation guidance.
+- [x] Keep the panel optional so AgentScope remains useful without DAD
   installed.
-- [ ] Add mocked DAD fixtures so tests do not require a local DAD installation.
-- [ ] Add docs explaining DAD as an advanced example, not a required dependency.
+- [x] Add mocked DAD fixtures so tests do not require a local DAD installation.
+- [x] Add docs explaining DAD as an advanced example, not a required dependency.
 
 Acceptance checks:
 
-- [ ] AgentScope runs cleanly without DAD installed.
-- [ ] DAD panel renders mocked supervision state.
-- [ ] DAD unavailable state is clear and non-fatal.
-- [ ] Docs show how this pattern can be copied for other Grok Build plugins.
+- [x] AgentScope runs cleanly without DAD installed.
+- [x] DAD panel renders mocked supervision state.
+- [x] DAD unavailable state is clear and non-fatal.
+- [x] Docs show how this pattern can be copied for other Grok Build plugins.
 
 ## Phase 15 - Polish, Examples, And Shareable Demo
 
@@ -1108,44 +1108,44 @@ and talk about.
 
 Requirements:
 
-- [ ] Add polished default prompt templates:
-  - [ ] repo architecture tour.
-  - [ ] code review console.
-  - [ ] migration plan.
-  - [ ] release checklist.
-  - [ ] security audit read-only pass.
-- [ ] Add example screenshots or screenshot checklist.
-- [ ] Add a demo script that shows:
-  - [ ] start app.
-  - [ ] connect to Grok.
-  - [ ] create/load session.
-  - [ ] submit read-only repo prompt.
-  - [ ] watch message stream.
-  - [ ] watch thought stream.
-  - [ ] watch tool timeline.
-  - [ ] watch plan panel.
-  - [ ] inspect event log.
-  - [ ] verify clean `git status`.
-- [ ] Add quick customization examples:
-  - [ ] change prompt templates.
-  - [ ] add a panel.
-  - [ ] add event handler.
-  - [ ] add MCP server docs.
-  - [ ] theme the dashboard.
-- [ ] Add launch checklist:
-  - [ ] fresh clone install.
-  - [ ] validation commands.
-  - [ ] local demo run.
-  - [ ] docs review.
-  - [ ] security review.
-  - [ ] tag release.
+- [x] Add polished default prompt templates:
+  - [x] repo architecture tour.
+  - [x] code review console.
+  - [x] migration plan.
+  - [x] release checklist.
+  - [x] security audit read-only pass.
+- [x] Add example screenshots or screenshot checklist.
+- [x] Add a demo script that shows:
+  - [x] start app.
+  - [x] connect to Grok.
+  - [x] create/load session.
+  - [x] submit read-only repo prompt.
+  - [x] watch message stream.
+  - [x] watch thought stream.
+  - [x] watch tool timeline.
+  - [x] watch plan panel.
+  - [x] inspect event log.
+  - [x] verify clean `git status`.
+- [x] Add quick customization examples:
+  - [x] change prompt templates.
+  - [x] add a panel.
+  - [x] add event handler.
+  - [x] add MCP server docs.
+  - [x] theme the dashboard.
+- [x] Add launch checklist:
+  - [x] fresh clone install.
+  - [x] validation commands.
+  - [x] local demo run.
+  - [x] docs review.
+  - [x] security review.
+  - [x] tag release.
 
 Acceptance checks:
 
-- [ ] Fresh clone can run the demo from README.
-- [ ] Demo produces visible streamed agent activity.
-- [ ] Screenshots show the actual app, not a landing page.
-- [ ] Docs make the project easy to fork.
+- [x] Fresh clone can run the demo from README.
+- [x] Demo produces visible streamed agent activity.
+- [x] Screenshots show the actual app, not a landing page.
+- [x] Docs make the project easy to fork.
 
 Sources:
 
@@ -1168,40 +1168,40 @@ Sources:
 
 Safety defaults:
 
-- [ ] Bind server to `127.0.0.1`.
-- [ ] Do not enable `--yolo` by default.
-- [ ] Show active workspace prominently.
-- [ ] Do not provide raw shell/file endpoints.
-- [ ] Treat the dashboard as a local developer tool, not a hosted service.
-- [ ] Document that Grok itself may have filesystem and terminal capabilities.
-- [ ] Recommend disposable repos or sandbox mode for untrusted code.
-- [ ] Redact obvious secrets from debug logs if raw payload capture is enabled.
-- [ ] Keep raw logs disabled by default.
-- [ ] Refuse non-localhost browser origins by default.
-- [ ] Print a startup warning if `AGENTSCOPE_GROK_ARGS` contains `--yolo`.
-- [ ] Keep `.agentscope/` runtime data out of git.
+- [x] Bind server to `127.0.0.1`.
+- [x] Do not enable `--yolo` by default.
+- [x] Show active workspace prominently.
+- [x] Do not provide raw shell/file endpoints.
+- [x] Treat the dashboard as a local developer tool, not a hosted service.
+- [x] Document that Grok itself may have filesystem and terminal capabilities.
+- [x] Recommend disposable repos or sandbox mode for untrusted code.
+- [x] Redact obvious secrets from debug logs if raw payload capture is enabled.
+- [x] Keep raw logs disabled by default.
+- [x] Refuse non-localhost browser origins by default.
+- [x] Print a startup warning if `AGENTSCOPE_GROK_ARGS` contains `--yolo`.
+- [x] Keep `.agentscope/` runtime data out of git.
 
 Safety control surfaces:
 
-- [ ] Permission approval UI for ACP permission requests.
-- [ ] Read-only mode integration where possible.
-- [ ] Launch profile presets:
-  - [ ] `normal`
-  - [ ] `sandbox-workspace`
-  - [ ] `sandbox-read-only`
-  - [ ] `sandbox-strict`
-- [ ] MCP allowlist.
-- [ ] Tool-call risk labels.
+- [x] Permission approval UI for ACP permission requests.
+- [x] Read-only mode integration where possible.
+- [x] Launch profile presets:
+  - [x] `normal`
+  - [x] `sandbox-workspace`
+  - [x] `sandbox-read-only`
+  - [x] `sandbox-strict`
+- [x] MCP allowlist.
+- [x] Tool-call risk labels.
 
 Open-source maintenance requirements:
 
-- [ ] Security reports go through `SECURITY.md`, not public issues when secrets
+- [x] Security reports go through `SECURITY.md`, not public issues when secrets
   or exploitable behavior are involved.
-- [ ] Issues must ask users to redact paths, tokens, session logs, and raw ACP
+- [x] Issues must ask users to redact paths, tokens, session logs, and raw ACP
   payloads.
-- [ ] PR template must ask whether a change expands local process, filesystem,
+- [x] PR template must ask whether a change expands local process, filesystem,
   network, MCP, or permission surface.
-- [ ] CI must run for all external pull requests.
+- [x] CI must run for all external pull requests.
 
 Sources:
 
@@ -1226,32 +1226,32 @@ Working title:
 
 Post outline:
 
-- [ ] Problem: `grok agent stdio` is powerful, but raw JSON-RPC is not a product.
-- [ ] What ACP gives you:
-  - [ ] sessions
-  - [ ] streamed messages
-  - [ ] tool visibility
-  - [ ] thought streams
-  - [ ] plans
-  - [ ] permission handling
-- [ ] Architecture:
-  - [ ] browser UI
-  - [ ] Node bridge
-  - [ ] Grok ACP stdio
-- [ ] Live demo:
-  - [ ] prompt against repo
-  - [ ] watch answer stream
-  - [ ] watch thoughts stream
-  - [ ] watch tool-call timeline
-  - [ ] watch plan panel populate
-- [ ] Why fork it:
-  - [ ] internal review console
-  - [ ] audit dashboard
-  - [ ] migration assistant
-  - [ ] agent observability tool
-  - [ ] evaluation harness
-- [ ] Safety defaults.
-- [ ] Link repo.
+- [x] Problem: `grok agent stdio` is powerful, but raw JSON-RPC is not a product.
+- [x] What ACP gives you:
+  - [x] sessions
+  - [x] streamed messages
+  - [x] tool visibility
+  - [x] thought streams
+  - [x] plans
+  - [x] permission handling
+- [x] Architecture:
+  - [x] browser UI
+  - [x] Node bridge
+  - [x] Grok ACP stdio
+- [x] Live demo:
+  - [x] prompt against repo
+  - [x] watch answer stream
+  - [x] watch thoughts stream
+  - [x] watch tool-call timeline
+  - [x] watch plan panel populate
+- [x] Why fork it:
+  - [x] internal review console
+  - [x] audit dashboard
+  - [x] migration assistant
+  - [x] agent observability tool
+  - [x] evaluation harness
+- [x] Safety defaults.
+- [x] Link repo.
 
 Public-facing sources:
 
@@ -1264,52 +1264,52 @@ Public-facing sources:
 
 Core app:
 
-- [ ] A developer can clone the repo, install dependencies, and run the app.
-- [ ] The repo is free/open-source with MIT license.
-- [ ] The repo has README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG,
+- [x] A developer can clone the repo, install dependencies, and run the app.
+- [x] The repo is free/open-source with MIT license.
+- [x] The repo has README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG,
   issue templates, PR template, and CI.
-- [ ] The backend starts `grok agent stdio`.
-- [ ] The backend initializes ACP and creates a session.
-- [ ] The backend can load an existing ACP session by ID.
-- [ ] The browser can submit prompts.
-- [ ] The UI renders streamed answer chunks.
-- [ ] The UI renders thought chunks separately when emitted.
-- [ ] The UI renders tool calls in a timeline.
-- [ ] The UI renders plan events when emitted.
-- [ ] The UI shows session metadata and connection status.
-- [ ] The app handles missing auth or missing Grok binary gracefully.
-- [ ] Unsupported permission/request messages fail closed and appear in UI.
-- [ ] README explains what to fork and where to customize.
-- [ ] Safety docs are clear and conservative.
-- [ ] Typecheck, tests, and build pass.
-- [ ] CI passes on GitHub Actions.
-- [ ] Safe demo prompt runs without file edits.
-- [ ] `docs/release.md` checklist is complete for the first public tag.
+- [x] The backend starts `grok agent stdio`.
+- [x] The backend initializes ACP and creates a session.
+- [x] The backend can load an existing ACP session by ID.
+- [x] The browser can submit prompts.
+- [x] The UI renders streamed answer chunks.
+- [x] The UI renders thought chunks separately when emitted.
+- [x] The UI renders tool calls in a timeline.
+- [x] The UI renders plan events when emitted.
+- [x] The UI shows session metadata and connection status.
+- [x] The app handles missing auth or missing Grok binary gracefully.
+- [x] Unsupported permission/request messages fail closed and appear in UI.
+- [x] README explains what to fork and where to customize.
+- [x] Safety docs are clear and conservative.
+- [x] Typecheck, tests, and build pass.
+- [x] CI passes on GitHub Actions.
+- [x] Safe demo prompt runs without file edits.
+- [x] `docs/release.md` checklist is complete for the first public tag.
 
 Complete AgentScope scope:
 
-- [ ] Extension API supports custom panels, event handlers, and prompt
+- [x] Extension API supports custom panels, event handlers, and prompt
   templates.
-- [ ] Permission control surface supports known ACP request flows with explicit
+- [x] Permission control surface supports known ACP request flows with explicit
   approve/deny controls and fail-closed unknown handling.
-- [ ] MCP explorer shows configured servers, discovered tools, statuses, risk
+- [x] MCP explorer shows configured servers, discovered tools, statuses, risk
   labels, allowlist guidance, and redacted config.
-- [ ] Sessions panel supports new sessions, existing session IDs, recent local
+- [x] Sessions panel supports new sessions, existing session IDs, recent local
   sessions where enabled, workspace visibility, and explicit worktree-backed
   sessions.
-- [ ] Memory browser can inspect/search available memory surfaces with privacy
+- [x] Memory browser can inspect/search available memory surfaces with privacy
   warnings and redacted previews.
-- [ ] Hook/plugin inspector shows plugins, hooks, skills/agents, trust state,
+- [x] Hook/plugin inspector shows plugins, hooks, skills/agents, trust state,
   and recent extension events without executing untrusted components.
-- [ ] DAD panel/example works as an optional advanced example and does not break
+- [x] DAD panel/example works as an optional advanced example and does not break
   installs without DAD.
-- [ ] Shareable demo flow shows messages, thoughts, tools, plans, sessions,
+- [x] Shareable demo flow shows messages, thoughts, tools, plans, sessions,
   safety state, event logs, and a clean post-demo `git status`.
-- [ ] Docs cover architecture, safety, event map, extension points, MCP,
+- [x] Docs cover architecture, safety, event map, extension points, MCP,
   permissions, sessions/worktrees, memory, hooks/plugins, DAD example, forking,
   and release process.
-- [ ] Playwright smoke tests cover the core demo UI.
-- [ ] Feature fixture tests cover permission, MCP, memory, hooks/plugins, DAD,
+- [x] Playwright smoke tests cover the core demo UI.
+- [x] Feature fixture tests cover permission, MCP, memory, hooks/plugins, DAD,
   and extension registration states.
 
 ## Suggested Implementation Order

@@ -94,6 +94,7 @@ surface.
 - [Scope](docs/scope.md)
 - [Forking](docs/forking.md)
 - [Release](docs/release.md)
+- [Blog/post draft](docs/blog-post.md)
 
 ## Official Grok Build Links
 
