@@ -21,7 +21,8 @@ import { InspectorRail } from "./components/InspectorRail";
 import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
 import { MemoryBrowser, type MemoryUnsupportedAction } from "./components/MemoryBrowser";
 import { PerformanceDiagnosticsPanel } from "./components/PerformanceDiagnosticsPanel";
-import { PermissionPanel, type PermissionRuleSummary } from "./components/PermissionPanel";
+import { PermissionCockpit } from "./components/PermissionCockpit";
+import type { PermissionRuleSummary } from "./components/PermissionPanel";
 import { PlanPanel } from "./components/PlanPanel";
 import { PromptDock } from "./components/PromptDock";
 import { PromptComposer } from "./components/PromptComposer";
@@ -865,7 +866,7 @@ export function App() {
           <BackgroundTasksPanel tools={state.tools} />
           <ThoughtPanel thoughts={state.thoughts} />
           <div className="feature-grid">
-            <PermissionPanel
+            <PermissionCockpit
               permissions={state.permissions}
               debugRaw={state.server.debugRaw}
               rules={permissionRules}

@@ -216,6 +216,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/PermissionPanel.tsx`: renders permission requests, risk
   labels, fail-closed decision controls, raw details when debug mode is enabled,
   and redacted CLI `--allow`/`--deny` rules from config overview metadata.
+- `src/components/PermissionCockpit.tsx`: owns the top-level permission cockpit
+  surface and composes the permission request/rule panel.
 - `src/components/SessionsPanel.tsx`: renders the active workspace, current
   session, explicit worktree note, `SessionBrowser` rows, and the
   `LocalStateManager` status/control surface.

@@ -393,7 +393,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Build `CommandPalette.tsx`.
 - [x] Build `SetupDoctor.tsx`.
 - [x] Build `SessionBrowser.tsx`.
-- [ ] Build `PermissionCockpit.tsx`.
+- [x] Build `PermissionCockpit.tsx`.
 - [x] Build `EventInspector.tsx`.
 - [ ] Build `DiffViewer.tsx`.
 - [ ] Build `ConnectionRecoveryPanel.tsx`.

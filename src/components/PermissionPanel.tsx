@@ -9,7 +9,7 @@ export interface PermissionRuleSummary {
   source: string;
 }
 
-interface PermissionPanelProps {
+export interface PermissionPanelProps {
   permissions: PermissionRequestedEvent[];
   debugRaw: boolean;
   rules?: PermissionRuleSummary;

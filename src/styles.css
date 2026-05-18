@@ -630,6 +630,10 @@ kbd {
   padding-left: 18px;
 }
 
+.permission-cockpit {
+  min-width: 0;
+}
+
 .slash-hints {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

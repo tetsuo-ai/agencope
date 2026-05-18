@@ -16,6 +16,7 @@ import { McpExplorer } from "../../src/components/McpExplorer";
 import { MemoryBrowser } from "../../src/components/MemoryBrowser";
 import { MessageStream } from "../../src/components/MessageStream";
 import { PerformanceDiagnosticsPanel } from "../../src/components/PerformanceDiagnosticsPanel";
+import { PermissionCockpit } from "../../src/components/PermissionCockpit";
 import { PermissionPanel } from "../../src/components/PermissionPanel";
 import { PlanPanel } from "../../src/components/PlanPanel";
 import { PromptComposer } from "../../src/components/PromptComposer";
@@ -1439,6 +1440,23 @@ describe("dashboard components", () => {
     expect(screen.getByText(/Blocked by AgentScope fail-closed policy/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /approve/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /deny/i })).toBeDisabled();
+  });
+
+  it("renders PermissionCockpit around the permission panel surface", () => {
+    const onDecision = vi.fn();
+    render(
+      <PermissionCockpit
+        permissions={[permission("pending")]}
+        debugRaw={false}
+        rules={{ allow: ["Read(**)"], deny: ["Bash(rm *)"], source: "CLI flags" }}
+        onDecision={onDecision}
+      />
+    );
+
+    expect(screen.getByText("Permissions")).toBeInTheDocument();
+    expect(screen.getByLabelText(/configured permission rules/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^approve$/i }));
+    expect(onDecision).toHaveBeenCalledWith("r1", "approved");
   });
 
   it("handles pending permission decisions and raw payloads", () => {
