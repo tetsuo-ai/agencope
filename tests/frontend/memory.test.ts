@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+  fetchMemoryPreview,
   fetchMemorySnapshot,
-  validateMemoryApiResponse
+  validateMemoryApiResponse,
+  validateMemoryPreviewApiResponse
 } from "../../src/lib/memory";
 
 describe("memory browser API", () => {
@@ -49,7 +51,7 @@ describe("memory browser API", () => {
       { ...valid, items: [{ ...valid.items[0], modifiedAt: 1 }] },
       { ...valid, items: [{ ...valid.items[0], entries: -1 }] },
       { ...valid, items: [{ ...valid.items[0], redacted: false }] },
-      { ...valid, items: [{ ...valid.items[0], previewAvailable: true }] },
+      { ...valid, items: [{ ...valid.items[0], previewAvailable: "yes" }] },
       { ...valid, items: [{ ...valid.items[0], stale: "yes" }] },
       { ...valid, items: [{ ...valid.items[0], staleReason: 1 }] },
       { ...valid, actions: { ...valid.actions, preview: "allow" } },
@@ -62,6 +64,38 @@ describe("memory browser API", () => {
     }
   });
 
+  it("validates redacted preview responses and fetches explicit memory previews", async () => {
+    const preview = memoryPreview();
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(preview));
+
+    await expect(fetchMemoryPreview("global-memory", fetchImpl, "ws://127.0.0.1:5179/ws")).resolves.toEqual(preview);
+    expect(fetchImpl).toHaveBeenCalledWith("http://127.0.0.1:5179/api/memory/preview", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({ itemId: "global-memory" })
+    });
+    expect(validateMemoryPreviewApiResponse(preview)).toEqual({ ok: true, preview });
+
+    for (const value of [
+      null,
+      { ...preview, extra: true },
+      { ...preview, schemaVersion: 2 },
+      { ...preview, itemId: 1 },
+      { ...preview, title: 1 },
+      { ...preview, sourcePath: 1 },
+      { ...preview, content: 1 },
+      { ...preview, redacted: "yes" },
+      { ...preview, truncated: "no" },
+      { ...preview, originalBytes: -1 },
+      { ...preview, maxBytes: 0 }
+    ]) {
+      expect(validateMemoryPreviewApiResponse(value).ok).toBe(false);
+    }
+  });
+
   it("surfaces HTTP and validation failures while fetching memory metadata", async () => {
     await expect(
       fetchMemorySnapshot(vi.fn().mockResolvedValue(new Response("nope", { status: 500 })))
@@ -70,6 +104,12 @@ describe("memory browser API", () => {
     await expect(
       fetchMemorySnapshot(vi.fn().mockResolvedValue(jsonResponse({ schemaVersion: 1, items: [] })))
     ).rejects.toThrow("Memory response has an unsupported shape.");
+    await expect(
+      fetchMemoryPreview("global-memory", vi.fn().mockResolvedValue(new Response("nope", { status: 404 })))
+    ).rejects.toThrow("Memory preview request failed with HTTP 404.");
+    await expect(
+      fetchMemoryPreview("global-memory", vi.fn().mockResolvedValue(jsonResponse({ schemaVersion: 1 })))
+    ).rejects.toThrow("Memory preview response has an unsupported shape.");
   });
 });
 
@@ -92,7 +132,7 @@ function memorySnapshot() {
       configSources: ["~/.grok/config.toml"]
     },
     actions: {
-      preview: "fail-closed",
+      preview: "redacted-preview",
       delete: "fail-closed",
       search: "metadata-only"
     },
@@ -108,11 +148,25 @@ function memorySnapshot() {
         modifiedAt: "2026-05-18T00:00:00.000Z",
         entries: null,
         redacted: true,
-        previewAvailable: false,
+        previewAvailable: true,
         stale: false,
         staleReason: null
       }
     ]
+  };
+}
+
+function memoryPreview() {
+  return {
+    schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+    itemId: "global-memory",
+    title: "Global MEMORY.md",
+    sourcePath: "~/.grok/memory/MEMORY.md",
+    content: "[redacted]",
+    redacted: true,
+    truncated: false,
+    originalBytes: 120,
+    maxBytes: 12288
   };
 }
 

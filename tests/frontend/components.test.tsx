@@ -1987,14 +1987,24 @@ describe("dashboard components", () => {
     expect(screen.getByText(/plain 21 chars/i)).toBeInTheDocument();
 
     const onMemoryAction = vi.fn();
+    const onMemoryPreview = vi.fn();
     render(
       <MemoryBrowser
         snapshot={memoryApiResponse()}
         runtimeEvents={memoryRuntimeEvents()}
+        previews={{
+          "global-memory": memoryPreview()
+        }}
+        onPreview={onMemoryPreview}
         onUnsupportedAction={onMemoryAction}
       />
     );
     expect(screen.getByText("Global MEMORY.md")).toBeInTheDocument();
+    const globalMemoryItem = screen.getByText("Global MEMORY.md").closest("li") as HTMLElement;
+    fireEvent.click(within(globalMemoryItem).getByRole("button", { name: /reveal preview/i }));
+    expect(onMemoryPreview).toHaveBeenCalledWith(expect.objectContaining({ id: "global-memory" }));
+    expect(screen.getByText("Redacted preview from ~/.grok/memory/MEMORY.md")).toBeInTheDocument();
+    expect(screen.getByText("[redacted memory preview]")).toBeInTheDocument();
     expect(screen.getByText("watcher enabled")).toBeInTheDocument();
     expect(screen.getByText("env enabled")).toBeInTheDocument();
     expect(screen.getByText("cli enabled")).toBeInTheDocument();
@@ -3228,7 +3238,7 @@ function memoryApiResponse() {
       configSources: ["~/.grok/config.toml"]
     },
     actions: {
-      preview: "fail-closed" as const,
+      preview: "redacted-preview" as const,
       delete: "fail-closed" as const,
       search: "metadata-only" as const
     },
@@ -3244,7 +3254,7 @@ function memoryApiResponse() {
         modifiedAt: "2026-05-18T00:00:00.000Z",
         entries: null,
         redacted: true as const,
-        previewAvailable: false as const,
+        previewAvailable: true,
         stale: false,
         staleReason: null
       },
@@ -3264,6 +3274,20 @@ function memoryApiResponse() {
         staleReason: "Memory metadata is older than 30 days."
       }
     ]
+  };
+}
+
+function memoryPreview() {
+  return {
+    schemaVersion: 1,
+    itemId: "global-memory",
+    title: "Global MEMORY.md",
+    sourcePath: "~/.grok/memory/MEMORY.md",
+    content: "[redacted memory preview]",
+    redacted: true,
+    truncated: false,
+    originalBytes: 24,
+    maxBytes: 12288
   };
 }
 

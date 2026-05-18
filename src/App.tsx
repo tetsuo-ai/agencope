@@ -94,12 +94,12 @@ import {
   type LocalStateSessionRecord
 } from "./lib/localState";
 import { fetchMcpSnapshot, type McpApiSnapshot } from "./lib/mcp";
-import { fetchMemorySnapshot } from "./lib/memory";
+import { fetchMemoryPreview, fetchMemorySnapshot } from "./lib/memory";
 import {
   fetchDiagnosticsSnapshot,
   type AgentScopeDiagnosticsSnapshot
 } from "./lib/observability";
-import type { MemoryApiSnapshot, MemoryMetadataItem } from "../server/memory";
+import type { MemoryApiSnapshot, MemoryMetadataItem, MemoryPreviewApiResponse } from "../server/memory";
 import { createSlashCommandDefinitions, parsePromptInput } from "./lib/slashCommands";
 import {
   safetyAuditRisk,
@@ -223,6 +223,9 @@ export function App() {
   const [memorySnapshot, setMemorySnapshot] = useState<MemoryApiSnapshot | null>(null);
   const [memoryLoading, setMemoryLoading] = useState(false);
   const [memoryError, setMemoryError] = useState("");
+  const [memoryPreviews, setMemoryPreviews] = useState<Record<string, MemoryPreviewApiResponse>>({});
+  const [memoryPreviewErrors, setMemoryPreviewErrors] = useState<Record<string, string>>({});
+  const [memoryPreviewLoadingId, setMemoryPreviewLoadingId] = useState<string | null>(null);
   const [hookPluginSnapshot, setHookPluginSnapshot] = useState<HookPluginApiSnapshot | null>(null);
   const [hookPluginLoading, setHookPluginLoading] = useState(false);
   const [hookPluginError, setHookPluginError] = useState("");
@@ -530,6 +533,23 @@ export function App() {
       }
     });
     emitSafetyAudit("memory_action", item.title, "blocked", summary);
+  };
+
+  const loadMemoryPreview = async (item: MemoryMetadataItem) => {
+    setMemoryPreviewLoadingId(item.id);
+    setMemoryPreviewErrors((current) => ({ ...current, [item.id]: "" }));
+    emitSafetyAudit("memory_action", item.title, "requested", "Requested redacted memory preview.", "read");
+    try {
+      const preview = await fetchMemoryPreview(item.id);
+      setMemoryPreviews((current) => ({ ...current, [item.id]: preview }));
+      emitSafetyAudit("memory_action", item.title, "validated", "Loaded redacted memory preview.", "read");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Memory preview could not be loaded.";
+      setMemoryPreviewErrors((current) => ({ ...current, [item.id]: message }));
+      emitSafetyAudit("memory_action", item.title, "failed", "Memory preview failed.", "read");
+    } finally {
+      setMemoryPreviewLoadingId(null);
+    }
   };
 
   const blockUnsupportedHookPluginAction = (
@@ -1046,6 +1066,10 @@ export function App() {
                   loading={memoryLoading}
                   error={memoryError}
                   runtimeEvents={memoryRuntimeEvents}
+                  previews={memoryPreviews}
+                  previewLoadingId={memoryPreviewLoadingId}
+                  previewErrors={memoryPreviewErrors}
+                  onPreview={(item) => void loadMemoryPreview(item)}
                   onRefresh={() => void loadMemory()}
                   onUnsupportedAction={blockUnsupportedMemoryAction}
                 />

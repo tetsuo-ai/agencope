@@ -62,7 +62,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   metadata endpoints.
 - `server/memory.ts`: read-only Grok memory metadata inspection for
   `--experimental-memory`, `--no-memory`, `GROK_MEMORY`, `[memory]` config, and
-  `~/.grok/memory/` file stats without reading memory file bodies.
+  `~/.grok/memory/` file stats without reading memory file bodies by default;
+  explicit previews are bounded, redacted, and limited to discovered memory item
+  IDs.
 - `server/hooksPlugins.ts`: read-only hook and plugin metadata inspection for
   global/project hook JSON, Claude-compatible settings hooks, user/project/CLI
   plugin directories, config plugin paths, installed plugins, marketplace
@@ -115,9 +117,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   metadata, and unsupported action policies before configuration metadata
   reaches React panels.
 - `src/lib/memory.ts`: browser-side validator and local API client for
-  `/api/memory`. It rejects unsupported response schemas, malformed settings,
-  malformed metadata items, and unsupported action policies before memory
-  metadata reaches React panels.
+  `/api/memory` and `/api/memory/preview`. It rejects unsupported response
+  schemas, malformed settings, malformed metadata items, malformed previews, and
+  unsupported action policies before memory metadata reaches React panels.
 - `src/lib/hooksPlugins.ts`: browser-side validator and local API client for
   `/api/hooks-plugins`. It rejects unsupported response schemas, malformed
   hooks, plugins, marketplace sources, settings, warnings, and unsupported
@@ -294,7 +296,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   post-compaction search events, `/flush` and `/dream` output paths,
   metadata-only search results with source/score/recency/snippet,
   global/workspace/session/index file metadata, stale warnings, redacted labels,
-  loading/error/empty states, and fail-closed reveal/delete controls.
+  explicit bounded redacted previews, loading/error/empty states, and
+  fail-closed delete controls.
 - `src/components/HookPluginInspector.tsx`: renders the browser-validated
   hooks/plugins snapshot with plugin trust, enablement, component summaries,
   conflicts, marketplace source labels, hook source/transport/status/result

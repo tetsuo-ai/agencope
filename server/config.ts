@@ -21,6 +21,8 @@ export interface AgentScopeConfig {
   yoloWarning: boolean;
   allowedOrigins: string[];
   workspaceExists: boolean;
+  home: string;
+  grokMemoryEnv: string | undefined;
 }
 
 export interface TruncatedDisplayValue {
@@ -39,6 +41,7 @@ export function loadConfig(
   const host = "127.0.0.1";
   const port = parsePort(env.AGENTSCOPE_PORT, 5179);
   const workspace = resolve(env.AGENTSCOPE_WORKSPACE || cwd);
+  const home = env.HOME || env.USERPROFILE || "";
   const grokBin = env.AGENTSCOPE_GROK_BIN || "grok";
   const grokArgs = parseArgs(env.AGENTSCOPE_GROK_ARGS || "agent stdio");
   const debugRaw = parseBoolean(env.AGENTSCOPE_DEBUG_RAW, false);
@@ -74,7 +77,9 @@ export function loadConfig(
     mcpServers: discoverMcpServers(workspace, env),
     yoloWarning: grokArgs.includes("--yolo"),
     allowedOrigins,
-    workspaceExists: existsSync(workspace)
+    workspaceExists: existsSync(workspace),
+    home,
+    grokMemoryEnv: env.GROK_MEMORY
   };
 }
 

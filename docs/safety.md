@@ -171,11 +171,12 @@ or user/project configuration.
 ## Memory
 
 Grok memory can contain private project and session context. AgentScope inspects
-memory enablement and file metadata only: CLI flags, `GROK_MEMORY`, `[memory]`
-config, `~/.grok/memory/MEMORY.md`, workspace memory directories, session-log
-counts, and index file stats. It does not read memory file bodies by default.
-Memory reveal and delete controls emit recoverable blocked errors until an
-explicit trust workflow, redaction, confirmation, tests, and docs exist.
+memory enablement and file metadata only by default: CLI flags, `GROK_MEMORY`,
+`[memory]` config, `~/.grok/memory/MEMORY.md`, workspace memory directories,
+session-log counts, and index file stats. Memory previews require an explicit
+user click, are limited to discovered memory item IDs, and return bounded
+redacted content. Delete controls emit recoverable blocked errors until an
+explicit trust workflow, confirmation, tests, and docs exist.
 
 ## Hooks And Plugins
 

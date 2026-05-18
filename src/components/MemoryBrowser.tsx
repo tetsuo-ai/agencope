@@ -1,6 +1,6 @@
 import { Brain, Eye, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { MemoryApiSnapshot, MemoryMetadataItem } from "../../server/memory";
+import type { MemoryApiSnapshot, MemoryMetadataItem, MemoryPreviewApiResponse } from "../../server/memory";
 import type { MemoryRuntimeEvent } from "../lib/events";
 
 export type MemoryUnsupportedAction = "reveal" | "delete";
@@ -11,6 +11,10 @@ export function MemoryBrowser({
   error = "",
   onRefresh,
   onUnsupportedAction,
+  onPreview,
+  previews = {},
+  previewLoadingId = null,
+  previewErrors = {},
   runtimeEvents = []
 }: {
   snapshot: MemoryApiSnapshot | null;
@@ -18,6 +22,10 @@ export function MemoryBrowser({
   error?: string;
   onRefresh?: () => void;
   onUnsupportedAction?: (item: MemoryMetadataItem, action: MemoryUnsupportedAction) => void;
+  onPreview?: (item: MemoryMetadataItem) => void;
+  previews?: Record<string, MemoryPreviewApiResponse>;
+  previewLoadingId?: string | null;
+  previewErrors?: Record<string, string>;
   runtimeEvents?: MemoryRuntimeEvent[];
 }) {
   const [query, setQuery] = useState("");
@@ -153,7 +161,9 @@ export function MemoryBrowser({
                 <div className="button-row" aria-label={`${item.title} memory actions`}>
                   <button
                     type="button"
-                    onClick={() => onUnsupportedAction?.(item, "reveal")}
+                    onClick={() => item.previewAvailable && onPreview
+                      ? onPreview(item)
+                      : onUnsupportedAction?.(item, "reveal")}
                   >
                     <Eye size={14} aria-hidden="true" />
                     Reveal preview
@@ -166,6 +176,17 @@ export function MemoryBrowser({
                     Delete
                   </button>
                 </div>
+                {previewLoadingId === item.id && <p className="muted">Loading redacted preview...</p>}
+                {previewErrors[item.id] && <p className="inline-error">{previewErrors[item.id]}</p>}
+                {previews[item.id] && (
+                  <div className="transcript-export" aria-label={`${item.title} redacted memory preview`}>
+                    <p className="muted">
+                      Redacted preview from {previews[item.id].sourcePath}
+                      {previews[item.id].truncated ? ` / truncated at ${previews[item.id].maxBytes} bytes` : ""}
+                    </p>
+                    <pre>{previews[item.id].content}</pre>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

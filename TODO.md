@@ -617,7 +617,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Show force-disabled state from `--no-memory` or `GROK_MEMORY=0`.
 - [x] Render global, workspace, and session memory metadata without exposing
   sensitive contents by default.
-- [ ] Add explicit user-controlled preview for memory files with redaction.
+- [x] Add explicit user-controlled preview for memory files with redaction.
 - [x] Add memory search UI for query, source, score, recency, and snippet.
 - [x] Never preview memory contents automatically; require explicit reveal,
   redaction, and clear source labeling.

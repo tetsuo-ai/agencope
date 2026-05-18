@@ -145,6 +145,8 @@ All notable changes to AgentScope will be documented in this file.
   snippets derived from memory metadata rather than file contents.
 - Added normalized memory runtime events for enablement, first-turn injection,
   post-compaction search, `/flush`, and `/dream` output paths.
+- Added explicit bounded redacted previews for discovered memory file metadata
+  items without adding arbitrary file-read endpoints.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
   coverage for read-only precedence, redaction, auth metadata, model catalog,
   project rules, dedicated rules inspection, `.grok/` features, themes,

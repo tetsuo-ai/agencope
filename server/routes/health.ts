@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { AgentScopeConfig } from "../config";
 import { inspectConfigOverview } from "../configOverview";
 import { inspectHooksPlugins } from "../hooksPlugins";
-import { inspectMemory } from "../memory";
+import { inspectMemory, previewMemoryContent } from "../memory";
 import type { AgentScopeRuntime } from "../runtime";
 import { runDoctor } from "../setupDoctor";
 import { inspectSkillsAgents, previewSkillContent } from "../skillsAgents";
@@ -51,6 +51,28 @@ export function registerHealthRoutes(
 
   app.get("/api/memory", (_request, response) => {
     response.json(inspectMemory(config));
+  });
+
+  app.post("/api/memory/preview", (request, response) => {
+    const body = request.body as unknown;
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body) ||
+      Object.keys(body).some((key) => key !== "itemId") ||
+      typeof (body as { itemId?: unknown }).itemId !== "string" ||
+      !(body as { itemId: string }).itemId.trim()
+    ) {
+      response.status(400).json(httpError("HTTP_REQUEST_INVALID", "Memory preview requires an itemId."));
+      return;
+    }
+
+    const preview = previewMemoryContent(config, (body as { itemId: string }).itemId);
+    if (!preview) {
+      response.status(404).json(httpError("HTTP_REQUEST_INVALID", "Memory preview is unavailable."));
+      return;
+    }
+    response.json(preview);
   });
 
   app.get("/api/hooks-plugins", (_request, response) => {

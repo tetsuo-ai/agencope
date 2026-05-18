@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../../server/config";
-import { inspectMemory, parseMemoryToml } from "../../server/memory";
+import { inspectMemory, parseMemoryToml, previewMemoryContent } from "../../server/memory";
 
 describe("memory metadata inspection", () => {
   it("parses memory config TOML settings", () => {
@@ -37,7 +37,7 @@ describe("memory metadata inspection", () => {
     mkdirSync(join(workspace, ".git"), { recursive: true });
     mkdirSync(join(home, ".grok"), { recursive: true });
     writeFileSync(join(home, ".grok", "config.toml"), "[memory]\nenabled = true\n[memory.search]\nmax_results = 5\n");
-    writeFileSync(join(memoryRoot, "MEMORY.md"), "secret global memory");
+    writeFileSync(join(memoryRoot, "MEMORY.md"), "token=secret global memory");
     writeFileSync(join(projectMemory, "MEMORY.md"), "secret workspace memory");
     writeFileSync(join(sessions, "2026-05-18.md"), "secret session memory");
     writeFileSync(join(memoryRoot, "memory.sqlite"), "index");
@@ -77,7 +77,7 @@ describe("memory metadata inspection", () => {
           path: "~/.grok/memory/MEMORY.md",
           exists: true,
           redacted: true,
-          previewAvailable: false
+          previewAvailable: true
         }),
         expect.objectContaining({
           id: "workspace-project-12345678",
@@ -97,6 +97,19 @@ describe("memory metadata inspection", () => {
         })
       ]));
       expect(JSON.stringify(snapshot)).not.toContain("secret");
+      const preview = previewMemoryContent(config, "global-memory", { HOME: home, GROK_MEMORY: "1" });
+      expect(preview).toMatchObject({
+        schemaVersion: 1,
+        itemId: "global-memory",
+        title: "Global MEMORY.md",
+        sourcePath: "~/.grok/memory/MEMORY.md",
+        redacted: true,
+        truncated: false,
+        originalBytes: 26
+      });
+      expect(preview?.content).not.toContain("token=secret");
+      expect(preview?.content).toContain("[redacted]");
+      expect(previewMemoryContent(config, "sessions-project-12345678", { HOME: home })).toBeNull();
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

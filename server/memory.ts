@@ -1,13 +1,15 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
 import type { Dirent, Stats } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import type { AgentScopeConfig } from "./config";
+import { redactSecrets, type AgentScopeConfig } from "./config";
 
 export const AGENTSCOPE_MEMORY_API_SCHEMA_VERSION = 1;
+export const MEMORY_PREVIEW_MAX_BYTES = 12 * 1024;
 
 export type MemoryStatus = "enabled" | "disabled" | "unknown";
 export type MemoryItemKind = "global" | "workspace" | "sessions" | "index";
 export type MemoryActionPolicy = "fail-closed";
+export type MemoryPreviewPolicy = "redacted-preview";
 
 export interface MemoryMetadataItem {
   id: string;
@@ -20,7 +22,7 @@ export interface MemoryMetadataItem {
   modifiedAt: string | null;
   entries: number | null;
   redacted: true;
-  previewAvailable: false;
+  previewAvailable: boolean;
   stale: boolean;
   staleReason: string | null;
 }
@@ -46,10 +48,27 @@ export interface MemoryApiSnapshot {
   settings: MemorySettingsSnapshot;
   items: MemoryMetadataItem[];
   actions: {
-    preview: MemoryActionPolicy;
+    preview: MemoryPreviewPolicy;
     delete: MemoryActionPolicy;
     search: "metadata-only";
   };
+}
+
+export interface MemoryPreviewApiResponse {
+  schemaVersion: number;
+  itemId: string;
+  title: string;
+  sourcePath: string;
+  content: string;
+  redacted: boolean;
+  truncated: boolean;
+  originalBytes: number;
+  maxBytes: number;
+}
+
+interface MemoryItemSource {
+  item: MemoryMetadataItem;
+  absolutePath: string;
 }
 
 interface MemoryTomlSettings {
@@ -71,7 +90,7 @@ const MEMORY_STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function inspectMemory(
   config: AgentScopeConfig,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = memoryEnvFromConfig(config)
 ): MemoryApiSnapshot {
   const home = env.HOME || env.USERPROFILE || "";
   const root = home ? join(home, ".grok", "memory") : "";
@@ -108,10 +127,50 @@ export function inspectMemory(
     },
     items: root ? discoverMemoryItems(root, home) : [],
     actions: {
-      preview: "fail-closed",
+      preview: "redacted-preview",
       delete: "fail-closed",
       search: "metadata-only"
     }
+  };
+}
+
+export function previewMemoryContent(
+  config: AgentScopeConfig,
+  itemId: string,
+  env: NodeJS.ProcessEnv = memoryEnvFromConfig(config)
+): MemoryPreviewApiResponse | null {
+  const home = env.HOME || env.USERPROFILE || "";
+  const root = home ? join(home, ".grok", "memory") : "";
+  const source = root
+    ? discoverMemoryItemSources(root, home).find((entry) => entry.item.id === itemId)
+    : undefined;
+  if (!source || !source.item.previewAvailable) {
+    return null;
+  }
+
+  const preview = readBoundedUtf8(source.absolutePath, MEMORY_PREVIEW_MAX_BYTES);
+  if (!preview) {
+    return null;
+  }
+  const redactedContent = redactMemoryPreview(preview.content, home, config.workspace);
+  return {
+    schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+    itemId,
+    title: source.item.title,
+    sourcePath: source.item.path,
+    content: redactedContent,
+    redacted: redactedContent !== preview.content,
+    truncated: preview.truncated,
+    originalBytes: preview.originalBytes,
+    maxBytes: MEMORY_PREVIEW_MAX_BYTES
+  };
+}
+
+function memoryEnvFromConfig(config: AgentScopeConfig): NodeJS.ProcessEnv {
+  return {
+    HOME: config.home,
+    USERPROFILE: config.home,
+    GROK_MEMORY: config.grokMemoryEnv
   };
 }
 
@@ -156,19 +215,23 @@ function memoryEnvState(value: string | undefined): MemorySettingsSnapshot["env"
 }
 
 function discoverMemoryItems(root: string, home: string): MemoryMetadataItem[] {
+  return discoverMemoryItemSources(root, home).map((source) => source.item);
+}
+
+function discoverMemoryItemSources(root: string, home: string): MemoryItemSource[] {
   if (!existsSync(root)) {
     return [];
   }
 
   const items = [
-    metadataItem("global-memory", "global", "global", "Global MEMORY.md", join(root, "MEMORY.md"), home)
+    memoryItemSource("global-memory", "global", "global", "Global MEMORY.md", join(root, "MEMORY.md"), home)
   ];
 
   for (const entry of safeReadDir(root)) {
     const entryPath = join(root, entry.name);
     if (entry.isDirectory()) {
       items.push(
-        metadataItem(
+        memoryItemSource(
           `workspace-${entry.name}`,
           "workspace",
           entry.name,
@@ -178,7 +241,7 @@ function discoverMemoryItems(root: string, home: string): MemoryMetadataItem[] {
         )
       );
       items.push(
-        metadataItem(
+        memoryItemSource(
           `sessions-${entry.name}`,
           "sessions",
           entry.name,
@@ -188,11 +251,25 @@ function discoverMemoryItems(root: string, home: string): MemoryMetadataItem[] {
         )
       );
     } else if (/\.(?:db|sqlite|sqlite3)$/i.test(entry.name)) {
-      items.push(metadataItem(`index-${entry.name}`, "index", "global", entry.name, entryPath, home));
+      items.push(memoryItemSource(`index-${entry.name}`, "index", "global", entry.name, entryPath, home));
     }
   }
 
   return items;
+}
+
+function memoryItemSource(
+  id: string,
+  kind: MemoryItemKind,
+  scope: string,
+  title: string,
+  path: string,
+  home: string
+): MemoryItemSource {
+  return {
+    item: metadataItem(id, kind, scope, title, path, home),
+    absolutePath: path
+  };
 }
 
 function metadataItem(
@@ -216,10 +293,51 @@ function metadataItem(
     modifiedAt: stats?.mtime.toISOString() ?? null,
     entries: stats?.isDirectory() ? safeReadDir(path).length : null,
     redacted: true,
-    previewAvailable: false,
+    previewAvailable: Boolean(stats?.isFile()),
     stale,
     staleReason: stale ? "Memory metadata is older than 30 days." : null
   };
+}
+
+function readBoundedUtf8(
+  path: string,
+  maxBytes: number
+): { content: string; truncated: boolean; originalBytes: number } | null {
+  const stats = safeStat(path);
+  if (!stats?.isFile()) {
+    return null;
+  }
+
+  const bytesToRead = Math.min(stats.size, maxBytes + 1);
+  const buffer = Buffer.alloc(bytesToRead);
+  let fd: number | null = null;
+  try {
+    fd = openSync(path, "r");
+    const bytesRead = readSync(fd, buffer, 0, bytesToRead, 0);
+    const truncated = stats.size > maxBytes || bytesRead > maxBytes;
+    return {
+      content: buffer.subarray(0, Math.min(bytesRead, maxBytes)).toString("utf8"),
+      truncated,
+      originalBytes: stats.size
+    };
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) {
+      closeSync(fd);
+    }
+  }
+}
+
+function redactMemoryPreview(value: string, home: string, workspace: string): string {
+  let redacted = redactSecrets(value);
+  if (home) {
+    redacted = redacted.split(home).join("~");
+  }
+  if (workspace) {
+    redacted = redacted.split(workspace).join("[workspace]");
+  }
+  return redacted;
 }
 
 function isStale(stats: Stats | null): boolean {

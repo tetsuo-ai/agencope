@@ -849,6 +849,9 @@ describe("App", () => {
       if (String(input) === "/api/memory") {
         return Promise.resolve(jsonResponse(memoryApiResponse(refreshed ? "refreshed session summaries" : "project session summaries")));
       }
+      if (String(input) === "/api/memory/preview") {
+        return Promise.resolve(jsonResponse(memoryPreviewApiResponse()));
+      }
       if (String(input) === "/api/hooks-plugins") {
         return Promise.resolve(jsonResponse(hookPluginApiResponse()));
       }
@@ -859,6 +862,9 @@ describe("App", () => {
 
     const memoryPanel = screen.getByRole("heading", { name: "Memory" }).closest("section") as HTMLElement;
     expect(await within(memoryPanel).findByText("project session summaries")).toBeInTheDocument();
+    const globalMemoryItem = within(memoryPanel).getByText("Global MEMORY.md").closest("li") as HTMLElement;
+    fireEvent.click(within(globalMemoryItem).getByRole("button", { name: /reveal preview/i }));
+    expect(await within(memoryPanel).findByText("[redacted memory preview]")).toBeInTheDocument();
     emitEvent({
       id: "memory-status",
       type: "memory_runtime",
@@ -879,9 +885,10 @@ describe("App", () => {
     expect(await within(memoryPanel).findByText("runtime enabled")).toBeInTheDocument();
     expect(within(memoryPanel).getByText("/flush")).toBeInTheDocument();
     expect(within(memoryPanel).getByText("output ~/.grok/memory/project/sessions/2026-05-18.md")).toBeInTheDocument();
-    fireEvent.click(within(memoryPanel).getByRole("button", { name: /reveal preview/i }));
+    const sessionMemoryItem = within(memoryPanel).getByText("project session summaries").closest("li") as HTMLElement;
+    fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /reveal preview/i }));
     expect(await screen.findAllByText(/Memory reveal is unsupported for project session summaries/i)).not.toHaveLength(0);
-    fireEvent.click(within(memoryPanel).getByRole("button", { name: /^delete$/i }));
+    fireEvent.click(within(sessionMemoryItem).getByRole("button", { name: /^delete$/i }));
     expect(await screen.findAllByText(/Memory delete is unsupported for project session summaries/i)).not.toHaveLength(0);
 
     refreshed = true;
@@ -1506,11 +1513,26 @@ function memoryApiResponse(title = "project session summaries") {
       configSources: ["~/.grok/config.toml"]
     },
     actions: {
-      preview: "fail-closed",
+      preview: "redacted-preview",
       delete: "fail-closed",
       search: "metadata-only"
     },
     items: [
+      {
+        id: "global-memory",
+        kind: "global",
+        scope: "global",
+        title: "Global MEMORY.md",
+        path: "~/.grok/memory/MEMORY.md",
+        exists: true,
+        bytes: 120,
+        modifiedAt: "2026-05-18T00:00:00.000Z",
+        entries: null,
+        redacted: true,
+        previewAvailable: true,
+        stale: false,
+        staleReason: null
+      },
       {
         id: "sessions-project",
         kind: "sessions",
@@ -1527,6 +1549,20 @@ function memoryApiResponse(title = "project session summaries") {
         staleReason: "Memory metadata is older than 30 days."
       }
     ]
+  };
+}
+
+function memoryPreviewApiResponse() {
+  return {
+    schemaVersion: 1,
+    itemId: "global-memory",
+    title: "Global MEMORY.md",
+    sourcePath: "~/.grok/memory/MEMORY.md",
+    content: "[redacted memory preview]",
+    redacted: true,
+    truncated: false,
+    originalBytes: 24,
+    maxBytes: 12288
   };
 }
 

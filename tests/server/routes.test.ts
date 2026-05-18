@@ -65,8 +65,14 @@ describe("routes", () => {
   });
 
   it("returns MCP metadata and loads sessions through HTTP routes", async () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-routes-memory-"));
+    const home = join(root, "home");
+    mkdirSync(join(home, ".grok", "memory"), { recursive: true });
+    writeFileSync(join(home, ".grok", "memory", "MEMORY.md"), "token=route-secret");
     const config = loadConfig(
       {
+        HOME: home,
+        GROK_MEMORY: "1",
         AGENTSCOPE_GROK_BIN: process.execPath,
         AGENTSCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs",
         AGENTSCOPE_MCP_SERVERS_JSON: JSON.stringify([{ name: "local", command: "node" }])
@@ -87,11 +93,25 @@ describe("routes", () => {
       await expect(fetchJson(`${baseUrl}/api/memory`)).resolves.toMatchObject({
         schemaVersion: 1,
         actions: {
-          preview: "fail-closed",
+          preview: "redacted-preview",
           delete: "fail-closed",
           search: "metadata-only"
         }
       });
+      const previewResponse = await fetch(`${baseUrl}/api/memory/preview`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ itemId: "global-memory" })
+      });
+      expect(previewResponse.ok).toBe(true);
+      const preview = await previewResponse.json();
+      expect(preview).toMatchObject({
+        schemaVersion: 1,
+        itemId: "global-memory",
+        content: "[redacted]",
+        redacted: true
+      });
+      expect(JSON.stringify(preview)).not.toContain("route-secret");
       await expect(fetchJson(`${baseUrl}/api/hooks-plugins`)).resolves.toMatchObject({
         schemaVersion: 1,
         actions: {
@@ -206,6 +226,7 @@ describe("routes", () => {
       created.runtime.dispose();
       created.server.closeAllConnections();
       await new Promise<void>((resolve) => created.server.close(() => resolve()));
+      rmSync(root, { recursive: true, force: true });
     }
   });
 
