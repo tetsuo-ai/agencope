@@ -96,8 +96,8 @@
       "section": "Core UI Components",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/components/AppShell.tsx", "src/components/RunTimeline.tsx", "src/components/TimelineItem.tsx", "src/components/InspectorRail.tsx", "src/components/PromptDock.tsx", "src/components/CommandPalette.tsx", "src/components/ErrorBoundary.tsx", "src/components/EventLog.tsx", "src/components/PromptComposer.tsx", "src/components/SetupDoctor.tsx", "src/components/SessionsPanel.tsx", "src/components/PermissionPanel.tsx", "src/components/McpExplorer.tsx", "src/components/MemoryBrowser.tsx", "src/components/HookPluginInspector.tsx", "src/components/DadPanel.tsx"],
-      "testFiles": ["tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "targetFiles": ["src/components/AppShell.tsx", "src/components/RunTimeline.tsx", "src/components/TimelineItem.tsx", "src/components/InspectorRail.tsx", "src/components/PromptDock.tsx", "src/components/CommandPalette.tsx", "src/components/ErrorBoundary.tsx", "src/components/EventLog.tsx", "src/components/PromptComposer.tsx", "src/components/SetupDoctor.tsx", "src/components/SessionsPanel.tsx", "src/components/PermissionPanel.tsx", "src/components/ToolCallTimeline.tsx", "src/components/BackgroundTasksPanel.tsx", "src/components/McpExplorer.tsx", "src/components/MemoryBrowser.tsx", "src/components/HookPluginInspector.tsx", "src/components/DadPanel.tsx"],
+      "testFiles": ["tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/backgroundTasks.test.ts"],
       "docs": ["docs/extending.md", "docs/scope.md"],
       "manualVerification": ["Verify each cockpit component renders real data or remains visibly blocked until implemented, and that EventLog remains an advanced/debug table."],
       "notes": "Implemented cockpit foundation components plus advanced panels that still require real backend/store data for full TODO completion."
@@ -146,11 +146,11 @@
       "section": "Tools, Terminal, Background Tasks, And Scheduler",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/acp/normalizeUpdate.ts", "src/lib/events.ts", "src/components/ToolCallTimeline.tsx"],
-      "testFiles": ["tests/server/normalizeUpdate.test.ts", "tests/frontend/events.test.ts", "tests/frontend/components.test.tsx", "tests/integration/backend.test.ts"],
+      "targetFiles": ["server/acp/normalizeUpdate.ts", "src/lib/events.ts", "src/lib/backgroundTasks.ts", "src/components/ToolCallTimeline.tsx", "src/components/BackgroundTasksPanel.tsx"],
+      "testFiles": ["tests/server/normalizeUpdate.test.ts", "tests/frontend/events.test.ts", "tests/frontend/backgroundTasks.test.ts", "tests/frontend/components.test.tsx", "tests/integration/backend.test.ts"],
       "docs": ["docs/acp-event-map.md", "docs/architecture.md", "docs/safety.md"],
       "manualVerification": ["Inspect tool cards, category/risk labels, task IDs, command output truncation, ANSI/control/binary output sanitization, background lifecycle, and terminal diagnostics in timeline and inspector."],
-      "notes": "Tool events now carry display categories, task IDs, and sanitized output; remaining row scope still includes richer file diff cards, queue pane parity, scheduler actions, kill confirmations, terminal diagnostics, and background polling."
+      "notes": "Tool events now carry display categories, task IDs, sanitized output, and a queue panel derived from normalized terminal/background/scheduler/task events; remaining row scope still includes richer file diff cards, scheduler actions, kill confirmations, terminal diagnostics, and background polling."
     },
     {
       "section": "MCP Explorer",

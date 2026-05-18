@@ -78,6 +78,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/lib/timeline.ts`: bounded timeline-control policy for search text,
   category filters, follow-stream state, selected entries, scroll anchors, and
   event-type-to-filter mapping.
+- `src/lib/backgroundTasks.ts`: groups normalized terminal, background,
+  scheduler, and task tool events into queue summaries without reading raw ACP
+  payloads.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
   `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
@@ -110,6 +113,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   timeline, inspector, and prompt areas so one panel cannot blank the app.
 - `src/components/EventLog.tsx`: remains the advanced/debug event table rather
   than the primary run surface.
+- `src/components/BackgroundTasksPanel.tsx`: renders active and completed
+  terminal/background/scheduler task summaries from normalized tool events,
+  including event counts, task IDs, next fire times, and sanitized output
+  previews.
 
 ## Failure Modes
 

@@ -75,7 +75,9 @@ Normalized event:
 
 `ToolCallEvent` carries a conservative `risk` and a `category` so forks can
 render built-in tools, MCP calls, terminal work, background tasks, and scheduler
-activity without inspecting raw ACP payloads. Initial categories are
+activity without inspecting raw ACP payloads. The task queue panel groups
+terminal, background, scheduler, and task-category events by `taskId` when
+available. Initial categories are
 `filesystem`, `git`, `search`, `terminal`, `web`, `todo`, `task`, `memory`,
 `mcp`, `background`, `scheduler`, and `unknown`. Terminal, background,
 scheduler, and task events include `taskId` when Grok exposes one. Tool output

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AppShell } from "../../src/components/AppShell";
+import { BackgroundTasksPanel } from "../../src/components/BackgroundTasksPanel";
 import { CommandPalette } from "../../src/components/CommandPalette";
 import { DadPanel } from "../../src/components/DadPanel";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
@@ -694,6 +695,47 @@ describe("dashboard components", () => {
     expect(screen.getByText("task task-1")).toBeInTheDocument();
     expect(screen.getByText("npm test passed")).toBeInTheDocument();
     expect(container.querySelectorAll(".tool-output")[1]?.textContent).toBe("");
+  });
+
+  it("renders background task queue summaries", () => {
+    render(<BackgroundTasksPanel tools={[]} />);
+    expect(screen.getByText(/task activity appears here/i)).toBeInTheDocument();
+
+    render(
+      <BackgroundTasksPanel
+        tools={[
+          {
+            ...tool("x.ai/background/run"),
+            id: "task-start",
+            category: "background",
+            status: "running",
+            taskId: "bg-1",
+            output: "watching tests"
+          },
+          {
+            ...tool("x.ai/scheduler/create"),
+            id: "task-schedule",
+            category: "scheduler",
+            status: "scheduled",
+            taskId: "schedule-1",
+            arguments: { nextFireAt: "2026-05-18T02:00:00.000Z" }
+          },
+          {
+            ...tool("x.ai/terminal/run"),
+            id: "task-done",
+            category: "terminal",
+            status: "completed",
+            taskId: "term-1"
+          }
+        ]}
+      />
+    );
+
+    expect(screen.getByText("x.ai/background/run")).toBeInTheDocument();
+    expect(screen.getByText("watching tests")).toBeInTheDocument();
+    expect(screen.getByText("task bg-1")).toBeInTheDocument();
+    expect(screen.getByText("next 2026-05-18T02:00:00.000Z")).toBeInTheDocument();
+    expect(screen.getByText("completed")).toBeInTheDocument();
   });
 
   it("renders permission states and blocks unsupported approval", () => {

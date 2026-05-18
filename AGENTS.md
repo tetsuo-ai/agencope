@@ -107,6 +107,7 @@ src/
     dashboardState.ts       # event reducer and bounded UI state
     events.ts               # shared browser/server event and message contract
     extensions.tsx          # panel/event/prompt-template extension registry
+    backgroundTasks.ts      # terminal/background/scheduler task summaries
     featureFixtures.ts      # temporary placeholder data for future surfaces
     localState.ts           # browser local-state API validation/client
     promptTemplates.ts      # built-in prompt templates

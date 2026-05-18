@@ -646,6 +646,10 @@ pre {
   padding: 8px;
 }
 
+.task-queue .timeline-tags {
+  align-items: center;
+}
+
 .stream-text.subdued {
   color: var(--muted);
 }

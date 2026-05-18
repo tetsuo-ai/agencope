@@ -23,6 +23,7 @@ minimal label.
 - Message stream.
 - Thought stream.
 - Tool timeline.
+- Task queue panel for terminal, background, scheduler, and task events.
 - Plan panel.
 - Event log.
 - Safety banner.

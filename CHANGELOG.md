@@ -64,5 +64,7 @@ All notable changes to AgentScope will be documented in this file.
   migration to schema v2.
 - Added typed tool event categories, task IDs, and sanitized tool-output
   rendering for terminal, background, scheduler, and built-in tool activity.
+- Added a task queue panel that groups terminal, background, scheduler, and task
+  tool events by task ID with event counts, next fire times, and output previews.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

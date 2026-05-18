@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { AppShell } from "./components/AppShell";
+import { BackgroundTasksPanel } from "./components/BackgroundTasksPanel";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
 import { DadPanel } from "./components/DadPanel";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -407,6 +408,7 @@ export function App() {
           />
           <PlanPanel entries={state.plan} />
           <ToolCallTimeline tools={state.tools} debugRaw={state.server.debugRaw} />
+          <BackgroundTasksPanel tools={state.tools} />
           <ThoughtPanel thoughts={state.thoughts} />
           <div className="feature-grid">
             <PermissionPanel
