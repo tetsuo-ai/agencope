@@ -17,7 +17,7 @@ All notable changes to AgentScope will be documented in this file.
 - Added executable TODO, Grok-doc, E2E coverage, schema, docs, and setup doctor
   contract gates for the completion system.
 - Added heading-level Grok documentation inventory snapshots and feature matrix
-  validation.
+  validation, plus a CI snapshot freshness check for vendored Grok docs.
 - Added versioned WebSocket message and AgentScope event envelopes with shared
   client/server boundary validators.
 - Added a typed frontend command registry and versioned extension API with

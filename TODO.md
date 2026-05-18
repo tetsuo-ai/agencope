@@ -101,7 +101,7 @@ so new Grok docs cannot be ignored.
 - [x] Add `npm run check:grok-docs` and include it in `npm run test:all`.
 - [x] Snapshot the local Grok docs inventory with file path, line count, hash,
   and Grok version when available.
-- [ ] Re-run the inventory in CI when docs are vendored or fixtures change.
+- [x] Re-run the inventory in CI when docs are vendored or fixtures change.
 - [x] Document how maintainers update the matrix when Grok adds features.
 - [ ] Fail the coverage check when a source heading disappears, changes hash,
   gains unmapped child headings, or maps only to placeholder UI.

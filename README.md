@@ -337,6 +337,7 @@ are in [Demo and screenshots](docs/demo.md).
 npm run lint
 npm run check:validation
 npm run check:grok-docs
+npm run check:grok-docs:snapshot
 npm run check:todo
 npm run check:e2e-coverage
 npm run check:schemas

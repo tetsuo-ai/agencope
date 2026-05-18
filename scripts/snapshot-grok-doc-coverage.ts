@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
-import { isMainModule } from "./contract-utils";
+import { isMainModule, readJsonFile } from "./contract-utils";
 import { requiredGrokSources } from "./check-grok-doc-coverage";
 
 interface HeadingSnapshot {
@@ -27,6 +27,11 @@ export interface GrokDocsInventory {
   sources: SourceSnapshot[];
 }
 
+export interface CoverageArtifactCheckResult {
+  staleArtifacts: string[];
+  skippedSources: string[];
+}
+
 export function snapshotGrokDocCoverage(
   todoPath = "TODO.md"
 ): GrokDocsInventory {
@@ -41,19 +46,38 @@ export function snapshotGrokDocCoverage(
 
 export function writeCoverageArtifacts(): void {
   const inventory = snapshotGrokDocCoverage();
-  const matrix = featureMatrixFromInventory(inventory);
-  writeFileSync(
-    "docs/grok-docs-inventory.json",
-    `${JSON.stringify(inventory, null, 2)}\n`
+  const artifacts = coverageArtifactsFromInventory(inventory);
+  writeFileSync("docs/grok-docs-inventory.json", artifacts.inventory);
+  writeFileSync("docs/grok-feature-matrix.json", artifacts.matrix);
+  writeFileSync("docs/grok-doc-coverage.md", artifacts.coverageDoc);
+}
+
+export function checkCoverageArtifacts(): CoverageArtifactCheckResult {
+  const committedInventory = readJsonFile<GrokDocsInventory>("docs/grok-docs-inventory.json");
+  const inventory = snapshotGrokDocCoverage();
+  const committedAvailability = new Map(
+    committedInventory.sources.map((source) => [source.source, source.available])
   );
-  writeFileSync(
-    "docs/grok-feature-matrix.json",
-    `${JSON.stringify(matrix, null, 2)}\n`
-  );
-  writeFileSync(
-    "docs/grok-doc-coverage.md",
-    coverageDocFromInventory(inventory, matrix)
-  );
+  const skippedSources = inventory.sources
+    .filter((source) => !source.available && committedAvailability.get(source.source) === true)
+    .map((source) => source.source);
+
+  if (skippedSources.length > 0) {
+    return { staleArtifacts: [], skippedSources };
+  }
+
+  inventory.generatedAt = committedInventory.generatedAt;
+  const artifacts = coverageArtifactsFromInventory(inventory);
+  const expected = new Map([
+    ["docs/grok-docs-inventory.json", artifacts.inventory],
+    ["docs/grok-feature-matrix.json", artifacts.matrix],
+    ["docs/grok-doc-coverage.md", artifacts.coverageDoc]
+  ]);
+  const staleArtifacts = [...expected.entries()]
+    .filter(([path, content]) => readFileSync(path, "utf8") !== content)
+    .map(([path]) => path);
+
+  return { staleArtifacts, skippedSources };
 }
 
 function snapshotSource(source: string): SourceSnapshot {
@@ -132,6 +156,15 @@ function featureMatrixFromInventory(inventory: GrokDocsInventory) {
   };
 }
 
+function coverageArtifactsFromInventory(inventory: GrokDocsInventory) {
+  const matrix = featureMatrixFromInventory(inventory);
+  return {
+    inventory: `${JSON.stringify(inventory, null, 2)}\n`,
+    matrix: `${JSON.stringify(matrix, null, 2)}\n`,
+    coverageDoc: coverageDocFromInventory(inventory, matrix)
+  };
+}
+
 function coverageDocFromInventory(
   inventory: GrokDocsInventory,
   matrix: ReturnType<typeof featureMatrixFromInventory>
@@ -144,8 +177,9 @@ function coverageDocFromInventory(
     "surfaces, tests, and docs. The source snapshot is",
     "`docs/grok-docs-inventory.json`. The executable matrix is",
     "`docs/grok-feature-matrix.json`; `npm run check:grok-docs` verifies that every",
-    "source listed in `TODO.md` appears here, that every snapshot heading has a",
-    "matrix row, and that changed local docs are re-snapshotted before completion.",
+    "source listed in `TODO.md` appears here and that every snapshot heading has a",
+    "matrix row. `npm run check:grok-docs:snapshot` reruns the inventory in",
+    "non-mutating mode in CI and fails when committed snapshot artifacts are stale.",
     "",
     "Local source availability may differ across machines. Missing local Grok docs",
     "must be reported as compatibility/setup state, not ignored.",
@@ -157,6 +191,7 @@ function coverageDocFromInventory(
     "```bash",
     "npm run snapshot:grok-docs",
     "npm run check:grok-docs",
+    "npm run check:grok-docs:snapshot",
     "```",
     "",
     "Review `docs/grok-docs-inventory.json` for source availability, line counts,",
@@ -224,6 +259,20 @@ function headingId(source: string, heading: string, line: number): string {
 }
 
 if (isMainModule(import.meta.url)) {
-  writeCoverageArtifacts();
-  console.log("Grok doc coverage artifacts written.");
+  if (process.argv.includes("--check")) {
+    const result = checkCoverageArtifacts();
+    if (result.staleArtifacts.length > 0) {
+      throw new Error(
+        `Grok doc coverage artifacts are stale. Run npm run snapshot:grok-docs.\n${result.staleArtifacts.join("\n")}`
+      );
+    }
+    if (result.skippedSources.length > 0) {
+      console.log(`Grok doc snapshot check skipped unavailable local sources: ${result.skippedSources.join(", ")}`);
+    } else {
+      console.log("Grok doc coverage artifacts are current.");
+    }
+  } else {
+    writeCoverageArtifacts();
+    console.log("Grok doc coverage artifacts written.");
+  }
 }

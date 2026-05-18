@@ -4,8 +4,9 @@ This document tracks the local Grok sources that must map into AgentScope
 surfaces, tests, and docs. The source snapshot is
 `docs/grok-docs-inventory.json`. The executable matrix is
 `docs/grok-feature-matrix.json`; `npm run check:grok-docs` verifies that every
-source listed in `TODO.md` appears here, that every snapshot heading has a
-matrix row, and that changed local docs are re-snapshotted before completion.
+source listed in `TODO.md` appears here and that every snapshot heading has a
+matrix row. `npm run check:grok-docs:snapshot` reruns the inventory in
+non-mutating mode in CI and fails when committed snapshot artifacts are stale.
 
 Local source availability may differ across machines. Missing local Grok docs
 must be reported as compatibility/setup state, not ignored.
@@ -17,6 +18,7 @@ When local Grok docs change, run:
 ```bash
 npm run snapshot:grok-docs
 npm run check:grok-docs
+npm run check:grok-docs:snapshot
 ```
 
 Review `docs/grok-docs-inventory.json` for source availability, line counts,

@@ -6,6 +6,7 @@ import { checkDocsContract } from "../../scripts/check-docs-contract";
 import { checkE2ECoverage } from "../../scripts/check-e2e-coverage";
 import { checkGrokDocCoverage } from "../../scripts/check-grok-doc-coverage";
 import { checkSchemaContract } from "../../scripts/check-schema-contract";
+import { checkCoverageArtifacts } from "../../scripts/snapshot-grok-doc-coverage";
 import { checkTodoContract } from "../../scripts/check-todo-contract";
 import { parseTodoRows } from "../../scripts/contract-utils";
 import { runDoctor } from "../../scripts/doctor";
@@ -62,6 +63,7 @@ describe("completion contract checkers", () => {
       ])
     );
     expect(checkGrokDocCoverage()).toContain("~/.grok/docs/user-guide/14-agent-mode.md");
+    expect(checkCoverageArtifacts().staleArtifacts).toEqual([]);
   });
 
   it("rejects stale docs commands, paths, package script paths, and event names", () => {

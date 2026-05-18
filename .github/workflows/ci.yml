@@ -33,6 +33,9 @@ jobs:
       - name: Grok docs coverage contract
         run: npm run check:grok-docs
 
+      - name: Grok docs inventory snapshot check
+        run: npm run check:grok-docs:snapshot
+
       - name: TODO completion contract
         run: npm run check:todo
 
