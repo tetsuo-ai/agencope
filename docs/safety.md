@@ -46,6 +46,8 @@ ACP metadata, while the CLI doctor performs direct process startup checks.
 ACP includes permission handling. AgentScope first blocks unsupported host
 requests and renders them in the permission panel. Known request types should
 only get approve/deny controls after they are mapped, tested, and documented.
+Unsupported requests render with their fail-closed reason and no approve/deny
+action path.
 
 Never auto-approve permission requests.
 

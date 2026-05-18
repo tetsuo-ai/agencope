@@ -34,6 +34,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added versioned local slash-command parsing with prompt-dock suggestions,
   local routing for `/new`, `/load`, `/doctor`, `/copy-session`, and `/stop`,
   plus visible fail-closed errors for unsupported commands.
+- Tightened the permission panel so unsupported host requests render as blocked
+  with no approve or deny action path.
 - Added display sanitization for raw debug payloads and normalized tool
   arguments with redaction, size limits, and truncation metadata.
 - Added process lifecycle events for Grok start, ready, stderr, error, exit,

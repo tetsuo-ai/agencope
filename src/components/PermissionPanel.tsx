@@ -19,7 +19,7 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
       ) : (
         <ul className="stack-list">
           {permissions.map((permission) => {
-            const canAct =
+            const canDecide =
               permission.status === "pending" &&
               permission.requestId !== null;
             return (
@@ -29,10 +29,17 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
                   <span className={`risk ${permission.risk}`}>{permission.status}</span>
                 </div>
                 <p>{permission.summary}</p>
+                {permission.reason && <p className="inline-error">{permission.reason}</p>}
+                <dl className="meta-list">
+                  <dt>Workspace</dt>
+                  <dd>{permission.workspace}</dd>
+                  <dt>Request ID</dt>
+                  <dd>{permission.requestId ?? "none"}</dd>
+                </dl>
                 <div className="button-row">
                   <button
                     type="button"
-                    disabled={!canAct}
+                    disabled={!canDecide}
                     onClick={() => onDecision(permission.requestId as string | number, "approved")}
                   >
                     <Check size={15} />
@@ -40,11 +47,8 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      permission.requestId !== null &&
-                      onDecision(permission.requestId, "denied")
-                    }
-                    disabled={permission.requestId === null}
+                    onClick={() => onDecision(permission.requestId as string | number, "denied")}
+                    disabled={!canDecide}
                   >
                     <Ban size={15} />
                     Deny

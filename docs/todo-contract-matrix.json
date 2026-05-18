@@ -139,8 +139,8 @@
       "targetFiles": ["server/acp/AcpClient.ts", "server/acp/normalizeUpdate.ts", "src/components/PermissionPanel.tsx", "src/components/SafetyBanner.tsx"],
       "testFiles": ["tests/server/AcpClient.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
       "docs": ["docs/safety.md"],
-      "manualVerification": ["Trigger supported and unsupported permission requests, raw debug off/on, deny paths, yolo warnings, and sandbox unavailable states."],
-      "notes": "Fail-closed permission model, audit trail, sandbox display, and safety warnings."
+      "manualVerification": ["Trigger supported and unsupported permission requests, verify unsupported requests expose no approve/deny action path, raw debug off/on, deny paths, yolo warnings, and sandbox unavailable states."],
+      "notes": "Fail-closed permission model, unsupported request blocking in the UI, audit trail, sandbox display, and safety warnings."
     },
     {
       "section": "Tools, Terminal, Background Tasks, And Scheduler",

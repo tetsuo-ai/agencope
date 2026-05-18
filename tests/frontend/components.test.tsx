@@ -677,7 +677,9 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText(/fails closed/i)).toBeInTheDocument();
+    expect(screen.getByText(/Blocked by AgentScope fail-closed policy/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /approve/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /deny/i })).toBeDisabled();
   });
 
   it("handles pending permission decisions and raw payloads", () => {
@@ -1006,7 +1008,8 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
     status,
     summary: "Permission request fails closed until mapped.",
     workspace: "/repo",
-    risk: "unknown"
+    risk: "unknown",
+    reason: status === "unsupported" ? "Blocked by AgentScope fail-closed policy." : undefined
   };
 }
 
