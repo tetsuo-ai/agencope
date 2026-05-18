@@ -27,6 +27,9 @@ as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgentScope
 - [ ] Keep 100% statements, branches, functions, and lines coverage thresholds.
 - [ ] Never lower coverage thresholds, exclude app code to pass coverage, or add
   test-only production paths.
+- [ ] Keep 100% end-to-end user-flow coverage: every user-visible workflow,
+  state, safety boundary, failure mode, and responsive layout must be mapped to
+  Playwright coverage or an explicit non-browser contract test.
 - [ ] Redact secrets everywhere: config, env, headers, MCP credentials, auth
   state, tool args, logs, raw payloads, exports, screenshots, and test fixtures.
 - [ ] Do not read or expose private Grok credential files such as
@@ -50,10 +53,17 @@ verification, and contract coverage exist together.
 - [ ] Create a section-level contract matrix that maps every TODO row to
   source docs, target files, UI surfaces, backend surfaces, tests, docs, manual
   verification, status, and notes.
+- [ ] Create `docs/e2e-coverage.md` and `docs/e2e-coverage-matrix.json` mapping
+  every user-facing TODO row to Playwright projects, viewport coverage, mock
+  Grok fixture coverage, raw-debug coverage, real-Grok coverage when required,
+  accessibility coverage, visual coverage, and manual verification.
 - [ ] Create `scripts/check-todo-contract.ts` to fail when any TODO row lacks a
   mapped implementation path, test path, documentation path, or explicit
   failing/blocked contract reason.
 - [ ] Add `npm run check:todo` and include it in `npm run test:all`.
+- [ ] Create `scripts/check-e2e-coverage.ts`, add
+  `npm run check:e2e-coverage`, and fail when any user-facing TODO row lacks
+  end-to-end coverage or an explicit non-browser contract test.
 - [ ] Create schema contract files for AgentScope events, WebSocket messages,
   HTTP endpoints, export bundles, replay bundles, local state, and extension
   APIs.
@@ -805,6 +815,22 @@ side panels explain, steer, and audit the timeline.
 - [ ] Expand Playwright tests for desktop, tablet, mobile, demo mode, real
   WebSocket streaming, prompt send, stop, retry, command palette, inspector,
   filters, session browser, permissions, and export.
+- [ ] Maintain 100% E2E coverage for every shipped user workflow: first run,
+  setup doctor, connect, reconnect, new session, load session, prompt send,
+  streaming, stop, retry, command palette, slash commands, timeline filters,
+  timeline search, inspector, permissions, raw-debug off/on, MCP, memory,
+  hooks/plugins, DAD, sessions, replay, import, export, settings, local-state
+  clear, error recovery, unsupported requests, and safe demo mode.
+- [ ] Maintain 100% E2E state coverage for loading, empty, success, running,
+  disconnected, reconnecting, error, permission denied, unsupported, redacted,
+  raw-debug disabled, raw-debug enabled, degraded capability, and recovery
+  states.
+- [ ] Maintain 100% E2E responsive coverage for desktop, tablet, mobile, 200%
+  zoom, reduced motion, high contrast, keyboard-only navigation, and touch/coarse
+  pointer flows.
+- [ ] Maintain 100% E2E artifact coverage: every screenshot, visual diff,
+  export, replay bundle, raw-debug panel, and error report used in tests must be
+  deterministic and redacted.
 - [ ] Add visual regression screenshots for key screens and states.
 - [ ] Add accessibility tests.
 - [ ] Add keyboard navigation tests.
@@ -838,6 +864,7 @@ These commands must pass before any section is called complete:
 
 - [ ] `npm run check:grok-docs`
 - [ ] `npm run check:todo`
+- [ ] `npm run check:e2e-coverage`
 - [ ] `npm run check:schemas`
 - [ ] `npm run check:docs`
 - [ ] `npm run doctor`
@@ -866,6 +893,8 @@ These commands must pass before any section is called complete:
   fails closed with visible UI and tests.
 - [ ] Every TODO row is mapped in the section-level contract matrix with
   implementation, tests, docs, manual verification, and current status.
+- [ ] Every user-facing TODO row is mapped in the E2E coverage matrix with
+  Playwright coverage or an explicit non-browser contract test.
 - [ ] The UI is a polished timeline-first cockpit, not a panel grid.
 - [ ] Setup doctor gives clear local remediation for missing Grok, auth, ports,
   workspace, unsafe bind, and sandbox limitations.
@@ -881,6 +910,7 @@ These commands must pass before any section is called complete:
 - [ ] Accessibility, responsive behavior, keyboard control, visual states, and
   error states are tested.
 - [ ] 100% coverage remains enforced.
+- [ ] 100% end-to-end user-flow coverage remains enforced.
 - [ ] Real Grok smoke tests pass locally.
 - [ ] CI passes.
 - [ ] Changelog and docs reflect the completed section.
