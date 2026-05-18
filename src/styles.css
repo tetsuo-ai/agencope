@@ -405,34 +405,34 @@ kbd {
 }
 
 .badge.good {
-  background: #12392f;
-  color: #95f0c5;
+  background: color-mix(in srgb, var(--success) 22%, var(--surface));
+  color: var(--success);
 }
 
 .badge.warn {
-  background: #443417;
-  color: #ffd47a;
+  background: color-mix(in srgb, var(--warning) 22%, var(--surface));
+  color: var(--warning);
 }
 
 .risk.read {
-  background: #12392f;
-  color: #95f0c5;
+  background: color-mix(in srgb, var(--success) 22%, var(--surface));
+  color: var(--success);
 }
 
 .risk.write {
-  background: #443417;
-  color: #ffd47a;
+  background: color-mix(in srgb, var(--warning) 22%, var(--surface));
+  color: var(--warning);
 }
 
 .risk.execute,
 .risk.network {
-  background: #4a2029;
-  color: #ffb5bf;
+  background: color-mix(in srgb, var(--danger) 22%, var(--surface));
+  color: var(--danger);
 }
 
 .risk.unknown {
-  background: #30264f;
-  color: #c8bbff;
+  background: color-mix(in srgb, var(--unknown) 24%, var(--surface));
+  color: var(--unknown);
 }
 
 .eyebrow {

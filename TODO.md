@@ -363,7 +363,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Replace the current brown panel grid with a modern neutral dark cockpit.
 - [x] Use semantic tokens for `surface`, `surfaceRaised`, `border`, `text`,
   `muted`, `accent`, `success`, `warning`, `danger`, `info`, and `unknown`.
-- [ ] Use cyan for live/streaming, green for read/safe, amber for caution/write,
+- [x] Use cyan for live/streaming, green for read/safe, amber for caution/write,
   red for destructive/blocked, and violet only for unknown/system.
 - [x] Keep cards and panels at 8px radius or less.
 - [ ] Use restrained shadows, 1px borders, strong hierarchy, dense spacing, and

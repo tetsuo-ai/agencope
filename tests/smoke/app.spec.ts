@@ -74,6 +74,47 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return requiredTokens.filter((token) => !style.getPropertyValue(token).trim());
   });
   expect(semanticTokenIssues).toEqual([]);
+  const semanticColorIssues = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    const expectedHues = [
+      ["--accent", [175, 195]],
+      ["--success", [135, 160]],
+      ["--warning", [35, 50]],
+      ["--danger", [350, 360]],
+      ["--unknown", [245, 270]]
+    ] as const;
+    const issues: string[] = [];
+    for (const [token, [minimum, maximum]] of expectedHues) {
+      const hue = hueFromHex(style.getPropertyValue(token).trim());
+      if (hue === null || hue < minimum || hue > maximum) {
+        issues.push(`${token} hue ${hue ?? "unknown"}`);
+      }
+    }
+    return issues;
+
+    function hueFromHex(value: string): number | null {
+      const match = /^#([0-9a-f]{6})$/i.exec(value);
+      if (!match) {
+        return null;
+      }
+      const red = Number.parseInt(match[1].slice(0, 2), 16) / 255;
+      const green = Number.parseInt(match[1].slice(2, 4), 16) / 255;
+      const blue = Number.parseInt(match[1].slice(4, 6), 16) / 255;
+      const max = Math.max(red, green, blue);
+      const min = Math.min(red, green, blue);
+      const delta = max - min;
+      if (delta === 0) {
+        return 0;
+      }
+      const rawHue = max === red
+        ? ((green - blue) / delta) % 6
+        : max === green
+          ? (blue - red) / delta + 2
+          : (red - green) / delta + 4;
+      return Math.round((rawHue * 60 + 360) % 360);
+    }
+  });
+  expect(semanticColorIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();
