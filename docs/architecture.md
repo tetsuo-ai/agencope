@@ -224,8 +224,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/PermissionCockpit.tsx`: owns the top-level permission cockpit
   surface and composes the permission request/rule panel.
 - `src/components/SandboxPanel.tsx`: renders metadata-only sandbox profile,
-  `.grok/sandbox.toml` presence, platform support, sandbox availability, and
-  sandbox event-log presence from config overview and setup-doctor checks.
+  redacted `.grok/sandbox.toml` profile fields, sensitive path and network
+  summaries, platform support, sandbox availability, and aggregate sandbox
+  event-log status from config overview and setup-doctor checks.
 - `src/components/SessionsPanel.tsx`: renders the active workspace, current
   session, explicit worktree note, `SessionBrowser` rows, and the
   `LocalStateManager` status/control surface.

@@ -22,6 +22,19 @@ export function SandboxPanel({
   const platform = doctor?.checks.find((check) => check.id === "platform");
   const availability = doctor?.checks.find((check) => check.id === "sandbox-availability");
   const badge = profile?.value && profile.value !== "off" ? "configured" : "off";
+  const details = sandboxFeature?.details ?? [];
+  const profileDetails = details.filter((detail) => detail.startsWith("profile "));
+  const networkDetails = details.filter((detail) => detail.startsWith("network "));
+  const sensitivePathDetails = details.filter((detail) => detail.startsWith("sensitive path "));
+  const fieldDetails = details.filter((detail) => detail.startsWith("field "));
+  const eventLogDetail = details.find((detail) => detail.startsWith("event log"));
+  const baseDetails = details.filter((detail) =>
+    !detail.startsWith("profile ") &&
+    !detail.startsWith("network ") &&
+    !detail.startsWith("sensitive path ") &&
+    !detail.startsWith("field ") &&
+    !detail.startsWith("event log")
+  );
 
   return (
     <section className="panel">
@@ -49,16 +62,35 @@ export function SandboxPanel({
           <dt>Config file</dt>
           <dd>{sandboxFeature ? `${sandboxFeature.exists ? "present" : "missing"} / ${sandboxFeature.path}` : "unknown"}</dd>
           <dt>Config details</dt>
-          <dd>{sandboxFeature?.details.join(", ") || "none reported"}</dd>
+          <dd>{baseDetails.join(", ") || "none reported"}</dd>
+          <dt>Custom profiles</dt>
+          <dd><DetailList items={profileDetails} empty="No custom profiles reported." /></dd>
+          <dt>Profile fields</dt>
+          <dd><DetailList items={fieldDetails} empty="No profile fields reported." /></dd>
+          <dt>Network restrictions</dt>
+          <dd><DetailList items={networkDetails} empty="No network restrictions reported." /></dd>
+          <dt>Sensitive paths</dt>
+          <dd><DetailList items={sensitivePathDetails} empty="No sensitive path rules reported." /></dd>
           <dt>Platform</dt>
           <dd>{platform ? `${platform.ok ? "ok" : platform.severity} / ${platform.message}` : "unknown"}</dd>
           <dt>Availability</dt>
           <dd>{availability ? `${availability.ok ? "ok" : availability.severity} / ${availability.message}` : "unknown"}</dd>
           <dt>Event log</dt>
-          <dd>{sandboxEventStatus(availability?.message)}</dd>
+          <dd>{eventLogDetail ?? sandboxEventStatus(availability?.message)}</dd>
         </dl>
       )}
     </section>
+  );
+}
+
+function DetailList({ items, empty }: { items: string[]; empty: string }) {
+  if (items.length === 0) {
+    return <span>{empty}</span>;
+  }
+  return (
+    <ul className="stack-list compact-list">
+      {items.map((item) => <li key={item}>{item}</li>)}
+    </ul>
   );
 }
 

@@ -109,7 +109,18 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
     `);
     mkdirSync(join(workspace, ".grok", "config.toml"), { recursive: true });
     writeFileSync(join(repo, ".grok", "lsp.json"), "{}");
-    writeFileSync(join(repo, ".grok", "sandbox.toml"), "[profiles.dev]\n");
+    writeFileSync(join(home, ".grok", "sandbox-events.jsonl"), [
+      JSON.stringify({ timestamp: "2026-05-18T00:00:00.000Z", type: "allow" }),
+      JSON.stringify({ timestamp: "2026-05-18T00:01:00.000Z", type: "violation", path: "/tmp/sk-secret" })
+    ].join("\n"));
+    writeFileSync(join(repo, ".grok", "sandbox.toml"), `
+      [profiles.strict]
+      network = "none"
+      sensitive_paths = ["~/.ssh", "/tmp/sk-secret"]
+      writable_roots = ["./tmp"]
+      [profiles.dev]
+      network = "limited"
+    `);
 
     const config = loadConfig(
       {
@@ -217,7 +228,16 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
     expect(feature(snapshot, "skills")).toMatchObject({ exists: true, details: ["0 entries"] });
     expect(feature(snapshot, "plugins")).toMatchObject({ exists: true, details: ["0 entries"] });
     expect(feature(snapshot, "lsp")).toMatchObject({ exists: true, details: ["2 bytes"] });
-    expect(feature(snapshot, "sandbox")).toMatchObject({ exists: true });
+    expect(feature(snapshot, "sandbox")).toMatchObject({
+      exists: true,
+      details: expect.arrayContaining([
+        expect.stringContaining("profile strict:"),
+        "network profiles.strict.network: none",
+        expect.stringContaining("sensitive path profiles.strict.sensitive_paths:"),
+        expect.stringContaining("event log ~/.grok/sandbox-events.jsonl: 2 entries, 1 violations")
+      ])
+    });
+    expect(JSON.stringify(feature(snapshot, "sandbox"))).not.toContain("sk-secret");
     expect(snapshot.themes).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: "grokday", active: true, compact: true, density: "cozy" }),
       expect.objectContaining({ id: "company", builtIn: false }),

@@ -95,8 +95,8 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Permissions, Safety, And Sandbox TODO coverage for
   supported permission decisions, unsupported request fail-closed handling,
   permission/safety audit events, redacted permission audit exports with
-  correlation IDs, redacted CLI allow/deny rule display, yolo warnings, and
-  yolo-off defaults.
+  correlation IDs, redacted CLI allow/deny rule display, yolo warnings,
+  yolo-off defaults, and redacted sandbox profile/event-log summaries.
 - Reconciled completed Tools, Terminal, Background Tasks, And Scheduler TODO
   coverage for normalized tool events, sanitized tool output, task IDs, the
   background/scheduler queue pane, and dedicated terminal diagnostics for

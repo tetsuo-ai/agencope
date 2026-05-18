@@ -494,7 +494,7 @@ function projectFeatures(_workspace: string, repoRoot: string, home: string): Pr
       exists,
       source: "project .grok",
       redacted: true,
-      details: featureDetails(path)
+      details: id === "sandbox" ? sandboxFeatureDetails(path, home) : featureDetails(path)
     };
   });
 }
@@ -1060,6 +1060,123 @@ function featureDetails(path: string): string[] {
     return [`${safeReadDir(path).length} entries`];
   }
   return [`${stat.size} bytes`];
+}
+
+function sandboxFeatureDetails(path: string, home: string): string[] {
+  const details = featureDetails(path);
+  const stat = safeStat(path);
+  if (stat && !stat.isDirectory()) {
+    details.push(...sandboxConfigDetails(path, home));
+  }
+  details.push(sandboxEventLogDetail(home));
+  return details;
+}
+
+function sandboxConfigDetails(path: string, home: string): string[] {
+  try {
+    const parsed = parseConfigOverviewToml(readFileSync(path, "utf8"));
+    const entries = Object.entries(parsed.values);
+    const profiles = parsed.sections
+      .filter((section) => section.startsWith("profile.") || section.startsWith("profiles."))
+      .map((section) => section.split(".").slice(1).join("."))
+      .filter(Boolean);
+    const profileDetails = profiles.slice(0, 6).map((profile) => {
+      const prefix = `profiles.${profile}.`;
+      const alternatePrefix = `profile.${profile}.`;
+      const profileEntries = entries.filter(([key]) =>
+        key.startsWith(prefix) || key.startsWith(alternatePrefix)
+      );
+      const network = profileEntries.find(([key]) => key.toLowerCase().includes("network"));
+      const sensitive = profileEntries.filter(([key]) => sandboxSensitivePathKey(key)).length;
+      const suffix = [
+        `${profileEntries.length} fields`,
+        network ? `network ${formatSandboxValue(network[1], home)}` : "",
+        sensitive > 0 ? `${sensitive} sensitive path fields` : ""
+      ].filter(Boolean).join(", ");
+      return `profile ${redactDisplay(profile, home)}: ${suffix || "configured"}`;
+    });
+    const networkDetails = entries
+      .filter(([key]) => key.toLowerCase().includes("network"))
+      .slice(0, 6)
+      .map(([key, value]) => `network ${redactDisplay(key, home)}: ${formatSandboxValue(value, home)}`);
+    const sensitiveDetails = entries
+      .filter(([key]) => sandboxSensitivePathKey(key))
+      .slice(0, 6)
+      .map(([key, value]) => `sensitive path ${redactDisplay(key, home)}: ${formatSandboxValue(value, home)}`);
+    const fieldDetails = entries
+      .filter(([key]) =>
+        !key.toLowerCase().includes("network") &&
+        !sandboxSensitivePathKey(key)
+      )
+      .slice(0, 6)
+      .map(([key, value]) => `field ${redactDisplay(key, home)}: ${formatSandboxValue(value, home)}`);
+    return [...profileDetails, ...networkDetails, ...sensitiveDetails, ...fieldDetails];
+  } catch {
+    return ["sandbox config unreadable"];
+  }
+}
+
+function sandboxSensitivePathKey(key: string): boolean {
+  return /sensitive|protect|private|read.?only|deny.?path|allow.?path/i.test(key);
+}
+
+function formatSandboxValue(value: unknown, home: string): string {
+  const raw = Array.isArray(value)
+    ? value.map((item) => formatSandboxValue(item, home)).join(", ")
+    : typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+      ? String(value)
+      : JSON.stringify(value);
+  const redacted = redactDisplay(raw ?? "unknown", home);
+  return redacted.length > 160 ? `${redacted.slice(0, 157)}...` : redacted;
+}
+
+function sandboxEventLogDetail(home: string): string {
+  if (!home) {
+    return "event log: home unavailable";
+  }
+  const path = join(home, ".grok", "sandbox-events.jsonl");
+  if (!existsSync(path)) {
+    return "event log: missing";
+  }
+  try {
+    const lines = readFileSync(path, "utf8").split(/\r?\n/).filter((line) => line.trim());
+    const summary = lines.reduce((current, line) => {
+      const parsed = parseSandboxEventLine(line);
+      return {
+        violations: current.violations + (parsed.violation ? 1 : 0),
+        lastEventAt: parsed.timestamp ?? current.lastEventAt
+      };
+    }, { violations: 0, lastEventAt: null as string | null });
+    return [
+      `event log ${displayPath(path, home)}:`,
+      `${lines.length} entries,`,
+      `${summary.violations} violations`,
+      summary.lastEventAt ? `last ${redactDisplay(summary.lastEventAt, home)}` : ""
+    ].filter(Boolean).join(" ");
+  } catch {
+    return `event log ${displayPath(path, home)}: unreadable`;
+  }
+}
+
+function parseSandboxEventLine(line: string): { violation: boolean; timestamp: string | null } {
+  try {
+    const event = JSON.parse(line) as unknown;
+    if (!event || typeof event !== "object") {
+      return { violation: /violation|denied|blocked/i.test(line), timestamp: null };
+    }
+    const record = event as Record<string, unknown>;
+    const text = JSON.stringify(redactSecrets(record));
+    return {
+      violation: /violation|denied|blocked/i.test(text),
+      timestamp: typeof record.timestamp === "string"
+        ? record.timestamp
+        : typeof record.time === "string"
+          ? record.time
+          : null
+    };
+  } catch {
+    return { violation: /violation|denied|blocked/i.test(line), timestamp: null };
+  }
 }
 
 function mergeModels(modelsToMerge: ModelMetadata[]): ModelMetadata[] {

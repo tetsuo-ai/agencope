@@ -1465,7 +1465,14 @@ describe("dashboard components", () => {
           exists: true,
           source: "project .grok",
           redacted: true as const,
-          details: ["44 bytes"]
+          details: [
+            "44 bytes",
+            "profile strict: 3 fields, network none, 1 sensitive path fields",
+            "network profiles.strict.network: none",
+            "sensitive path profiles.strict.sensitive_paths: ~/.ssh, /tmp/[redacted]",
+            "field profiles.strict.writable_roots: ./tmp",
+            "event log ~/.grok/sandbox-events.jsonl: 2 entries, 1 violations last 2026-05-18T00:01:00.000Z"
+          ]
         }
       ]
     });
@@ -1500,7 +1507,10 @@ describe("dashboard components", () => {
 
     expect(screen.getByText("Sandbox")).toBeInTheDocument();
     expect(screen.getByText(/workspace \(CLI flags\)/)).toBeInTheDocument();
-    expect(screen.getByText(/sandbox-events.jsonl present/)).toBeInTheDocument();
+    expect(screen.getByText(/profile strict/)).toBeInTheDocument();
+    expect(screen.getByText("network profiles.strict.network: none")).toBeInTheDocument();
+    expect(screen.getByText(/sensitive path profiles.strict.sensitive_paths/)).toBeInTheDocument();
+    expect(screen.getByText(/2 entries, 1 violations/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
 

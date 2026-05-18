@@ -506,10 +506,10 @@ side panels explain, steer, and audit the timeline.
 - [x] Show permission rules from `--allow` and `--deny` when available.
 - [x] Detect and warn on yolo mode.
 - [x] Keep yolo off by default.
-- [ ] Show sandbox profile, profile fields, sensitive path protection, network
+- [x] Show sandbox profile, profile fields, sensitive path protection, network
   restrictions, platform support, and event log status.
-- [ ] Read sandbox events from `~/.grok/sandbox-events.jsonl` when present.
-- [ ] Show custom sandbox profile summaries from sandbox config without secrets.
+- [x] Read sandbox events from `~/.grok/sandbox-events.jsonl` when present.
+- [x] Show custom sandbox profile summaries from sandbox config without secrets.
 - [ ] Add tests for unsupported requests, deny precedence, redaction, yolo
   warnings, sandbox unavailable state, and sandbox violations.
 
