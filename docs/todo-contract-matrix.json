@@ -180,7 +180,7 @@
       "testFiles": ["tests/server/hooksPlugins.test.ts", "tests/server/routes.test.ts", "tests/frontend/hooksPlugins.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
       "docs": ["README.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md"],
       "manualVerification": ["Verify hook/plugin trust, source, transport, failure policy, redaction, marketplace, loading/error/empty/search, refresh, unavailable, DAD doctor, and fail-closed mutation states."],
-      "notes": "Hook/plugin inspector now uses browser-validated /api/hooks-plugins metadata for global/project hooks, settings hooks, plugin directories, installed plugins, marketplace sources, trust requirements, and fail-closed mutation controls; remaining row scope includes runtime hook annotations, plugin install/update/uninstall/reload/trust workflows, marketplace network refresh, and full DAD runtime data."
+      "notes": "Hook/plugin inspector now uses browser-validated /api/hooks-plugins metadata for global/project hooks, settings hooks, plugin directories, installed plugins, marketplace sources/states, trust requirements, runtime hook annotations/failures, and fail-closed mutation controls. DadPanel covers unavailable and available DAD metadata with install status, doctor checks, commands, modes, runtime data, event traces, evidence gates, fail-closed controls, safety boundaries, and validation."
     },
     {
       "section": "Memory Browser",

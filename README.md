@@ -144,6 +144,11 @@ values. Hook runtime errors normalize to `hook_failure` timeline events with
 plugin install/update/uninstall/reload/trust workflows remain visible as
 fail-closed controls.
 
+The optional DAD panel stays metadata-only. It renders install status, doctor
+checks, `/dad` commands, modes, runtime data, event traces, evidence gates,
+pause/resume/repair/stop control policy, safety boundaries, and validation
+notes. When DAD is unavailable, every runtime control is shown as fail-closed.
+
 Skills and subagents are metadata-only by default. AgentScope discovers local,
 repo, user, Claude-compatible, plugin, bundled, and extra skill directories,
 respects `.gitignore` and configured ignore paths, parses skill frontmatter,

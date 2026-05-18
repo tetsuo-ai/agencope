@@ -131,6 +131,10 @@ All notable changes to AgentScope will be documented in this file.
 - Added marketplace state metadata for unavailable/offline sources, duplicate
   plugins, unsigned or untrusted executable components, version mismatches, and
   update conflicts.
+- Expanded the optional DAD panel with install status, doctor checks, `/dad`
+  commands, modes, runtime data, event traces, evidence gates, fail-closed
+  pause/resume/repair/stop controls, safety boundaries, validation, and
+  unavailable/available state coverage.
 - Reconciled completed Memory Browser TODO coverage for force-disabled states,
   redacted global/workspace/session metadata, and no automatic memory previews.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO

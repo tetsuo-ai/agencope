@@ -307,6 +307,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - Hook error updates normalize to `HookFailureEvent` with `status:
   "fail-open"` and `failOpen: true`, keeping them in the hooks timeline filter
   and out of permission approval state.
+- `src/components/DadPanel.tsx`: renders the optional DAD surface with install
+  status, doctor checks, `/dad` commands, modes, runtime data, event traces,
+  evidence gates, pause/resume/repair/stop control policy, safety boundaries,
+  validation notes, and unavailable/fail-closed states from static feature
+  metadata.
 - `src/components/SubagentsPanel.tsx`: renders the browser-validated
   skills/agents snapshot with skill priority/conflict/source metadata, explicit
   redacted previews, built-in/custom agents, personas, subagent settings, task

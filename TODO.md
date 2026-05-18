@@ -604,10 +604,10 @@ side panels explain, steer, and audit the timeline.
   source.
 - [x] Support plugin install/update/uninstall/reload/trust actions when safe and
   available; otherwise fail closed.
-- [ ] Build DAD panel for install status, doctor checks, `/dad` commands,
+- [x] Build DAD panel for install status, doctor checks, `/dad` commands,
   modes, runtime data, event traces, evidence gates, pause/resume/repair/stop,
   safety boundaries, and validation.
-- [ ] Add tests for hook matching, malformed hook JSON, HTTP hook display,
+- [x] Add tests for hook matching, malformed hook JSON, HTTP hook display,
   plugin conflicts, untrusted executable components, marketplace failures, and
   DAD unavailable/available states.
 

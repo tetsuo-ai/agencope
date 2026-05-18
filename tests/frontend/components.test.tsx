@@ -2154,7 +2154,9 @@ describe("dashboard components", () => {
     expect(within(subagentPanel).getByText("Nested audit")).toBeInTheDocument();
 
     render(<DadPanel state={dadUnavailable} />);
-    expect(screen.getByText(/DAD plugin not detected/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/DAD plugin not detected/i).length).toBeGreaterThan(1);
+    expect(screen.getByText("not installed")).toBeInTheDocument();
+    expect(screen.getByText(/pause: fail-closed/)).toBeInTheDocument();
   });
 
   it("renders empty and fallback states for roadmap panels", () => {
@@ -2162,15 +2164,35 @@ describe("dashboard components", () => {
       <DadPanel
         state={{
           available: true,
+          installStatus: "installed v0.1.0",
           supervision: "Active supervision",
+          doctorChecks: [{ id: "dad-runtime", status: "pass", summary: "Runtime files present." }],
+          commands: ["/dad", "/dad doctor", "/dad pause", "/dad resume", "/dad repair", "/dad stop"],
+          modes: ["monitor", "repair"],
+          runtimeData: [{ label: "trace dir", value: ".grok/dad/traces" }],
+          eventTraces: ["plan-loop started"],
           loops: ["plan"],
           watchdogs: ["timeout"],
-          evidenceGates: ["tests"]
+          evidenceGates: ["tests"],
+          controls: {
+            pause: "fail-closed",
+            resume: "fail-closed",
+            repair: "fail-closed",
+            stop: "fail-closed"
+          },
+          safetyBoundaries: ["manual approval required"],
+          validation: ["run /dad doctor"]
         }}
       />
     );
     expect(screen.getByText("available")).toBeInTheDocument();
     expect(screen.getByText("plan")).toBeInTheDocument();
+    expect(screen.getByText("installed v0.1.0")).toBeInTheDocument();
+    expect(screen.getByText("/dad, /dad doctor, /dad pause, /dad resume, /dad repair, /dad stop")).toBeInTheDocument();
+    expect(screen.getByText("dad-runtime")).toBeInTheDocument();
+    expect(screen.getByText("plan-loop started")).toBeInTheDocument();
+    expect(screen.getByText("manual approval required")).toBeInTheDocument();
+    expect(screen.getByText("run /dad doctor")).toBeInTheDocument();
 
     render(<HookPluginInspector snapshot={hookPluginApiResponse({ plugins: [], hooks: [] })} />);
     expect(screen.getByText(/No hook or plugin metadata discovered/i)).toBeInTheDocument();
