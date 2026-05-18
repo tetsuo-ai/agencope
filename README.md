@@ -136,8 +136,9 @@ last-result fallback, hook failure policy, redacted commands or URLs, and
 redacted hook annotations in the live timeline. Hook details also show the
 documented stdin envelope, stdout decision contract, exit-code behavior,
 fail-open error handling, reload state, and trust state without exposing env
-values. Reload, add, remove, trust, install, update, and uninstall workflows
-remain visible as fail-closed controls.
+values. Hook runtime errors normalize to `hook_failure` timeline events with
+`fail-open` status, never permission approvals. Reload, add, remove, trust,
+install, update, and uninstall workflows remain visible as fail-closed controls.
 
 Skills and subagents are metadata-only by default. AgentScope discovers local,
 repo, user, Claude-compatible, plugin, bundled, and extra skill directories,

@@ -302,6 +302,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   `ToolCallEvent.annotations`, redacted with the same event redaction path as
   tool output, and rendered as timeline badges with source, label, decision, and
   compact output text.
+- Hook error updates normalize to `HookFailureEvent` with `status:
+  "fail-open"` and `failOpen: true`, keeping them in the hooks timeline filter
+  and out of permission approval state.
 - `src/components/SubagentsPanel.tsx`: renders the browser-validated
   skills/agents snapshot with skill priority/conflict/source metadata, explicit
   redacted previews, built-in/custom agents, personas, subagent settings, task

@@ -293,6 +293,38 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("normalizes hook errors as fail-open hook failures", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            type: "hook_error",
+            hookName: "safe-shell",
+            hookEvent: "PreToolUse",
+            message: "stderr token=sk-secret",
+            output: { stderr: "token=sk-secret" }
+          }
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "hook_failure",
+      sessionId: "s1",
+      hookName: "safe-shell",
+      hookEvent: "PreToolUse",
+      status: "fail-open",
+      failOpen: true,
+      summary: "safe-shell failed open: stderr [redacted]",
+      output: { stderr: "[redacted]" }
+    });
+    expect(JSON.stringify(event)).not.toContain("sk-secret");
+  });
+
   it("normalizes tool task ids and sanitized command output", () => {
     const longLine = "x".repeat(2_050);
     const [terminal] = normalizeUpdate(

@@ -594,7 +594,7 @@ side panels explain, steer, and audit the timeline.
   fail-open errors, reload state, and trust state without leaking env secrets.
 - [x] Support reload, enable/disable, add, remove, trust, and untrust when safe
   and available; otherwise fail closed.
-- [ ] Show hook errors as fail-open hook failures, not as permission approvals.
+- [x] Show hook errors as fail-open hook failures, not as permission approvals.
 - [x] Discover plugins from project, user, CLI, extra paths, and marketplace
   sources.
 - [ ] Support marketplace unavailable, offline, duplicate plugin, unsigned or

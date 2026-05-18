@@ -124,6 +124,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added hook runtime-policy metadata for stdin envelopes, stdout decisions,
   exit-code behavior, fail-open errors, reload state, and trust state without
   exposing hook environment values.
+- Normalized hook runtime errors as redacted `hook_failure` events with
+  `fail-open` status so they do not appear as permission approvals.
 - Reconciled completed Memory Browser TODO coverage for force-disabled states,
   redacted global/workspace/session metadata, and no automatic memory previews.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO

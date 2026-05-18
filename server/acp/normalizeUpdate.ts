@@ -4,6 +4,7 @@ import type {
   AgentScopeEvent,
   AgentThoughtChunkEvent,
   BaseAgentScopeEvent,
+  HookFailureEvent,
   PlanEntry,
   PlanUpdatedEvent,
   RawAcpEvent,
@@ -60,6 +61,10 @@ export function normalizeUpdate(
       return [thoughtChunk(update, metadata, options)];
     case "tool_call":
       return [toolCall(update, metadata, options)];
+    case "hook_error":
+    case "hook_failure":
+    case "hook_failed":
+      return [hookFailure(update, metadata, options)];
     case "plan":
       return [planUpdated(update, metadata, options)];
     default:
@@ -298,6 +303,49 @@ function annotationText(value: unknown): string | undefined {
     return undefined;
   }
   return redactEventText(sanitizeToolOutputText(text));
+}
+
+function hookFailure(
+  update: Record<string, unknown>,
+  metadata: AcpEventMetadata,
+  options: NormalizeOptions
+): HookFailureEvent {
+  const hookName = stringOrUndefined(
+    update.hookName ??
+      update.hook ??
+      update.name ??
+      asRecord(update.hook).name
+  );
+  const hookEvent = stringOrUndefined(
+    update.hookEvent ??
+      update.hook_event ??
+      update.event ??
+      update.eventName
+  );
+  const message = stringOrUndefined(
+    update.message ??
+      update.error ??
+      update.reason ??
+      update.stderr ??
+      update.stdout
+  );
+  const output = update.output ?? update.result ?? update.stdout ?? update.stderr;
+  const label = hookName ?? hookEvent ?? "Hook";
+  const summary = redactEventText(`${label} failed open${message ? `: ${message}` : "."}`);
+
+  return {
+    id: makeEventId("hook"),
+    type: "hook_failure",
+    timestamp: new Date().toISOString(),
+    ...metadata,
+    hookName: hookName ? redactEventText(hookName) : undefined,
+    hookEvent: hookEvent ? redactEventText(hookEvent) : undefined,
+    status: "fail-open",
+    summary,
+    failOpen: true,
+    output: output === undefined ? undefined : sanitizeForDisplay(sanitizeToolOutput(output)),
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
+  };
 }
 
 function sanitizeToolOutput(value: unknown): unknown {

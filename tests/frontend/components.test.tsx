@@ -147,11 +147,13 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
-    expect(screen.getByText("12 of 12")).toBeInTheDocument();
+    expect(screen.getByText("13 of 13")).toBeInTheDocument();
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
     expect(screen.getByText("hook Safe Shell allowed stdout ok")).toBeInTheDocument();
+    expect(screen.getByText("Hook failure")).toBeInTheDocument();
+    expect(screen.getByText("Safe Shell failed open")).toBeInTheDocument();
     expect(screen.getByText("Plan update")).toBeInTheDocument();
     expect(screen.getByText("Permission request")).toBeInTheDocument();
     expect(screen.getByText("Unsupported request")).toBeInTheDocument();
@@ -285,7 +287,7 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("1 of 12")).toBeInTheDocument();
+    expect(screen.getByText("1 of 13")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "permission" }
     });
@@ -1371,7 +1373,7 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("Performance")).toBeInTheDocument();
-    expect(screen.getByText(/12 retained \/ 12 observed/i)).toBeInTheDocument();
+    expect(screen.getByText(/13 retained \/ 13 observed/i)).toBeInTheDocument();
     expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
     expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
     expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
@@ -3634,6 +3636,17 @@ function allTimelineEvents(): AgentScopeEvent[] {
           output: "stdout ok"
         }
       ]
+    },
+    {
+      id: "hook-failure",
+      type: "hook_failure",
+      timestamp,
+      hookName: "Safe Shell",
+      hookEvent: "PreToolUse",
+      status: "fail-open",
+      summary: "Safe Shell failed open",
+      failOpen: true,
+      output: { stderr: "safe" }
     },
     {
       id: "plan",

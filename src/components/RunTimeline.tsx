@@ -167,6 +167,8 @@ function eventTitle(event: AgentScopeEvent): string {
       return "Thought";
     case "tool_call":
       return event.name;
+    case "hook_failure":
+      return "Hook failure";
     case "plan_updated":
       return "Plan update";
     case "permission_requested":
@@ -195,6 +197,8 @@ function eventSummary(event: AgentScopeEvent): string {
       return compact(event.text);
     case "tool_call":
       return `${event.status} ${event.name}`;
+    case "hook_failure":
+      return event.summary;
     case "plan_updated":
       return `${event.entries.length} plan entries`;
     case "permission_requested":

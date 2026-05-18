@@ -195,6 +195,9 @@ describe("message and event schema contracts", () => {
       baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "filesystem", annotations: "hook" }),
       baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "filesystem", annotations: [{ source: "remote", label: "hook" }] }),
       baseEvent("tool_call", { name: "read", status: "done", risk: "read", category: "filesystem", annotations: [{ source: "hook", label: 1 }] }),
+      baseEvent("hook_failure", { status: "denied", summary: "Hook failed", failOpen: true }),
+      baseEvent("hook_failure", { status: "fail-open", summary: 1, failOpen: true }),
+      baseEvent("hook_failure", { status: "fail-open", summary: "Hook failed", failOpen: false }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: "Plan", extra: true }] }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: 1 }] }),
       baseEvent("plan_updated", { sessionId: 1, entries: [] }),
@@ -366,6 +369,15 @@ function validEvents(): AgentScopeEvent[] {
           output: "stdout ok"
         }
       ]
+    }),
+    baseEvent("hook_failure", {
+      sessionId: "s1",
+      hookName: "Safe Shell",
+      hookEvent: "PreToolUse",
+      status: "fail-open",
+      summary: "Safe Shell failed open",
+      failOpen: true,
+      output: { stderr: "safe" }
     }),
     baseEvent("plan_updated", { sessionId: "s1", entries: [{ id: "p1", text: "Plan", status: "done" }] }),
     baseEvent("permission_requested", {

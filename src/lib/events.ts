@@ -144,6 +144,17 @@ export interface ToolCallAnnotation {
   output?: string;
 }
 
+export interface HookFailureEvent extends BaseAgentScopeEvent {
+  type: "hook_failure";
+  sessionId?: string;
+  hookName?: string;
+  hookEvent?: string;
+  status: "fail-open";
+  summary: string;
+  failOpen: true;
+  output?: unknown;
+}
+
 export interface PlanEntry {
   id: string;
   text: string;
@@ -219,6 +230,7 @@ export type AgentScopeEvent =
   | AgentMessageChunkEvent
   | AgentThoughtChunkEvent
   | ToolCallEvent
+  | HookFailureEvent
   | PlanUpdatedEvent
   | PermissionRequestedEvent
   | UnsupportedRequestEvent
@@ -504,6 +516,14 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         isToolCategory(value.category) &&
         isOptionalString(value.taskId) &&
         isOptionalToolCallAnnotations(value.annotations);
+    case "hook_failure":
+      return hasOnlyEventKeys(value, ["sessionId", "hookName", "hookEvent", "status", "summary", "failOpen", "output"]) &&
+        isOptionalString(value.sessionId) &&
+        isOptionalString(value.hookName) &&
+        isOptionalString(value.hookEvent) &&
+        value.status === "fail-open" &&
+        typeof value.summary === "string" &&
+        value.failOpen === true;
     case "plan_updated":
       return hasOnlyEventKeys(value, ["sessionId", "entries"]) &&
         isOptionalString(value.sessionId) &&

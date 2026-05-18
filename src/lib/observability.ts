@@ -450,6 +450,8 @@ function markdownBody(event: AgentScopeEvent): string {
       return safeText(event.text);
     case "tool_call":
       return `${safeText(event.status)} ${safeText(event.name)}`;
+    case "hook_failure":
+      return safeText(event.summary);
     case "plan_updated":
       return event.entries.map((entry) => `- [${entry.status ?? "unknown"}] ${safeText(entry.text)}`).join("\n");
     case "permission_requested":

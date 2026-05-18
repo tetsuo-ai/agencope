@@ -24,7 +24,16 @@ describe("dashboard state", () => {
       risk: "read",
       category: "filesystem"
     });
-    const withUnsupported = reduceEvent(withTool, {
+    const withHookFailure = reduceEvent(withTool, {
+      id: "hook1",
+      type: "hook_failure",
+      timestamp: new Date().toISOString(),
+      hookName: "Safe Shell",
+      status: "fail-open",
+      summary: "Safe Shell failed open",
+      failOpen: true
+    });
+    const withUnsupported = reduceEvent(withHookFailure, {
       id: "u1",
       type: "unsupported_request",
       timestamp: new Date().toISOString(),
@@ -73,12 +82,14 @@ describe("dashboard state", () => {
     });
     expect(withUnknown.thoughts).toHaveLength(1);
     expect(withUnknown.tools).toHaveLength(1);
+    expect(withUnknown.permissions).toHaveLength(0);
     expect(withUnknown.audit).toHaveLength(2);
     expect(withUnknown.process).toHaveLength(1);
     expect(withUnknown.events.map((event) => event.id)).toEqual([
       "s1",
       "t1",
       "tool1",
+      "hook1",
       "u1",
       "a1",
       "sa1",
