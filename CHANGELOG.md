@@ -244,3 +244,5 @@ All notable changes to AgentScope will be documented in this file.
   users should never share.
 - Added prompt keyboard shortcuts for `Ctrl+Enter` submit and `/` slash-command
   focus, with existing command-palette `Ctrl+K` and `Esc` behavior documented.
+- Added icon-backed risk labels for permission requests and tool calls so risk
+  state is conveyed by icon, text, and color together.

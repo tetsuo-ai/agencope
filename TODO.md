@@ -494,7 +494,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Build a complete permission request model for read, write, execute,
   network, MCP, terminal, filesystem, git, worktree, memory, hook, plugin, and
   unknown operations.
-- [ ] Render risk labels with icon, text, and color.
+- [x] Render risk labels with icon, text, and color.
 - [x] Approve/deny supported permission requests.
 - [x] Fail closed on unsupported permission requests.
 - [x] Record every permission request and decision in an audit trail.

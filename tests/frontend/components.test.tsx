@@ -1005,6 +1005,8 @@ describe("dashboard components", () => {
     render(<ToolCallTimeline tools={[tool("x.ai/fs/read_file")]} debugRaw={false} />);
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
     expect(screen.getByText("read")).toBeInTheDocument();
+    expect(screen.getByLabelText("read risk label")).toHaveClass("read");
+    expect(document.querySelector("[data-icon-role='risk-read']")).toBeTruthy();
     expect(screen.getByText("filesystem")).toBeInTheDocument();
 
     render(<PlanPanel entries={[{ id: "1", text: "Inspect repo", status: "done" }]} />);
@@ -1037,10 +1039,13 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("x.ai/fs/write_file")).toBeInTheDocument();
+    expect(screen.getByLabelText("write risk label")).toHaveTextContent("write");
+    expect(document.querySelector("[data-icon-role='risk-write']")).toBeTruthy();
     expect(screen.getAllByText(/TODO.md/).length).toBeGreaterThan(0);
     expect(screen.getByText("wrote TODO.md")).toBeInTheDocument();
     expect(screen.getByText("Raw")).toBeInTheDocument();
     expect(screen.getByText("x.ai/unknown")).toBeInTheDocument();
+    expect(screen.getByLabelText("unknown risk label")).toHaveTextContent("unknown");
   });
 
   it("renders terminal task ids and string output", () => {
@@ -1181,6 +1186,8 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText(/fails closed/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("unknown risk label")).toHaveTextContent("unknown");
+    expect(document.querySelector("[data-icon-role='risk-unknown']")).toBeTruthy();
     expect(screen.getByText(/Blocked by AgentScope fail-closed policy/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /approve/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /deny/i })).toBeDisabled();

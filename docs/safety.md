@@ -72,6 +72,8 @@ Never auto-approve permission requests.
 Permission approve and deny actions emit `safety_audit` events with execute
 risk. Unsupported and blocked controls stay visible in the timeline and Event
 Log so the denial can be reviewed without exposing an unsafe action path.
+Permission and tool risk labels use visible text, color, and an icon together
+for `read`, `write`, `execute`, `network`, and `unknown` risk levels.
 
 ## MCP
 

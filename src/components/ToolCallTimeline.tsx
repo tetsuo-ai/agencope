@@ -1,5 +1,6 @@
 import { Wrench } from "lucide-react";
 import type { ToolCallEvent } from "../lib/events";
+import { RiskLabel } from "./RiskLabel";
 
 export function ToolCallTimeline({
   tools,
@@ -23,7 +24,7 @@ export function ToolCallTimeline({
             <li key={tool.id}>
               <div className="timeline-head">
                 <strong>{tool.name}</strong>
-                <span className={`risk ${tool.risk}`}>{tool.risk}</span>
+                <RiskLabel risk={tool.risk} />
               </div>
               <div className="timeline-tags">
                 <span>{tool.category}</span>

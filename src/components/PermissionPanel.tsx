@@ -1,5 +1,6 @@
 import { Ban, Check, Shield } from "lucide-react";
 import type { PermissionRequestedEvent } from "../lib/events";
+import { RiskLabel } from "./RiskLabel";
 
 interface PermissionPanelProps {
   permissions: PermissionRequestedEvent[];
@@ -27,7 +28,8 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
               <li key={permission.id}>
                 <div className="timeline-head">
                   <strong>{permission.method}</strong>
-                  <span className={`risk ${permission.risk}`}>{permission.status}</span>
+                  <span className="badge">{permission.status}</span>
+                  <RiskLabel risk={permission.risk} />
                 </div>
                 <p>{permission.summary}</p>
                 {permission.reason && <p className="inline-error">{permission.reason}</p>}
