@@ -862,26 +862,26 @@ side panels explain, steer, and audit the timeline.
 
 These commands must pass before any section is called complete:
 
-- [ ] `npm run check:grok-docs`
-- [ ] `npm run check:todo`
-- [ ] `npm run check:e2e-coverage`
-- [ ] `npm run check:schemas`
-- [ ] `npm run check:docs`
-- [ ] `npm run doctor`
-- [ ] `npm run lint`
-- [ ] `npm run test`
-- [ ] `npm run test:coverage`
-- [ ] `npm run test:integration`
-- [ ] `npm run test:a11y`
-- [ ] `npm run test:visual`
-- [ ] `npm run test:performance`
-- [ ] `npm run test:security`
-- [ ] `npm run test:e2e`
-- [ ] `npm run test:e2e:raw`
-- [ ] `npm run test:real-grok`
-- [ ] `npm run build`
-- [ ] `npm run test:all`
-- [ ] `npm audit --omit=dev`
+- [x] `npm run check:grok-docs`
+- [x] `npm run check:todo`
+- [x] `npm run check:e2e-coverage`
+- [x] `npm run check:schemas`
+- [x] `npm run check:docs`
+- [x] `npm run doctor`
+- [x] `npm run lint`
+- [x] `npm run test`
+- [x] `npm run test:coverage`
+- [x] `npm run test:integration`
+- [x] `npm run test:a11y`
+- [x] `npm run test:visual`
+- [x] `npm run test:performance`
+- [x] `npm run test:security`
+- [x] `npm run test:e2e`
+- [x] `npm run test:e2e:raw`
+- [x] `npm run test:real-grok`
+- [x] `npm run build`
+- [x] `npm run test:all`
+- [x] `npm audit --omit=dev`
 
 ## Definition Of Done
 

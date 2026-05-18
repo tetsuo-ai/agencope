@@ -135,6 +135,8 @@ All notable changes to AgentScope will be documented in this file.
   thresholds, unit and integration gates, responsive/artifact E2E checks,
   accessibility/visual/performance/security scripts, failure-mode tests, and
   safety assertions.
+- Reconciled completed Required Validation Commands TODO coverage after passing
+  the full local validation suite, real-Grok smoke test, and production audit.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
