@@ -1,14 +1,148 @@
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { AppShell } from "./components/AppShell";
+import { DadPanel } from "./components/DadPanel";
+import { EventLog } from "./components/EventLog";
+import { HookPluginInspector } from "./components/HookPluginInspector";
+import { McpExplorer } from "./components/McpExplorer";
+import { MemoryBrowser } from "./components/MemoryBrowser";
+import { MessageStream } from "./components/MessageStream";
+import { PermissionPanel } from "./components/PermissionPanel";
+import { PlanPanel } from "./components/PlanPanel";
+import { PromptComposer } from "./components/PromptComposer";
+import { SafetyBanner } from "./components/SafetyBanner";
+import { SessionControls } from "./components/SessionControls";
+import { SessionHeader } from "./components/SessionHeader";
+import { SessionsPanel } from "./components/SessionsPanel";
+import { StatusBar } from "./components/StatusBar";
+import { ThoughtPanel } from "./components/ThoughtPanel";
+import { ToolCallTimeline } from "./components/ToolCallTimeline";
+import { connectAgentScope, type AgentScopeConnection } from "./lib/client";
+import {
+  initialDashboardState,
+  reduceEvent,
+  type DashboardState
+} from "./lib/dashboardState";
+import { dadUnavailable, emptyMcpServers, memoryFixtures, pluginFixtures } from "./lib/featureFixtures";
+import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
+import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
+
+type DashboardAction =
+  | { type: "state"; state: AgentScopeState }
+  | { type: "event"; event: AgentScopeEvent };
+
+function reducer(state: DashboardState, action: DashboardAction): DashboardState {
+  if (action.type === "state") {
+    return { ...state, server: action.state };
+  }
+
+  dispatchRegisteredEventHandlers(action.event);
+  return reduceEvent(state, action.event);
+}
+
 export function App() {
+  const [state, dispatch] = useReducer(reducer, initialDashboardState);
+  const [copied, setCopied] = useState(false);
+  const connectionRef = useRef<AgentScopeConnection | null>(null);
+  const templates = useMemo(() => getPromptTemplates(), []);
+
+  useEffect(() => {
+    connectionRef.current = connectAgentScope({
+      onState: (serverState) => dispatch({ type: "state", state: serverState }),
+      onEvent: (event) => dispatch({ type: "event", event }),
+      onClose: () =>
+        dispatch({
+          type: "event",
+          event: {
+            id: "ws-closed",
+            type: "error",
+            timestamp: new Date().toISOString(),
+            message: "WebSocket connection closed.",
+            code: "WS_CLOSED",
+            recoverable: true
+          }
+        }),
+      onError: (message) =>
+        dispatch({
+          type: "event",
+          event: {
+            id: "ws-error",
+            type: "error",
+            timestamp: new Date().toISOString(),
+            message,
+            code: "WS_ERROR",
+            recoverable: true
+          }
+        })
+    });
+
+    return () => connectionRef.current?.close();
+  }, []);
+
+  const copySession = () => {
+    if (!state.server.session.sessionId) {
+      return;
+    }
+    void navigator.clipboard?.writeText(state.server.session.sessionId);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1200);
+  };
+
+  const errors = [
+    ...state.server.errors,
+    ...state.errors.map((error) => error.message)
+  ];
+
   return (
-    <main className="app-shell">
-      <section className="hero-panel" aria-labelledby="agentscope-title">
-        <p className="eyebrow">Grok Build ACP dashboard starter</p>
-        <h1 id="agentscope-title">AgentScope</h1>
-        <p>
-          A forkable React + Node starter kit for streaming Grok Build agent
-          activity into a browser UI.
-        </p>
-      </section>
-    </main>
+    <AppShell
+      header={
+        <SessionHeader
+          state={state.server}
+          copied={copied}
+          onCopySession={copySession}
+        />
+      }
+      sidebar={
+        <>
+          <SafetyBanner state={state.server} />
+          <PromptComposer
+            templates={templates}
+            disabled={state.server.connection !== "connected"}
+            onSubmit={(text) => connectionRef.current?.send({ type: "prompt", text })}
+          />
+          <SessionControls
+            state={state.server}
+            onNewSession={() => connectionRef.current?.send({ type: "resetSession" })}
+            onLoadSession={(sessionId) =>
+              connectionRef.current?.send({ type: "loadSession", sessionId })
+            }
+            onCopySession={copySession}
+          />
+          <PlanPanel entries={state.plan} />
+          <ToolCallTimeline tools={state.tools} debugRaw={state.server.debugRaw} />
+          <ThoughtPanel thoughts={state.thoughts} />
+        </>
+      }
+      main={
+        <>
+          <MessageStream messages={state.messages} />
+          <div className="feature-grid">
+            <PermissionPanel
+              permissions={state.permissions}
+              debugRaw={state.server.debugRaw}
+              onDecision={(requestId, decision) =>
+                connectionRef.current?.send({ type: "permission", requestId, decision })
+              }
+            />
+            <McpExplorer servers={emptyMcpServers} />
+            <SessionsPanel state={state.server} />
+            <MemoryBrowser items={memoryFixtures} />
+            <HookPluginInspector plugins={pluginFixtures} />
+            <DadPanel state={dadUnavailable} />
+          </div>
+          <EventLog events={state.events} debugRaw={state.server.debugRaw} />
+        </>
+      }
+      status={<StatusBar state={state.server} errors={errors} />}
+    />
   );
 }
