@@ -125,7 +125,7 @@ describe("App", () => {
     expect(screen.getByText("raw allowed")).toBeInTheDocument();
   });
 
-  it("sends session load commands and records WebSocket close errors", () => {
+  it("sends session load commands and records WebSocket errors", () => {
     render(<App />);
     emitState(connectedState());
 
@@ -139,8 +139,24 @@ describe("App", () => {
       sessionId: "existing-session"
     });
 
-    act(() => client.handlers?.onClose?.());
+    act(() => client.handlers?.onError?.("WebSocket connection failed."));
     expect(screen.getByText("Errors: 1")).toBeInTheDocument();
+    act(() => client.handlers?.onClose?.());
+    expect(screen.getByText("Errors: 2")).toBeInTheDocument();
+  });
+
+  it("ignores WebSocket callbacks after unmount cleanup", () => {
+    const { unmount } = render(<App />);
+    const handlers = client.handlers;
+
+    unmount();
+    act(() => {
+      handlers?.onError?.("WebSocket connection failed.");
+      handlers?.onClose?.();
+    });
+
+    expect(client.close).toHaveBeenCalledOnce();
+    expect(connectAgentScope).toHaveBeenCalledOnce();
   });
 
   it("routes prompt slash commands locally and blocks unsupported commands", async () => {

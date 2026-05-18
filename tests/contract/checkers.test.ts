@@ -26,9 +26,22 @@ describe("completion contract checkers", () => {
     expect(rows.length).toBeGreaterThan(200);
     expect(rows[0]).toMatchObject({
       section: "Non-Negotiables",
-      text: expect.stringContaining("Work only on local")
+      text: expect.stringContaining("Work only on local"),
+      completed: false
     });
     expect(rows.every((row) => row.id.startsWith("todo-"))).toBe(true);
+
+    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-todo-parser-"));
+    try {
+      const todo = join(tempDir, "TODO.md");
+      writeFileSync(todo, "## Section\n\n- [ ] Open row\n- [x] Done row\n  with continuation\n");
+      expect(parseTodoRows(todo)).toEqual([
+        expect.objectContaining({ completed: false, section: "Section", text: "Open row" }),
+        expect.objectContaining({ completed: true, section: "Section", text: "Done row with continuation" })
+      ]);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("validates TODO, E2E, schema, docs, and Grok doc contracts", () => {

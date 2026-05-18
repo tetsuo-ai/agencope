@@ -833,6 +833,22 @@ summary {
   .left-rail .session-panel {
     display: none;
   }
+
+  .left-rail .command-panel .palette-popover {
+    position: fixed;
+    top: 76px;
+    left: 84px;
+    z-index: 20;
+    display: grid;
+    width: min(520px, calc(100vw - 108px));
+    max-height: calc(100vh - 112px);
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-raised);
+    padding: 12px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  }
 }
 
 @media (max-width: 820px) {

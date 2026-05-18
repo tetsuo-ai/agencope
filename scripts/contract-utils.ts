@@ -8,6 +8,7 @@ export interface TodoRow {
   section: string;
   line: number;
   text: string;
+  completed: boolean;
 }
 
 export function readJsonFile<T>(path: string): T {
@@ -40,7 +41,7 @@ export function parseTodoRows(path = "TODO.md"): TodoRow[] {
   const lines = readFileSync(path, "utf8").split(/\r?\n/);
   const rows: TodoRow[] = [];
   let section = "Preamble";
-  let current: { line: number; section: string; text: string } | null = null;
+  let current: { line: number; section: string; text: string; completed: boolean } | null = null;
 
   const flush = () => {
     if (!current) {
@@ -51,7 +52,8 @@ export function parseTodoRows(path = "TODO.md"): TodoRow[] {
       id: stableId(current.section, current.line, text),
       section: current.section,
       line: current.line,
-      text
+      text,
+      completed: current.completed
     });
     current = null;
   };
@@ -64,10 +66,15 @@ export function parseTodoRows(path = "TODO.md"): TodoRow[] {
       continue;
     }
 
-    const row = /^- \[ \]\s+(.+)$/.exec(line);
+    const row = /^- \[( |x|X)\]\s+(.+)$/.exec(line);
     if (row) {
       flush();
-      current = { line: index + 1, section, text: row[1].trim() };
+      current = {
+        line: index + 1,
+        section,
+        text: row[2].trim(),
+        completed: row[1].toLowerCase() === "x"
+      };
       continue;
     }
 

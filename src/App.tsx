@@ -206,6 +206,9 @@ export function App() {
         onState: (serverState) => dispatch({ type: "state", state: serverState }),
         onEvent: (event) => dispatch({ type: "event", event }),
         onClose: () => {
+          if (disposed) {
+            return;
+          }
           dispatch({
             type: "event",
             event: {
@@ -217,11 +220,12 @@ export function App() {
               recoverable: true
             }
           });
-          if (!disposed) {
-            reconnectTimer = window.setTimeout(connect, 500);
-          }
+          reconnectTimer = window.setTimeout(connect, 500);
         },
-        onError: (message) =>
+        onError: (message) => {
+          if (disposed) {
+            return;
+          }
           dispatch({
             type: "event",
             event: {
@@ -232,7 +236,8 @@ export function App() {
               code: "WS_ERROR",
               recoverable: true
             }
-          })
+          });
+        }
       });
     };
 

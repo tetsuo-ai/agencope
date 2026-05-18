@@ -30,6 +30,12 @@ npm run test:security
 assertions for semantic landmarks, accessible form/button names, keyboard
 activation, live status, and reduced-motion mode.
 
+`npm run test:visual` runs deterministic Playwright screenshot regression
+coverage through `playwright.visual.config.ts`. The visual gate starts the mock
+Grok bridge, fixes the workspace to `/tmp`, stubs setup-doctor output, and
+compares committed cockpit and command-palette screenshots for desktop, tablet,
+and mobile projects.
+
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be
 checked off.

@@ -106,6 +106,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added release and compatibility metadata for health output and the cockpit
   header, including AgentScope version, build mode, raw-debug state, ACP
   protocol, and Grok ACP server version.
+- Added deterministic Playwright visual regression baselines for the cockpit
+  and command palette across desktop, tablet, and mobile viewports.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

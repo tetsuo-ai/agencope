@@ -378,7 +378,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Add accessible focus rings, hover states, selected states, disabled states,
   loading states, empty states, and error states.
 - [ ] Respect `prefers-reduced-motion`.
-- [ ] Add visual regression screenshots for desktop, tablet, and mobile.
+- [x] Add visual regression screenshots for desktop, tablet, and mobile.
 - [ ] Support 200% browser zoom, high-contrast mode, touch targets, reduced
   transparency needs, and readable code blocks on small screens.
 - [ ] Define print/export transcript styles for Markdown, JSON preview, and

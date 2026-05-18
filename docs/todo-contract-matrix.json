@@ -77,7 +77,7 @@
       "status": "required",
       "sourceDocs": ["TODO.md"],
       "targetFiles": ["src/App.tsx", "src/components/AppShell.tsx", "src/components/RunTimeline.tsx", "src/components/TimelineItem.tsx", "src/components/InspectorRail.tsx", "src/components/PromptDock.tsx", "src/components/CommandPalette.tsx", "src/components/ErrorBoundary.tsx", "src/styles.css"],
-      "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
+      "testFiles": ["tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts", "tests/visual/app.visual.spec.ts"],
       "docs": ["docs/scope.md", "docs/architecture.md", "README.md"],
       "manualVerification": ["Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming, selected timeline items, the inspector rail, command palette, and sticky prompt dock."],
       "notes": "Timeline-first cockpit shell with top system bar, left setup rail, center run timeline, right inspector, prompt dock, responsive layout, and contained shell errors."
@@ -87,7 +87,7 @@
       "status": "required",
       "sourceDocs": ["TODO.md"],
       "targetFiles": ["src/styles.css"],
-      "testFiles": ["tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts"],
+      "testFiles": ["tests/frontend/components.test.tsx", "tests/smoke/app.spec.ts", "tests/visual/app.visual.spec.ts"],
       "docs": ["docs/scope.md"],
       "manualVerification": ["Capture deterministic screenshots across viewports and verify semantic cockpit colors, focus states, no overflow, and readable labels."],
       "notes": "Neutral dark cockpit CSS tokens, density, risk color semantics, state styling, reduced motion, responsive rails, and visual regression expectations."
@@ -276,8 +276,8 @@
       "section": "Testing Contract",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["vite.config.ts", "scripts/check-validation-contract.ts", "scripts/test-file-policy.ts", "scripts/validation-commands.ts", "package.json"],
-      "testFiles": ["tests/foundation.test.ts", "tests/contract/checkers.test.ts", "tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
+      "targetFiles": ["vite.config.ts", "playwright.visual.config.ts", "scripts/check-validation-contract.ts", "scripts/test-file-policy.ts", "scripts/validation-commands.ts", "package.json"],
+      "testFiles": ["tests/foundation.test.ts", "tests/contract/checkers.test.ts", "tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts", "tests/visual/app.visual.spec.ts"],
       "docs": ["README.md", "AGENTS.md"],
       "manualVerification": ["Run targeted tests, coverage, e2e, raw e2e, contract gates, real Grok smoke when available, and inspect artifacts."],
       "notes": "Coverage, integration, e2e, accessibility, visual, performance, security, fixture, TODO-sourced validation command, and skipped/focused-test policy requirements."
