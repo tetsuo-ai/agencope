@@ -397,7 +397,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Build `EventInspector.tsx`.
 - [ ] Build `DiffViewer.tsx`.
 - [ ] Build `ConnectionRecoveryPanel.tsx`.
-- [ ] Build `LocalStateManager.tsx`.
+- [x] Build `LocalStateManager.tsx`.
 - [x] Build `PerformanceDiagnosticsPanel.tsx`.
 - [x] Build `McpExplorer.tsx` from real config and runtime status.
 - [x] Build `MemoryBrowser.tsx` from real memory metadata and search results.

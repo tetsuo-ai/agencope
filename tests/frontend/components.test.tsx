@@ -11,6 +11,7 @@ import { EventInspector } from "../../src/components/EventInspector";
 import { HeadlessLab } from "../../src/components/HeadlessLab";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { InspectorRail } from "../../src/components/InspectorRail";
+import { LocalStateManager } from "../../src/components/LocalStateManager";
 import { McpExplorer } from "../../src/components/McpExplorer";
 import { MemoryBrowser } from "../../src/components/MemoryBrowser";
 import { MessageStream } from "../../src/components/MessageStream";
@@ -755,6 +756,46 @@ describe("dashboard components", () => {
       />
     );
     expect(screen.getByText("No persisted sessions yet.")).toBeInTheDocument();
+  });
+
+  it("renders LocalStateManager controls and summaries", () => {
+    const onRefresh = vi.fn();
+    const onDelete = vi.fn();
+    const { rerender } = render(
+      <LocalStateManager
+        localState={null}
+        loading={true}
+        error=""
+        visibleRecentSessionCount={0}
+        onRefresh={onRefresh}
+        onDelete={onDelete}
+      />
+    );
+    expect(screen.getByText("Loading local history.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete state/i })).toBeDisabled();
+
+    rerender(
+      <LocalStateManager
+        localState={{
+          schemaVersion: 1,
+          enabled: true,
+          state: localStatePayload(),
+          warnings: ["Recovered local state backup."]
+        }}
+        loading={false}
+        error=""
+        visibleRecentSessionCount={2}
+        onRefresh={onRefresh}
+        onDelete={onDelete}
+      />
+    );
+    expect(screen.getByText(/Enabled with retention/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 of 2 sessions shown/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recovered local state backup/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
+    expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onDelete).toHaveBeenCalledOnce();
   });
 
   it("contains render failures inside error boundaries", () => {

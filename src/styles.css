@@ -942,6 +942,11 @@ li {
   overflow-wrap: anywhere;
 }
 
+.local-state-manager {
+  display: grid;
+  gap: 8px;
+}
+
 .stack-list,
 .timeline,
 .plan-list,
