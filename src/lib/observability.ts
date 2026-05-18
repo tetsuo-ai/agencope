@@ -8,6 +8,7 @@ import {
   type SessionMetadata
 } from "./events";
 import { httpApiUrl } from "./client";
+import { isSecretLikeKey, redactSecretText } from "./redaction";
 import { AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES, encodedBytes } from "./security";
 import type { TimelineFilterState } from "./timeline";
 
@@ -500,18 +501,14 @@ function redactValue(value: unknown, key: string): unknown {
 }
 
 function safeText(value: string): string {
-  const redacted = secretText(value) ? "[redacted]" : value;
+  const redacted = redactSecretText(value);
   return redacted.length > OBSERVABILITY_TEXT_LIMIT
     ? `${redacted.slice(0, OBSERVABILITY_TEXT_LIMIT)}...[truncated]`
     : redacted;
 }
 
 function secretKey(key: string): boolean {
-  return /api[_-]?key|authorization|credential|password|secret|token/i.test(key);
-}
-
-function secretText(value: string): boolean {
-  return /Bearer\s+\S+|sk-[A-Za-z0-9_-]+|xox[baprs]-[A-Za-z0-9_-]+/i.test(value);
+  return isSecretLikeKey(key);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

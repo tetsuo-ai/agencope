@@ -130,6 +130,9 @@ All notable changes to AgentScope will be documented in this file.
   dependency update workflow.
 - Added deterministic demo and screenshot documentation with README baselines,
   local fixture screenshot paths, and docs-contract checks.
+- Added a cross-surface redaction contract covering normalized events, raw
+  payloads, tool data, command output, MCP config, auth state, memory metadata,
+  exports, screenshots, logs, errors, fixtures, and headless output.
 - Reconciled completed Accessibility TODO coverage for responsive overflow
   prevention, zoom/mobile/touch/high-contrast/reduced-motion support, risk
   label accessibility, and automated accessibility smoke checks.

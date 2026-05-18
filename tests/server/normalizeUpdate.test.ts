@@ -18,6 +18,31 @@ describe("normalizeUpdate", () => {
     expect(event.raw).toBeUndefined();
   });
 
+  it("redacts secret-looking text in normalized message, thought, and plan events", () => {
+    const [message] = normalizeUpdate(notification("agent_message_chunk", "Bearer secret"), options);
+    const [thought] = normalizeUpdate(notification("agent_thought_chunk", "token=secret"), options);
+    const [plan] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "plan",
+            entries: [{ id: "1", text: "password=secret", status: "authorization=secret" }]
+          }
+        }
+      },
+      options
+    );
+
+    expect(message).toMatchObject({ text: "[redacted]" });
+    expect(thought).toMatchObject({ text: "[redacted]" });
+    expect(plan).toMatchObject({
+      type: "plan_updated",
+      entries: [{ id: "1", text: "[redacted]", status: "[redacted]" }]
+    });
+  });
+
   it("normalizes thought chunks separately", () => {
     const [event] = normalizeUpdate(notification("agent_thought_chunk", "thinking"), options);
 

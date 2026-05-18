@@ -1,3 +1,5 @@
+import { redactSecretText } from "./redaction";
+
 export const AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION = 1;
 
 export type HeadlessOutputFormat = "plain" | "json" | "streaming-json";
@@ -141,10 +143,10 @@ export function parseHeadlessJsonOutput(value: string): ParsedHeadlessJsonOutput
     const parsed = JSON.parse(value) as Record<string, unknown>;
     return {
       ok: typeof parsed.text === "string",
-      text: typeof parsed.text === "string" ? parsed.text : "",
-      sessionId: typeof parsed.sessionId === "string" ? parsed.sessionId : null,
-      requestId: typeof parsed.requestId === "string" ? parsed.requestId : null,
-      stopReason: typeof parsed.stopReason === "string" ? parsed.stopReason : null,
+      text: typeof parsed.text === "string" ? redactSecretText(parsed.text) : "",
+      sessionId: typeof parsed.sessionId === "string" ? redactSecretText(parsed.sessionId) : null,
+      requestId: typeof parsed.requestId === "string" ? redactSecretText(parsed.requestId) : null,
+      stopReason: typeof parsed.stopReason === "string" ? redactSecretText(parsed.stopReason) : null,
       error: typeof parsed.text === "string" ? null : "Headless JSON output is missing text."
     };
   } catch {
@@ -170,8 +172,8 @@ export function parseStreamingHeadlessOutput(value: string): ParsedStreamingHead
     try {
       const event = JSON.parse(line) as Record<string, unknown>;
       const type = typeof event.type === "string" ? event.type : "unknown";
-      const data = typeof event.data === "string" ? event.data : "";
-      const eventSessionId = typeof event.sessionId === "string" ? event.sessionId : null;
+      const data = typeof event.data === "string" ? redactSecretText(event.data) : "";
+      const eventSessionId = typeof event.sessionId === "string" ? redactSecretText(event.sessionId) : null;
       if (type === "text") {
         text += data;
       } else if (type === "thought") {
@@ -181,7 +183,7 @@ export function parseStreamingHeadlessOutput(value: string): ParsedStreamingHead
       }
       events.push({ type, data, sessionId: eventSessionId });
     } catch {
-      malformedLines.push(line);
+      malformedLines.push(redactSecretText(line));
     }
   }
 
@@ -205,11 +207,11 @@ export function summarizeHeadlessExit(
     ? parseHeadlessJsonOutput(stdout)
     : outputFormat === "streaming-json"
       ? parseStreamingHeadlessOutput(stdout)
-      : { text: stdout };
+      : { text: redactSecretText(stdout) };
   if (exitCode !== 0) {
     return {
       ok: false,
-      message: `Headless command exited with code ${exitCode}: ${stderr.trim() || "no stderr"}`,
+      message: `Headless command exited with code ${exitCode}: ${redactSecretText(stderr.trim()) || "no stderr"}`,
       output
     };
   }

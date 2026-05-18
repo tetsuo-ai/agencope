@@ -728,7 +728,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add a security review checklist for every change that expands local
   process, filesystem, network, MCP, permission, hook, plugin, memory,
   export/import, or headless behavior.
-- [ ] Add tests that secrets are redacted from normalized events, raw payloads,
+- [x] Add tests that secrets are redacted from normalized events, raw payloads,
   tool args/results, command output, MCP config, auth state, memory previews,
   exports, screenshots, logs, errors, and fixtures.
 - [x] Add CSP and browser hardening appropriate for a local Vite/production

@@ -158,4 +158,25 @@ describe("headless lab command builder", () => {
       message: "Headless output could not be parsed."
     });
   });
+
+  it("redacts secret-looking headless stdout, stderr, events, and malformed lines", () => {
+    expect(parseHeadlessJsonOutput(JSON.stringify({
+      text: "Bearer secret-token",
+      sessionId: "token=secret-token"
+    }))).toMatchObject({
+      text: "[redacted]",
+      sessionId: "[redacted]"
+    });
+    expect(parseStreamingHeadlessOutput([
+      JSON.stringify({ type: "text", data: "sk-secret-token" }),
+      "{bad token=secret-token"
+    ].join("\n"))).toMatchObject({
+      text: "[redacted]",
+      malformedLines: ["{bad [redacted]"]
+    });
+    expect(summarizeHeadlessExit(2, "password=secret-token", "authorization=secret-token", "plain")).toMatchObject({
+      message: "Headless command exited with code 2: [redacted]",
+      output: { text: "[redacted]" }
+    });
+  });
 });

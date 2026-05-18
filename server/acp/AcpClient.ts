@@ -58,7 +58,7 @@ export class AcpClient {
     this.stream.onRequest((request) => this.handleAgentRequest(request));
     this.stream.onError((error) => {
       this.emitProcessLifecycle("error", "Grok ACP process emitted an error.", {
-        message: error.message
+        message: redactSecrets(error.message)
       });
       this.emitError(error.message, "ACP_STREAM_ERROR", true);
     });
@@ -269,7 +269,7 @@ export class AcpClient {
     const params = request.params && typeof request.params === "object"
       ? (request.params as Record<string, unknown>)
       : {};
-    const toolName = String(params.toolName ?? params.tool ?? params.method ?? request.method);
+    const toolName = redactSecrets(String(params.toolName ?? params.tool ?? params.method ?? request.method));
     return {
       id: makeEventId("permission"),
       type: "permission_requested",
@@ -314,11 +314,12 @@ export class AcpClient {
   }
 
   private emitError(message: string, code: string, recoverable: boolean): void {
+    const safeMessage = redactSecrets(message);
     const event: ErrorEvent = {
       id: makeEventId("error"),
       type: "error",
       timestamp: new Date().toISOString(),
-      message,
+      message: safeMessage,
       code,
       recoverable,
       source: "acp"
@@ -331,13 +332,14 @@ export class AcpClient {
     summary: string,
     details?: unknown
   ): void {
+    const safeDetails = details === undefined ? undefined : sanitizeForDisplay(details);
     const event: ProcessLifecycleEvent = {
       id: makeEventId("process"),
       type: "process_lifecycle",
       timestamp: new Date().toISOString(),
       phase,
-      summary,
-      details,
+      summary: redactSecrets(summary),
+      details: safeDetails,
       source: "acp"
     };
     this.emit(event);

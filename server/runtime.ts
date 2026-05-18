@@ -13,6 +13,7 @@ import {
 import { AcpClient } from "./acp/AcpClient";
 import type { McpServerConfig } from "./acp/AcpTypes";
 import type { AgentScopeConfig } from "./config";
+import { redactSecrets } from "./config";
 import { LocalStateStore, type LocalStateResult } from "./localState";
 import { createReleaseMetadata } from "./release";
 
@@ -309,12 +310,13 @@ export class AgentScopeRuntime {
     recoverable: boolean,
     context: RuntimeActionContext = {}
   ): void {
-    this.errors.push(message);
+    const safeMessage = redactSecrets(message);
+    this.errors.push(safeMessage);
     const event: ErrorEvent = {
       id: makeEventId("error"),
       type: "error",
       timestamp: new Date().toISOString(),
-      message,
+      message: safeMessage,
       code,
       recoverable
     };

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { redactSecretValue } from "../src/lib/redaction";
 import type { McpSchemaSummary, McpServerConfig } from "./acp/AcpTypes";
 
 export interface AgentScopeConfig {
@@ -659,37 +660,8 @@ export function isAllowedOrigin(
   }
 }
 
-const secretKeys = [
-  "token",
-  "secret",
-  "password",
-  "api_key",
-  "apikey",
-  "authorization",
-  "cookie"
-];
-
 export function redactSecrets<T>(value: T): T {
-  if (Array.isArray(value)) {
-    return value.map((item) => redactSecrets(item)) as T;
-  }
-
-  if (value && typeof value === "object") {
-    const redacted: Record<string, unknown> = {};
-    for (const [key, nested] of Object.entries(value)) {
-      const lower = key.toLowerCase();
-      redacted[key] = secretKeys.some((secretKey) => lower.includes(secretKey))
-        ? "[redacted]"
-        : redactSecrets(nested);
-    }
-    return redacted as T;
-  }
-
-  if (typeof value === "string" && /(?:sk-|xai-|Bearer\s+)/i.test(value)) {
-    return "[redacted]" as T;
-  }
-
-  return value;
+  return redactSecretValue(value) as T;
 }
 
 export function sanitizeForDisplay<T>(

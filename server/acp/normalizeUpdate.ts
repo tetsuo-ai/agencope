@@ -13,7 +13,7 @@ import type {
   UnsupportedRequestEvent
 } from "../../src/lib/events";
 import { makeEventId } from "../../src/lib/events";
-import { sanitizeForDisplay } from "../config";
+import { redactSecrets, sanitizeForDisplay } from "../config";
 import type { JsonRpcNotification, JsonRpcRequest } from "./AcpTypes";
 
 export interface NormalizeOptions {
@@ -156,7 +156,7 @@ function messageChunk(
     type: "agent_message_chunk",
     timestamp: new Date().toISOString(),
     ...metadata,
-    text: extractText(update),
+    text: redactEventText(extractText(update)),
     raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
 }
@@ -171,7 +171,7 @@ function thoughtChunk(
     type: "agent_thought_chunk",
     timestamp: new Date().toISOString(),
     ...metadata,
-    text: extractText(update),
+    text: redactEventText(extractText(update)),
     raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
 }
@@ -200,8 +200,8 @@ function toolCall(
     type: "tool_call",
     timestamp: new Date().toISOString(),
     ...metadata,
-    name,
-    status,
+    name: redactEventText(name),
+    status: redactEventText(status),
     arguments: sanitizeForDisplay(args),
     risk: classifyToolRisk(name),
     category,
@@ -280,14 +280,14 @@ function planUpdated(
 
   const entries: PlanEntry[] = rawEntries.map((entry, index) => {
     if (typeof entry === "string") {
-      return { id: String(index), text: entry };
+      return { id: String(index), text: redactEventText(entry) };
     }
 
     const record = asRecord(entry);
     return {
       id: String(record.id ?? index),
-      text: String(record.text ?? record.content ?? record.title ?? ""),
-      status: stringOrUndefined(record.status ?? record.state)
+      text: redactEventText(String(record.text ?? record.content ?? record.title ?? "")),
+      status: redactEventTextOrUndefined(record.status ?? record.state)
     };
   });
 
@@ -343,6 +343,15 @@ function extractText(update: Record<string, unknown>): string {
     }
   }
   return "";
+}
+
+function redactEventText(value: string): string {
+  return redactSecrets(value);
+}
+
+function redactEventTextOrUndefined(value: unknown): string | undefined {
+  const text = stringOrUndefined(value);
+  return text ? redactEventText(text) : undefined;
 }
 
 function isSessionUpdate(method: string): boolean {

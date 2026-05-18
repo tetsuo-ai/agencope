@@ -3,6 +3,7 @@ import {
   normalizeTimelineControlsState,
   type TimelineControlsState
 } from "./timeline";
+import { isSecretLikeText as containsSecretLikeText } from "./redaction";
 
 export const AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 2;
 export const AGENTSCOPE_BROWSER_STORAGE_KEY = "agentscope.browserState.v2";
@@ -148,7 +149,7 @@ export function normalizeBrowserStorage(value: unknown): BrowserStorageResult {
 }
 
 export function isSecretLikeText(text: string): boolean {
-  return /(?:sk-|xai-|Bearer\s+|api[_-]?key\s*[:=]|authorization\s*[:=]|password\s*[:=]|token\s*[:=])/i.test(text);
+  return containsSecretLikeText(text);
 }
 
 function normalizePromptDraft(value: unknown, warnings: string[]): BrowserPromptDraft | null {

@@ -89,4 +89,7 @@ Security/privacy rows are non-user-facing contract coverage until a dedicated
 browser security workflow exists. The current evidence is the integration
 WebSocket/origin gate plus frontend/server tests for `Content-Security-Policy`
 headers, payload limits, replay import validation, raw-debug redaction, and
-`safety_audit` events.
+`safety_audit` events. The redaction surface contract also checks normalized
+events, raw payloads, tool arguments/results, command output, MCP config, auth
+state, memory metadata, exports, screenshots, logs, errors, and deterministic
+fixtures for secret-looking values.
