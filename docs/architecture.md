@@ -290,9 +290,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   across the ACP wire boundary.
 - `src/components/MemoryBrowser.tsx`: renders the browser-validated memory
   metadata snapshot with enabled/disabled/unknown state, source settings,
-  watcher state, metadata-only search, global/workspace/session/index file
-  metadata, stale warnings, redacted labels, loading/error/empty states, and
-  fail-closed reveal/delete controls.
+  watcher state, metadata-only search results with source/score/recency/snippet,
+  global/workspace/session/index file metadata, stale warnings, redacted labels,
+  loading/error/empty states, and fail-closed reveal/delete controls.
 - `src/components/HookPluginInspector.tsx`: renders the browser-validated
   hooks/plugins snapshot with plugin trust, enablement, component summaries,
   conflicts, marketplace source labels, hook source/transport/status/result

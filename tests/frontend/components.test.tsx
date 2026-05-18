@@ -1995,8 +1995,21 @@ describe("dashboard components", () => {
     fireEvent.change(screen.getByLabelText(/search memory metadata/i), {
       target: { value: "sessions" }
     });
-    expect(screen.getByText("project session summaries")).toBeInTheDocument();
-    const memoryItem = screen.getByText("project session summaries").closest("li") as HTMLElement;
+    expect(screen.getAllByText("project session summaries")).toHaveLength(2);
+    expect(screen.getByText("Search Results")).toBeInTheDocument();
+    const memorySearchResults = screen.getByLabelText("Memory search results");
+    expect(
+      within(memorySearchResults).getByText(
+        (_, element) =>
+          element?.tagName === "SPAN" &&
+          element.textContent?.includes("source sessions:project / score 0.50 / recency") === true
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Metadata match for project session summaries/)).toBeInTheDocument();
+    const memoryItem = screen
+      .getAllByText("project session summaries")
+      .map((node) => node.closest("li") as HTMLElement)
+      .find((item) => within(item).queryByRole("button", { name: /reveal preview/i })) as HTMLElement;
     fireEvent.click(within(memoryItem).getByRole("button", { name: /reveal preview/i }));
     fireEvent.click(within(memoryItem).getByRole("button", { name: /^delete$/i }));
     expect(onMemoryAction).toHaveBeenCalledWith(

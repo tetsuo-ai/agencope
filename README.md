@@ -124,8 +124,9 @@ Memory metadata is read-only. AgentScope inspects `--experimental-memory`,
 metadata without reading memory file bodies. The Memory panel shows global,
 workspace, session-summary, and index metadata with metadata-only search,
 watcher state, redacted stale-file warnings, and no automatic content previews.
-Reveal and delete actions are visible but fail closed until a safe trust
-workflow is implemented.
+Search results show query matches with metadata source, score, recency, and a
+metadata-only snippet. Reveal and delete actions are visible but fail closed
+until a safe trust workflow is implemented.
 
 Hooks and plugins are metadata-only. AgentScope discovers global and project
 hook JSON, Claude-compatible settings hooks, user/project/CLI/config plugin

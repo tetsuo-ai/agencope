@@ -28,6 +28,12 @@ export function MemoryBrowser({
       `${item.title} ${item.scope} ${item.kind} ${item.path}`.toLowerCase().includes(normalized)
     );
   }, [items, query]);
+  const searchResults = useMemo(
+    () => query.trim()
+      ? filtered.map((item) => memorySearchResult(item, query))
+      : [],
+    [filtered, query]
+  );
 
   return (
     <section className="panel">
@@ -72,6 +78,22 @@ export function MemoryBrowser({
           )}
           {snapshot.enabledReasons.length > 0 && (
             <p className="muted">Enabled by {snapshot.enabledReasons.join(", ")}.</p>
+          )}
+          {searchResults.length > 0 && (
+            <div>
+              <h3>Search Results</h3>
+              <ul className="compact-list" aria-label="Memory search results">
+                {searchResults.map((result) => (
+                  <li key={result.id}>
+                    <strong>{result.title}</strong>
+                    <span className="muted">
+                      source {result.source} / score {result.score.toFixed(2)} / recency {result.recency}
+                    </span>
+                    <span>{result.snippet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <ul className="stack-list">
             {filtered.map((item) => (
@@ -126,4 +148,17 @@ export function MemoryBrowser({
 
 function formatMemorySetting(value: boolean | null): string {
   return value === true ? "enabled" : value === false ? "disabled" : "unknown";
+}
+
+function memorySearchResult(item: MemoryMetadataItem, query: string) {
+  const normalized = query.trim().toLowerCase();
+  const titleMatch = item.title.toLowerCase().includes(normalized);
+  return {
+    id: `search-${item.id}`,
+    title: item.title,
+    source: `${item.kind}:${item.scope}`,
+    score: titleMatch ? 1 : 0.5,
+    recency: item.modifiedAt ?? "unknown",
+    snippet: `Metadata match for ${item.title} at ${item.path}`
+  };
 }

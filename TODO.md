@@ -618,7 +618,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Render global, workspace, and session memory metadata without exposing
   sensitive contents by default.
 - [ ] Add explicit user-controlled preview for memory files with redaction.
-- [ ] Add memory search UI for query, source, score, recency, and snippet.
+- [x] Add memory search UI for query, source, score, recency, and snippet.
 - [x] Never preview memory contents automatically; require explicit reveal,
   redaction, and clear source labeling.
 - [ ] Render first-turn injection and post-compaction memory events.

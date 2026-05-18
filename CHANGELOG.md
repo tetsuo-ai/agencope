@@ -141,6 +141,8 @@ All notable changes to AgentScope will be documented in this file.
   reading memory file contents.
 - Rendered memory file watcher state from the browser-validated memory settings
   snapshot.
+- Added metadata-only memory search result rows with source, score, recency, and
+  snippets derived from memory metadata rather than file contents.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
   coverage for read-only precedence, redaction, auth metadata, model catalog,
   project rules, dedicated rules inspection, `.grok/` features, themes,
