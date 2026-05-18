@@ -188,6 +188,12 @@ export function HookPluginInspector({
                     {hook.pluginName ? ` / plugin ${hook.pluginName}` : ""}
                   </p>
                   <p className="muted">Last result: {hook.lastResult ?? "not reported"}</p>
+                  <p className="muted">Stdin envelope: {hook.stdinEnvelope}</p>
+                  <p className="muted">Stdout decision: {hook.stdoutDecision}</p>
+                  <p className="muted">Exit codes: {hook.exitCodeBehavior}</p>
+                  <p className="muted">Fail-open errors: {hook.failOpenBehavior}</p>
+                  <p className="muted">Reload state: {hook.reloadState}</p>
+                  <p className="muted">Trust state: {hook.trustState}</p>
                   <button
                     type="button"
                     onClick={() => onUnsupportedAction?.("remove-hook", hook)}
@@ -243,6 +249,12 @@ function matchesHook(hook: HookMetadata, query: string): boolean {
     hook.sourcePath,
     hook.status,
     hook.lastResult ?? "",
+    hook.stdinEnvelope,
+    hook.stdoutDecision,
+    hook.exitCodeBehavior,
+    hook.failOpenBehavior,
+    hook.reloadState,
+    hook.trustState,
     hook.pluginName ?? ""
   ].some((value) => value.toLowerCase().includes(query));
 }

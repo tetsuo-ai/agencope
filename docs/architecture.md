@@ -295,8 +295,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/HookPluginInspector.tsx`: renders the browser-validated
   hooks/plugins snapshot with plugin trust, enablement, component summaries,
   conflicts, marketplace source labels, hook source/transport/status/result
-  metadata, failure-policy metadata, loading/error/empty/search states, and
-  fail-closed mutation controls.
+  metadata, failure-policy metadata, documented stdin/stdout/exit-code
+  behavior, fail-open error policy, reload/trust state, loading/error/empty/search
+  states, and fail-closed mutation controls.
 - Hook annotations from ACP tool-call updates are normalized onto
   `ToolCallEvent.annotations`, redacted with the same event redaction path as
   tool output, and rendered as timeline badges with source, label, decision, and

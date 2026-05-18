@@ -590,7 +590,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Render hook event, matcher, type, command or URL, timeout, source, enabled
   state, status, and last result.
 - [x] Render hook annotations in the timeline.
-- [ ] Render hook stdin envelopes, stdout decisions, exit code behavior,
+- [x] Render hook stdin envelopes, stdout decisions, exit code behavior,
   fail-open errors, reload state, and trust state without leaking env secrets.
 - [x] Support reload, enable/disable, add, remove, trust, and untrust when safe
   and available; otherwise fail closed.

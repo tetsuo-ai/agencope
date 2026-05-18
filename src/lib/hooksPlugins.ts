@@ -99,7 +99,13 @@ function hookMetadata(value: unknown): HookMetadata | null {
     "lastResult",
     "pluginName",
     "redacted",
-    "failurePolicy"
+    "failurePolicy",
+    "stdinEnvelope",
+    "stdoutDecision",
+    "exitCodeBehavior",
+    "failOpenBehavior",
+    "reloadState",
+    "trustState"
   ])) {
     return null;
   }
@@ -119,7 +125,13 @@ function hookMetadata(value: unknown): HookMetadata | null {
     !nullableString(value.lastResult) ||
     !nullableString(value.pluginName) ||
     typeof value.redacted !== "boolean" ||
-    value.failurePolicy !== "fail-open-except-explicit-deny"
+    value.failurePolicy !== "fail-open-except-explicit-deny" ||
+    typeof value.stdinEnvelope !== "string" ||
+    typeof value.stdoutDecision !== "string" ||
+    typeof value.exitCodeBehavior !== "string" ||
+    typeof value.failOpenBehavior !== "string" ||
+    typeof value.reloadState !== "string" ||
+    typeof value.trustState !== "string"
   ) {
     return null;
   }

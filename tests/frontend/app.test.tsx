@@ -1548,7 +1548,13 @@ function hookPluginApiResponse(name = "Project Guard") {
         lastResult: null,
         pluginName: null,
         redacted: false,
-        failurePolicy: "fail-open-except-explicit-deny"
+        failurePolicy: "fail-open-except-explicit-deny",
+        stdinEnvelope: "full hook event JSON on stdin",
+        stdoutDecision: "stdout JSON allow/deny decision is respected",
+        exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
+        failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
+        reloadState: "manual reload available; AgentScope reload control fails closed",
+        trustState: "requires project trust"
       }
     ],
     marketplaceSources: [],

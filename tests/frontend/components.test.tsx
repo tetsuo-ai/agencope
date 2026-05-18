@@ -2016,6 +2016,12 @@ describe("dashboard components", () => {
     expect(screen.getByText("Marketplace source: project .grok/plugins")).toBeInTheDocument();
     expect(screen.getByText("status enabled")).toBeInTheDocument();
     expect(screen.getByText("Last result: not reported")).toBeInTheDocument();
+    expect(screen.getByText("Stdin envelope: full hook event JSON on stdin")).toBeInTheDocument();
+    expect(screen.getByText("Stdout decision: stdout JSON allow/deny decision is respected")).toBeInTheDocument();
+    expect(screen.getByText("Exit codes: 0 allows; 2 denies; other nonzero exits fail open")).toBeInTheDocument();
+    expect(screen.getByText("Fail-open errors: timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies")).toBeInTheDocument();
+    expect(screen.getByText("Reload state: manual reload available; AgentScope reload control fails closed")).toBeInTheDocument();
+    expect(screen.getByText("Trust state: requires project trust")).toBeInTheDocument();
     const pluginItem = screen.getByText("Project Guard").closest("li") as HTMLElement;
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^trust$/i }));
     fireEvent.change(screen.getByLabelText(/search hooks and plugins/i), {
@@ -2621,6 +2627,10 @@ describe("dashboard components", () => {
               enabled: false,
               status: "disabled",
               lastResult: null,
+              stdinEnvelope: "full hook event JSON POST body",
+              stdoutDecision: "stdout is ignored for passive hooks",
+              exitCodeBehavior: "0 records success; nonzero exits fail open",
+              trustState: "trusted",
               pluginName: "Experimental Plugin",
               redacted: true
             },
@@ -2636,7 +2646,9 @@ describe("dashboard components", () => {
               source: "config",
               enabled: true,
               status: "enabled",
-              lastResult: "session hook skipped"
+              lastResult: "session hook skipped",
+              stdoutDecision: "stdout is ignored for passive hooks",
+              exitCodeBehavior: "0 records success; nonzero exits fail open"
             }
           ],
           marketplaceSources: [
@@ -2672,6 +2684,10 @@ describe("dashboard components", () => {
     expect(within(panel).getByText("status disabled")).toBeInTheDocument();
     expect(within(panel).getByText("Last result: not reported")).toBeInTheDocument();
     expect(within(panel).getByText("Last result: session hook skipped")).toBeInTheDocument();
+    expect(within(panel).getByText("Stdin envelope: full hook event JSON POST body")).toBeInTheDocument();
+    expect(within(panel).getAllByText("Stdout decision: stdout is ignored for passive hooks").length).toBeGreaterThan(0);
+    expect(within(panel).getAllByText("Exit codes: 0 records success; nonzero exits fail open").length).toBeGreaterThan(0);
+    expect(within(panel).getByText("Trust state: trusted")).toBeInTheDocument();
     expect(within(panel).getByText("https://hooks.example/post")).toBeInTheDocument();
     expect(within(panel).getByText("Hook target unavailable")).toBeInTheDocument();
     expect(within(panel).getAllByText(/Timeout defaults/i).length).toBeGreaterThan(0);
@@ -3187,7 +3203,13 @@ function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {
         lastResult: null,
         pluginName: null,
         redacted: false,
-        failurePolicy: "fail-open-except-explicit-deny" as const
+        failurePolicy: "fail-open-except-explicit-deny" as const,
+        stdinEnvelope: "full hook event JSON on stdin",
+        stdoutDecision: "stdout JSON allow/deny decision is respected",
+        exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
+        failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
+        reloadState: "manual reload available; AgentScope reload control fails closed",
+        trustState: "requires project trust"
       }
     ],
     marketplaceSources: [

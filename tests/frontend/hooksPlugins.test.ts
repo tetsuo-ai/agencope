@@ -62,6 +62,7 @@ describe("hooks/plugins browser API client", () => {
           trusted: true,
           status: "enabled",
           lastResult: "last accepted",
+          stdinEnvelope: "full hook event JSON POST body",
           pluginName: "Trusted Plugin"
         },
         {
@@ -72,7 +73,9 @@ describe("hooks/plugins browser API client", () => {
           url: null,
           source: "config",
           enabled: false,
-          status: "disabled"
+          status: "disabled",
+          stdoutDecision: "stdout is ignored for passive hooks",
+          exitCodeBehavior: "0 records success; nonzero exits fail open"
         }
       ],
       plugins: [
@@ -145,7 +148,13 @@ function hookPluginResponse() {
         lastResult: null,
         pluginName: null,
         redacted: false,
-        failurePolicy: "fail-open-except-explicit-deny"
+        failurePolicy: "fail-open-except-explicit-deny",
+        stdinEnvelope: "full hook event JSON on stdin",
+        stdoutDecision: "stdout JSON allow/deny decision is respected",
+        exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
+        failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
+        reloadState: "manual reload available; AgentScope reload control fails closed",
+        trustState: "requires project trust"
       }
     ],
     plugins: [

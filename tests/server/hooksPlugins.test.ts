@@ -173,12 +173,21 @@ describe("hook and plugin metadata inspection", () => {
           command: "bin/safe-shell.sh [redacted]",
           redacted: true,
           status: "enabled",
-          lastResult: null
+          lastResult: null,
+          stdinEnvelope: "full hook event JSON on stdin",
+          stdoutDecision: "stdout JSON allow/deny decision is respected",
+          exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
+          failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
+          reloadState: "manual reload available; AgentScope reload control fails closed",
+          trustState: "requires project trust"
         }),
         expect.objectContaining({
           event: "SessionStart",
           transport: "http",
-          url: "https://redacted:redacted@example.com/hook"
+          url: "https://redacted:redacted@example.com/hook",
+          stdinEnvelope: "full hook event JSON POST body",
+          stdoutDecision: "stdout is ignored for passive hooks",
+          exitCodeBehavior: "0 records success; nonzero exits fail open"
         }),
         expect.objectContaining({
           event: "Stop",

@@ -121,6 +121,9 @@ All notable changes to AgentScope will be documented in this file.
   name/version/scope/description/components/conflicts/trust/source metadata.
 - Rendered redacted hook annotations on tool-call timeline entries, including
   hook label, decision/status, and compact output text.
+- Added hook runtime-policy metadata for stdin envelopes, stdout decisions,
+  exit-code behavior, fail-open errors, reload state, and trust state without
+  exposing hook environment values.
 - Reconciled completed Memory Browser TODO coverage for force-disabled states,
   redacted global/workspace/session metadata, and no automatic memory previews.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO

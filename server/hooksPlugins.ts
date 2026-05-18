@@ -27,6 +27,12 @@ export interface HookMetadata {
   pluginName: string | null;
   redacted: boolean;
   failurePolicy: "fail-open-except-explicit-deny";
+  stdinEnvelope: string;
+  stdoutDecision: string;
+  exitCodeBehavior: string;
+  failOpenBehavior: string;
+  reloadState: string;
+  trustState: string;
 }
 
 export interface PluginMetadata {
@@ -464,12 +470,30 @@ function hooksFromRecord(
           lastResult: null,
           pluginName,
           redacted: command === "[redacted]" || url === "[redacted]" || command?.includes("redacted") === true || url?.includes("redacted") === true,
-          failurePolicy: "fail-open-except-explicit-deny"
+          failurePolicy: "fail-open-except-explicit-deny",
+          stdinEnvelope: type === "http" ? "full hook event JSON POST body" : "full hook event JSON on stdin",
+          stdoutDecision: stdoutDecisionForHook(event),
+          exitCodeBehavior: exitCodeBehaviorForHook(event),
+          failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
+          reloadState: "manual reload available; AgentScope reload control fails closed",
+          trustState: trusted ? "trusted" : "requires project trust"
         });
       }
     }
   }
   return hooks;
+}
+
+function stdoutDecisionForHook(eventName: string): string {
+  return eventName === "PreToolUse"
+    ? "stdout JSON allow/deny decision is respected"
+    : "stdout is ignored for passive hooks";
+}
+
+function exitCodeBehaviorForHook(eventName: string): string {
+  return eventName === "PreToolUse"
+    ? "0 allows; 2 denies; other nonzero exits fail open"
+    : "0 records success; nonzero exits fail open";
 }
 
 function marketplacesFromSettings(value: unknown, sourcePath: string): MarketplaceSourceMetadata[] {
