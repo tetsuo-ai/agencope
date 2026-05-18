@@ -460,7 +460,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Support compaction checkpoint events.
 - [x] Support session sharing through the documented method when available.
 - [x] Support rename if the extension method is available; otherwise fail closed.
-- [ ] Support subagent child session links.
+- [x] Support subagent child session links.
 - [ ] Add local session indexing, refresh, retention, clear-history, and
   workspace-scoped privacy controls.
 - [ ] Add tests for malformed, partial, huge, unknown, migrated, redacted,
