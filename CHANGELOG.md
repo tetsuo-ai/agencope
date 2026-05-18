@@ -72,6 +72,10 @@ All notable changes to AgentScope will be documented in this file.
   app-level error boundaries.
 - Expanded the cockpit inspector and prompt dock with related/audit metadata,
   redacted selected-event JSON, prompt mode controls, plan loading, and retry.
+- Reconciled completed Core UI Component TODO coverage for the implemented
+  cockpit timeline, inspector, prompt dock, command palette, setup doctor,
+  diagnostics, MCP, memory, hook/plugin, background task, subagent, config,
+  headless, and event-log panels.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

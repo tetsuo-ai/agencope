@@ -386,32 +386,32 @@ side panels explain, steer, and audit the timeline.
 
 ## Core UI Components
 
-- [ ] Build `RunTimeline.tsx`.
-- [ ] Build `TimelineItem.tsx`.
-- [ ] Build `InspectorRail.tsx`.
-- [ ] Build `PromptDock.tsx`.
-- [ ] Build `CommandPalette.tsx`.
-- [ ] Build `SetupDoctor.tsx`.
+- [x] Build `RunTimeline.tsx`.
+- [x] Build `TimelineItem.tsx`.
+- [x] Build `InspectorRail.tsx`.
+- [x] Build `PromptDock.tsx`.
+- [x] Build `CommandPalette.tsx`.
+- [x] Build `SetupDoctor.tsx`.
 - [ ] Build `SessionBrowser.tsx`.
 - [ ] Build `PermissionCockpit.tsx`.
 - [ ] Build `EventInspector.tsx`.
 - [ ] Build `DiffViewer.tsx`.
 - [ ] Build `ConnectionRecoveryPanel.tsx`.
 - [ ] Build `LocalStateManager.tsx`.
-- [ ] Build `PerformanceDiagnosticsPanel.tsx`.
-- [ ] Build `McpExplorer.tsx` from real config and runtime status.
-- [ ] Build `MemoryBrowser.tsx` from real memory metadata and search results.
-- [ ] Build `HookPluginInspector.tsx` from real inspect/config data.
-- [ ] Build `BackgroundTasksPanel.tsx`.
-- [ ] Build `SubagentsPanel.tsx`.
+- [x] Build `PerformanceDiagnosticsPanel.tsx`.
+- [x] Build `McpExplorer.tsx` from real config and runtime status.
+- [x] Build `MemoryBrowser.tsx` from real memory metadata and search results.
+- [x] Build `HookPluginInspector.tsx` from real inspect/config data.
+- [x] Build `BackgroundTasksPanel.tsx`.
+- [x] Build `SubagentsPanel.tsx`.
 - [ ] Build `SandboxPanel.tsx`.
-- [ ] Build `ConfigPanel.tsx`.
+- [x] Build `ConfigPanel.tsx`.
 - [ ] Build `TerminalDiagnosticsPanel.tsx`.
-- [ ] Build `HeadlessLab.tsx`.
+- [x] Build `HeadlessLab.tsx`.
 - [ ] Build `RulesInspector.tsx`.
 - [ ] Build `ThemeSettings.tsx`.
 - [ ] Build `ExportDialog.tsx`.
-- [ ] Keep `EventLog.tsx` as an advanced/debug table, not the primary UI.
+- [x] Keep `EventLog.tsx` as an advanced/debug table, not the primary UI.
 
 ## Interaction Model
 
