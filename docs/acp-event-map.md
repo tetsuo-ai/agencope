@@ -93,6 +93,11 @@ MCP `x.ai/mcp/search_tool` and `x.ai/mcp/use_tool` updates normalize to
 timeline, the selected-event inspector, and the tools panel with redacted
 arguments and sanitized results.
 
+Memory runtime updates normalize to `MemoryRuntimeEvent`. AgentScope recognizes
+runtime enablement toggles, first-turn injection, post-compaction memory search,
+`/flush`, and `/dream` updates. The Memory panel renders their status, result
+counts, and output paths without reading memory file bodies.
+
 Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by
 forks.

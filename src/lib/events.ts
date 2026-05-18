@@ -155,6 +155,33 @@ export interface HookFailureEvent extends BaseAgentScopeEvent {
   output?: unknown;
 }
 
+export type MemoryRuntimeEventKind =
+  | "status"
+  | "first_turn_injection"
+  | "post_compaction_search"
+  | "flush"
+  | "dream";
+
+export type MemoryRuntimeEventStatus =
+  | "enabled"
+  | "disabled"
+  | "unknown"
+  | "running"
+  | "completed"
+  | "saved"
+  | "failed"
+  | "skipped";
+
+export interface MemoryRuntimeEvent extends BaseAgentScopeEvent {
+  type: "memory_runtime";
+  sessionId?: string;
+  kind: MemoryRuntimeEventKind;
+  status: MemoryRuntimeEventStatus;
+  summary: string;
+  path?: string;
+  resultCount?: number;
+}
+
 export interface PlanEntry {
   id: string;
   text: string;
@@ -231,6 +258,7 @@ export type AgentScopeEvent =
   | AgentThoughtChunkEvent
   | ToolCallEvent
   | HookFailureEvent
+  | MemoryRuntimeEvent
   | PlanUpdatedEvent
   | PermissionRequestedEvent
   | UnsupportedRequestEvent
@@ -524,6 +552,14 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         value.status === "fail-open" &&
         typeof value.summary === "string" &&
         value.failOpen === true;
+    case "memory_runtime":
+      return hasOnlyEventKeys(value, ["sessionId", "kind", "status", "summary", "path", "resultCount"]) &&
+        isOptionalString(value.sessionId) &&
+        isMemoryRuntimeEventKind(value.kind) &&
+        isMemoryRuntimeEventStatus(value.status) &&
+        typeof value.summary === "string" &&
+        isOptionalString(value.path) &&
+        isOptionalNumber(value.resultCount);
     case "plan_updated":
       return hasOnlyEventKeys(value, ["sessionId", "entries"]) &&
         isOptionalString(value.sessionId) &&
@@ -671,6 +707,29 @@ function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase
 
 function isPermissionStatus(value: unknown): value is PermissionStatus {
   return ["pending", "blocked", "approved", "denied", "expired", "unsupported"].includes(String(value));
+}
+
+function isMemoryRuntimeEventKind(value: unknown): value is MemoryRuntimeEventKind {
+  return [
+    "status",
+    "first_turn_injection",
+    "post_compaction_search",
+    "flush",
+    "dream"
+  ].includes(String(value));
+}
+
+function isMemoryRuntimeEventStatus(value: unknown): value is MemoryRuntimeEventStatus {
+  return [
+    "enabled",
+    "disabled",
+    "unknown",
+    "running",
+    "completed",
+    "saved",
+    "failed",
+    "skipped"
+  ].includes(String(value));
 }
 
 function isSafetyAuditAction(value: unknown): value is SafetyAuditAction {

@@ -133,6 +133,86 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("normalizes memory runtime status, injection, compaction, flush, and dream events", () => {
+    const [status] = normalizeUpdate(
+      memoryNotification("memory_status", {
+        enabled: true,
+        message: "Memory toggled on."
+      }),
+      options
+    );
+    const [firstTurn] = normalizeUpdate(
+      memoryNotification("memory_initial_injection", {
+        status: "completed",
+        resultCount: 3
+      }),
+      options
+    );
+    const [disabled] = normalizeUpdate(memoryNotification("memory_disabled", {}), options);
+    const [compaction] = normalizeUpdate(
+      memoryNotification("memory_post_compaction_search", {
+        state: "done",
+        matches: 2
+      }),
+      options
+    );
+    const [flush] = normalizeUpdate(
+      memoryNotification("memory_flush", {
+        status: "saved",
+        outputPath: "~/.grok/memory/project/sessions/2026-05-18.md"
+      }),
+      options
+    );
+    const [dream] = normalizeUpdate(
+      memoryNotification("memory_dream", {
+        state: "success",
+        path: "~/.grok/memory/project/MEMORY.md"
+      }),
+      options
+    );
+
+    expect(status).toMatchObject({
+      type: "memory_runtime",
+      kind: "status",
+      status: "enabled",
+      summary: "Memory toggled on."
+    });
+    expect(firstTurn).toMatchObject({
+      type: "memory_runtime",
+      kind: "first_turn_injection",
+      status: "completed",
+      resultCount: 3,
+      summary: "First-turn memory injection completed (3 results)."
+    });
+    expect(disabled).toMatchObject({
+      type: "memory_runtime",
+      kind: "status",
+      status: "disabled",
+      summary: "Memory runtime is disabled."
+    });
+    expect(compaction).toMatchObject({
+      type: "memory_runtime",
+      kind: "post_compaction_search",
+      status: "completed",
+      resultCount: 2,
+      summary: "Post-compaction memory search completed (2 results)."
+    });
+    expect(flush).toMatchObject({
+      type: "memory_runtime",
+      kind: "flush",
+      status: "saved",
+      path: "~/.grok/memory/project/sessions/2026-05-18.md",
+      summary: "Memory saved by /flush -> ~/.grok/memory/project/sessions/2026-05-18.md."
+    });
+    expect(dream).toMatchObject({
+      type: "memory_runtime",
+      kind: "dream",
+      status: "saved",
+      path: "~/.grok/memory/project/MEMORY.md",
+      summary: "Memory consolidated by /dream -> ~/.grok/memory/project/MEMORY.md."
+    });
+  });
+
   it("normalizes MCP search_tool and use_tool calls for timeline and inspector surfaces", () => {
     const [searchTool] = normalizeUpdate(
       {
@@ -748,6 +828,20 @@ function notification(type: string, text: string): JsonRpcNotification {
       update: {
         type,
         content: { text }
+      }
+    }
+  };
+}
+
+function memoryNotification(type: string, update: Record<string, unknown>): JsonRpcNotification {
+  return {
+    jsonrpc: "2.0",
+    method: "session/update",
+    params: {
+      sessionId: "s1",
+      update: {
+        type,
+        ...update
       }
     }
   };

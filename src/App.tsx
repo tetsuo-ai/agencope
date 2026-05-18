@@ -73,7 +73,13 @@ import { dadUnavailable } from "./lib/featureFixtures";
 import { fetchConfigOverviewSnapshot } from "./lib/configOverview";
 import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
-import { makeEventId, type AgentScopeEvent, type AgentScopeState, type ToolRisk } from "./lib/events";
+import {
+  makeEventId,
+  type AgentScopeEvent,
+  type AgentScopeState,
+  type MemoryRuntimeEvent,
+  type ToolRisk
+} from "./lib/events";
 import type { ConfigOverviewSnapshot, ModelMetadata, ThemeMetadata } from "../server/configOverview";
 import type { HeadlessCommandPreview } from "./lib/headlessLab";
 import type { HookMetadata, HookPluginApiSnapshot, PluginMetadata } from "../server/hooksPlugins";
@@ -189,6 +195,10 @@ function permissionRulesFromConfig(snapshot: ConfigOverviewSnapshot | null): Per
   };
 }
 
+function isMemoryRuntimeEvent(event: AgentScopeEvent): event is MemoryRuntimeEvent {
+  return event.type === "memory_runtime";
+}
+
 export function App() {
   const [state, dispatch] = useReducer(reducer, initialDashboardState);
   const [copied, setCopied] = useState(false);
@@ -245,6 +255,10 @@ export function App() {
   );
   const timelineEntries = useMemo(
     () => timelineEntriesFromEvents(state.events),
+    [state.events]
+  );
+  const memoryRuntimeEvents = useMemo(
+    () => state.events.filter(isMemoryRuntimeEvent),
     [state.events]
   );
   const selectedTimelineEntry =
@@ -1031,6 +1045,7 @@ export function App() {
                   snapshot={memorySnapshot}
                   loading={memoryLoading}
                   error={memoryError}
+                  runtimeEvents={memoryRuntimeEvents}
                   onRefresh={() => void loadMemory()}
                   onUnsupportedAction={blockUnsupportedMemoryAction}
                 />

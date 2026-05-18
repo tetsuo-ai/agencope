@@ -171,6 +171,55 @@ describe("memory metadata inspection", () => {
     });
   });
 
+  it("detects memory enablement from true/false env values and config disablement", () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-enable-sources-"));
+    const home = join(root, "home");
+    const workspace = join(root, "repo");
+    mkdirSync(join(home, ".grok"), { recursive: true });
+    mkdirSync(join(workspace, ".git"), { recursive: true });
+    writeFileSync(join(home, ".grok", "config.toml"), "[memory]\nenabled = false\n");
+
+    try {
+      const baseConfig = loadConfig(
+        {
+          HOME: home,
+          AGENTSCOPE_WORKSPACE: workspace,
+          AGENTSCOPE_GROK_ARGS: "agent stdio"
+        },
+        workspace
+      );
+      expect(inspectMemory(baseConfig, { HOME: home, GROK_MEMORY: "true" })).toMatchObject({
+        enabled: true,
+        status: "enabled",
+        enabledReasons: ["GROK_MEMORY=1"],
+        disabledReasons: [],
+        settings: {
+          env: "enabled",
+          configEnabled: false
+        }
+      });
+      expect(inspectMemory(baseConfig, { HOME: home, GROK_MEMORY: "false" })).toMatchObject({
+        enabled: false,
+        status: "disabled",
+        disabledReasons: ["GROK_MEMORY=0"],
+        settings: {
+          env: "disabled"
+        }
+      });
+      expect(inspectMemory(baseConfig, { HOME: home })).toMatchObject({
+        enabled: false,
+        status: "disabled",
+        disabledReasons: ["config.toml [memory].enabled=false"],
+        settings: {
+          env: "unset",
+          configEnabled: false
+        }
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("falls back when a workspace has no git root", () => {
     const root = mkdtempSync(join(tmpdir(), "agentscope-memory-no-git-"));
     const home = join(root, "home");

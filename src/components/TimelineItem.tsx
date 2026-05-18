@@ -111,6 +111,9 @@ function eventFromPayload(payload: unknown): AgentScopeEvent | null {
 }
 
 function iconForType(type: string) {
+  if (type.includes("memory")) {
+    return Brain;
+  }
   if (type.includes("thought")) {
     return Brain;
   }

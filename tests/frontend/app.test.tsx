@@ -859,6 +859,26 @@ describe("App", () => {
 
     const memoryPanel = screen.getByRole("heading", { name: "Memory" }).closest("section") as HTMLElement;
     expect(await within(memoryPanel).findByText("project session summaries")).toBeInTheDocument();
+    emitEvent({
+      id: "memory-status",
+      type: "memory_runtime",
+      timestamp: new Date().toISOString(),
+      kind: "status",
+      status: "enabled",
+      summary: "Memory runtime is enabled."
+    });
+    emitEvent({
+      id: "memory-flush",
+      type: "memory_runtime",
+      timestamp: new Date().toISOString(),
+      kind: "flush",
+      status: "saved",
+      summary: "Memory saved by /flush.",
+      path: "~/.grok/memory/project/sessions/2026-05-18.md"
+    });
+    expect(await within(memoryPanel).findByText("runtime enabled")).toBeInTheDocument();
+    expect(within(memoryPanel).getByText("/flush")).toBeInTheDocument();
+    expect(within(memoryPanel).getByText("output ~/.grok/memory/project/sessions/2026-05-18.md")).toBeInTheDocument();
     fireEvent.click(within(memoryPanel).getByRole("button", { name: /reveal preview/i }));
     expect(await screen.findAllByText(/Memory reveal is unsupported for project session summaries/i)).not.toHaveLength(0);
     fireEvent.click(within(memoryPanel).getByRole("button", { name: /^delete$/i }));

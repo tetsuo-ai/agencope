@@ -76,7 +76,7 @@ export function inspectMemory(
   const home = env.HOME || env.USERPROFILE || "";
   const root = home ? join(home, ".grok", "memory") : "";
   const toml = discoverMemoryTomlSettings(home, config.workspace);
-  const disabledReasons = memoryDisabledReasons(config.grokArgs, env);
+  const disabledReasons = memoryDisabledReasons(config.grokArgs, env, toml);
   const enabledReasons = memoryEnabledReasons(config.grokArgs, env, toml);
   const enabled = disabledReasons.length === 0 && enabledReasons.length > 0;
   const warnings: string[] = [];
@@ -96,7 +96,7 @@ export function inspectMemory(
     disabledReasons,
     warnings,
     settings: {
-      env: env.GROK_MEMORY === "1" ? "enabled" : env.GROK_MEMORY === "0" ? "disabled" : "unset",
+      env: memoryEnvState(env.GROK_MEMORY),
       cli: config.grokArgs.includes("--experimental-memory")
         ? "enabled"
         : config.grokArgs.includes("--no-memory") ? "disabled" : "unset",
@@ -115,10 +115,20 @@ export function inspectMemory(
   };
 }
 
-function memoryDisabledReasons(grokArgs: string[], env: NodeJS.ProcessEnv): string[] {
+function memoryDisabledReasons(
+  grokArgs: string[],
+  env: NodeJS.ProcessEnv,
+  toml: MemoryTomlSettings
+): string[] {
+  const cliEnabled = grokArgs.includes("--experimental-memory");
+  const envState = memoryEnvState(env.GROK_MEMORY);
+  const envEnabled = envState === "enabled";
   return [
     grokArgs.includes("--no-memory") ? "--no-memory" : "",
-    env.GROK_MEMORY === "0" ? "GROK_MEMORY=0" : ""
+    envState === "disabled" ? "GROK_MEMORY=0" : "",
+    !cliEnabled && !envEnabled && envState === "unset" && toml.enabled === false
+      ? "config.toml [memory].enabled=false"
+      : ""
   ].filter(Boolean);
 }
 
@@ -129,9 +139,20 @@ function memoryEnabledReasons(
 ): string[] {
   return [
     grokArgs.includes("--experimental-memory") ? "--experimental-memory" : "",
-    env.GROK_MEMORY === "1" ? "GROK_MEMORY=1" : "",
+    memoryEnvState(env.GROK_MEMORY) === "enabled" ? "GROK_MEMORY=1" : "",
     toml.enabled === true ? "config.toml [memory].enabled" : ""
   ].filter(Boolean);
+}
+
+function memoryEnvState(value: string | undefined): MemorySettingsSnapshot["env"] {
+  const normalized = value?.trim().toLowerCase();
+  if (normalized === "1" || normalized === "true") {
+    return "enabled";
+  }
+  if (normalized === "0" || normalized === "false") {
+    return "disabled";
+  }
+  return "unset";
 }
 
 function discoverMemoryItems(root: string, home: string): MemoryMetadataItem[] {

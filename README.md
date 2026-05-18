@@ -120,11 +120,13 @@ switch controls are visible but fail closed until Grok exposes a safe control
 surface.
 
 Memory metadata is read-only. AgentScope inspects `--experimental-memory`,
-`--no-memory`, `GROK_MEMORY`, `[memory]` config, and `~/.grok/memory/` file
-metadata without reading memory file bodies. The Memory panel shows global,
-workspace, session-summary, and index metadata with metadata-only search,
-watcher state, redacted stale-file warnings, and no automatic content previews.
-Search results show query matches with metadata source, score, recency, and a
+`--no-memory`, `GROK_MEMORY`, `[memory]` config, runtime memory events, and
+`~/.grok/memory/` file metadata without reading memory file bodies. The Memory
+panel shows global, workspace, session-summary, and index metadata with
+metadata-only search, watcher state, source enablement tags, runtime status,
+first-turn injection, post-compaction search, `/flush` and `/dream` output
+paths, redacted stale-file warnings, and no automatic content previews. Search
+results show query matches with metadata source, score, recency, and a
 metadata-only snippet. Reveal and delete actions are visible but fail closed
 until a safe trust workflow is implemented.
 

@@ -1,6 +1,7 @@
 import { Brain, Eye, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { MemoryApiSnapshot, MemoryMetadataItem } from "../../server/memory";
+import type { MemoryRuntimeEvent } from "../lib/events";
 
 export type MemoryUnsupportedAction = "reveal" | "delete";
 
@@ -9,13 +10,15 @@ export function MemoryBrowser({
   loading = false,
   error = "",
   onRefresh,
-  onUnsupportedAction
+  onUnsupportedAction,
+  runtimeEvents = []
 }: {
   snapshot: MemoryApiSnapshot | null;
   loading?: boolean;
   error?: string;
   onRefresh?: () => void;
   onUnsupportedAction?: (item: MemoryMetadataItem, action: MemoryUnsupportedAction) => void;
+  runtimeEvents?: MemoryRuntimeEvent[];
 }) {
   const [query, setQuery] = useState("");
   const items = snapshot?.items ?? [];
@@ -33,6 +36,10 @@ export function MemoryBrowser({
       ? filtered.map((item) => memorySearchResult(item, query))
       : [],
     [filtered, query]
+  );
+  const latestRuntimeStatus = useMemo(
+    () => [...runtimeEvents].reverse().find((event) => event.kind === "status"),
+    [runtimeEvents]
   );
 
   return (
@@ -53,7 +60,11 @@ export function MemoryBrowser({
           <span>{snapshot.status}</span>
           <span>{snapshot.actions.search}</span>
           <span>{snapshot.root ?? "no memory root"}</span>
+          <span>env {snapshot.settings.env}</span>
+          <span>cli {snapshot.settings.cli}</span>
+          <span>config {formatMemorySetting(snapshot.settings.configEnabled)}</span>
           <span>watcher {formatMemorySetting(snapshot.settings.watcherEnabled)}</span>
+          {latestRuntimeStatus && <span>runtime {latestRuntimeStatus.status}</span>}
         </div>
       )}
       <p className="muted">Memory contents are never previewed automatically.</p>
@@ -78,6 +89,24 @@ export function MemoryBrowser({
           )}
           {snapshot.enabledReasons.length > 0 && (
             <p className="muted">Enabled by {snapshot.enabledReasons.join(", ")}.</p>
+          )}
+          {runtimeEvents.length > 0 && (
+            <div>
+              <h3>Runtime Events</h3>
+              <ul className="compact-list" aria-label="Memory runtime events">
+                {runtimeEvents.map((event) => (
+                  <li key={event.id}>
+                    <strong>{memoryRuntimeLabel(event.kind)}</strong>
+                    <span className={`badge ${memoryRuntimeBadgeClass(event.status)}`}>{event.status}</span>
+                    <span>{event.summary}</span>
+                    {event.path && <span className="muted">output {event.path}</span>}
+                    {event.resultCount !== undefined && (
+                      <span className="muted">{event.resultCount} results</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {searchResults.length > 0 && (
             <div>
@@ -148,6 +177,27 @@ export function MemoryBrowser({
 
 function formatMemorySetting(value: boolean | null): string {
   return value === true ? "enabled" : value === false ? "disabled" : "unknown";
+}
+
+function memoryRuntimeLabel(kind: MemoryRuntimeEvent["kind"]): string {
+  switch (kind) {
+    case "status":
+      return "Runtime status";
+    case "first_turn_injection":
+      return "First-turn injection";
+    case "post_compaction_search":
+      return "Post-compaction search";
+    case "flush":
+      return "/flush";
+    case "dream":
+      return "/dream";
+  }
+}
+
+function memoryRuntimeBadgeClass(status: MemoryRuntimeEvent["status"]): string {
+  return status === "enabled" || status === "completed" || status === "saved"
+    ? "good"
+    : status === "disabled" || status === "failed" || status === "skipped" ? "warn" : "";
 }
 
 function memorySearchResult(item: MemoryMetadataItem, query: string) {

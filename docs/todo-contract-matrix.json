@@ -189,8 +189,8 @@
       "targetFiles": ["server/memory.ts", "server/routes/health.ts", "src/lib/memory.ts", "src/App.tsx", "src/components/MemoryBrowser.tsx"],
       "testFiles": ["tests/server/memory.test.ts", "tests/server/routes.test.ts", "tests/frontend/memory.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
       "docs": ["README.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md", "docs/scope.md"],
-      "manualVerification": ["Verify memory disabled, unknown, env/config/CLI enablement, metadata-only search, redacted global/workspace/session/index metadata, loading/error/empty states, and fail-closed reveal/delete actions."],
-      "notes": "Memory browser now uses browser-validated /api/memory metadata for CLI/env/config enablement, ~/.grok/memory file stats, metadata-only search, and fail-closed reveal/delete controls; remaining row scope includes runtime memory events, content reveal workflow, retention/import/export, stale-index rebuild, and confirmed delete support."
+      "manualVerification": ["Verify memory disabled, unknown, env/config/CLI/runtime enablement, first-turn injection, post-compaction memory search, /flush and /dream output paths, metadata-only search, redacted global/workspace/session/index metadata, loading/error/empty states, and fail-closed reveal/delete actions."],
+      "notes": "Memory browser now uses browser-validated /api/memory metadata for CLI/env/config enablement, normalized runtime memory events, ~/.grok/memory file stats, metadata-only search, and fail-closed reveal/delete controls; remaining row scope includes content reveal workflow, retention/import/export, stale-index rebuild, and confirmed delete support."
     },
     {
       "section": "Configuration, Auth, Models, Rules, And Themes",

@@ -1987,9 +1987,27 @@ describe("dashboard components", () => {
     expect(screen.getByText(/plain 21 chars/i)).toBeInTheDocument();
 
     const onMemoryAction = vi.fn();
-    render(<MemoryBrowser snapshot={memoryApiResponse()} onUnsupportedAction={onMemoryAction} />);
+    render(
+      <MemoryBrowser
+        snapshot={memoryApiResponse()}
+        runtimeEvents={memoryRuntimeEvents()}
+        onUnsupportedAction={onMemoryAction}
+      />
+    );
     expect(screen.getByText("Global MEMORY.md")).toBeInTheDocument();
     expect(screen.getByText("watcher enabled")).toBeInTheDocument();
+    expect(screen.getByText("env enabled")).toBeInTheDocument();
+    expect(screen.getByText("cli enabled")).toBeInTheDocument();
+    expect(screen.getByText("config enabled")).toBeInTheDocument();
+    expect(screen.getByText("runtime enabled")).toBeInTheDocument();
+    expect(screen.getByText("Runtime Events")).toBeInTheDocument();
+    expect(screen.getByText("Runtime status")).toBeInTheDocument();
+    expect(screen.getByText("First-turn injection")).toBeInTheDocument();
+    expect(screen.getByText("Post-compaction search")).toBeInTheDocument();
+    expect(screen.getByText("/flush")).toBeInTheDocument();
+    expect(screen.getByText("/dream")).toBeInTheDocument();
+    expect(screen.getByText("output ~/.grok/memory/project/sessions/2026-05-18.md")).toBeInTheDocument();
+    expect(screen.getByText("output ~/.grok/memory/project/MEMORY.md")).toBeInTheDocument();
     expect(screen.getByText("stale")).toBeInTheDocument();
     expect(screen.getByText("Memory metadata is older than 30 days.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search memory metadata/i), {
@@ -3197,12 +3215,12 @@ function memoryApiResponse() {
     enabled: true,
     status: "enabled" as const,
     root: "~/.grok/memory",
-    enabledReasons: ["GROK_MEMORY=1"],
+    enabledReasons: ["--experimental-memory", "GROK_MEMORY=1"],
     disabledReasons: [],
     warnings: [],
     settings: {
       env: "enabled" as const,
-      cli: "unset" as const,
+      cli: "enabled" as const,
       configEnabled: true,
       watcherEnabled: true,
       initialInjectionEnabled: true,
@@ -3247,6 +3265,60 @@ function memoryApiResponse() {
       }
     ]
   };
+}
+
+function memoryRuntimeEvents() {
+  return [
+    {
+      id: "memory-status",
+      type: "memory_runtime" as const,
+      timestamp: "2026-05-18T00:00:02.000Z",
+      sessionId: "s1",
+      kind: "status" as const,
+      status: "enabled" as const,
+      summary: "Memory runtime is enabled."
+    },
+    {
+      id: "memory-first-turn",
+      type: "memory_runtime" as const,
+      timestamp: "2026-05-18T00:00:03.000Z",
+      sessionId: "s1",
+      kind: "first_turn_injection" as const,
+      status: "completed" as const,
+      summary: "First-turn memory injection completed.",
+      resultCount: 2
+    },
+    {
+      id: "memory-compaction",
+      type: "memory_runtime" as const,
+      timestamp: "2026-05-18T00:00:04.000Z",
+      sessionId: "s1",
+      kind: "post_compaction_search" as const,
+      status: "completed" as const,
+      summary: "Post-compaction memory search completed.",
+      resultCount: 1
+    },
+    {
+      id: "memory-flush",
+      type: "memory_runtime" as const,
+      timestamp: "2026-05-18T00:00:05.000Z",
+      sessionId: "s1",
+      kind: "flush" as const,
+      status: "saved" as const,
+      summary: "Memory saved by /flush.",
+      path: "~/.grok/memory/project/sessions/2026-05-18.md"
+    },
+    {
+      id: "memory-dream",
+      type: "memory_runtime" as const,
+      timestamp: "2026-05-18T00:00:06.000Z",
+      sessionId: "s1",
+      kind: "dream" as const,
+      status: "saved" as const,
+      summary: "Memory consolidated by /dream.",
+      path: "~/.grok/memory/project/MEMORY.md"
+    }
+  ];
 }
 
 function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {

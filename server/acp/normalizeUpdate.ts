@@ -5,6 +5,9 @@ import type {
   AgentThoughtChunkEvent,
   BaseAgentScopeEvent,
   HookFailureEvent,
+  MemoryRuntimeEvent,
+  MemoryRuntimeEventKind,
+  MemoryRuntimeEventStatus,
   PlanEntry,
   PlanUpdatedEvent,
   RawAcpEvent,
@@ -65,6 +68,18 @@ export function normalizeUpdate(
     case "hook_failure":
     case "hook_failed":
       return [hookFailure(update, metadata, options)];
+    case "memory_status":
+    case "memory_state":
+    case "memory_toggle":
+    case "memory_enabled":
+    case "memory_disabled":
+    case "memory_initial_injection":
+    case "memory_first_turn_injection":
+    case "memory_post_compaction_search":
+    case "memory_compaction_search":
+    case "memory_flush":
+    case "memory_dream":
+      return [memoryRuntime(update, updateType, metadata, options)];
     case "plan":
       return [planUpdated(update, metadata, options)];
     default:
@@ -348,6 +363,144 @@ function hookFailure(
   };
 }
 
+function memoryRuntime(
+  update: Record<string, unknown>,
+  updateType: string,
+  metadata: AcpEventMetadata,
+  options: NormalizeOptions
+): MemoryRuntimeEvent {
+  const kind = memoryRuntimeKind(updateType, update);
+  const status = memoryRuntimeStatus(update, updateType, kind);
+  const path = redactEventTextOrUndefined(
+    update.path ??
+      update.outputPath ??
+      update.output_path ??
+      update.file ??
+      update.filePath ??
+      update.file_path ??
+      asRecord(update.output).path ??
+      asRecord(update.result).path
+  );
+  const resultCount = numberOrUndefined(
+    update.resultCount ??
+      update.result_count ??
+      update.matches ??
+      update.matchCount ??
+      update.match_count ??
+      asRecord(update.result).count
+  );
+  const explicitSummary = stringOrUndefined(
+    update.summary ??
+      update.message ??
+      update.notification ??
+      update.text
+  );
+
+  return {
+    id: makeEventId("memory"),
+    type: "memory_runtime",
+    timestamp: new Date().toISOString(),
+    ...metadata,
+    kind,
+    status,
+    summary: redactEventText(explicitSummary ?? memoryRuntimeSummary(kind, status, path, resultCount)),
+    path,
+    resultCount,
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
+  };
+}
+
+function memoryRuntimeKind(
+  updateType: string,
+  update: Record<string, unknown>
+): MemoryRuntimeEventKind {
+  const value = `${updateType} ${String(update.action ?? update.command ?? "")}`.toLowerCase();
+  if (value.includes("initial") || value.includes("first_turn")) {
+    return "first_turn_injection";
+  }
+  if (value.includes("compaction") || value.includes("compact")) {
+    return "post_compaction_search";
+  }
+  if (value.includes("flush")) {
+    return "flush";
+  }
+  if (value.includes("dream")) {
+    return "dream";
+  }
+  return "status";
+}
+
+function memoryRuntimeStatus(
+  update: Record<string, unknown>,
+  updateType: string,
+  kind: MemoryRuntimeEventKind
+): MemoryRuntimeEventStatus {
+  const enabled = booleanOrUndefined(update.enabled);
+  if (enabled === true) {
+    return "enabled";
+  }
+  if (enabled === false) {
+    return "disabled";
+  }
+
+  const typeValue = updateType.toLowerCase();
+  if (typeValue.includes("enabled")) {
+    return "enabled";
+  }
+  if (typeValue.includes("disabled")) {
+    return "disabled";
+  }
+
+  const value = String(update.status ?? update.state ?? update.outcome ?? "").toLowerCase();
+  if (["enabled", "on", "active"].includes(value)) {
+    return "enabled";
+  }
+  if (["disabled", "off", "inactive"].includes(value)) {
+    return "disabled";
+  }
+  if (["running", "started", "pending"].includes(value)) {
+    return "running";
+  }
+  if (["completed", "complete", "done", "success"].includes(value)) {
+    return kind === "flush" || kind === "dream" ? "saved" : "completed";
+  }
+  if (["saved", "written"].includes(value)) {
+    return "saved";
+  }
+  if (["failed", "error"].includes(value)) {
+    return "failed";
+  }
+  if (["skipped", "skip"].includes(value)) {
+    return "skipped";
+  }
+  if (kind === "flush" || kind === "dream") {
+    return "saved";
+  }
+  return "unknown";
+}
+
+function memoryRuntimeSummary(
+  kind: MemoryRuntimeEventKind,
+  status: MemoryRuntimeEventStatus,
+  path: string | undefined,
+  resultCount: number | undefined
+): string {
+  const pathSuffix = path ? ` -> ${path}` : "";
+  const resultSuffix = resultCount === undefined ? "" : ` (${resultCount} results)`;
+  switch (kind) {
+    case "status":
+      return `Memory runtime is ${status}.`;
+    case "first_turn_injection":
+      return `First-turn memory injection ${status}${resultSuffix}.`;
+    case "post_compaction_search":
+      return `Post-compaction memory search ${status}${resultSuffix}.`;
+    case "flush":
+      return `Memory saved by /flush${pathSuffix}.`;
+    case "dream":
+      return `Memory consolidated by /dream${pathSuffix}.`;
+  }
+}
+
 function sanitizeToolOutput(value: unknown): unknown {
   if (typeof value === "string") {
     return sanitizeToolOutputText(value);
@@ -541,4 +694,8 @@ function stringOrUndefined(value: unknown): string | undefined {
 
 function numberOrUndefined(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function booleanOrUndefined(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined;
 }

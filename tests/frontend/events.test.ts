@@ -198,6 +198,11 @@ describe("message and event schema contracts", () => {
       baseEvent("hook_failure", { status: "denied", summary: "Hook failed", failOpen: true }),
       baseEvent("hook_failure", { status: "fail-open", summary: 1, failOpen: true }),
       baseEvent("hook_failure", { status: "fail-open", summary: "Hook failed", failOpen: false }),
+      baseEvent("memory_runtime", { kind: "toggle", status: "enabled", summary: "Memory on" }),
+      baseEvent("memory_runtime", { kind: "status", status: "waiting", summary: "Memory on" }),
+      baseEvent("memory_runtime", { kind: "status", status: "enabled", summary: 1 }),
+      baseEvent("memory_runtime", { kind: "status", status: "enabled", summary: "Memory on", path: 1 }),
+      baseEvent("memory_runtime", { kind: "status", status: "enabled", summary: "Memory on", resultCount: "1" }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: "Plan", extra: true }] }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: 1 }] }),
       baseEvent("plan_updated", { sessionId: 1, entries: [] }),
@@ -378,6 +383,14 @@ function validEvents(): AgentScopeEvent[] {
       summary: "Safe Shell failed open",
       failOpen: true,
       output: { stderr: "safe" }
+    }),
+    baseEvent("memory_runtime", {
+      sessionId: "s1",
+      kind: "flush",
+      status: "saved",
+      summary: "Memory saved by /flush.",
+      path: "~/.grok/memory/project/sessions/2026-05-18.md",
+      resultCount: 2
     }),
     baseEvent("plan_updated", { sessionId: "s1", entries: [{ id: "p1", text: "Plan", status: "done" }] }),
     baseEvent("permission_requested", {
