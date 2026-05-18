@@ -170,7 +170,7 @@ describe("hook and plugin metadata inspection", () => {
           event: "PreToolUse",
           matcher: "Bash",
           trusted: false,
-          command: "[redacted]",
+          command: "bin/safe-shell.sh [redacted]",
           redacted: true
         }),
         expect.objectContaining({
