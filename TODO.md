@@ -371,7 +371,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Use `lucide-react` icons for tools, plans, permissions, sessions, memory,
   MCP, terminal, plugins, hooks, sandbox, errors, search, copy, stop, retry,
   settings, and export.
-- [ ] Use monospace only for code, commands, paths, IDs, JSON, logs, and diffs.
+- [x] Use monospace only for code, commands, paths, IDs, JSON, logs, and diffs.
 - [ ] Add light theme support if the Grok theme matrix requires it.
 - [ ] Add compact density mode mapped to Grok compact-mode behavior.
 - [ ] Add syntax highlighting styles for code blocks and diffs.

@@ -49,6 +49,9 @@ blob, or orb CSS.
 The same smoke flow verifies required `lucide-react` icon roles for tools,
 plans, permissions, sessions, memory, MCP, terminal, plugins, hooks, sandbox,
 errors, search, copy, stop, retry, settings, and export.
+It also checks font semantics so code, commands, paths, JSON, logs, keyboard
+shortcuts, and tool output use monospace while headings, buttons, body copy, and
+assistant prose streams remain sans-serif.
 
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be

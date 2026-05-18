@@ -213,6 +213,51 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     });
   });
   expect(requiredLucideIconIssues).toEqual([]);
+  const monospaceIssues = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;visibility:hidden;";
+    probe.innerHTML = `
+      <code data-font-probe="code">const value = 1;</code>
+      <kbd data-font-probe="kbd">Ctrl K</kbd>
+      <pre data-font-probe="pre">json log diff</pre>
+      <pre class="stream-text" data-font-probe="stream">assistant prose</pre>
+      <div class="code-block" data-font-probe="command">grok -p "inspect"</div>
+      <pre class="json-preview" data-font-probe="json">{"schemaVersion":1}</pre>
+      <pre class="tool-output" data-font-probe="tool-output">stdout log</pre>
+      <ol class="event-log"><li data-font-probe="event-log"><span>event log</span></li></ol>
+    `;
+    document.body.append(probe);
+    const issues: string[] = [];
+    const isMono = (element: Element | null) =>
+      Boolean(element && /mono|Menlo|Consolas|Courier/i.test(getComputedStyle(element).fontFamily));
+    const requireMono = (selector: string, label: string) => {
+      if (!isMono(document.querySelector(selector))) {
+        issues.push(`${label} is not monospace`);
+      }
+    };
+    const requireSans = (selector: string, label: string) => {
+      if (isMono(document.querySelector(selector))) {
+        issues.push(`${label} should not be monospace`);
+      }
+    };
+
+    requireMono(".workspace-path", "workspace path");
+    requireMono("[data-font-probe='code']", "code");
+    requireMono("[data-font-probe='kbd']", "keyboard shortcut");
+    requireMono("[data-font-probe='pre']", "preformatted JSON/log/diff");
+    requireMono("[data-font-probe='command']", "command preview");
+    requireMono("[data-font-probe='json']", "JSON preview");
+    requireMono("[data-font-probe='tool-output']", "tool output log");
+    requireMono("[data-font-probe='event-log']", "event log");
+    requireSans("body", "body text");
+    requireSans("h1", "heading text");
+    requireSans("button", "button text");
+    requireSans("[data-font-probe='stream']", "assistant prose stream");
+
+    probe.remove();
+    return issues;
+  });
+  expect(monospaceIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();
