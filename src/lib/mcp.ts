@@ -76,6 +76,7 @@ function mcpServer(value: unknown): McpServerConfig | null {
     "url",
     "enabled",
     "env",
+    "envExpansion",
     "headers",
     "tools",
     "resources",
@@ -99,6 +100,7 @@ function mcpServer(value: unknown): McpServerConfig | null {
     !optionalString(value.url) ||
     typeof value.enabled !== "boolean" ||
     !optionalStringRecord(value.env) ||
+    !optionalEnvExpansion(value.envExpansion) ||
     !optionalStringRecord(value.headers) ||
     !optionalMcpTools(value.tools) ||
     !optionalMcpResources(value.resources) ||
@@ -122,6 +124,7 @@ function mcpServer(value: unknown): McpServerConfig | null {
     url: value.url,
     enabled: value.enabled,
     env: value.env,
+    envExpansion: value.envExpansion,
     headers: value.headers,
     tools: value.tools,
     resources: value.resources,
@@ -222,6 +225,13 @@ function optionalMcpStatus(value: unknown): value is McpServerConfig["status"] |
     value === "disconnected" ||
     value === "auth_error" ||
     value === "disabled";
+}
+
+function optionalEnvExpansion(value: unknown): value is McpServerConfig["envExpansion"] | undefined {
+  return value === undefined ||
+    value === "none" ||
+    value === "literal" ||
+    value === "references";
 }
 
 function optionalOAuthStatus(value: unknown): value is McpServerConfig["oauthStatus"] | undefined {

@@ -130,7 +130,7 @@ describe("config", () => {
           name: "local",
           command: "node",
           args: ["server.js"],
-          env: { API_KEY: "sk-test" },
+          env: { API_KEY: "sk-test", PATH: "${HOME}/bin" },
           headers: { Authorization: "Bearer token" },
           enabled: true,
           status: "connected",
@@ -194,7 +194,8 @@ describe("config", () => {
       transport: "stdio",
       command: "node",
       args: ["server.js"],
-      env: { API_KEY: "[redacted]" },
+      env: { API_KEY: "[redacted]", PATH: "${HOME}/bin" },
+      envExpansion: "references",
       headers: { Authorization: "[redacted]" },
       enabled: true,
       status: "connected",
@@ -225,6 +226,7 @@ describe("config", () => {
       url: "https://redacted:redacted@example.com/mcp",
       enabled: false,
       status: "disabled",
+      envExpansion: "none",
       headers: { cookie: "[redacted]" }
     });
     expect(servers[2]).toMatchObject({
@@ -233,6 +235,7 @@ describe("config", () => {
       url: "[redacted]",
       enabled: true,
       status: "unknown",
+      envExpansion: "none",
       startupTimeoutSec: 30,
       toolTimeoutSec: 120,
       toolTimeouts: { slow_analysis: 300 },
@@ -424,6 +427,7 @@ env = {}
         command: "node # not a comment",
         args: ["server\".js", "nested"],
         env: { API_KEY: "[redacted]" },
+        envExpansion: "literal",
         headers: { Authorization: "[redacted]", "X-Test": "safe" },
         enabled: false,
         status: "disabled",
@@ -432,7 +436,8 @@ env = {}
       {
         name: "single.name",
         args: [],
-        env: {}
+        env: {},
+        envExpansion: "none"
       }
     ]);
   });

@@ -96,15 +96,16 @@ user/project Claude-compatible JSON, workspace `.mcp.json`, global
 `~/.grok/config.toml`, and workspace `.grok/config.toml`, redacts env/header
 values and credential-bearing URLs, preserves documented native TOML source
 priority, shows source/transport/timeout/OAuth/tool schema/resource/prompt and
-capability metadata in the MCP panel, and passes only Grok-compatible minimal
-stdio launch descriptors into ACP session setup. UI metadata such as source
-paths, status labels, transport summaries, and live-action state is kept out of
-the ACP `session/new` payload. The browser validates the `/api/mcp` response in
+capability metadata in the MCP panel, records whether env values are literal or
+reference host env expansion, and passes only Grok-compatible minimal stdio
+launch descriptors into ACP session setup. UI metadata such as source paths,
+status labels, transport summaries, and live-action state is kept out of the
+ACP `session/new` payload. The browser validates the `/api/mcp` response in
 `src/lib/mcp.ts` before rendering refresh, loading, error, server, transport,
-status, timeout, OAuth, env/header, tool, resource, prompt, or capability
-states. Live MCP enable, disable, status refresh, and tool-use controls are
-visible but fail closed with recoverable UI errors until a safe ACP-backed
-control surface is implemented.
+status, timeout, OAuth, env/header, env-expansion, tool, resource, prompt, or
+capability states. Live MCP enable, disable, status refresh, and tool-use
+controls are visible but fail closed with recoverable UI errors until a safe
+ACP-backed control surface is implemented.
 
 Configuration metadata is read-only. AgentScope inspects local Grok config
 precedence, effective settings, auth metadata, model catalog, project rules,

@@ -69,6 +69,7 @@ export function McpExplorer({
                   {server.headers ? `${Object.keys(server.headers).length} headers` : "0 headers"}
                 </p>
               )}
+              <p className="muted">env expansion {server.envExpansion ?? "unknown"}</p>
               <div className="button-row" aria-label={`${server.name} MCP actions`}>
                 <button
                   type="button"

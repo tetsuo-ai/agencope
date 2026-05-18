@@ -19,6 +19,7 @@ describe("MCP browser API", () => {
           args: ["server.js"],
           enabled: true,
           env: { API_KEY: "[redacted]" },
+          envExpansion: "references",
           headers: { Authorization: "[redacted]" },
           tools: [
             {
@@ -69,6 +70,7 @@ describe("MCP browser API", () => {
       { schemaVersion: 1, servers: [{ ...validServer, url: 1 }] },
       { schemaVersion: 1, servers: [{ ...validServer, enabled: "yes" }] },
       { schemaVersion: 1, servers: [{ ...validServer, env: { A: 1 } }] },
+      { schemaVersion: 1, servers: [{ ...validServer, envExpansion: "shell" }] },
       { schemaVersion: 1, servers: [{ ...validServer, headers: { A: 1 } }] },
       { schemaVersion: 1, servers: [{ ...validServer, tools: "none" }] },
       { schemaVersion: 1, servers: [{ ...validServer, tools: [{ name: 1 }] }] },

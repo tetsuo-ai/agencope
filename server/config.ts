@@ -254,6 +254,7 @@ function normalizeMcpServers(
         url,
         enabled,
         env: isStringRecord(entry.env) ? redactSecrets(entry.env) : undefined,
+        envExpansion: mcpEnvExpansion(entry.env),
         headers: isStringRecord(entry.headers) ? redactSecrets(entry.headers) : undefined,
         tools: parseMcpTools(entry.tools),
         resources: parseMcpResources(entry.resources),
@@ -324,6 +325,16 @@ function mcpStatus(value: unknown): McpServerConfig["status"] {
     value === "unknown"
     ? value
     : "unknown";
+}
+
+function mcpEnvExpansion(value: unknown): NonNullable<McpServerConfig["envExpansion"]> {
+  if (!isStringRecord(value) || Object.keys(value).length === 0) {
+    return "none";
+  }
+  const envReferencePattern = /\$(?:\{[A-Za-z_][A-Za-z0-9_]*}|[A-Za-z_][A-Za-z0-9_]*)/;
+  return Object.values(value).some((entry) => envReferencePattern.test(entry))
+    ? "references"
+    : "literal";
 }
 
 function mcpOAuthStatus(value: unknown): McpServerConfig["oauthStatus"] {
@@ -625,7 +636,7 @@ function parsePositiveInteger(
 }
 
 function isStringRecord(value: unknown): value is Record<string, string> {
-  if (!value || typeof value !== "object") {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
     return false;
   }
 

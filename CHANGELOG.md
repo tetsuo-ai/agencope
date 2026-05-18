@@ -249,3 +249,5 @@ All notable changes to AgentScope will be documented in this file.
 - Added tool timeline copy actions for tool arguments, tool results, and
   redacted raw payloads alongside the existing session, event, and transcript
   copy paths.
+- Added explicit MCP env-expansion metadata across config parsing, browser
+  validation, docs, and the MCP panel.

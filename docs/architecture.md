@@ -104,8 +104,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/lib/mcp.ts`: browser-side validator and local API client for `/api/mcp`.
   It rejects unsupported response schemas, malformed servers, invalid transport
   or status values, malformed timeout/OAuth metadata, and malformed
-  env/header/tool schema/resource/prompt/capability metadata before MCP config
-  reaches React panels.
+  env/header/env-expansion/tool schema/resource/prompt/capability metadata
+  before MCP config reaches React panels.
 - `src/lib/configOverview.ts`: browser-side validator and local API client for
   `/api/config-overview`. It rejects unsupported response schemas, malformed
   source/effective-setting/auth/model/rule/feature/theme/notification/terminal
@@ -217,9 +217,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   previews.
 - `src/components/McpExplorer.tsx`: renders the browser-validated MCP snapshot
   with loading, empty, refresh, error, source, transport, status, redacted
-  env/header counts, timeout, OAuth, tool schema, resource, prompt, capability,
-  and tool summary states. Live enable, disable, status refresh, and tool-use
-  controls dispatch fail-closed errors instead of executing MCP actions.
+  env/header counts, env-expansion status, timeout, OAuth, tool schema,
+  resource, prompt, capability, and tool summary states. Live enable, disable,
+  status refresh, and tool-use controls dispatch fail-closed errors instead of
+  executing MCP actions.
 - `src/components/ConfigPanel.tsx`: renders the browser-validated config
   overview snapshot with loading/error/empty/search states, config source
   precedence, effective settings, auth freshness and methods, model catalog,

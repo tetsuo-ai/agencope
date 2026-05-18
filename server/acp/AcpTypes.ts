@@ -49,6 +49,7 @@ export interface McpServerConfig {
   url?: string;
   enabled: boolean;
   env?: Record<string, string>;
+  envExpansion?: "none" | "literal" | "references";
   headers?: Record<string, string>;
   tools?: McpToolSummary[];
   resources?: McpResourceSummary[];

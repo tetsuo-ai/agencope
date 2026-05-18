@@ -1257,6 +1257,7 @@ describe("dashboard components", () => {
             source: "env",
             sourcePath: "AGENTSCOPE_MCP_SERVERS_JSON",
             env: { API_KEY: "[redacted]" },
+            envExpansion: "references",
             headers: { Authorization: "[redacted]" },
             status: "connected",
             startupTimeoutSec: 10,
@@ -1286,6 +1287,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("stdio")).toBeInTheDocument();
     expect(screen.getByText("source AGENTSCOPE_MCP_SERVERS_JSON")).toBeInTheDocument();
     expect(screen.getByText("1 env values / 1 headers")).toBeInTheDocument();
+    expect(screen.getByText("env expansion references")).toBeInTheDocument();
     expect(screen.getByText("oauth required")).toBeInTheDocument();
     expect(screen.getByText("startup 10s / tool 60s")).toBeInTheDocument();
     expect(screen.getByText("per-tool timeouts slow_analysis 120s")).toBeInTheDocument();
