@@ -232,9 +232,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/EventLog.tsx`: remains the advanced/debug event table rather
   than the primary run surface. It renders searchable normalized events with
   timestamps, durations, sequence/source/correlation metadata, severity filters,
-  raw-debug details only when enabled, redacted transcript/replay/static HTML
-  copy actions, safety-audit callbacks for export/import activity, and
-  replay-bundle import validation before rendering.
+  raw-debug details only when enabled, and delegates transcript/replay/static
+  HTML export and replay import controls to `ExportDialog`.
+- `src/components/ExportDialog.tsx`: renders redacted Markdown transcript, JSON
+  replay bundle, static replay HTML copy actions, safety-audit callbacks for
+  export/import activity, and replay-bundle import validation before rendering.
 - `src/components/PerformanceDiagnosticsPanel.tsx`: renders shared budget and
   retention state, estimated event memory, local-state and browser-storage
   counters, WebSocket reliability counters, diagnostics refresh, warnings, and

@@ -706,6 +706,11 @@ kbd {
   grid-template-columns: minmax(12rem, 1fr) minmax(8rem, 0.35fr);
 }
 
+.export-dialog {
+  display: grid;
+  gap: 10px;
+}
+
 .follow-toggle {
   width: fit-content;
   display: inline-flex;

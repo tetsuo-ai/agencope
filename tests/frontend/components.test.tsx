@@ -8,6 +8,7 @@ import { DadPanel } from "../../src/components/DadPanel";
 import { ErrorBoundary } from "../../src/components/ErrorBoundary";
 import { EventLog } from "../../src/components/EventLog";
 import { EventInspector } from "../../src/components/EventInspector";
+import { ExportDialog } from "../../src/components/ExportDialog";
 import { HeadlessLab } from "../../src/components/HeadlessLab";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { InspectorRail } from "../../src/components/InspectorRail";
@@ -1144,6 +1145,41 @@ describe("dashboard components", () => {
 
     rerender(<EventLog debugRaw={false} state={initialServerState} events={[]} />);
     expect(screen.getByText(/Normalized events appear here/i)).toBeInTheDocument();
+  });
+
+  it("renders ExportDialog copy and import controls directly", () => {
+    const onCopyExport = vi.fn();
+    const onReplayImport = vi.fn();
+    const onAudit = vi.fn();
+    const replay = createReplayBundle([message("dialog replay")], initialServerState);
+    render(
+      <ExportDialog
+        events={[message("dialog export")]}
+        debugRaw={false}
+        state={initialServerState}
+        onCopyExport={onCopyExport}
+        onReplayImport={onReplayImport}
+        onAudit={onAudit}
+      />
+    );
+
+    expect(screen.getByLabelText("Export dialog")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
+    expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("dialog export"));
+    fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
+      target: { value: JSON.stringify(replay) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /import replay/i }));
+    expect(onReplayImport).toHaveBeenCalledWith(expect.arrayContaining([
+      expect.objectContaining({ text: "dialog replay" })
+    ]));
+    expect(onAudit).toHaveBeenCalledWith(
+      "replay_import",
+      "JSON replay bundle",
+      "validated",
+      "Replay bundle imported: 1 events",
+      "read"
+    );
   });
 
   it("renders performance diagnostics and reset controls", () => {
