@@ -164,6 +164,8 @@ HTTP, and local-state diagnostics.
 Browser-side safety decisions emit `safety_audit` events for permission
 decisions, session loads, exports, replay imports, fail-closed metadata actions,
 Headless Lab copies, browser-state reset, and local-state deletion.
+Permission request and decision audit events are included in Markdown and JSON
+exports with correlation IDs preserved and secret-looking text redacted.
 
 Performance diagnostics are visible in the cockpit. AgentScope defines shared
 dashboard retention limits and performance budgets, uses those limits for

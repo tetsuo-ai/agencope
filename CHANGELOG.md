@@ -88,7 +88,8 @@ All notable changes to AgentScope will be documented in this file.
   command tests.
 - Reconciled completed Permissions, Safety, And Sandbox TODO coverage for
   supported permission decisions, unsupported request fail-closed handling,
-  permission/safety audit events, yolo warnings, and yolo-off defaults.
+  permission/safety audit events, redacted permission audit exports with
+  correlation IDs, yolo warnings, and yolo-off defaults.
 - Reconciled completed Tools, Terminal, Background Tasks, And Scheduler TODO
   coverage for normalized tool events, sanitized tool output, task IDs, and the
   background/scheduler queue pane.

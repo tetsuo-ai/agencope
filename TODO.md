@@ -502,7 +502,7 @@ side panels explain, steer, and audit the timeline.
   support; otherwise render policy editing as unsupported and blocked.
 - [ ] Support one-time, session-scoped, workspace-scoped, and time-bounded
   approvals only when the underlying permission model supports them.
-- [ ] Export the permission audit trail with redaction and correlation IDs.
+- [x] Export the permission audit trail with redaction and correlation IDs.
 - [ ] Show permission rules from `--allow` and `--deny` when available.
 - [x] Detect and warn on yolo mode.
 - [x] Keep yolo off by default.

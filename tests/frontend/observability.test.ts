@@ -164,6 +164,56 @@ describe("observability and replay exports", () => {
     expect(markdown).not.toContain("sk-secret");
   });
 
+  it("exports permission audit trails with redaction and correlation metadata", () => {
+    const events: AgentScopeEvent[] = [
+      {
+        id: "audit-denied",
+        type: "permission_audit",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        correlationId: "turn-1",
+        requestId: "req-1",
+        method: "x.ai/fs/write_file",
+        status: "denied",
+        summary: "Denied write request with token=secret"
+      },
+      {
+        id: "permission-blocked",
+        type: "permission_requested",
+        timestamp: "2026-01-01T00:00:00.010Z",
+        correlationId: "turn-2",
+        requestId: "req-2",
+        method: "x.ai/terminal/run",
+        status: "unsupported",
+        summary: "Blocked terminal request with Authorization: Bearer secret",
+        workspace: "/repo",
+        risk: "execute"
+      }
+    ];
+    const markdown = createMarkdownTranscript(events, state());
+    const bundle = createReplayBundle(events, state(), false, "2026-01-01T00:00:00.000Z");
+
+    expect(markdown).toContain("## permission_audit");
+    expect(markdown).toContain("- Correlation: turn-1");
+    expect(markdown).toContain("## permission_requested");
+    expect(markdown).toContain("- Correlation: turn-2");
+    expect(markdown).not.toContain("token=secret");
+    expect(markdown).not.toContain("Bearer secret");
+    expect(JSON.stringify(bundle)).not.toContain("token=secret");
+    expect(JSON.stringify(bundle)).not.toContain("Bearer secret");
+    expect(bundle.events).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        type: "permission_audit",
+        correlationId: "turn-1",
+        summary: expect.stringContaining("[redacted]")
+      }),
+      expect.objectContaining({
+        type: "permission_requested",
+        correlationId: "turn-2",
+        summary: expect.stringContaining("[redacted]")
+      })
+    ]));
+  });
+
   it("validates replay bundles, static replay html, and replay event copies", () => {
     const bundle = createReplayBundle(deterministicReplayFixture(), state(), false, "2026-01-01T00:00:00.000Z");
     const validated = validateReplayBundle(bundle);
