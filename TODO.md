@@ -83,7 +83,7 @@ class:
 - [x] `npm audit --omit=dev` is documented and either passes or has tracked,
   justified exceptions.
 - [x] CI runs on Node 20.
-- [ ] CI fails on warnings that indicate broken tests, missing scripts, or
+- [x] CI fails on warnings that indicate broken tests, missing scripts, or
   skipped critical paths.
 
 ### 2. Unit Coverage
@@ -143,7 +143,7 @@ class:
 - [x] Cover raw payload toggle visibility when debug is enabled/disabled.
 - [x] Cover empty states for every panel.
 - [x] Cover keyboard submission and button submission.
-- [ ] Cover narrow and wide layout snapshots without text overlap.
+- [x] Cover narrow and wide layout snapshots without text overlap.
 
 ### 5. Browser End-to-End Coverage
 
@@ -159,8 +159,8 @@ class:
 - [x] Unsupported permission/request events appear in the errors panel.
 - [x] Existing session ID load works from the UI.
 - [x] Raw payload panel is hidden by default.
-- [ ] Raw payload panel is visible only when the server enables debug raw mode.
-- [ ] Reconnecting after a WebSocket close restores the latest snapshot.
+- [x] Raw payload panel is visible only when the server enables debug raw mode.
+- [x] Reconnecting after a WebSocket close restores the latest snapshot.
 - [x] Mobile viewport and desktop viewport both pass screenshot checks.
 - [x] Test fails on browser console errors, uncaught page errors, and failed
   network requests.
@@ -194,8 +194,8 @@ easy to run and documented.
 - [x] ACP prompt fails.
 - [x] ACP prompt takes longer than the short default request timeout.
 - [x] Unsupported ACP permission/request message arrives.
-- [ ] Server port already in use.
-- [ ] Vite dev server port already in use.
+- [x] Server port already in use.
+- [x] Vite dev server port already in use.
 - [x] Browser WebSocket closes mid-stream.
 - [x] Browser reconnects after server restart.
 - [x] Client sends malformed JSON.
@@ -245,8 +245,8 @@ result.
   production build.
 - [x] Upload Playwright traces/screenshots/videos on failure.
 - [x] Upload coverage artifacts.
-- [ ] Fail if critical e2e tests are skipped.
-- [ ] Fail if test snapshots are stale.
+- [x] Fail if critical e2e tests are skipped.
+- [x] Fail if test snapshots are stale.
 - [x] Fail if TypeScript emits build errors.
 
 ## Implementation Order
@@ -275,8 +275,8 @@ AgentScope is done only when:
 - [x] Every app-owned browser behavior has component or Playwright coverage.
 - [x] Every safety requirement has an automated regression test.
 - [x] Every documented command has been run and verified.
-- [ ] No critical path is skipped in CI.
-- [ ] No roadmap or future feature is added until the covered current product is
+- [x] No critical path is skipped in CI.
+- [x] No roadmap or future feature is added until the covered current product is
   passing.
 
 ## Commit Discipline

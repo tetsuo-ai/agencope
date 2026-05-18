@@ -11,3 +11,6 @@ All notable changes to AgentScope will be documented in this file.
 - Added backend integration coverage with a fake Grok stdio fixture, app-level
   React coverage, stricter Playwright e2e checks, coverage thresholds,
   `test:all`, and a local `test:real-grok` gate.
+- Added runtime failure-mode coverage, validation contract checks, desktop and
+  mobile browser e2e coverage, raw-debug browser coverage, and port-conflict
+  regression tests.

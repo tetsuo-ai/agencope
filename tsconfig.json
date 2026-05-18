@@ -23,7 +23,8 @@
     "scripts",
     "tests",
     "vite.config.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.raw.config.ts"
   ],
   "references": []
 }

@@ -8,6 +8,7 @@ const requiredScripts = [
   "test:coverage",
   "test:integration",
   "test:e2e",
+  "test:e2e:raw",
   "test:real-grok",
   "test:all",
   "build"

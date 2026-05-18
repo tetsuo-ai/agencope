@@ -20,8 +20,9 @@
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
+    "test:e2e:raw": "playwright test -c playwright.raw.config.ts",
     "test:real-grok": "tsx scripts/test-real-grok.ts",
-    "test:all": "npm run format:check && npm run check:validation && npm run test:coverage && npm run test:integration && npm run test:e2e && npm run build",
+    "test:all": "npm run format:check && npm run check:validation && npm run test:coverage && npm run test:integration && npm run test:e2e && npm run test:e2e:raw && npm run build",
     "test:watch": "vitest",
     "test:smoke": "npm run test:e2e"
   },

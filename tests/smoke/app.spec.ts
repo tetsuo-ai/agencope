@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+declare global {
+  interface Window {
+    __agentScopeSockets?: WebSocket[];
+  }
+}
+
 test("streams mocked Grok Build activity into the dashboard", async ({ page }) => {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
@@ -13,12 +19,42 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   page.on("requestfailed", (request) => {
     failedRequests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText}`);
   });
+  await page.addInitScript(() => {
+    const OriginalWebSocket = window.WebSocket;
+    const sockets: WebSocket[] = [];
+    Object.defineProperty(window, "__agentScopeSockets", {
+      value: sockets,
+      configurable: true
+    });
+    class TrackedWebSocket extends OriginalWebSocket {
+      constructor(url: string | URL, protocols?: string | string[]) {
+        super(url, protocols);
+        if (String(url).endsWith("/ws")) {
+          sockets.push(this);
+        }
+      }
+    }
+    Object.defineProperties(TrackedWebSocket, {
+      CONNECTING: { value: OriginalWebSocket.CONNECTING },
+      OPEN: { value: OriginalWebSocket.OPEN },
+      CLOSING: { value: OriginalWebSocket.CLOSING },
+      CLOSED: { value: OriginalWebSocket.CLOSED }
+    });
+    window.WebSocket = TrackedWebSocket;
+  });
 
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: /Grok Build ACP cockpit/i })).toBeVisible();
   await expect(page.getByText("connected").first()).toBeVisible();
   await expect(page.getByText("normalized", { exact: true })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.__agentScopeSockets?.length ?? 0))
+    .toBeGreaterThan(0);
+  await page.evaluate(() => window.__agentScopeSockets?.[0]?.close());
+  await expect
+    .poll(() => page.evaluate(() => window.__agentScopeSockets?.length ?? 0))
+    .toBeGreaterThan(1);
 
   await page.getByRole("button", { name: /send prompt/i }).click();
 
