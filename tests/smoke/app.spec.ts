@@ -56,6 +56,24 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return animationName;
   });
   expect(reducedMotionSpin).toBe("none");
+  const semanticTokenIssues = await page.evaluate(() => {
+    const requiredTokens = [
+      "--surface",
+      "--surfaceRaised",
+      "--border",
+      "--text",
+      "--muted",
+      "--accent",
+      "--success",
+      "--warning",
+      "--danger",
+      "--info",
+      "--unknown"
+    ];
+    const style = getComputedStyle(document.documentElement);
+    return requiredTokens.filter((token) => !style.getPropertyValue(token).trim());
+  });
+  expect(semanticTokenIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();

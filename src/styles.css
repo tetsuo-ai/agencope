@@ -1,6 +1,7 @@
 :root {
   --surface: #0f1217;
-  --surface-raised: #171b22;
+  --surfaceRaised: #171b22;
+  --surface-raised: var(--surfaceRaised);
   --surface-panel: #1d232c;
   --border: #2e3744;
   --border-strong: #445265;

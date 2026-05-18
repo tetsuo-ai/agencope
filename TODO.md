@@ -361,7 +361,7 @@ side panels explain, steer, and audit the timeline.
 ## Visual Design System
 
 - [ ] Replace the current brown panel grid with a modern neutral dark cockpit.
-- [ ] Use semantic tokens for `surface`, `surfaceRaised`, `border`, `text`,
+- [x] Use semantic tokens for `surface`, `surfaceRaised`, `border`, `text`,
   `muted`, `accent`, `success`, `warning`, `danger`, `info`, and `unknown`.
 - [ ] Use cyan for live/streaming, green for read/safe, amber for caution/write,
   red for destructive/blocked, and violet only for unknown/system.

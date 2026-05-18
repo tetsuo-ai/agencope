@@ -40,7 +40,8 @@ and mobile projects.
 
 The smoke flow also checks visual-system invariants that are easier to assert
 directly than compare by pixels, including the 8px maximum radius for cards and
-panels.
+panels and the required semantic CSS tokens for surfaces, text, status, and
+risk colors.
 
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be

@@ -118,6 +118,7 @@ All notable changes to AgentScope will be documented in this file.
   do not rely on color alone.
 - Added browser smoke coverage for the visual-system rule that cards and panels
   keep border radii at 8px or less.
+- Added browser smoke coverage for the required semantic CSS design tokens.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch
