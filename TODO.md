@@ -377,7 +377,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Add syntax highlighting styles for code blocks and diffs.
 - [ ] Add accessible focus rings, hover states, selected states, disabled states,
   loading states, empty states, and error states.
-- [ ] Respect `prefers-reduced-motion`.
+- [x] Respect `prefers-reduced-motion`.
 - [x] Add visual regression screenshots for desktop, tablet, and mobile.
 - [ ] Support 200% browser zoom, high-contrast mode, touch targets, reduced
   transparency needs, and readable code blocks on small screens.
@@ -795,7 +795,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Use `aria-live` for high-level streaming status, not every token.
 - [ ] Ensure color is never the only risk indicator.
 - [ ] Make tables/logs navigable and copyable.
-- [ ] Respect reduced motion.
+- [x] Respect reduced motion.
 - [ ] Prevent text overflow in buttons, cards, panes, and mobile layouts.
 - [ ] Test screen reader names, descriptions, live-region behavior, modal focus
   traps, drawer focus traps, table navigation, and inspector keyboard flow.

@@ -47,6 +47,15 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await page.goto("/");
 
   expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+  const reducedMotionSpin = await page.evaluate(() => {
+    const element = document.createElement("div");
+    element.className = "spin";
+    document.body.append(element);
+    const animationName = getComputedStyle(element).animationName;
+    element.remove();
+    return animationName;
+  });
+  expect(reducedMotionSpin).toBe("none");
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();
