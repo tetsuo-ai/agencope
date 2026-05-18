@@ -614,12 +614,12 @@ side panels explain, steer, and audit the timeline.
 ## Memory Browser
 
 - [ ] Detect memory enablement from flags, env, config, and runtime events.
-- [ ] Show force-disabled state from `--no-memory` or `GROK_MEMORY=0`.
-- [ ] Render global, workspace, and session memory metadata without exposing
+- [x] Show force-disabled state from `--no-memory` or `GROK_MEMORY=0`.
+- [x] Render global, workspace, and session memory metadata without exposing
   sensitive contents by default.
 - [ ] Add explicit user-controlled preview for memory files with redaction.
 - [ ] Add memory search UI for query, source, score, recency, and snippet.
-- [ ] Never preview memory contents automatically; require explicit reveal,
+- [x] Never preview memory contents automatically; require explicit reveal,
   redaction, and clear source labeling.
 - [ ] Render first-turn injection and post-compaction memory events.
 - [ ] Render `/flush` and `/dream` events and output paths.

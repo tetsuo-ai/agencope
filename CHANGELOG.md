@@ -101,6 +101,8 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Hooks, Plugins, Marketplace, And DAD TODO coverage for
   hook discovery, trust requirements, fail-closed hook/plugin actions, and
   plugin discovery from project/user/CLI/extra/marketplace sources.
+- Reconciled completed Memory Browser TODO coverage for force-disabled states,
+  redacted global/workspace/session metadata, and no automatic memory previews.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.
