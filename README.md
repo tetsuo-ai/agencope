@@ -106,7 +106,9 @@ response in `src/lib/mcp.ts` before rendering refresh, loading, error, server,
 transport, status, timeout, OAuth, env/header, env-expansion, tool, resource,
 prompt, or capability states. Live MCP enable, disable, status refresh, and tool-use
 controls are visible but fail closed with recoverable UI errors until a safe
-ACP-backed control surface is implemented.
+ACP-backed control surface is implemented. Runtime MCP `search_tool` and
+`use_tool` updates render as MCP-filtered timeline entries, inspector details,
+and sanitized tool timeline rows.
 
 Configuration metadata is read-only. AgentScope inspects local Grok config
 precedence, effective settings, auth metadata, model catalog, project rules,

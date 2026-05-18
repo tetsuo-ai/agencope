@@ -139,6 +139,59 @@ describe("dashboard components", () => {
     expect(screen.getByText("E_TEST")).toBeInTheDocument();
   });
 
+  it("surfaces MCP search_tool and use_tool events in timeline, inspector, and tools panel", () => {
+    const events = mcpToolEvents();
+    const onSelect = vi.fn();
+    const timeline = render(
+      <RunTimeline
+        events={events}
+        selectedId="mcp-use"
+        query=""
+        filters={mcpOnlyFilters()}
+        followStream={false}
+        scrollAnchorId={null}
+        onSelect={onSelect}
+        onQueryChange={vi.fn()}
+        onFilterChange={vi.fn()}
+        onFollowStreamChange={vi.fn()}
+        onScrollAnchorChange={vi.fn()}
+      />
+    );
+
+    expect(within(timeline.container).getByText("2 of 2")).toBeInTheDocument();
+    expect(within(timeline.container).getByText("x.ai/mcp/search_tool")).toBeInTheDocument();
+    fireEvent.click(
+      within(timeline.container)
+        .getByText("x.ai/mcp/use_tool")
+        .closest("button") as HTMLButtonElement
+    );
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({
+      id: "mcp-use",
+      title: "x.ai/mcp/use_tool",
+      summary: "completed x.ai/mcp/use_tool"
+    }));
+
+    const entries = timelineEntriesFromEvents(events);
+    const selected = entries.find((entry) => entry.id === "mcp-use") as TimelineEntry;
+    const onCopy = vi.fn();
+    const inspector = render(
+      <InspectorRail entry={selected} entries={entries} debugRaw={false} onCopy={onCopy} />
+    );
+
+    expect(within(inspector.container).getByText("x.ai/mcp/use_tool")).toBeInTheDocument();
+    expect(within(inspector.container).getByText("completed x.ai/mcp/use_tool")).toBeInTheDocument();
+    fireEvent.click(within(inspector.container).getByRole("button", { name: /copy selected event json/i }));
+    expect(onCopy).toHaveBeenCalledWith(expect.stringContaining('"category": "mcp"'));
+    expect(onCopy).toHaveBeenCalledWith(expect.stringContaining('"name": "x.ai/mcp/use_tool"'));
+
+    const toolsPanel = render(<ToolCallTimeline tools={events} debugRaw={false} />);
+    expect(within(toolsPanel.container).getByText("x.ai/mcp/search_tool")).toBeInTheDocument();
+    expect(within(toolsPanel.container).getByText("x.ai/mcp/use_tool")).toBeInTheDocument();
+    expect(within(toolsPanel.container).getAllByText("mcp")).toHaveLength(2);
+    expect(toolsPanel.container.textContent).toContain('"server": "docs"');
+    expect(toolsPanel.container.textContent).toContain('"tool": "issues.get"');
+  });
+
   it("filters, searches, follows, and anchors the run timeline", () => {
     const onSelect = vi.fn();
     const onQueryChange = vi.fn();
@@ -2314,6 +2367,42 @@ function tool(name: string): ToolCallEvent {
     risk: "read",
     category: "filesystem"
   };
+}
+
+function mcpToolEvents(): ToolCallEvent[] {
+  const timestamp = new Date().toISOString();
+  return [
+    {
+      id: "mcp-search",
+      type: "tool_call",
+      timestamp,
+      name: "x.ai/mcp/search_tool",
+      status: "completed",
+      risk: "read",
+      category: "mcp",
+      arguments: { server: "docs", query: "session/update" },
+      output: { matches: 2 }
+    },
+    {
+      id: "mcp-use",
+      type: "tool_call",
+      timestamp,
+      name: "x.ai/mcp/use_tool",
+      status: "completed",
+      risk: "unknown",
+      category: "mcp",
+      arguments: { server: "github", tool: "issues.get", input: { id: 123 } },
+      output: { status: "ok" }
+    }
+  ];
+}
+
+function mcpOnlyFilters() {
+  const filters = defaultTimelineControlsState().filters;
+  for (const key of Object.keys(filters) as Array<keyof typeof filters>) {
+    filters[key] = key === "mcp";
+  }
+  return filters;
 }
 
 function permission(status: PermissionRequestedEvent["status"]): PermissionRequestedEvent {

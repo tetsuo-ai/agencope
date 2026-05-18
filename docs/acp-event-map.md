@@ -88,6 +88,11 @@ available. Initial categories are
 scheduler, and task events include `taskId` when Grok exposes one. Tool output
 is optional and always sanitized before display.
 
+MCP `x.ai/mcp/search_tool` and `x.ai/mcp/use_tool` updates normalize to
+`ToolCallEvent` with `category: "mcp"`. They appear in the MCP-filtered run
+timeline, the selected-event inspector, and the tools panel with redacted
+arguments and sanitized results.
+
 Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by
 forks.

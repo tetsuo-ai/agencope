@@ -133,6 +133,62 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("normalizes MCP search_tool and use_tool calls for timeline and inspector surfaces", () => {
+    const [searchTool] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            type: "tool_call",
+            name: "x.ai/mcp/search_tool",
+            arguments: { server: "docs", query: "session/update" },
+            status: "completed",
+            output: { matches: 2 }
+          }
+        }
+      },
+      options
+    );
+    const [useTool] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            type: "tool_call",
+            toolName: "x.ai/mcp/use_tool",
+            args: { server: "github", tool: "issues.get", input: { id: 123 } },
+            state: "completed",
+            result: { status: "ok" }
+          }
+        }
+      },
+      options
+    );
+
+    expect(searchTool).toMatchObject({
+      type: "tool_call",
+      name: "x.ai/mcp/search_tool",
+      status: "completed",
+      arguments: { server: "docs", query: "session/update" },
+      output: { matches: 2 },
+      risk: "read",
+      category: "mcp"
+    });
+    expect(useTool).toMatchObject({
+      type: "tool_call",
+      name: "x.ai/mcp/use_tool",
+      status: "completed",
+      arguments: { server: "github", tool: "issues.get", input: { id: 123 } },
+      output: { status: "ok" },
+      risk: "unknown",
+      category: "mcp"
+    });
+  });
+
   it("redacts normalized tool arguments and output even when raw debug is disabled", () => {
     const [event] = normalizeUpdate(
       {

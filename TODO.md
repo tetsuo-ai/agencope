@@ -556,7 +556,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Validate MCP config without launching unsafe commands unless the user
   explicitly runs a safe diagnostic.
 - [x] Support live enable/disable where ACP exposes it; otherwise fail closed.
-- [ ] Add `search_tool` and `use_tool` events to timeline and inspector.
+- [x] Add `search_tool` and `use_tool` events to timeline and inspector.
 - [x] Add tests for config precedence, redaction, OAuth state, duplicate names,
   disabled servers, tool naming, and malformed config.
 

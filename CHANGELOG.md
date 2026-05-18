@@ -94,6 +94,8 @@ All notable changes to AgentScope will be documented in this file.
   source priority, redaction, transports, OAuth, tool/resource/prompt/schema
   display, safe validation, fail-closed live controls, and malformed-config
   tests.
+- Added explicit MCP `search_tool` and `use_tool` normalization plus
+  timeline, inspector, and tools-panel coverage.
 - Reconciled completed Skills, Agents, Subagents, And Personas TODO coverage
   for skill discovery, priority, metadata rendering, redacted previews,
   bundled/plugin skills, roles, personas, subagent task lineage, depth warnings,
