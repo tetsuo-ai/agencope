@@ -29,3 +29,5 @@ All notable changes to AgentScope will be documented in this file.
   backpressure queuing.
 - Added persisted ACP initialize negotiation metadata with protocol, server,
   capability, and compatibility-warning state.
+- Added prompt duplicate-submit prevention and `cancelPrompt` stop handling
+  across the browser, WebSocket route, runtime, and ACP request layer.

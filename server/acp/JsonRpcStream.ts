@@ -35,6 +35,12 @@ interface PendingRequest {
   timeout: NodeJS.Timeout;
 }
 
+export interface JsonRpcRequestHandle {
+  id: JsonRpcId;
+  promise: Promise<unknown>;
+  cancel: (reason?: string) => boolean;
+}
+
 type NotificationHandler = (message: JsonRpcNotification) => void;
 type RequestHandler = (message: JsonRpcRequest) => void;
 type ErrorHandler = (error: Error) => void;
@@ -90,8 +96,21 @@ export class JsonRpcStream {
   }
 
   request(method: string, params?: unknown, timeoutMs = this.requestTimeoutMs): Promise<unknown> {
+    return this.requestHandle(method, params, timeoutMs).promise;
+  }
+
+  requestHandle(
+    method: string,
+    params?: unknown,
+    timeoutMs = this.requestTimeoutMs
+  ): JsonRpcRequestHandle {
     if (this.disposed) {
-      return Promise.reject(new Error("JSON-RPC stream is disposed"));
+      const id = this.nextId;
+      return {
+        id,
+        promise: Promise.reject(new Error("JSON-RPC stream is disposed")),
+        cancel: () => false
+      };
     }
 
     const id = this.nextId++;
@@ -102,7 +121,7 @@ export class JsonRpcStream {
       params
     };
 
-    return new Promise((resolve, reject) => {
+    const promise = new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(`JSON-RPC request timed out: ${method}`));
@@ -111,6 +130,11 @@ export class JsonRpcStream {
       this.pending.set(id, { method, resolve, reject, timeout });
       this.write(message);
     });
+    return {
+      id,
+      promise,
+      cancel: (reason?: string) => this.cancelRequest(id, reason)
+    };
   }
 
   cancelRequest(id: JsonRpcId, reason = "JSON-RPC request cancelled"): boolean {

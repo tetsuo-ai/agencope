@@ -132,7 +132,9 @@ export function App() {
           <PromptComposer
             templates={templates}
             disabled={state.server.connection !== "connected"}
+            running={state.server.promptStatus === "running"}
             onSubmit={(text) => connectionRef.current?.send({ type: "prompt", text })}
+            onCancel={() => connectionRef.current?.send({ type: "cancelPrompt" })}
           />
           <SessionControls
             state={state.server}

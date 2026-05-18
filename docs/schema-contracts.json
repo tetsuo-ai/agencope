@@ -17,9 +17,9 @@
       "sources": ["src/lib/events.ts", "server/routes/websocket.ts", "src/lib/client.ts"],
       "consumers": ["src/App.tsx", "server/runtime.ts"],
       "tests": ["tests/frontend/client.test.ts", "tests/frontend/events.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
-      "migrations": "WebSocket message versions must preserve old client failure behavior and reject unsupported messages safely. Client and server envelopes carry AGENTSCOPE_MESSAGE_SCHEMA_VERSION and keep unversioned v0 clients readable until a migration removes compatibility.",
+      "migrations": "WebSocket message versions must preserve old client failure behavior and reject unsupported messages safely. Client and server envelopes carry AGENTSCOPE_MESSAGE_SCHEMA_VERSION, include prompt, cancelPrompt, session, and permission commands, and keep unversioned v0 clients readable until a migration removes compatibility.",
       "validation": "Route/client/events/integration tests plus check:schemas.",
-      "expectedExports": ["AGENTSCOPE_MESSAGE_SCHEMA_VERSION", "ClientPromptMessage", "ClientResetSessionMessage", "ClientLoadSessionMessage", "ClientPermissionMessage", "serializeClientMessage", "parseClientMessageJson", "parseServerMessageJson", "validateClientMessage"]
+      "expectedExports": ["AGENTSCOPE_MESSAGE_SCHEMA_VERSION", "ClientPromptMessage", "ClientCancelPromptMessage", "ClientResetSessionMessage", "ClientLoadSessionMessage", "ClientPermissionMessage", "serializeClientMessage", "parseClientMessageJson", "parseServerMessageJson", "validateClientMessage"]
     },
     {
       "id": "http-endpoints",

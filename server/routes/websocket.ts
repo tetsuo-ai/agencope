@@ -63,6 +63,9 @@ export function registerWebSocket(
         case "loadSession":
           await runtime.loadSession(message.sessionId, { clientId });
           break;
+        case "cancelPrompt":
+          runtime.cancelPrompt({ clientId });
+          break;
         case "permission":
           await runtime.permissionDecision(message.requestId, message.decision, { clientId });
           break;

@@ -41,6 +41,10 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 
     expect(client.send).toHaveBeenCalledWith({ type: "prompt", text: "Say hello." });
+
+    emitState(connectedState({ promptStatus: "running" }));
+    fireEvent.click(screen.getByRole("button", { name: /^stop$/i }));
+    expect(client.send).toHaveBeenCalledWith({ type: "cancelPrompt" });
   });
 
   it("renders streamed messages, thoughts, tools, plans, permissions, and errors", () => {

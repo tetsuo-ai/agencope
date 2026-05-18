@@ -210,6 +210,22 @@ describe("backend integration", () => {
       (message) => message.type === "state" && message.state.session.sessionId === "loaded-via-ws"
     );
 
+    const noPrompt = waitForMessage(
+      ws,
+      (message) =>
+        message.type === "event" &&
+        message.event.type === "error" &&
+        message.event.code === "PROMPT_NOT_RUNNING"
+    );
+    ws.send(JSON.stringify({ type: "cancelPrompt" }));
+    await expect(noPrompt).resolves.toMatchObject({
+      event: {
+        type: "error",
+        code: "PROMPT_NOT_RUNNING",
+        message: "No prompt is currently running."
+      }
+    });
+
     const permission = waitForEvent(ws, "permission_requested");
     const audit = waitForEvent(ws, "permission_audit");
     ws.send(JSON.stringify({ type: "prompt", text: "Trigger known permission." }));

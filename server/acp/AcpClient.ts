@@ -14,7 +14,7 @@ import type {
   JsonRpcRequest,
   McpServerConfig
 } from "./AcpTypes";
-import { JsonRpcStream, type JsonRpcStreamOptions } from "./JsonRpcStream";
+import { JsonRpcStream, type JsonRpcRequestHandle, type JsonRpcStreamOptions } from "./JsonRpcStream";
 import { classifyToolRisk, normalizeUnsupportedRequest, normalizeUpdate } from "./normalizeUpdate";
 
 export interface AcpClientOptions {
@@ -31,6 +31,7 @@ export class AcpClient {
   >();
   private session: AcpSession | null = null;
   private negotiated: AcpNegotiation | null = null;
+  private activePrompt: JsonRpcRequestHandle | null = null;
   private connected = false;
 
   constructor(private readonly options: AcpClientOptions) {
@@ -139,7 +140,7 @@ export class AcpClient {
   }
 
   async prompt(sessionId: string, text: string): Promise<void> {
-    await this.stream.request(
+    const handle = this.stream.requestHandle(
       "session/prompt",
       {
         sessionId,
@@ -152,6 +153,26 @@ export class AcpClient {
       },
       this.options.config.promptTimeoutMs
     );
+    this.activePrompt = handle;
+    try {
+      await handle.promise;
+    } finally {
+      if (this.activePrompt?.id === handle.id) {
+        this.activePrompt = null;
+      }
+    }
+  }
+
+  cancelPrompt(reason = "Prompt cancelled by user."): boolean {
+    const active = this.activePrompt;
+    if (!active) {
+      return false;
+    }
+    const cancelled = active.cancel(reason);
+    if (cancelled) {
+      this.activePrompt = null;
+    }
+    return cancelled;
   }
 
   async sendPermissionDecision(

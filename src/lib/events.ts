@@ -178,6 +178,11 @@ export interface ClientLoadSessionMessage {
   sessionId: string;
 }
 
+export interface ClientCancelPromptMessage {
+  schemaVersion?: number;
+  type: "cancelPrompt";
+}
+
 export interface ClientPermissionMessage {
   schemaVersion?: number;
   type: "permission";
@@ -189,6 +194,7 @@ export type AgentScopeClientMessage =
   | ClientPromptMessage
   | ClientResetSessionMessage
   | ClientLoadSessionMessage
+  | ClientCancelPromptMessage
   | ClientPermissionMessage;
 
 export interface ServerStateMessage {
@@ -299,6 +305,10 @@ export function validateClientMessage(value: unknown): MessageValidationResult<A
             }
           }
         : { ok: false, error: "Load session message requires a sessionId field." };
+    case "cancelPrompt":
+      return hasOnlyKeys(value, ["schemaVersion", "type"])
+        ? { ok: true, message: { type: "cancelPrompt", schemaVersion: schemaVersion(value) } }
+        : { ok: false, error: "Cancel prompt message contains unsupported fields." };
     case "permission":
       if (!hasOnlyKeys(value, ["schemaVersion", "type", "requestId", "decision"])) {
         return { ok: false, error: "Permission message contains unsupported fields." };

@@ -103,6 +103,8 @@ surface.
   closed for malformed, oversized, unknown-field, or unsupported-version input.
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
   state and `/health` without exposing local credentials.
+- Prompt lifecycle: duplicate sends are rejected while a turn is running, and
+  the prompt panel exposes a Stop action backed by `cancelPrompt`.
 - React panels: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.

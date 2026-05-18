@@ -178,6 +178,54 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(runtime.state().promptStatus).toBe("idle");
   });
 
+  it("prevents duplicate prompts and cancels the active prompt", async () => {
+    let rejectPrompt: ((error: Error) => void) | undefined;
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+    const events: Array<{ type: string; code?: string; targetClientId?: string }> = [];
+    runtime.onEvent((event) => {
+      if (event.type === "error") {
+        events.push(event);
+      }
+    });
+    (runtime as unknown as {
+      acp: {
+        prompt: () => Promise<void>;
+        cancelPrompt: () => boolean;
+        negotiation: () => null;
+        dispose: () => void;
+      };
+      session: { sessionId: string; workspace: string };
+    }).acp = {
+      prompt: () => new Promise<void>((_resolve, reject) => {
+        rejectPrompt = reject;
+      }),
+      cancelPrompt: () => {
+        rejectPrompt?.(new Error("Prompt cancelled by user."));
+        return true;
+      },
+      negotiation: () => null,
+      dispose: () => undefined
+    };
+    (runtime as unknown as { session: { sessionId: string; workspace: string } }).session = {
+      sessionId: "s1",
+      workspace: process.cwd()
+    };
+
+    const prompt = runtime.prompt("hello", { clientId: "client-1" });
+    expect(runtime.state().promptStatus).toBe("running");
+    await runtime.prompt("duplicate", { clientId: "client-1" });
+    runtime.cancelPrompt({ clientId: "client-1" });
+    await prompt;
+    runtime.cancelPrompt({ clientId: "client-1" });
+
+    expect(events).toEqual([
+      expect.objectContaining({ code: "PROMPT_ALREADY_RUNNING", targetClientId: "client-1" }),
+      expect.objectContaining({ code: "PROMPT_CANCELLED", targetClientId: "client-1" }),
+      expect.objectContaining({ code: "PROMPT_NOT_RUNNING", targetClientId: "client-1" })
+    ]);
+  });
+
   it("reports non-local runtime state when configured that way", () => {
     const runtime = new AgentScopeRuntime({
       ...testConfig(),

@@ -62,6 +62,10 @@ describe("message and event schema contracts", () => {
       ok: true,
       message: { schemaVersion: 1, type: "loadSession", sessionId: "s1" }
     });
+    expect(validateClientMessage({ schemaVersion: 1, type: "cancelPrompt" })).toEqual({
+      ok: true,
+      message: { schemaVersion: 1, type: "cancelPrompt" }
+    });
     expect(validateClientMessage({
       schemaVersion: 1,
       type: "permission",
@@ -91,6 +95,7 @@ describe("message and event schema contracts", () => {
       [{ type: "resetSession", extra: true }, "Reset session message contains unsupported fields."],
       [{ type: "loadSession", sessionId: "s1", extra: true }, "Load session message contains unsupported fields."],
       [{ type: "loadSession", sessionId: 1 }, "Load session message requires a sessionId field."],
+      [{ type: "cancelPrompt", extra: true }, "Cancel prompt message contains unsupported fields."],
       [{ type: "permission", requestId: "req-1", decision: "approved", extra: true }, "Permission message contains unsupported fields."],
       [{ type: "permission", requestId: true, decision: "approved" }, "Permission message requires requestId and decision fields."],
       [{ type: "permission", requestId: "req-1", decision: "maybe" }, "Permission message requires requestId and decision fields."],

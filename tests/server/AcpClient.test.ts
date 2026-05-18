@@ -321,6 +321,27 @@ describe("AcpClient", () => {
     vi.useRealTimers();
   });
 
+  it("cancels the active prompt request", async () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+
+    const promptPromise = client.prompt("session-1", "Stop me").catch((error) => error);
+    const request = JSON.parse(child.writes[0]);
+
+    expect(client.cancelPrompt()).toBe(true);
+    expect(client.cancelPrompt()).toBe(false);
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: request.id, result: { late: true } }) + "\n");
+
+    await expect(promptPromise).resolves.toMatchObject({
+      message: "Prompt cancelled by user."
+    });
+  });
+
   it("forwards stream stderr, errors, exits, and dispose", () => {
     const child = fakeChild();
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);

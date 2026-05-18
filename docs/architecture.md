@@ -47,7 +47,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/runtime.ts`: server state, session lifecycle, and event broadcast.
   Runtime fanout assigns monotonic event sequence numbers, preserves ACP source
   metadata, attaches command correlation IDs, and keeps target-client events
-  scoped to the matching WebSocket connection.
+  scoped to the matching WebSocket connection. Prompt lifecycle policy rejects
+  duplicate submissions while running and exposes `cancelPrompt` for stop
+  actions.
 
 ## Failure Modes
 

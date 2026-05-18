@@ -104,6 +104,15 @@ export class AgentScopeRuntime {
       this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true, context);
       return;
     }
+    if (this.promptRunning) {
+      this.recordError(
+        "A prompt is already running. Stop it before sending another prompt.",
+        "PROMPT_ALREADY_RUNNING",
+        true,
+        context
+      );
+      return;
+    }
 
     this.promptRunning = true;
     try {
@@ -111,10 +120,24 @@ export class AgentScopeRuntime {
         acp.prompt(sessionId, text)
       );
     } catch (error) {
-      this.recordError((error as Error).message, "PROMPT_FAILED", true, context);
+      const message = (error as Error).message;
+      this.recordError(
+        message,
+        message === "Prompt cancelled by user." ? "PROMPT_CANCELLED" : "PROMPT_FAILED",
+        true,
+        context
+      );
     } finally {
       this.promptRunning = false;
     }
+  }
+
+  cancelPrompt(context: RuntimeActionContext = {}): void {
+    if (!this.promptRunning || !this.acp?.cancelPrompt()) {
+      this.recordError("No prompt is currently running.", "PROMPT_NOT_RUNNING", true, context);
+      return;
+    }
+    this.promptRunning = false;
   }
 
   async resetSession(context: RuntimeActionContext = {}): Promise<void> {

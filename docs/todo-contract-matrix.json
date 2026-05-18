@@ -126,11 +126,11 @@
       "section": "Prompt, Slash Commands, And Command Palette",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["src/components/PromptComposer.tsx", "src/lib/promptTemplates.ts", "server/routes/websocket.ts"],
-      "testFiles": ["tests/frontend/components.test.tsx", "tests/integration/backend.test.ts"],
+      "targetFiles": ["src/components/PromptComposer.tsx", "src/lib/promptTemplates.ts", "src/lib/events.ts", "server/runtime.ts", "server/acp/AcpClient.ts", "server/routes/websocket.ts"],
+      "testFiles": ["tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/events.test.ts", "tests/server/runtime.test.ts", "tests/server/AcpClient.test.ts", "tests/integration/backend.test.ts"],
       "docs": ["README.md", "examples/prompts/repo-architecture.md"],
       "manualVerification": ["Submit read-only prompts, slash commands, large pasted drafts, unsupported commands, and keyboard shortcuts."],
-      "notes": "Prompt entry, templates, command palette, safety preview, and unsupported command behavior."
+      "notes": "Prompt entry, templates, command palette, safety preview, duplicate-submit prevention, cancelPrompt stop semantics, and unsupported command behavior."
     },
     {
       "section": "Permissions, Safety, And Sandbox",

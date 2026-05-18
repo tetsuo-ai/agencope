@@ -298,6 +298,9 @@ describe("JsonRpcStream", () => {
     expect(await pending).toBeInstanceOf(Error);
     expect(child.kill).toHaveBeenCalledWith("SIGTERM");
     await expect(stream.request("after-dispose")).rejects.toThrow("disposed");
+    const disposedHandle = stream.requestHandle("after-dispose-handle");
+    expect(disposedHandle.cancel()).toBe(false);
+    await expect(disposedHandle.promise).rejects.toThrow("disposed");
   });
 
   it("ignores unknown JSON-RPC responses without emitting fatal errors", () => {

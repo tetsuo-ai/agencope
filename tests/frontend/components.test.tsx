@@ -26,17 +26,26 @@ import type {
 describe("dashboard components", () => {
   it("sends prompt text from composer", () => {
     const onSubmit = vi.fn();
+    const onCancel = vi.fn();
     render(
-      <PromptComposer templates={promptTemplates} disabled={false} onSubmit={onSubmit} />
+      <PromptComposer
+        templates={promptTemplates}
+        disabled={false}
+        running={false}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+      />
     );
 
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 
     expect(onSubmit).toHaveBeenCalledWith(expect.stringContaining("Explore this repository"));
+    expect(screen.getByRole("button", { name: /^stop$/i })).toBeDisabled();
   });
 
   it("handles prompt template changes, empty templates, and disabled submits", () => {
     const onSubmit = vi.fn();
+    const onCancel = vi.fn();
     render(
       <PromptComposer
         templates={[
@@ -44,7 +53,9 @@ describe("dashboard components", () => {
           { id: "read", label: "Read", body: "Read code", readOnly: true }
         ]}
         disabled={false}
+        running={false}
         onSubmit={onSubmit}
+        onCancel={onCancel}
       />
     );
 
@@ -59,9 +70,18 @@ describe("dashboard components", () => {
     expect(screen.getByRole("button", { name: /send prompt/i })).toBeDisabled();
 
     const { unmount } = render(
-      <PromptComposer templates={[]} disabled={true} onSubmit={onSubmit} />
+      <PromptComposer
+        templates={[]}
+        disabled={true}
+        running={true}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+      />
     );
     expect(screen.getAllByRole("button", { name: /send prompt/i }).at(-1)).toBeDisabled();
+    const stopButtons = screen.getAllByRole("button", { name: /^stop$/i });
+    fireEvent.click(stopButtons.at(-1) as HTMLElement);
+    expect(onCancel).toHaveBeenCalledOnce();
     unmount();
   });
 
