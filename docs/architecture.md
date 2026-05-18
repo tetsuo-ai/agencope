@@ -41,8 +41,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   reading private credential contents, model metadata, project rule discovery,
   `.grok/` feature presence, theme settings, notifications, terminal support,
   browser support defaults, and fail-closed mutation policies.
-- `server/app.ts`: Express app construction and local-only HTTP CORS guard for
-  browser calls to the bridge API.
+- `server/app.ts`: Express app construction, shared browser security headers,
+  bounded JSON parsing, and local-only HTTP CORS guard for browser calls to the
+  bridge API.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
   response, notification, timeout, cancellation, stdin backpressure, max-line,
   stderr, and shutdown handling.
@@ -79,7 +80,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
   messages and streamed events. It uses the shared validators in
   `src/lib/events.ts` so unsupported message or event schema versions fail
-  closed before reaching React panels. It also updates bounded runtime
+  closed before reaching React panels, and it applies the shared WebSocket
+  payload cap from `src/lib/security.ts`. It also updates bounded runtime
   diagnostics for active clients, rejected client messages, and dropped sends.
 - `server/runtime.ts`: server state, session lifecycle, and event broadcast.
   Runtime fanout assigns monotonic event sequence numbers, preserves ACP source
@@ -139,12 +141,15 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   replay-bundle, import-validation, static replay, deterministic fixture, and
   redaction helpers. It omits raw payloads from exports by default, redacts
   secret-looking values, bounds exported events, validates replay bundles
-  against the current event schema, and produces local static replay HTML
-  without network calls.
+  against the current event schema and shared replay import byte limit, and
+  produces local static replay HTML without network calls.
 - `src/lib/performance.ts`: versioned performance and reliability budget
   contract for dashboard retention, timeline render strategy, preview
   truncation, estimated event memory, local/browser state counters, and
   `/api/diagnostics` reliability counters.
+- `src/lib/security.ts`: shared browser hardening and privacy contract for
+  security schema version, HTTP/WebSocket/replay byte limits, content security
+  policy headers, byte counting, and safety-audit risk classification.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
   `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
@@ -154,7 +159,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   runs setup-doctor, local-state, MCP, config overview, memory, hooks/plugins,
   and skills/agents refreshes, stores safe browser draft/session/timeline
   metadata, fetches versioned diagnostics, and wires prompt, session,
-  permission, inspector-copy, event-export, timeline-control,
+  permission, safety-audit, inspector-copy, event-export, timeline-control,
   browser-state-reset, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
   center run stage, right inspector rail, sticky prompt dock, and status row.
@@ -181,7 +186,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   than the primary run surface. It renders searchable normalized events with
   timestamps, durations, sequence/source/correlation metadata, severity filters,
   raw-debug details only when enabled, redacted transcript/replay/static HTML
-  copy actions, and replay-bundle import validation before rendering.
+  copy actions, safety-audit callbacks for export/import activity, and
+  replay-bundle import validation before rendering.
 - `src/components/PerformanceDiagnosticsPanel.tsx`: renders shared budget and
   retention state, estimated event memory, local-state and browser-storage
   counters, WebSocket reliability counters, diagnostics refresh, warnings, and

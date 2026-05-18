@@ -43,7 +43,17 @@ describe("dashboard state", () => {
       status: "denied",
       summary: "denied"
     });
-    const withProcess = reduceEvent(withAudit, {
+    const withSafetyAudit = reduceEvent(withAudit, {
+      id: "sa1",
+      type: "safety_audit",
+      timestamp: new Date().toISOString(),
+      action: "export",
+      target: "JSON replay bundle",
+      status: "copied",
+      summary: "copied export",
+      risk: "read"
+    });
+    const withProcess = reduceEvent(withSafetyAudit, {
       id: "proc1",
       type: "process_lifecycle",
       timestamp: new Date().toISOString(),
@@ -63,7 +73,7 @@ describe("dashboard state", () => {
     });
     expect(withUnknown.thoughts).toHaveLength(1);
     expect(withUnknown.tools).toHaveLength(1);
-    expect(withUnknown.audit).toHaveLength(1);
+    expect(withUnknown.audit).toHaveLength(2);
     expect(withUnknown.process).toHaveLength(1);
     expect(withUnknown.events.map((event) => event.id)).toEqual([
       "s1",
@@ -71,6 +81,7 @@ describe("dashboard state", () => {
       "tool1",
       "u1",
       "a1",
+      "sa1",
       "proc1",
       "raw1"
     ]);

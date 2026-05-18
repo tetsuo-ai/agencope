@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createApp, handleServerError, shutdownServer, startServer, app, runtime } from "../../server/index";
 import { loadConfig } from "../../server/config";
+import { AGENTSCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
 
 describe("routes", () => {
   it("returns health without starting Grok in tests", async () => {
@@ -14,6 +15,9 @@ describe("routes", () => {
 
     expect(body.name).toBe("AgentScope");
     expect(body.schemaVersion).toBe(1);
+    expect(response.headers.get("content-security-policy")).toBe(AGENTSCOPE_CONTENT_SECURITY_POLICY);
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(body.localOnly).toBe(true);
     expect(body.diagnostics).toMatchObject({
       schemaVersion: 1,
@@ -43,6 +47,7 @@ describe("routes", () => {
       headers: { origin: "https://example.com" }
     });
     expect(rejected.status).toBe(403);
+    expect(rejected.headers.get("content-security-policy")).toBe(AGENTSCOPE_CONTENT_SECURITY_POLICY);
     await expect(rejected.json()).resolves.toMatchObject({
       schemaVersion: 1,
       error: {

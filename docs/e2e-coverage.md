@@ -37,3 +37,9 @@ tests for browser schema rejection, loading/error/empty/success states,
 redaction, import validation, retention limits, local-data reset, and
 fail-closed controls, then keep the full smoke suite mapped for desktop and
 mobile end-to-end coverage.
+
+Security/privacy rows are non-user-facing contract coverage until a dedicated
+browser security workflow exists. The current evidence is the integration
+WebSocket/origin gate plus frontend/server tests for `Content-Security-Policy`
+headers, payload limits, replay import validation, raw-debug redaction, and
+`safety_audit` events.

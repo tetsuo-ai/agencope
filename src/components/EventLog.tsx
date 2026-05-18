@@ -1,28 +1,37 @@
 import { Clipboard, FileJson, FileText, Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { AgentScopeEvent, AgentScopeState } from "../lib/events";
+import type { AgentScopeEvent, AgentScopeState, ToolRisk } from "../lib/events";
 import {
   buildEventLogEntries,
   createMarkdownTranscript,
   createReplayBundle,
   createStaticReplayHtml,
   filterEventLogEntries,
+  validateReplayBundleText,
   replayEventsFromBundle,
-  validateReplayBundle,
   type ObservabilitySeverity
 } from "../lib/observability";
 import { PERFORMANCE_LIMITS } from "../lib/performance";
+import type { SafetyAuditAction, SafetyAuditStatus } from "../lib/security";
 
 export function EventLog({
   events,
   debugRaw,
   state,
-  onCopyExport
+  onCopyExport,
+  onAudit
 }: {
   events: AgentScopeEvent[];
   debugRaw: boolean;
   state: AgentScopeState;
   onCopyExport?: (label: string, value: string) => void;
+  onAudit?: (
+    action: SafetyAuditAction,
+    target: string,
+    status: SafetyAuditStatus,
+    summary: string,
+    risk?: ToolRisk
+  ) => void;
 }) {
   const [query, setQuery] = useState("");
   const [severity, setSeverity] = useState<ObservabilitySeverity>("info");
@@ -36,25 +45,27 @@ export function EventLog({
 
   const copyMarkdown = () => {
     onCopyExport?.("markdown transcript", createMarkdownTranscript(events, state));
+    onAudit?.("export", "markdown transcript", "copied", "Copied Markdown transcript export.", "read");
   };
   const copyReplayBundle = () => {
     onCopyExport?.("JSON replay bundle", JSON.stringify(createReplayBundle(events, state, debugRaw), null, 2));
+    onAudit?.("export", "JSON replay bundle", "copied", "Copied JSON replay bundle export.", "read");
   };
   const copyStaticReplay = () => {
     onCopyExport?.("static replay HTML", createStaticReplayHtml(createReplayBundle(events, state, false)));
+    onAudit?.("export", "static replay HTML", "copied", "Copied static replay HTML export.", "read");
   };
   const validateImport = () => {
-    try {
-      const parsed = validateReplayBundle(JSON.parse(importText) as unknown);
-      if (!parsed.ok) {
-        setImportMessage(parsed.error);
-        return;
-      }
-      const replayEvents = replayEventsFromBundle(parsed.bundle);
-      setImportMessage(`Replay bundle valid: ${replayEvents.length} events${parsed.warnings.length ? ` / ${parsed.warnings.join(", ")}` : ""}`);
-    } catch {
-      setImportMessage("Replay bundle JSON is malformed.");
+    const parsed = validateReplayBundleText(importText);
+    if (!parsed.ok) {
+      setImportMessage(parsed.error);
+      onAudit?.("replay_import", "JSON replay bundle", "blocked", parsed.error, "read");
+      return;
     }
+    const replayEvents = replayEventsFromBundle(parsed.bundle);
+    const summary = `Replay bundle valid: ${replayEvents.length} events${parsed.warnings.length ? ` / ${parsed.warnings.join(", ")}` : ""}`;
+    setImportMessage(summary);
+    onAudit?.("replay_import", "JSON replay bundle", "validated", summary, "read");
   };
 
   return (

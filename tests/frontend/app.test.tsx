@@ -220,6 +220,12 @@ describe("App", () => {
       requestId: "request-1",
       decision: "approved"
     });
+    fireEvent.click(screen.getByRole("button", { name: /deny/i }));
+    expect(client.send).toHaveBeenCalledWith({
+      type: "permission",
+      requestId: "request-1",
+      decision: "denied"
+    });
     vi.useRealTimers();
   });
 

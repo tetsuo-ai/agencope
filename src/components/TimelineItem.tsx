@@ -56,7 +56,7 @@ function iconForType(type: string) {
   if (type.includes("tool")) {
     return Wrench;
   }
-  if (type.includes("permission")) {
+  if (type.includes("permission") || type.includes("audit")) {
     return Shield;
   }
   if (type.includes("plan")) {

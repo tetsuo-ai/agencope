@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+  OBSERVABILITY_IMPORT_MAX_BYTES,
   OBSERVABILITY_EXPORT_EVENT_LIMIT,
   buildEventLogEntries,
   createClientDiagnostics,
@@ -11,6 +12,7 @@ import {
   filterEventLogEntries,
   redactEventForExport,
   replayEventsFromBundle,
+  validateReplayBundleText,
   validateReplayBundle
 } from "../../src/lib/observability";
 import { defaultTimelineFilters } from "../../src/lib/timeline";
@@ -49,6 +51,16 @@ describe("observability and replay exports", () => {
         code: "E_TEST",
         recoverable: true,
         raw: { token: "sk-secret" }
+      },
+      {
+        id: "sa1",
+        type: "safety_audit",
+        timestamp: "2026-01-01T00:00:00.030Z",
+        action: "mcp_action",
+        target: "project-mcp",
+        status: "blocked",
+        summary: "Blocked MCP action.",
+        risk: "network"
       }
     ]);
 
@@ -75,6 +87,11 @@ describe("observability and replay exports", () => {
         source: "unknown",
         severity: "error",
         rawAvailable: true
+      },
+      {
+        id: "sa1",
+        label: "safety_audit:mcp_action",
+        severity: "warning"
       }
     ]);
     expect(filterEventLogEntries(entries, "write", ["warning", "error"]).map((entry) => entry.id)).toEqual(["p1"]);
@@ -203,6 +220,15 @@ describe("observability and replay exports", () => {
       ok: true,
       warnings: []
     });
+    expect(validateReplayBundleText(JSON.stringify(bundle))).toMatchObject({ ok: true });
+    expect(validateReplayBundleText("{")).toEqual({
+      ok: false,
+      error: "Replay bundle JSON is malformed."
+    });
+    expect(validateReplayBundleText("x".repeat(OBSERVABILITY_IMPORT_MAX_BYTES + 1))).toEqual({
+      ok: false,
+      error: "Replay bundle import is too large."
+    });
   });
 
   it("redacts event exports and covers every deterministic event type", () => {
@@ -228,6 +254,7 @@ describe("observability and replay exports", () => {
       "permission_requested",
       "unsupported_request",
       "permission_audit",
+      "safety_audit",
       "process_lifecycle",
       "raw_acp_event",
       "error"

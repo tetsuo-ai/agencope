@@ -1,3 +1,5 @@
+import { AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES, encodedBytes, type SafetyAuditAction, type SafetyAuditStatus } from "./security";
+
 export const AGENTSCOPE_EVENT_SCHEMA_VERSION = 1;
 export const AGENTSCOPE_MESSAGE_SCHEMA_VERSION = 1;
 
@@ -181,6 +183,15 @@ export interface PermissionAuditEvent extends BaseAgentScopeEvent {
   summary: string;
 }
 
+export interface SafetyAuditEvent extends BaseAgentScopeEvent {
+  type: "safety_audit";
+  action: SafetyAuditAction;
+  target: string;
+  status: SafetyAuditStatus;
+  summary: string;
+  risk: ToolRisk;
+}
+
 export type AgentScopeEvent =
   | SessionReadyEvent
   | AgentMessageChunkEvent
@@ -192,7 +203,8 @@ export type AgentScopeEvent =
   | ErrorEvent
   | ProcessLifecycleEvent
   | RawAcpEvent
-  | PermissionAuditEvent;
+  | PermissionAuditEvent
+  | SafetyAuditEvent;
 
 export interface ClientPromptMessage {
   schemaVersion?: number;
@@ -285,6 +297,9 @@ export function serverEventMessage(event: AgentScopeEvent): ServerEventMessage {
 }
 
 export function parseClientMessageJson(value: string): MessageValidationResult<AgentScopeClientMessage> {
+  if (encodedBytes(value) > AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES) {
+    return { ok: false, error: "WebSocket message is too large." };
+  }
   try {
     return validateClientMessage(JSON.parse(value) as unknown);
   } catch {
@@ -493,6 +508,13 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         typeof value.method === "string" &&
         isPermissionStatus(value.status) &&
         typeof value.summary === "string";
+    case "safety_audit":
+      return hasOnlyEventKeys(value, ["action", "target", "status", "summary", "risk"]) &&
+        isSafetyAuditAction(value.action) &&
+        typeof value.target === "string" &&
+        isSafetyAuditStatus(value.status) &&
+        typeof value.summary === "string" &&
+        isToolRisk(value.risk);
     default:
       return false;
   }
@@ -580,6 +602,36 @@ function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase
 
 function isPermissionStatus(value: unknown): value is PermissionStatus {
   return ["pending", "blocked", "approved", "denied", "expired", "unsupported"].includes(String(value));
+}
+
+function isSafetyAuditAction(value: unknown): value is SafetyAuditAction {
+  return [
+    "permission_decision",
+    "session_load",
+    "replay_import",
+    "export",
+    "memory_action",
+    "hook_plugin_action",
+    "mcp_action",
+    "headless_command",
+    "config_action",
+    "skill_subagent_action",
+    "browser_state_reset",
+    "local_state_delete"
+  ].includes(String(value));
+}
+
+function isSafetyAuditStatus(value: unknown): value is SafetyAuditStatus {
+  return [
+    "requested",
+    "approved",
+    "denied",
+    "blocked",
+    "copied",
+    "validated",
+    "deleted",
+    "failed"
+  ].includes(String(value));
 }
 
 function isConnectionState(value: unknown): value is ConnectionState {

@@ -195,7 +195,7 @@
       "section": "Security, Privacy, And Abuse Resistance",
       "userFacing": false,
       "nonBrowserContractTest": "tests/integration/backend.test.ts",
-      "manualVerification": ["Run security checklist and inspect redaction/origin/payload-limit evidence."]
+      "manualVerification": ["Run the security review checklist; verify CSP/security headers, localhost origin rejection, HTTP/WebSocket/replay payload limits, raw-debug redaction, `safety_audit` timeline/Event Log entries, fail-closed unsupported actions, and no secrets in copied/exported artifacts."]
     },
     {
       "section": "Open Source Reference App",

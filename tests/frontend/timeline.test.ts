@@ -59,6 +59,7 @@ describe("timeline control policy", () => {
     expect(timelineFilterKeyForType("permission_requested")).toBe("permissions");
     expect(timelineFilterKeyForType("unsupported_request")).toBe("permissions");
     expect(timelineFilterKeyForType("permission_audit")).toBe("permissions");
+    expect(timelineFilterKeyForType("safety_audit")).toBe("permissions");
     expect(timelineFilterKeyForType("custom_permission")).toBe("permissions");
     expect(timelineFilterKeyForType("raw_acp_event")).toBe("raw");
     expect(timelineFilterKeyForType("custom_raw")).toBe("raw");

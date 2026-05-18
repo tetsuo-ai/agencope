@@ -115,6 +115,7 @@ src/
     featureFixtures.ts      # temporary DAD placeholder data for future surfaces
     observability.ts        # diagnostics, event log, export, replay, redaction
     performance.ts          # dashboard budgets, retention, local-data diagnostics
+    security.ts             # browser hardening headers, payload limits, safety audit policy
     localState.ts           # browser local-state API validation/client
     mcp.ts                  # browser MCP API validation/client
     configOverview.ts       # browser config overview API validation/client
@@ -145,6 +146,9 @@ with real backend/store data when implementing those features.
 - The browser must never spawn or directly own a local stdio process.
 - HTTP browser calls to the bridge must keep the local-only CORS guard and
   reject non-localhost origins.
+- HTTP responses must keep the shared security headers from
+  `src/lib/security.ts`; HTTP JSON, WebSocket messages, WebSocket frames, and
+  replay imports must stay bounded before parsing.
 - `JsonRpcStream` owns child process stdio, JSON-RPC framing, request IDs,
   response correlation, timeouts, cancellation, stdin backpressure, max-line
   guards, stderr capture, parse errors, exit handling, and shutdown.
@@ -206,6 +210,7 @@ Current event types include:
 - `PermissionRequestedEvent`
 - `UnsupportedRequestEvent`
 - `PermissionAuditEvent`
+- `SafetyAuditEvent`
 - `ErrorEvent`
 - `ProcessLifecycleEvent`
 - `RawAcpEvent`
@@ -224,6 +229,9 @@ Current mapping:
   `PermissionRequestedEvent` with `status: "unsupported"`, and JSON-RPC
   `-32601`.
 - Permission decisions -> `PermissionAuditEvent`.
+- Browser-side safety decisions for session load, replay import, export,
+  fail-closed actions, Headless Lab command copies, browser-state reset, and
+  local-state deletion -> `SafetyAuditEvent`.
 - Grok process start, ready, stderr, error, exit, and shutdown transitions ->
   `ProcessLifecycleEvent`.
 
@@ -240,6 +248,11 @@ errors; update tests before changing those caps.
 - Keep the server bound to `127.0.0.1` by default.
 - WebSocket origin checks currently allow missing origin plus `localhost` and
   `127.0.0.1` hostnames. Do not broaden this casually.
+- Keep browser hardening headers enabled on every HTTP route:
+  `Content-Security-Policy`, `Cross-Origin-Opener-Policy`,
+  `Permissions-Policy`, `Referrer-Policy`, and `X-Content-Type-Options`.
+- Keep shared payload limits in `src/lib/security.ts`; do not parse oversized
+  HTTP JSON bodies, WebSocket messages, WebSocket frames, or replay imports.
 - Do not add arbitrary shell command endpoints.
 - Do not add arbitrary file read/write endpoints in AgentScope's own bridge API.
 - Keep `.agentscope/` runtime data out of git.
@@ -251,6 +264,9 @@ errors; update tests before changing those caps.
   for risky prompts.
 - Do not log secrets, tokens, private session logs, raw ACP payloads, or
   sensitive local paths by default.
+- Emit `SafetyAuditEvent` records for safety-sensitive browser actions so
+  blocked, copied, approved, denied, deleted, validated, and failed outcomes
+  remain reviewable in the timeline/Event Log.
 - Do not read or expose private Grok credential files such as
   `~/.grok/auth.json` or `~/.grok/mcp_credentials.json`; only show presence,
   health, and redacted metadata.

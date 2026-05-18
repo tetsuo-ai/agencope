@@ -58,7 +58,7 @@ import { dadUnavailable } from "./lib/featureFixtures";
 import { fetchConfigOverviewSnapshot } from "./lib/configOverview";
 import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
-import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
+import { makeEventId, type AgentScopeEvent, type AgentScopeState, type ToolRisk } from "./lib/events";
 import type { ConfigOverviewSnapshot, ModelMetadata, ThemeMetadata } from "../server/configOverview";
 import type { HeadlessCommandPreview } from "./lib/headlessLab";
 import type { HookMetadata, HookPluginApiSnapshot, PluginMetadata } from "../server/hooksPlugins";
@@ -79,6 +79,11 @@ import {
 } from "./lib/observability";
 import type { MemoryApiSnapshot, MemoryMetadataItem } from "../server/memory";
 import { parsePromptInput } from "./lib/slashCommands";
+import {
+  safetyAuditRisk,
+  type SafetyAuditAction,
+  type SafetyAuditStatus
+} from "./lib/security";
 import {
   fetchSkillPreview,
   fetchSkillsAgentsSnapshot
@@ -364,102 +369,144 @@ export function App() {
     toolName?: string
   ) => {
     const target = toolName ? `${serverName}/${toolName}` : serverName;
+    const summary = `MCP ${formatMcpAction(action)} is unsupported for ${target}. AgentScope keeps live MCP actions fail-closed until ACP exposes a safe control surface.`;
     dispatch({
       type: "event",
       event: {
         id: `mcp-action-${Date.now()}`,
         type: "error",
         timestamp: new Date().toISOString(),
-        message: `MCP ${formatMcpAction(action)} is unsupported for ${target}. AgentScope keeps live MCP actions fail-closed until ACP exposes a safe control surface.`,
+        message: summary,
         code: "MCP_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
+    emitSafetyAudit("mcp_action", target, "blocked", summary);
   };
 
   const blockUnsupportedConfigAction = (
     action: ConfigOverviewUnsupportedAction,
     target: ModelMetadata | ThemeMetadata
   ) => {
+    const summary = `Config ${formatConfigAction(action)} is unsupported for ${target.label}. AgentScope keeps model and theme mutation fail-closed until Grok exposes a safe control surface.`;
     dispatch({
       type: "event",
       event: {
         id: `config-action-${Date.now()}`,
         type: "error",
         timestamp: new Date().toISOString(),
-        message: `Config ${formatConfigAction(action)} is unsupported for ${target.label}. AgentScope keeps model and theme mutation fail-closed until Grok exposes a safe control surface.`,
+        message: summary,
         code: "CONFIG_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
+    emitSafetyAudit("config_action", target.label, "blocked", summary);
   };
 
   const blockUnsupportedHeadlessAction = (
     action: HeadlessLabUnsupportedAction,
     preview: HeadlessCommandPreview
   ) => {
+    const summary = `Headless ${formatHeadlessAction(action)} is unsupported for ${preview.executionMode}. AgentScope keeps browser-started headless commands fail-closed until a safe backend run contract exists.`;
     dispatch({
       type: "event",
       event: {
         id: `headless-action-${Date.now()}`,
         type: "error",
         timestamp: new Date().toISOString(),
-        message: `Headless ${formatHeadlessAction(action)} is unsupported for ${preview.executionMode}. AgentScope keeps browser-started headless commands fail-closed until a safe backend run contract exists.`,
+        message: summary,
         code: "HEADLESS_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
+    emitSafetyAudit("headless_command", preview.executionMode, "blocked", summary);
   };
 
   const blockUnsupportedMemoryAction = (
     item: MemoryMetadataItem,
     action: MemoryUnsupportedAction
   ) => {
+    const summary = `Memory ${action} is unsupported for ${item.title}. AgentScope keeps memory contents and destructive actions fail-closed until a safe trust workflow is implemented.`;
     dispatch({
       type: "event",
       event: {
         id: `memory-action-${Date.now()}`,
         type: "error",
         timestamp: new Date().toISOString(),
-        message: `Memory ${action} is unsupported for ${item.title}. AgentScope keeps memory contents and destructive actions fail-closed until a safe trust workflow is implemented.`,
+        message: summary,
         code: "MEMORY_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
+    emitSafetyAudit("memory_action", item.title, "blocked", summary);
   };
 
   const blockUnsupportedHookPluginAction = (
     action: HookPluginUnsupportedAction,
     target: PluginMetadata | HookMetadata | null
   ) => {
+    const auditTarget = formatHookPluginTarget(target);
+    const summary = `Hook/plugin ${formatHookPluginAction(action)} is unsupported for ${auditTarget}. AgentScope keeps hook and plugin mutations fail-closed until a safe trust workflow is implemented.`;
     dispatch({
       type: "event",
       event: {
         id: `hook-plugin-action-${Date.now()}`,
         type: "error",
         timestamp: new Date().toISOString(),
-        message: `Hook/plugin ${formatHookPluginAction(action)} is unsupported for ${formatHookPluginTarget(target)}. AgentScope keeps hook and plugin mutations fail-closed until a safe trust workflow is implemented.`,
+        message: summary,
         code: "HOOK_PLUGIN_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
+    emitSafetyAudit("hook_plugin_action", auditTarget, "blocked", summary);
   };
 
   const blockUnsupportedSkillsAgentsAction = (
     action: SkillsAgentsUnsupportedAction,
     target: SkillMetadata | AgentRoleMetadata | PersonaMetadata | SubagentTaskNode | null
   ) => {
+    const auditTarget = formatSkillsAgentsTarget(target);
+    const summary = `Skill/subagent ${formatSkillsAgentsAction(action)} is unsupported for ${auditTarget}. AgentScope keeps skill invocation, subagent spawning, and worktree mutation fail-closed until Grok exposes a safe control surface.`;
     dispatch({
       type: "event",
       event: {
         id: `skills-agents-action-${Date.now()}`,
         type: "error",
         timestamp: new Date().toISOString(),
-        message: `Skill/subagent ${formatSkillsAgentsAction(action)} is unsupported for ${formatSkillsAgentsTarget(target)}. AgentScope keeps skill invocation, subagent spawning, and worktree mutation fail-closed until Grok exposes a safe control surface.`,
+        message: summary,
         code: "SKILLS_AGENTS_ACTION_UNSUPPORTED",
         recoverable: true
       }
     });
+    emitSafetyAudit("skill_subagent_action", auditTarget, "blocked", summary);
+  };
+
+  const emitSafetyAudit = (
+    action: SafetyAuditAction,
+    target: string,
+    status: SafetyAuditStatus,
+    summary: string,
+    risk: ToolRisk = safetyAuditRisk(action)
+  ) => {
+    dispatch({
+      type: "event",
+      event: {
+        id: makeEventId("safety-audit"),
+        type: "safety_audit",
+        timestamp: new Date().toISOString(),
+        action,
+        target,
+        status,
+        summary,
+        risk,
+        source: "client"
+      }
+    });
+  };
+
+  const loadSessionFromUi = (sessionId: string) => {
+    connectionRef.current?.send({ type: "loadSession", sessionId });
+    emitSafetyAudit("session_load", sessionId, "requested", `Requested ACP session load for ${sessionId}.`);
   };
 
   const clearLocalState = async () => {
@@ -468,8 +515,10 @@ export function App() {
     try {
       await deleteLocalStateSnapshot();
       setLocalStateSnapshot(await fetchLocalStateSnapshot());
+      emitSafetyAudit("local_state_delete", ".agentscope", "deleted", "Deleted workspace AgentScope local state.");
     } catch (error) {
       setLocalStateError(error instanceof Error ? error.message : "Local state could not be deleted.");
+      emitSafetyAudit("local_state_delete", ".agentscope", "failed", "Local state deletion failed.");
     } finally {
       setLocalStateLoading(false);
     }
@@ -486,6 +535,7 @@ export function App() {
     setTimelineFilters(next.ui.timeline.filters);
     setFollowStream(next.ui.timeline.followStream);
     setScrollAnchorId(next.ui.timeline.scrollAnchorId);
+    emitSafetyAudit("browser_state_reset", "browser storage", "deleted", "Reset AgentScope browser state.");
   };
 
   useEffect(() => {
@@ -519,6 +569,7 @@ export function App() {
 
   const copyHeadlessCommand = (value: string) => {
     void navigator.clipboard?.writeText(value);
+    emitSafetyAudit("headless_command", "grok -p command", "copied", "Copied headless command preview.");
   };
 
   const copyEventExport = (_label: string, value: string) => {
@@ -535,7 +586,7 @@ export function App() {
         connectionRef.current?.send({ type: "resetSession" });
         return;
       case "loadSession":
-        connectionRef.current?.send({ type: "loadSession", sessionId: parsed.sessionId });
+        loadSessionFromUi(parsed.sessionId);
         return;
       case "refreshDoctor":
         void loadDoctor();
@@ -660,9 +711,7 @@ export function App() {
           <SessionControls
             state={state.server}
             onNewSession={() => connectionRef.current?.send({ type: "resetSession" })}
-            onLoadSession={(sessionId) =>
-              connectionRef.current?.send({ type: "loadSession", sessionId })
-            }
+            onLoadSession={loadSessionFromUi}
             onCopySession={copySession}
           />
           <SessionsPanel
@@ -672,9 +721,7 @@ export function App() {
             error={localStateError}
             onRefresh={() => void loadLocalState()}
             onDelete={() => void clearLocalState()}
-            onLoadSession={(sessionId) =>
-              connectionRef.current?.send({ type: "loadSession", sessionId })
-            }
+            onLoadSession={loadSessionFromUi}
           />
         </ErrorBoundary>
       }
@@ -710,9 +757,15 @@ export function App() {
             <PermissionPanel
               permissions={state.permissions}
               debugRaw={state.server.debugRaw}
-              onDecision={(requestId, decision) =>
-                connectionRef.current?.send({ type: "permission", requestId, decision })
-              }
+              onDecision={(requestId, decision) => {
+                connectionRef.current?.send({ type: "permission", requestId, decision });
+                emitSafetyAudit(
+                  "permission_decision",
+                  String(requestId),
+                  decision === "approved" ? "approved" : "denied",
+                  `Permission request ${decision}.`
+                );
+              }}
             />
             <McpExplorer
               servers={mcpSnapshot?.servers ?? []}
@@ -764,9 +817,7 @@ export function App() {
               onRefresh={() => void loadSkillsAgents()}
               onPreviewSkill={(skill) => void loadSkillPreview(skill)}
               onUnsupportedAction={blockUnsupportedSkillsAgentsAction}
-              onLoadSession={(sessionId) =>
-                connectionRef.current?.send({ type: "loadSession", sessionId })
-              }
+              onLoadSession={loadSessionFromUi}
             />
             <DadPanel state={dadUnavailable} />
           </div>
@@ -775,6 +826,7 @@ export function App() {
             debugRaw={state.server.debugRaw}
             state={state.server}
             onCopyExport={copyEventExport}
+            onAudit={emitSafetyAudit}
           />
         </ErrorBoundary>
       }

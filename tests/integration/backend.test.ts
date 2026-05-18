@@ -6,6 +6,7 @@ import { createApp } from "../../server/app";
 import { loadConfig } from "../../server/config";
 import type { AgentScopeRuntime } from "../../server/runtime";
 import type { AgentScopeServerMessage } from "../../src/lib/events";
+import { AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES } from "../../src/lib/security";
 
 const messageBuffers = new WeakMap<WebSocket, AgentScopeServerMessage[]>();
 
@@ -197,6 +198,18 @@ describe("backend integration", () => {
         event: { type: "error", message: expectedMessage }
       });
     }
+
+    const largeError = waitForMessage(
+      ws,
+      (message) =>
+        message.type === "event" &&
+        message.event.type === "error" &&
+        message.event.message === "WebSocket message is too large."
+    );
+    ws.send("x".repeat(AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES + 1));
+    await expect(largeError).resolves.toMatchObject({
+      event: { type: "error", code: "CLIENT_MESSAGE_INVALID" }
+    });
 
     ws.send(JSON.stringify({ type: "resetSession" }));
     await waitForMessage(

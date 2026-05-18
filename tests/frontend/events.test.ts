@@ -13,6 +13,7 @@ import {
   type AgentScopeEvent,
   type AgentScopeState
 } from "../../src/lib/events";
+import { AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES } from "../../src/lib/security";
 
 describe("message and event schema contracts", () => {
   it("serializes client messages and server envelopes with current schema versions", () => {
@@ -105,6 +106,10 @@ describe("message and event schema contracts", () => {
     expect(parseClientMessageJson("{")).toEqual({
       ok: false,
       error: "Invalid WebSocket JSON message."
+    });
+    expect(parseClientMessageJson("x".repeat(AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES + 1))).toEqual({
+      ok: false,
+      error: "WebSocket message is too large."
     });
     for (const [message, error] of cases) {
       expect(validateClientMessage(message)).toEqual({ ok: false, error });
@@ -283,7 +288,12 @@ describe("message and event schema contracts", () => {
       baseEvent("permission_audit", { requestId: true, method: "fs.write", status: "denied", summary: "Denied" }),
       baseEvent("permission_audit", { requestId: "req-1", method: 1, status: "denied", summary: "Denied" }),
       baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "waiting", summary: "Denied" }),
-      baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "denied", summary: 1 })
+      baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "denied", summary: 1 }),
+      baseEvent("safety_audit", { action: "unknown", target: "export", status: "copied", summary: "Copied", risk: "read" }),
+      baseEvent("safety_audit", { action: "export", target: 1, status: "copied", summary: "Copied", risk: "read" }),
+      baseEvent("safety_audit", { action: "export", target: "export", status: "waiting", summary: "Copied", risk: "read" }),
+      baseEvent("safety_audit", { action: "export", target: "export", status: "copied", summary: 1, risk: "read" }),
+      baseEvent("safety_audit", { action: "export", target: "export", status: "copied", summary: "Copied", risk: "danger" })
     ];
 
     for (const event of invalidEvents) {
@@ -363,6 +373,13 @@ function validEvents(): AgentScopeEvent[] {
       method: "fs.write",
       status: "denied",
       summary: "Denied"
+    }),
+    baseEvent("safety_audit", {
+      action: "export",
+      target: "JSON replay bundle",
+      status: "copied",
+      summary: "Copied replay export.",
+      risk: "read"
     })
   ];
 }

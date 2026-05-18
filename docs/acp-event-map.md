@@ -21,7 +21,8 @@ type AgentScopeEvent =
   | ErrorEvent
   | ProcessLifecycleEvent
   | RawAcpEvent
-  | PermissionAuditEvent;
+  | PermissionAuditEvent
+  | SafetyAuditEvent;
 ```
 
 All WebSocket envelopes carry `AGENTSCOPE_MESSAGE_SCHEMA_VERSION`. Event
@@ -46,6 +47,7 @@ raw-debug details only when debug raw mode is enabled.
 | Unknown `session/update` | `RawAcpEvent` | Event log |
 | Host JSON-RPC request | `UnsupportedRequestEvent` and `PermissionRequestedEvent` | Permission panel |
 | Permission decision result | `PermissionAuditEvent` | Permission panel |
+| Browser safety action | `SafetyAuditEvent` | Timeline and Event Log |
 | Grok process lifecycle | `ProcessLifecycleEvent` | Event log |
 
 ## Examples
@@ -89,6 +91,13 @@ is optional and always sanitized before display.
 Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by
 forks.
+
+`SafetyAuditEvent` is emitted by browser-side AgentScope actions that affect
+local trust or artifacts outside the live ACP stream. Initial actions cover
+permission decisions, session loads, replay imports, exports, fail-closed MCP,
+memory, hook/plugin, config, skill/subagent controls, Headless Lab command
+copies, browser-state reset, and local-state deletion. Blocked, denied, and
+failed safety audits render as warnings.
 
 ## Replay And Export
 

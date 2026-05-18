@@ -8,6 +8,7 @@ import type {
   PermissionRequestedEvent,
   PlanEntry,
   ProcessLifecycleEvent,
+  SafetyAuditEvent,
   ToolCallEvent
 } from "./events";
 import { PERFORMANCE_LIMITS, appendBoundedEvents } from "./performance";
@@ -19,7 +20,7 @@ export interface DashboardState {
   tools: ToolCallEvent[];
   plan: PlanEntry[];
   permissions: PermissionRequestedEvent[];
-  audit: PermissionAuditEvent[];
+  audit: Array<PermissionAuditEvent | SafetyAuditEvent>;
   process: ProcessLifecycleEvent[];
   events: AgentScopeEvent[];
   errors: ErrorEvent[];
@@ -74,6 +75,7 @@ export function reduceEvent(state: DashboardState, event: AgentScopeEvent): Dash
     case "unsupported_request":
       return { ...state, events };
     case "permission_audit":
+    case "safety_audit":
       return { ...state, audit: [event, ...state.audit].slice(0, PERFORMANCE_LIMITS.auditEvents), events };
     case "process_lifecycle":
       return { ...state, process: [event, ...state.process].slice(0, PERFORMANCE_LIMITS.processEvents), events };

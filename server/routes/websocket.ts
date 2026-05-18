@@ -9,13 +9,17 @@ import {
 } from "../../src/lib/events";
 import { isAllowedOrigin, type AgentScopeConfig } from "../config";
 import type { AgentScopeRuntime } from "../runtime";
+import { AGENTSCOPE_WS_MAX_PAYLOAD_BYTES } from "../../src/lib/security";
 
 export function registerWebSocket(
   server: Server,
   runtime: AgentScopeRuntime,
   config: AgentScopeConfig
 ): WebSocketServer {
-  const wss = new WebSocketServer({ noServer: true });
+  const wss = new WebSocketServer({
+    noServer: true,
+    maxPayload: AGENTSCOPE_WS_MAX_PAYLOAD_BYTES
+  });
 
   server.on("upgrade", (request, socket, head) => {
     if (request.url !== "/ws") {

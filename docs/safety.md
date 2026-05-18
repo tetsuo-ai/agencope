@@ -8,6 +8,11 @@ tool, not a hosted service.
 - Server binds to `127.0.0.1`.
 - Non-localhost browser origins are refused.
 - HTTP API responses allow browser CORS only for localhost origins.
+- HTTP responses set `Content-Security-Policy`, `X-Content-Type-Options`,
+  `Referrer-Policy`, `Cross-Origin-Opener-Policy`, and a restrictive
+  `Permissions-Policy`.
+- HTTP JSON bodies, WebSocket client messages, WebSocket frames, and replay
+  imports are bounded before parsing.
 - `--yolo` is not enabled by default.
 - Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
 - Raw debug payloads, normalized tool arguments, and tool output are redacted
@@ -23,6 +28,10 @@ tool, not a hosted service.
   histories use shared retention limits from `src/lib/performance.ts`.
 - Browser state can be reset from the Performance panel; the reset clears only
   local browser prompt drafts, recent sessions, demo state, and UI preferences.
+- Safety-sensitive browser actions emit `safety_audit` events before or after
+  permission decisions, session loads, exports, replay imports, fail-closed
+  metadata actions, Headless Lab command copies, browser-state reset, and
+  local-state deletion.
 - Skill content previews require explicit user action, are redacted and
   size-limited, and are never loaded automatically during skills/subagents
   metadata discovery.
@@ -59,6 +68,10 @@ Unsupported requests render with their fail-closed reason and no approve/deny
 action path.
 
 Never auto-approve permission requests.
+
+Permission approve and deny actions emit `safety_audit` events with execute
+risk. Unsupported and blocked controls stay visible in the timeline and Event
+Log so the denial can be reviewed without exposing an unsafe action path.
 
 ## MCP
 
@@ -114,11 +127,26 @@ the Event Log renders normalized metadata first, raw details only when
 app surface. Markdown transcripts omit raw payloads. JSON replay bundles carry
 schema versions, omit raw payloads by default, redact secret-looking values,
 bound exported event counts, and validate imports before replaying events.
+Replay import text larger than the shared security limit is rejected before JSON
+parsing.
 
 `/api/diagnostics` exposes only bounded process, WebSocket, HTTP, and
 local-state counters. Static replay HTML is generated from the redacted
 transcript and should still be treated as local data unless reviewed for
 project-specific sensitive content.
+
+## Browser Hardening
+
+The Node bridge applies local browser hardening headers to every HTTP response:
+`Content-Security-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`,
+`Referrer-Policy`, and `X-Content-Type-Options`. The policy permits app-owned
+scripts/styles, data images/fonts, and local HTTP/WebSocket connections needed
+for the dev bridge; it blocks plugins, framing, arbitrary base URLs, and remote
+form targets.
+
+The bridge rejects non-localhost origins and oversized JSON bodies. The
+WebSocket server rejects oversized frames, while shared client-message parsing
+rejects oversized text messages with a visible `CLIENT_MESSAGE_INVALID` error.
 
 ## Performance And Local Data
 

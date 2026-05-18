@@ -5,19 +5,31 @@ import { registerHealthRoutes } from "./routes/health";
 import { AGENTSCOPE_HTTP_SCHEMA_VERSION, jsonBodyErrorHandler } from "./routes/httpSchemas";
 import { registerWebSocket } from "./routes/websocket";
 import { AgentScopeRuntime } from "./runtime";
+import { AGENTSCOPE_HTTP_JSON_LIMIT_BYTES, securityHeaders } from "../src/lib/security";
 
 export function createApp(config: AgentScopeConfig = loadConfig()) {
   const app = express();
   const server = http.createServer(app);
   const runtime = new AgentScopeRuntime(config);
 
+  app.use(localSecurityHeaders());
   app.use(localHttpCors(config));
-  app.use(express.json({ limit: "128kb" }));
+  app.use(express.json({ limit: AGENTSCOPE_HTTP_JSON_LIMIT_BYTES }));
   app.use(jsonBodyErrorHandler);
   registerHealthRoutes(app, runtime, config);
   registerWebSocket(server, runtime, config);
 
   return { app, server, runtime, config };
+}
+
+export function localSecurityHeaders(): RequestHandler {
+  const headers = securityHeaders();
+  return (_request, response, next) => {
+    for (const [name, value] of Object.entries(headers)) {
+      response.setHeader(name, value);
+    }
+    next();
+  };
 }
 
 export function localHttpCors(config: AgentScopeConfig): RequestHandler {

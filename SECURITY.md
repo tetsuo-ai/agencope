@@ -22,7 +22,15 @@ using the private channel listed by the repository owner.
 
 AgentScope binds to `127.0.0.1` by default, refuses non-localhost origins by
 default, does not use `--yolo` by default, and keeps raw ACP payloads disabled
-unless `AGENTSCOPE_DEBUG_RAW=1`.
+unless `AGENTSCOPE_DEBUG_RAW=1`. HTTP responses set a local
+`Content-Security-Policy`, `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`, and
+a restrictive `Permissions-Policy`.
+
+HTTP JSON bodies, WebSocket client messages, WebSocket frames, and replay
+imports are bounded before parsing. Unsupported browser messages, unsupported
+ACP permission/request messages, unsupported replay versions, and malformed
+schema payloads fail closed with visible errors.
 
 When raw payloads are enabled, AgentScope redacts obvious token, password,
 authorization, cookie, and API key fields before exposing payloads in app-owned
@@ -30,6 +38,12 @@ events. Raw payloads and normalized tool arguments also pass through display
 size limits; oversized values are replaced with truncation metadata and a
 bounded preview. Raw payloads may still contain sensitive local context, so do
 not share debug screenshots or logs publicly.
+
+Browser-side safety decisions emit `safety_audit` events for permission
+decisions, session loads, exports, replay imports, fail-closed metadata actions,
+Headless Lab command copies, browser-state reset, and local-state deletion.
+Review `docs/threat-model.md` and `docs/security-review.md` before release
+candidates.
 
 Read-only prompts are not enforcement. Use Grok permission rules, tool filters,
 sandboxing, or AgentScope's permission control surface for stronger controls.

@@ -156,6 +156,9 @@ severity, correlation IDs, and raw-debug details only when
 JSON replay bundle, or static replay HTML. Replay imports are validated before
 rendering, raw payloads are omitted by default, and `/api/diagnostics` exposes
 bounded process, WebSocket, HTTP, and local-state diagnostics.
+Browser-side safety decisions emit `safety_audit` events for permission
+decisions, session loads, exports, replay imports, fail-closed metadata actions,
+Headless Lab copies, browser-state reset, and local-state deletion.
 
 Performance diagnostics are visible in the cockpit. AgentScope defines shared
 dashboard retention limits and performance budgets, uses those limits for
@@ -173,7 +176,10 @@ messages. Raw debug payloads, normalized tool arguments, and tool output are
 redacted before display; tool output also strips ANSI/control characters,
 redacts binary-looking strings, and truncates long lines. Oversized values are
 replaced with truncation metadata and a bounded preview. HTTP API calls from
-the browser only allow localhost origins. Browser
+the browser only allow localhost origins. HTTP responses set a local
+`Content-Security-Policy`, `nosniff`, `no-referrer`, cross-origin opener
+isolation, and a restrictive permissions policy. HTTP JSON, WebSocket messages,
+WebSocket frames, and replay imports are bounded before parsing. Browser
 storage is schema-versioned and only keeps safe prompt drafts, UI preferences,
 selected panel state, demo fixture state, and recent session IDs; secret-looking
 or oversized drafts are refused.
@@ -237,6 +243,10 @@ surface.
   `src/components/EventLog.tsx`, and `/api/diagnostics` expose searchable event
   metadata, redacted Markdown/JSON/static replay exports, replay-bundle import
   validation, deterministic fixtures, and bounded diagnostics.
+- Security and privacy boundaries: `src/lib/security.ts`, `server/app.ts`,
+  `server/routes/websocket.ts`, `src/lib/events.ts`, and `src/App.tsx` expose
+  shared payload limits, local security headers, safety audit events, and
+  fail-closed browser action accounting.
 - Performance and reliability: `src/lib/performance.ts` and
   `src/components/PerformanceDiagnosticsPanel.tsx` expose shared budgets,
   retention limits, render-strategy hints, local/browser state counters,
@@ -264,6 +274,8 @@ surface.
 - [ACP event map](docs/acp-event-map.md)
 - [Extending](docs/extending.md)
 - [Safety](docs/safety.md)
+- [Threat model](docs/threat-model.md)
+- [Security review](docs/security-review.md)
 - [Scope](docs/scope.md)
 - [Forking](docs/forking.md)
 - [Release](docs/release.md)

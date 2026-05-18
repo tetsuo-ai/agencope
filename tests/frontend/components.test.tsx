@@ -82,7 +82,7 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
-    expect(screen.getByText("11 of 11")).toBeInTheDocument();
+    expect(screen.getByText("12 of 12")).toBeInTheDocument();
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("1 of 11")).toBeInTheDocument();
+    expect(screen.getByText("1 of 12")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "permission" }
     });
@@ -598,6 +598,7 @@ describe("dashboard components", () => {
 
   it("renders searchable event log metadata, raw details, exports, and replay import states", () => {
     const onCopyExport = vi.fn();
+    const onAudit = vi.fn();
     const first = "2026-01-01T00:00:00.000Z";
     const second = "2026-01-01T00:00:00.010Z";
     const { rerender } = render(
@@ -605,6 +606,7 @@ describe("dashboard components", () => {
         debugRaw={true}
         state={initialServerState}
         onCopyExport={onCopyExport}
+        onAudit={onAudit}
         events={[
           {
             id: "proc",
@@ -647,6 +649,9 @@ describe("dashboard components", () => {
     expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("# AgentScope Transcript"));
     expect(onCopyExport).toHaveBeenCalledWith("JSON replay bundle", expect.stringContaining("\"schemaVersion\""));
     expect(onCopyExport).toHaveBeenCalledWith("static replay HTML", expect.stringContaining("<!doctype html>"));
+    expect(onAudit).toHaveBeenCalledWith("export", "markdown transcript", "copied", "Copied Markdown transcript export.", "read");
+    expect(onAudit).toHaveBeenCalledWith("export", "JSON replay bundle", "copied", "Copied JSON replay bundle export.", "read");
+    expect(onAudit).toHaveBeenCalledWith("export", "static replay HTML", "copied", "Copied static replay HTML export.", "read");
 
     fireEvent.change(screen.getByPlaceholderText(/search events/i), { target: { value: "missing" } });
     expect(screen.getByText(/No events match/i)).toBeInTheDocument();
@@ -664,6 +669,13 @@ describe("dashboard components", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
     expect(screen.getByText(/Replay bundle valid: 1 events$/i)).toBeInTheDocument();
+    expect(onAudit).toHaveBeenCalledWith(
+      "replay_import",
+      "JSON replay bundle",
+      "validated",
+      "Replay bundle valid: 1 events",
+      "read"
+    );
     fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
       target: { value: JSON.stringify({ ...replay, warnings: ["Imported with warnings."] }) }
     });
@@ -679,6 +691,13 @@ describe("dashboard components", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /validate replay/i }));
     expect(screen.getByText(/Replay bundle JSON is malformed/i)).toBeInTheDocument();
+    expect(onAudit).toHaveBeenCalledWith(
+      "replay_import",
+      "JSON replay bundle",
+      "blocked",
+      "Replay bundle JSON is malformed.",
+      "read"
+    );
 
     rerender(<EventLog debugRaw={false} state={initialServerState} events={[]} />);
     expect(screen.getByText(/Normalized events appear here/i)).toBeInTheDocument();
@@ -738,7 +757,7 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("Performance")).toBeInTheDocument();
-    expect(screen.getByText(/11 retained \/ 11 observed/i)).toBeInTheDocument();
+    expect(screen.getByText(/12 retained \/ 12 observed/i)).toBeInTheDocument();
     expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
     expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
     expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
@@ -2633,6 +2652,16 @@ function allTimelineEvents(): AgentScopeEvent[] {
       method: "x.ai/terminal/create",
       status: "denied",
       summary: "Denied terminal request"
+    },
+    {
+      id: "safety-audit",
+      type: "safety_audit",
+      timestamp,
+      action: "export",
+      target: "JSON replay bundle",
+      status: "copied",
+      summary: "Copied replay export",
+      risk: "read"
     },
     {
       id: "process",

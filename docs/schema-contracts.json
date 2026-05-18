@@ -4,12 +4,12 @@
     {
       "id": "agent-scope-events",
       "versioned": true,
-      "sources": ["src/lib/events.ts"],
+      "sources": ["src/lib/events.ts", "src/lib/security.ts"],
       "consumers": ["server/acp/normalizeUpdate.ts", "server/acp/AcpClient.ts", "server/routes/websocket.ts", "src/lib/dashboardState.ts"],
-      "tests": ["tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/integration/backend.test.ts", "tests/frontend/dashboardState.test.ts", "tests/frontend/events.test.ts", "tests/frontend/components.test.tsx"],
-      "migrations": "Future replay/export schema migrations must translate older AgentScopeEvent bundles into the current src/lib/events.ts contract. Event envelopes carry AGENTSCOPE_EVENT_SCHEMA_VERSION, runtime fanout assigns sequence/source/correlation/target metadata, ACP initialize metadata is represented by AcpConnectionMetadata, process lifecycle transitions are represented by ProcessLifecycleEvent, ToolCallEvent carries ToolCategory plus optional taskId/output fields with sanitized output, and boundary validators reject unsupported event versions.",
+      "tests": ["tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/integration/backend.test.ts", "tests/frontend/dashboardState.test.ts", "tests/frontend/events.test.ts", "tests/frontend/security.test.ts", "tests/frontend/components.test.tsx"],
+      "migrations": "Future replay/export schema migrations must translate older AgentScopeEvent bundles into the current src/lib/events.ts contract. Event envelopes carry AGENTSCOPE_EVENT_SCHEMA_VERSION, runtime fanout assigns sequence/source/correlation/target metadata, ACP initialize metadata is represented by AcpConnectionMetadata, process lifecycle transitions are represented by ProcessLifecycleEvent, SafetyAuditEvent records browser-side safety actions, ToolCallEvent carries ToolCategory plus optional taskId/output fields with sanitized output, and boundary validators reject unsupported event versions.",
       "validation": "TypeScript compilation plus normalizeUpdate/runtime/integration/dashboardState/events tests and this schema contract gate.",
-      "expectedExports": ["AGENTSCOPE_EVENT_SCHEMA_VERSION", "AcpConnectionMetadata", "AgentScopeEvent", "AgentScopeClientMessage", "AgentScopeServerMessage", "ToolCallEvent", "ToolCategory", "PermissionAuditEvent", "ProcessLifecycleEvent", "ProcessLifecyclePhase", "versionAgentScopeEvent", "validateServerMessage"]
+      "expectedExports": ["AGENTSCOPE_EVENT_SCHEMA_VERSION", "AcpConnectionMetadata", "AgentScopeEvent", "AgentScopeClientMessage", "AgentScopeServerMessage", "ToolCallEvent", "ToolCategory", "PermissionAuditEvent", "SafetyAuditEvent", "SafetyAuditAction", "ProcessLifecycleEvent", "ProcessLifecyclePhase", "versionAgentScopeEvent", "validateServerMessage"]
     },
     {
       "id": "websocket-client-server-messages",
@@ -120,6 +120,16 @@
       "migrations": "Performance snapshots carry AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION. Shared budgets and retention limits must remain centralized in src/lib/performance.ts, /api/diagnostics responses must validate before rendering reliability counters, browser-state reset must stay scoped to AgentScope-owned localStorage data, and future cached/imported/exported performance data must be versioned, bounded, redacted where needed, and deletable.",
       "validation": "Performance helper tests, Performance panel component/app tests, dashboard/timeline/EventLog retention tests, diagnostics validation tests, runtime/route/integration diagnostics tests, docs drift checks, and check:schemas.",
       "expectedExports": ["AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION", "PERFORMANCE_BUDGETS", "PERFORMANCE_LIMITS", "PerformanceSnapshot", "createPerformanceSnapshot", "appendBoundedEvents", "truncatePreviewText", "renderStrategyForEventCount", "estimateJsonBytes", "PerformanceDiagnosticsPanel", "fetchDiagnosticsSnapshot", "validateDiagnosticsSnapshot"]
+    },
+    {
+      "id": "security-privacy-boundaries",
+      "versioned": true,
+      "sources": ["src/lib/security.ts", "server/app.ts", "server/routes/websocket.ts", "src/lib/events.ts", "src/lib/observability.ts", "src/components/EventLog.tsx"],
+      "consumers": ["src/App.tsx", "src/lib/dashboardState.ts", "src/components/RunTimeline.tsx", "src/components/TimelineItem.tsx", "README.md", "SECURITY.md", "docs/safety.md", "docs/threat-model.md", "docs/security-review.md"],
+      "tests": ["tests/frontend/security.test.ts", "tests/frontend/events.test.ts", "tests/frontend/observability.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
+      "migrations": "Security and privacy boundaries carry AGENTSCOPE_SECURITY_SCHEMA_VERSION. Future changes must preserve local browser hardening headers, localhost-only origin behavior, bounded HTTP/WebSocket/replay inputs, SafetyAuditEvent validation, redacted exports/imports, and fail-closed unsupported action accounting, or add a new schema migration with tests and docs.",
+      "validation": "Security helper tests, event validation tests, observability import tests, component/app audit tests, route/header/origin tests, backend oversized-message tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_SECURITY_SCHEMA_VERSION", "AGENTSCOPE_HTTP_JSON_LIMIT_BYTES", "AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES", "AGENTSCOPE_WS_MAX_PAYLOAD_BYTES", "AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES", "AGENTSCOPE_CONTENT_SECURITY_POLICY", "SafetyAuditAction", "SafetyAuditStatus", "SecurityHeaders", "securityHeaders", "encodedBytes", "safetyAuditRisk", "SafetyAuditEvent", "validateReplayBundleText"]
     },
     {
       "id": "local-state",

@@ -85,6 +85,7 @@ export function timelineFilterKeyForType(type: string): TimelineFilterKey {
     type === "permission_requested" ||
     type === "unsupported_request" ||
     type === "permission_audit" ||
+    type === "safety_audit" ||
     type.includes("permission")
   ) {
     return "permissions";

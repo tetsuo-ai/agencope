@@ -171,6 +171,8 @@ function eventTitle(event: AgentScopeEvent): string {
       return "Unsupported request";
     case "permission_audit":
       return "Permission audit";
+    case "safety_audit":
+      return "Safety audit";
     case "process_lifecycle":
       return "Process lifecycle";
     case "session_ready":
@@ -194,6 +196,7 @@ function eventSummary(event: AgentScopeEvent): string {
     case "permission_requested":
     case "unsupported_request":
     case "permission_audit":
+    case "safety_audit":
       return event.summary;
     case "process_lifecycle":
       return `${event.phase}: ${event.summary}`;

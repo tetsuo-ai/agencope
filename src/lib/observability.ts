@@ -7,10 +7,12 @@ import {
   type SessionMetadata
 } from "./events";
 import { httpApiUrl } from "./client";
+import { AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES, encodedBytes } from "./security";
 import type { TimelineFilterState } from "./timeline";
 
 export const AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION = 1;
 export const OBSERVABILITY_EXPORT_EVENT_LIMIT = 200;
+export const OBSERVABILITY_IMPORT_MAX_BYTES = AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES;
 export const OBSERVABILITY_TEXT_LIMIT = 4_000;
 
 export type ObservabilitySeverity = "info" | "warning" | "error";
@@ -269,6 +271,17 @@ export function createReplayBundle(
   };
 }
 
+export function validateReplayBundleText(value: string): ReplayValidationResult {
+  if (encodedBytes(value) > OBSERVABILITY_IMPORT_MAX_BYTES) {
+    return { ok: false, error: "Replay bundle import is too large." };
+  }
+  try {
+    return validateReplayBundle(JSON.parse(value) as unknown);
+  } catch {
+    return { ok: false, error: "Replay bundle JSON is malformed." };
+  }
+}
+
 export function validateReplayBundle(value: unknown): ReplayValidationResult {
   if (!isRecord(value)) {
     return { ok: false, error: "Replay bundle must be an object." };
@@ -362,6 +375,7 @@ export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): Ag
     { id: "permission", type: "permission_requested", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "pending", summary: "Write", workspace: "/repo", risk: "write" },
     { id: "unsupported", type: "unsupported_request", timestamp: now, requestId: "bad", method: "x.ai/unknown", summary: "Blocked", workspace: "/repo", risk: "unknown" },
     { id: "audit", type: "permission_audit", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "denied", summary: "Denied" },
+    { id: "safety", type: "safety_audit", timestamp: now, action: "export", target: "JSON replay bundle", status: "copied", summary: "Copied replay export.", risk: "read" },
     { id: "process", type: "process_lifecycle", timestamp: now, phase: "ready", summary: "Ready" },
     { id: "raw", type: "raw_acp_event", timestamp: now, method: "session/update", label: "Raw", payload: { ok: true } },
     { id: "error", type: "error", timestamp: now, message: "Recoverable", code: "FIXTURE", recoverable: true }
@@ -379,6 +393,7 @@ function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
   if (
     event.type === "unsupported_request" ||
     event.type === "permission_requested" ||
+    (event.type === "safety_audit" && ["blocked", "denied", "failed"].includes(event.status)) ||
     (event.type === "process_lifecycle" && ["stderr", "exit", "error"].includes(event.phase))
   ) {
     return "warning";
@@ -396,6 +411,9 @@ function eventLabel(event: AgentScopeEvent): string {
   if (event.type === "raw_acp_event" && event.method) {
     return `${event.type}:${event.method}`;
   }
+  if (event.type === "safety_audit") {
+    return `${event.type}:${event.action}`;
+  }
   return event.type;
 }
 
@@ -411,6 +429,7 @@ function markdownBody(event: AgentScopeEvent): string {
     case "permission_requested":
     case "unsupported_request":
     case "permission_audit":
+    case "safety_audit":
       return safeText(event.summary);
     case "process_lifecycle":
       return safeText(event.summary);

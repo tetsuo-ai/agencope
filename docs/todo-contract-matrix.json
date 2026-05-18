@@ -235,12 +235,12 @@
     {
       "section": "Security, Privacy, And Abuse Resistance",
       "status": "required",
-      "sourceDocs": ["TODO.md", "SECURITY.md"],
-      "targetFiles": ["server/config.ts", "server/acp/normalizeUpdate.ts", "server/routes/websocket.ts"],
-      "testFiles": ["tests/server/config.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/integration/backend.test.ts"],
-      "docs": ["SECURITY.md", "docs/safety.md"],
-      "manualVerification": ["Review threat model, origin rejection, payload limits, redaction, truncation metadata, audit trail, and no secrets in artifacts."],
-      "notes": "Security/privacy controls across local process, browser bridge, credentials, display sanitization, exports, and replay."
+      "sourceDocs": ["TODO.md", "SECURITY.md", "docs/threat-model.md", "docs/security-review.md"],
+      "targetFiles": ["src/lib/security.ts", "src/lib/events.ts", "src/lib/observability.ts", "src/lib/dashboardState.ts", "src/lib/timeline.ts", "src/App.tsx", "src/components/EventLog.tsx", "src/components/RunTimeline.tsx", "src/components/TimelineItem.tsx", "server/app.ts", "server/config.ts", "server/acp/normalizeUpdate.ts", "server/routes/websocket.ts", "server/routes/httpSchemas.ts"],
+      "testFiles": ["tests/frontend/security.test.ts", "tests/frontend/events.test.ts", "tests/frontend/observability.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/dashboardState.test.ts", "tests/frontend/timeline.test.ts", "tests/server/config.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
+      "docs": ["README.md", "AGENTS.md", "SECURITY.md", "docs/safety.md", "docs/acp-event-map.md", "docs/threat-model.md", "docs/security-review.md", "docs/schema-contracts.json", "docs/e2e-coverage.md"],
+      "manualVerification": ["Run the security review checklist and inspect local browser headers, origin rejection, HTTP/WebSocket/replay payload limits, redaction, truncation metadata, safety audit trail, fail-closed unsupported actions, and no secrets in exported artifacts."],
+      "notes": "Security/privacy slice now centralizes browser hardening headers and payload limits, enforces bounded HTTP/WebSocket/replay inputs, records SafetyAuditEvent entries for safety-sensitive browser actions, and documents threat model plus review evidence while keeping local process, credential, display sanitization, export, and replay controls fail-closed."
     },
     {
       "section": "Open Source Reference App",

@@ -4,10 +4,13 @@
     "AGENTS.md",
     "TODO.md",
     "README.md",
+    "SECURITY.md",
     ".env.example",
     "docs/architecture.md",
     "docs/acp-event-map.md",
     "docs/safety.md",
+    "docs/threat-model.md",
+    "docs/security-review.md",
     "docs/extending.md",
     "docs/e2e-coverage.md",
     "docs/todo-contract-matrix.json",
@@ -72,6 +75,16 @@
       "id": "e2e-coverage",
       "docs": ["TODO.md", "docs/e2e-coverage.md"],
       "requiredText": ["100% end-to-end", "docs/e2e-coverage-matrix.json"]
+    },
+    {
+      "id": "browser-hardening",
+      "docs": ["README.md", "SECURITY.md", "docs/safety.md", "docs/threat-model.md"],
+      "requiredText": ["Content-Security-Policy", "safety_audit"]
+    },
+    {
+      "id": "security-review",
+      "docs": ["SECURITY.md", "docs/security-review.md", "docs/threat-model.md"],
+      "requiredText": ["Security Review", "Threat Model"]
     }
   ]
 }
