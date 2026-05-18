@@ -107,6 +107,10 @@ All notable changes to AgentScope will be documented in this file.
   coverage for read-only precedence, redaction, auth metadata, model catalog,
   project rules, `.grok/` features, themes, notifications, terminal support,
   browser settings, fail-closed model/theme controls, and coverage tests.
+- Reconciled completed Headless Lab And Automation TODO coverage for the
+  structured command builder, plain/JSON/streaming output display, session and
+  CI examples, tool/permission controls, yolo warnings, copy/dry-run modes,
+  confirmation state, and parser/component tests.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

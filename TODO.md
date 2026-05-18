@@ -663,17 +663,17 @@ side panels explain, steer, and audit the timeline.
 
 - [ ] Add a Headless Lab that documents and optionally runs safe `grok -p`
   commands from the UI.
-- [ ] Headless Lab must be command-builder driven; do not add arbitrary shell
+- [x] Headless Lab must be command-builder driven; do not add arbitrary shell
   execution.
-- [ ] Support plain, JSON, and streaming JSON output display.
-- [ ] Show session ID extraction and resume examples.
-- [ ] Show tool allowlist, disallowed tools, max turns, effort, permission mode,
+- [x] Support plain, JSON, and streaming JSON output display.
+- [x] Show session ID extraction and resume examples.
+- [x] Show tool allowlist, disallowed tools, max turns, effort, permission mode,
   allow rules, and deny rules.
-- [ ] Warn strongly before any yolo headless run.
-- [ ] Add dry-run/copy-only mode for risky headless commands and explicit
+- [x] Warn strongly before any yolo headless run.
+- [x] Add dry-run/copy-only mode for risky headless commands and explicit
   confirmation before any command that can write, execute tools, or use yolo.
-- [ ] Provide CI/pre-commit/script examples in docs.
-- [ ] Add tests for output parsing, malformed streaming JSON, nonzero exit,
+- [x] Provide CI/pre-commit/script examples in docs.
+- [x] Add tests for output parsing, malformed streaming JSON, nonzero exit,
   yolo warning, and permission rule display.
 
 ## Observability, Debugging, And Export
