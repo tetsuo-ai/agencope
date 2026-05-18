@@ -24,6 +24,62 @@ describe("normalizeUpdate", () => {
     expect(event).toMatchObject({ text: "thinking" });
   });
 
+  it("normalizes non-session notifications as raw events", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "telemetry/update",
+        params: { token: "sk-secret" }
+      },
+      { ...options, debugRaw: true }
+    );
+
+    expect(event).toMatchObject({
+      type: "raw_acp_event",
+      label: "raw_acp_notification",
+      method: "telemetry/update",
+      raw: { token: "[redacted]" }
+    });
+  });
+
+  it("accepts x.ai session updates, direct params, kind fields, and text fallbacks", () => {
+    const [direct] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "x.ai/session/update",
+        params: {
+          sessionId: "s2",
+          kind: "agent_message_chunk",
+          text: "direct text"
+        }
+      },
+      options
+    );
+    const [content] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            sessionUpdateType: "agent_thought_chunk",
+            content: "content text"
+          }
+        }
+      },
+      options
+    );
+
+    expect(direct).toMatchObject({
+      type: "agent_message_chunk",
+      sessionId: "s2",
+      text: "direct text"
+    });
+    expect(content).toMatchObject({
+      type: "agent_thought_chunk",
+      text: "content text"
+    });
+  });
+
   it("normalizes tool calls with risk", () => {
     const [event] = normalizeUpdate(
       {
@@ -48,6 +104,75 @@ describe("normalizeUpdate", () => {
       status: "started",
       risk: "read"
     });
+  });
+
+  it("normalizes tool call fallbacks for tool objects, call objects, args, and state", () => {
+    const [toolObject] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "tool_call",
+            tool: { name: "x.ai/fs/write_file" },
+            args: { path: "TODO.md" },
+            state: "running"
+          }
+        }
+      },
+      { ...options, debugRaw: true }
+    );
+    const [callObject] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "tool_call",
+            call: { name: "x.ai/terminal/run", arguments: { command: "npm test" } }
+          }
+        }
+      },
+      options
+    );
+
+    expect(toolObject).toMatchObject({
+      type: "tool_call",
+      name: "x.ai/fs/write_file",
+      status: "running",
+      arguments: { path: "TODO.md" },
+      risk: "write",
+      raw: expect.any(Object)
+    });
+    expect(callObject).toMatchObject({
+      type: "tool_call",
+      name: "x.ai/terminal/run",
+      status: "unknown",
+      arguments: { command: "npm test" },
+      risk: "execute"
+    });
+  });
+
+  it("falls back to unknown tool names and empty text when payloads are sparse", () => {
+    const [toolEvent] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: { update: { type: "tool_call" } }
+      },
+      options
+    );
+    const [messageEvent] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: { update: { type: "agent_message_chunk", content: { value: "ignored" } } }
+      },
+      options
+    );
+
+    expect(toolEvent).toMatchObject({ type: "tool_call", name: "unknown" });
+    expect(messageEvent).toMatchObject({ type: "agent_message_chunk", text: "" });
   });
 
   it("normalizes documented sessionUpdate fields from Grok ACP", () => {
@@ -114,11 +239,83 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("normalizes plan entries from nested plans, strings, titles, and content", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "plan",
+            plan: {
+              entries: [
+                "String entry",
+                { id: 7, title: "Title entry", state: "pending" },
+                { content: "Content entry" },
+                null
+              ]
+            }
+          }
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "plan_updated",
+      entries: [
+        { id: "0", text: "String entry" },
+        { id: "7", text: "Title entry", status: "pending" },
+        { id: "2", text: "Content entry" },
+        { id: "3", text: "" }
+      ]
+    });
+  });
+
+  it("normalizes empty plans when no entries are present", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            type: "plan",
+            plan: {}
+          }
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "plan_updated",
+      entries: []
+    });
+  });
+
   it("preserves unknown updates as raw events without payload when debug is off", () => {
     const [event] = normalizeUpdate(notification("new_kind", "payload"), options);
 
     expect(event.type).toBe("raw_acp_event");
     expect(event.raw).toBeUndefined();
+  });
+
+  it("labels sparse session updates as unknown", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {}
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "raw_acp_event",
+      label: "unknown session/update: unknown"
+    });
   });
 
   it("includes redacted raw payloads when debug is enabled", () => {
@@ -154,6 +351,24 @@ describe("normalizeUpdate", () => {
       type: "unsupported_request",
       requestId: 7,
       risk: "execute"
+    });
+  });
+
+  it("redacts unsupported request raw payloads when debug is enabled", () => {
+    const request: JsonRpcRequest = {
+      jsonrpc: "2.0",
+      id: null,
+      method: "x.ai/fs/read_file",
+      params: { Authorization: "Bearer secret" }
+    };
+
+    const event = normalizeUnsupportedRequest(request, { ...options, debugRaw: true });
+
+    expect(event).toMatchObject({
+      type: "unsupported_request",
+      requestId: null,
+      risk: "read",
+      raw: { params: { Authorization: "[redacted]" } }
     });
   });
 

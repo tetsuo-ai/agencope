@@ -189,7 +189,7 @@ export class AgentScopeRuntime {
   }
 }
 
-function setupErrorMessage(error: unknown): string {
+export function setupErrorMessage(error: unknown): string {
   const message = (error as Error).message;
   if (/ENOENT|not found|spawn/i.test(message)) {
     return "Could not start Grok Build. Install Grok, ensure it is on PATH, or set AGENTSCOPE_GROK_BIN.";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { AgentScopeRuntime } from "../../server/runtime";
+import { AgentScopeRuntime, setupErrorMessage } from "../../server/runtime";
 import { loadConfig } from "../../server/config";
 
 let previousMode: string | undefined;
@@ -36,6 +36,20 @@ describe("AgentScopeRuntime failure modes", () => {
     });
   });
 
+  it("records yolo warnings during construction", () => {
+    const runtime = new AgentScopeRuntime({
+      ...testConfig(),
+      grokArgs: ["agent", "stdio", "--yolo"],
+      yoloWarning: true
+    });
+    runtimes.push(runtime);
+
+    expect(runtime.state()).toMatchObject({
+      yoloWarning: true,
+      errors: [expect.stringContaining("--yolo")]
+    });
+  });
+
   it("reports missing Grok binaries as setup errors", async () => {
     const runtime = new AgentScopeRuntime({
       ...testConfig(),
@@ -62,6 +76,18 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(runtime.state().errors).toEqual(
       expect.arrayContaining([expect.stringContaining("Grok ACP process exited")])
     );
+  });
+
+  it("maps auth setup failures to an actionable message", async () => {
+    const runtime = runtimeWithFakeMode("initialize-auth-error");
+    runtimes.push(runtime);
+
+    await runtime.start();
+
+    expect(runtime.state()).toMatchObject({
+      connection: "error",
+      errors: [expect.stringContaining("Grok authentication failed")]
+    });
   });
 
   it("reports initialize timeouts", async () => {
@@ -102,6 +128,117 @@ describe("AgentScopeRuntime failure modes", () => {
       session: { sessionId: "mock-session-001" },
       errors: [expect.stringContaining("prompt failed")]
     });
+  });
+
+  it("reports client actions before Grok is connected", async () => {
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+
+    await runtime.prompt("hello");
+    await runtime.resetSession();
+    await runtime.loadSession("existing");
+    await runtime.loadSession("   ");
+    await runtime.permissionDecision("req-1", "approved");
+
+    expect(runtime.state().errors).toEqual(
+      expect.arrayContaining([
+        "Grok is not connected yet.",
+        "Session ID is required."
+      ])
+    );
+  });
+
+  it("reports running prompt status while a prompt is in flight", async () => {
+    let finishPrompt: (() => void) | undefined;
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+    (runtime as unknown as {
+      acp: {
+        prompt: () => Promise<void>;
+        dispose: () => void;
+      };
+      session: { sessionId: string; workspace: string };
+    }).acp = {
+      prompt: () => new Promise<void>((resolve) => {
+        finishPrompt = resolve;
+      }),
+      dispose: () => undefined
+    };
+    (runtime as unknown as { session: { sessionId: string; workspace: string } }).session = {
+      sessionId: "s1",
+      workspace: process.cwd()
+    };
+
+    const prompt = runtime.prompt("hello");
+    expect(runtime.state().promptStatus).toBe("running");
+    finishPrompt?.();
+    await prompt;
+    expect(runtime.state().promptStatus).toBe("idle");
+  });
+
+  it("reports non-local runtime state when configured that way", () => {
+    const runtime = new AgentScopeRuntime({
+      ...testConfig(),
+      host: "0.0.0.0"
+    });
+    runtimes.push(runtime);
+
+    expect(runtime.state().localOnly).toBe(false);
+  });
+
+  it("creates, loads, and audits sessions after startup", async () => {
+    const runtime = runtimeWithFakeMode("known-permission-request");
+    runtimes.push(runtime);
+    const events: string[] = [];
+    runtime.onEvent((event) => events.push(event.type));
+
+    await runtime.start();
+    await runtime.resetSession();
+    await runtime.loadSession(" loaded-session ");
+    await runtime.prompt("Trigger known permission");
+    await runtime.permissionDecision("known-request-1", "denied");
+
+    expect(runtime.state()).toMatchObject({
+      connection: "connected",
+      session: { sessionId: "loaded-session" }
+    });
+    expect(events).toEqual(expect.arrayContaining([
+      "session_ready",
+      "permission_requested",
+      "permission_audit"
+    ]));
+    expect(runtime.mcpServers()).toEqual(testConfig().mcpServers);
+  });
+
+  it("records reset and load failures from an active ACP client", async () => {
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+    (runtime as unknown as {
+      acp: {
+        newSession: () => Promise<never>;
+        loadSession: () => Promise<never>;
+      };
+    }).acp = {
+      newSession: async () => {
+        throw new Error("reset failed");
+      },
+      loadSession: async () => {
+        throw new Error("load failed");
+      },
+      dispose: () => undefined
+    };
+
+    await runtime.resetSession();
+    await runtime.loadSession("existing");
+
+    expect(runtime.state().errors).toEqual([
+      "reset failed",
+      "load failed"
+    ]);
+  });
+
+  it("falls back when setup errors have no message", () => {
+    expect(setupErrorMessage(new Error(""))).toBe("Could not start Grok Build.");
   });
 
   it("surfaces malformed Grok output as a runtime error", async () => {

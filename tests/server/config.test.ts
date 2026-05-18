@@ -3,6 +3,7 @@ import {
   isAllowedOrigin,
   loadConfig,
   parseArgs,
+  parseBoolean,
   parseMcpServers,
   redactSecrets
 } from "../../server/config";
@@ -25,13 +26,52 @@ describe("config", () => {
     const config = loadConfig(
       {
         AGENTSCOPE_REQUEST_TIMEOUT_MS: "25",
-        AGENTSCOPE_PROMPT_TIMEOUT_MS: "50"
+        AGENTSCOPE_PROMPT_TIMEOUT_MS: "50",
+        AGENTSCOPE_PORT: "6000",
+        AGENTSCOPE_WORKSPACE: ".",
+        AGENTSCOPE_GROK_BIN: "custom-grok",
+        AGENTSCOPE_SESSION_ID: "  existing-session  ",
+        AGENTSCOPE_DEBUG_RAW: "yes",
+        AGENTSCOPE_READ_ONLY_PROMPT: "0",
+        AGENTSCOPE_ENABLE_LOCAL_STATE: "on",
+        AGENTSCOPE_ENABLE_DAD_PANEL: "true",
+        AGENTSCOPE_DEFAULT_PROMPT_MODE: "normal"
       },
       process.cwd()
     );
 
+    expect(config.port).toBe(6000);
+    expect(config.workspace).toBe(process.cwd());
+    expect(config.grokBin).toBe("custom-grok");
+    expect(config.sessionId).toBe("existing-session");
+    expect(config.debugRaw).toBe(true);
+    expect(config.readOnlyPrompt).toBe(false);
+    expect(config.enableLocalState).toBe(true);
+    expect(config.enableDadPanel).toBe(true);
+    expect(config.defaultPromptMode).toBe("normal");
     expect(config.requestTimeoutMs).toBe(25);
     expect(config.promptTimeoutMs).toBe(50);
+  });
+
+  it("falls back for invalid numeric config and blank booleans", () => {
+    const config = loadConfig(
+      {
+        AGENTSCOPE_PORT: "70000",
+        AGENTSCOPE_REQUEST_TIMEOUT_MS: "-1",
+        AGENTSCOPE_PROMPT_TIMEOUT_MS: "not-a-number",
+        AGENTSCOPE_DEBUG_RAW: "",
+        AGENTSCOPE_SESSION_ID: "   "
+      },
+      process.cwd()
+    );
+
+    expect(config.port).toBe(5179);
+    expect(config.requestTimeoutMs).toBe(30_000);
+    expect(config.promptTimeoutMs).toBe(600_000);
+    expect(config.debugRaw).toBe(false);
+    expect(config.sessionId).toBeNull();
+    expect(parseBoolean(undefined, true)).toBe(true);
+    expect(parseBoolean("off", true)).toBe(false);
   });
 
   it("detects yolo args", () => {
@@ -50,12 +90,16 @@ describe("config", () => {
       "--model",
       "grok-build"
     ]);
+    expect(parseArgs("")).toEqual([]);
   });
 
   it("refuses non-local origins", () => {
     const config = loadConfig({}, process.cwd());
 
+    expect(isAllowedOrigin(undefined, config.allowedOrigins)).toBe(true);
     expect(isAllowedOrigin("http://127.0.0.1:5173", config.allowedOrigins)).toBe(true);
+    expect(isAllowedOrigin("http://localhost:5173", config.allowedOrigins)).toBe(true);
+    expect(isAllowedOrigin("not a url", config.allowedOrigins)).toBe(false);
     expect(isAllowedOrigin("https://example.com", config.allowedOrigins)).toBe(false);
   });
 
@@ -79,7 +123,21 @@ describe("config", () => {
           command: "node",
           args: ["server.js"],
           env: { API_KEY: "sk-test" },
-          enabled: true
+          headers: { Authorization: "Bearer token" },
+          enabled: true,
+          status: "connected"
+        },
+        {
+          name: "remote",
+          url: "http://127.0.0.1:3000/mcp",
+          enabled: false,
+          env: ["not", "a", "record"],
+          headers: { cookie: "session=secret" }
+        },
+        null,
+        {
+          args: [1, "two"],
+          command: 42
         }
       ])
     );
@@ -89,8 +147,32 @@ describe("config", () => {
       command: "node",
       args: ["server.js"],
       env: { API_KEY: "[redacted]" },
+      headers: { Authorization: "[redacted]" },
+      enabled: true,
+      status: "connected"
+    });
+    expect(servers[1]).toMatchObject({
+      name: "remote",
+      url: "http://127.0.0.1:3000/mcp",
+      enabled: false,
+      status: "disabled",
+      headers: { cookie: "[redacted]" }
+    });
+    expect(servers[2]).toMatchObject({
+      name: "unnamed",
+      command: undefined,
+      args: ["1", "two"],
       enabled: true,
       status: "unknown"
     });
+  });
+
+  it("ignores invalid MCP JSON and non-array MCP config", () => {
+    expect(parseMcpServers("{")).toEqual([]);
+    expect(parseMcpServers(JSON.stringify({ name: "not-array" }))).toEqual([]);
+  });
+
+  it("redacts secret-looking strings and nested arrays", () => {
+    expect(redactSecrets(["safe", "xai-secret-token"])).toEqual(["safe", "[redacted]"]);
   });
 });

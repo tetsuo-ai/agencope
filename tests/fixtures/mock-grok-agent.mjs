@@ -32,6 +32,10 @@ rl.on("line", (line) => {
         respondError(message.id, -32000, "initialize failed");
         return;
       }
+      if (mode === "initialize-auth-error") {
+        respondError(message.id, -32000, "unauthorized login required");
+        return;
+      }
       respond(message.id, {
         protocolVersion: "1",
         serverInfo: { name: "mock-grok-agent", version: "0.0.0" }
@@ -61,6 +65,14 @@ rl.on("line", (line) => {
       if (mode === "prompt-error") {
         respondError(message.id, -32003, "prompt failed");
         return;
+      }
+      if (mode === "known-permission-request") {
+        write({
+          jsonrpc: "2.0",
+          id: "known-request-1",
+          method: "permission/request",
+          params: { toolName: "x.ai/fs/read_file" }
+        });
       }
       if (mode === "permission-request" || promptText(message).includes("permission")) {
         write({

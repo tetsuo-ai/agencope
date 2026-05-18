@@ -114,6 +114,75 @@ describe("backend integration", () => {
     expect(health).toMatchObject({ ok: true, connection: "connected" });
   });
 
+  it("validates every supported WebSocket command shape", async () => {
+    const app = await startTestApp({ fakeMode: "known-permission-request" });
+    apps.push(app);
+    const ws = await connectWebSocket(app.wsUrl);
+    app.sockets.push(ws);
+    await waitForMessage(ws, (message) => message.type === "state");
+
+    for (const [payload, expectedMessage] of [
+      [null, "Invalid WebSocket message shape."],
+      [{ type: "prompt" }, "Prompt message requires a text field."],
+      [{ type: "loadSession" }, "Load session message requires a sessionId field."],
+      [
+        { type: "permission", requestId: null, decision: "approved" },
+        "Permission message requires requestId and decision fields."
+      ],
+      [{ type: "unknown" }, "Unknown WebSocket message type."]
+    ] as const) {
+      const error = waitForMessage(
+        ws,
+        (message) =>
+          message.type === "event" &&
+          message.event.type === "error" &&
+          message.event.message === expectedMessage
+      );
+      ws.send(JSON.stringify(payload));
+      await expect(error).resolves.toMatchObject({
+        event: { type: "error", message: expectedMessage }
+      });
+    }
+
+    ws.send(JSON.stringify({ type: "resetSession" }));
+    await waitForMessage(
+      ws,
+      (message) => message.type === "state" && message.state.session.sessionId === "mock-session-001"
+    );
+
+    ws.send(JSON.stringify({ type: "loadSession", sessionId: "loaded-via-ws" }));
+    await waitForMessage(
+      ws,
+      (message) => message.type === "state" && message.state.session.sessionId === "loaded-via-ws"
+    );
+
+    const permission = waitForEvent(ws, "permission_requested");
+    const audit = waitForEvent(ws, "permission_audit");
+    ws.send(JSON.stringify({ type: "prompt", text: "Trigger known permission." }));
+    await expect(permission).resolves.toMatchObject({
+      event: { type: "permission_requested", status: "pending" }
+    });
+    ws.send(JSON.stringify({ type: "permission", requestId: "known-request-1", decision: "denied" }));
+    await expect(audit).resolves.toMatchObject({
+      event: { type: "permission_audit", status: "denied" }
+    });
+  });
+
+  it("destroys upgrades for non-WebSocket paths and accepts localhost origins", async () => {
+    const app = await startTestApp();
+    apps.push(app);
+
+    await expect(connectWebSocket(app.wsUrl.replace("/ws", "/not-ws"))).rejects.toThrow(
+      /socket hang up|Unexpected server response/
+    );
+
+    const ws = await connectWebSocket(app.wsUrl, "http://localhost:5173");
+    app.sockets.push(ws);
+    await expect(waitForMessage(ws, (message) => message.type === "state")).resolves.toMatchObject({
+      type: "state"
+    });
+  });
+
   it("rejects non-local WebSocket origins", async () => {
     const app = await startTestApp();
     apps.push(app);

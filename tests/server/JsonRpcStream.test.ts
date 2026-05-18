@@ -133,7 +133,31 @@ describe("JsonRpcStream", () => {
     expect(requests).toEqual(["x.ai/terminal/create"]);
   });
 
-  it("handles malformed JSON without crashing", () => {
+  it("writes notifications and response messages", () => {
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child
+    });
+
+    stream.notify("client/ready", { ok: true });
+    stream.respond("host-1", { decision: "approved" });
+    stream.respondError("host-2", -32601, "unsupported", { method: "x.ai/unknown" });
+
+    expect(child.writes.map((write) => JSON.parse(write))).toEqual([
+      { jsonrpc: "2.0", method: "client/ready", params: { ok: true } },
+      { jsonrpc: "2.0", id: "host-1", result: { decision: "approved" } },
+      {
+        jsonrpc: "2.0",
+        id: "host-2",
+        error: { code: -32601, message: "unsupported", data: { method: "x.ai/unknown" } }
+      }
+    ]);
+  });
+
+  it("handles empty, malformed, and unsupported JSON without crashing", () => {
     const child = fakeChild();
     const stream = new JsonRpcStream({
       command: "grok",
@@ -144,9 +168,12 @@ describe("JsonRpcStream", () => {
     const errors: string[] = [];
     stream.onError((error) => errors.push(error.message));
 
+    child.stdout.write("   \n");
     child.stdout.write("not json\n");
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: null }) + "\n");
 
     expect(errors[0]).toContain("Malformed JSON-RPC line");
+    expect(errors[1]).toBe("Unsupported JSON-RPC message shape");
   });
 
   it("forwards stderr lines", () => {
@@ -193,10 +220,10 @@ describe("JsonRpcStream", () => {
     exitStream.onExit((code) => exits.push(code));
     const pendingExit = exitStream.request("initialize").catch((error) => error);
 
-    exitChild.emit("exit", 42, null);
+    exitChild.emit("exit", null, "SIGTERM");
 
     expect(await pendingExit).toBeInstanceOf(Error);
-    expect(exits).toEqual([42]);
+    expect(exits).toEqual([null]);
   });
 
   it("rejects pending requests and kills the child when disposed", async () => {
@@ -209,6 +236,7 @@ describe("JsonRpcStream", () => {
     });
     const pending = stream.request("initialize").catch((error) => error);
 
+    stream.dispose();
     stream.dispose();
 
     expect(await pending).toBeInstanceOf(Error);

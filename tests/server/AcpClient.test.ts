@@ -5,6 +5,84 @@ import type { RpcChild } from "../../server/acp/JsonRpcStream";
 import { loadConfig } from "../../server/config";
 
 describe("AcpClient", () => {
+  it("initializes, authenticates, and creates sessions with sanitized MCP config", async () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+    const events: string[] = [];
+    client.onUpdate((event) => events.push(event.type));
+
+    expect(client.isConnected()).toBe(false);
+    expect(client.currentSession()).toBeNull();
+    const initialized = client.initialize();
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { ok: true } }) + "\n");
+    await initialized;
+    await expect(client.authenticate()).resolves.toBeUndefined();
+    expect(client.isConnected()).toBe(true);
+
+    const session = client.newSession(process.cwd(), [
+      {
+        name: "local",
+        command: "node",
+        env: { API_KEY: "sk-secret" },
+        headers: { Authorization: "Bearer secret" }
+      }
+    ]);
+    const outbound = JSON.parse(child.writes[1]);
+    expect(outbound.params.mcpServers[0]).toMatchObject({
+      env: { API_KEY: "[redacted]" },
+      headers: { Authorization: "[redacted]" }
+    });
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 2, result: { sessionId: "s1" } }) + "\n");
+
+    await expect(session).resolves.toMatchObject({ sessionId: "s1" });
+    expect(client.currentSession()).toMatchObject({ sessionId: "s1" });
+    expect(events).toContain("session_ready");
+  });
+
+  it("loads existing sessions and accepts nested ACP session IDs", async () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+
+    const loaded = client.createOrLoadSession({
+      sessionId: "existing",
+      cwd: process.cwd(),
+      mcpServers: []
+    });
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { ok: true } }) + "\n");
+    await expect(loaded).resolves.toMatchObject({ sessionId: "existing" });
+
+    const nested = client.newSession(process.cwd(), []);
+    child.stdout.write(
+      JSON.stringify({ jsonrpc: "2.0", id: 2, result: { session: { id: "nested" } } }) + "\n"
+    );
+    await expect(nested).resolves.toMatchObject({ sessionId: "nested" });
+  });
+
+  it("rejects session responses that omit a session id", async () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+
+    const session = client.newSession(process.cwd(), []);
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { ok: true } }) + "\n");
+
+    await expect(session).rejects.toThrow("sessionId");
+  });
+
   it("emits pending known permission requests and audits decisions", async () => {
     const child = fakeChild();
     const client = new AcpClient({
@@ -31,6 +109,39 @@ describe("AcpClient", () => {
     expect(child.writes.at(-1)).toContain('"decision":"denied"');
   });
 
+  it("emits known permission requests without ids and falls back to unknown audits", async () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({ AGENTSCOPE_DEBUG_RAW: "1" }, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+    const events: Array<{ type: string; raw?: unknown; method?: string }> = [];
+    client.onUpdate((event) => events.push(event));
+
+    child.stdout.write(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: null,
+        method: "session/request_permission",
+        params: "not-an-object"
+      }) + "\n"
+    );
+    await client.sendPermissionDecision("missing-request", "approved");
+
+    expect(events[0]).toMatchObject({
+      type: "permission_requested",
+      method: "session/request_permission",
+      raw: expect.any(Object)
+    });
+    expect(events[1]).toMatchObject({
+      type: "permission_audit",
+      method: "unknown",
+      status: "approved"
+    });
+  });
+
   it("blocks unknown host requests", () => {
     const child = fakeChild();
     const client = new AcpClient({
@@ -53,6 +164,36 @@ describe("AcpClient", () => {
 
     expect(events).toEqual(["unsupported_request", "permission_requested"]);
     expect(child.writes.at(-1)).toContain("Request blocked");
+  });
+
+  it("includes redacted raw payloads for unsupported host requests in debug mode", () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({ AGENTSCOPE_DEBUG_RAW: "1" }, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+    const events: unknown[] = [];
+    client.onUpdate((event) => events.push(event));
+
+    child.stdout.write(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: "r1",
+        method: "x.ai/terminal/create",
+        params: { API_KEY: "sk-secret" }
+      }) + "\n"
+    );
+
+    expect(events[0]).toMatchObject({
+      type: "unsupported_request",
+      raw: { params: { API_KEY: "[redacted]" } }
+    });
+    expect(events[1]).toMatchObject({
+      type: "permission_requested",
+      raw: { params: { API_KEY: "[redacted]" } }
+    });
   });
 
   it("uses an extended timeout for prompt turns", async () => {
@@ -90,13 +231,67 @@ describe("AcpClient", () => {
     await expect(promptPromise).resolves.toBeUndefined();
     vi.useRealTimers();
   });
+
+  it("forwards stream stderr, errors, exits, and dispose", () => {
+    const child = fakeChild();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+    const events: string[] = [];
+    client.onUpdate((event) => events.push(event.type));
+
+    child.stderr.write("warning\n");
+    child.emit("error", new Error("stream failed"));
+    child.emit("exit", 0, null);
+    client.dispose();
+
+    expect(errorSpy).toHaveBeenCalledWith("[grok] warning");
+    expect(events).toEqual(["error", "error"]);
+    expect(client.isConnected()).toBe(false);
+    expect(child.kill).toHaveBeenCalledWith("SIGTERM");
+    errorSpy.mockRestore();
+  });
+
+  it("does not emit session-ready when no session exists", () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+    const listener = vi.fn();
+    client.onUpdate(listener);
+
+    (client as unknown as { emitSessionReady: (loadedFromEnv: boolean) => void })
+      .emitSessionReady(false);
+
+    expect(listener).not.toHaveBeenCalled();
+  });
 });
 
-function fakeChild(): RpcChild & { writes: string[]; stdout: PassThrough } {
+function fakeChild(): RpcChild & {
+  writes: string[];
+  stdout: PassThrough;
+  stderr: PassThrough;
+  emit: (event: "exit" | "error", ...args: unknown[]) => void;
+  kill: ReturnType<typeof vi.fn>;
+} {
   const stdout = new PassThrough();
   const stderr = new PassThrough();
   const writes: string[] = [];
-  return {
+  const listeners = new Map<string, Function[]>();
+  const child: RpcChild & {
+    writes: string[];
+    stdout: PassThrough;
+    stderr: PassThrough;
+    emit: (event: "exit" | "error", ...args: unknown[]) => void;
+    kill: ReturnType<typeof vi.fn>;
+  } = {
     stdin: {
       write(chunk: string | Uint8Array): boolean {
         writes.push(String(chunk).trim());
@@ -107,8 +302,15 @@ function fakeChild(): RpcChild & { writes: string[]; stdout: PassThrough } {
     stderr,
     writes,
     kill: vi.fn(),
-    on() {
+    on(event: "exit" | "error", listener: Function) {
+      listeners.set(event, [...(listeners.get(event) ?? []), listener]);
       return this;
+    },
+    emit(event: "exit" | "error", ...args: unknown[]): void {
+      for (const listener of listeners.get(event) ?? []) {
+        listener(...args);
+      }
     }
   };
+  return child;
 }
