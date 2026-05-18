@@ -129,6 +129,7 @@ npm run check:todo
 npm run check:e2e-coverage
 npm run check:schemas
 npm run check:docs
+npm run snapshot:grok-docs
 npm run doctor
 npm run test
 npm run test:coverage

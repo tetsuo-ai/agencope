@@ -1,0 +1,5218 @@
+{
+  "version": 1,
+  "generatedFrom": "local ~/.grok docs",
+  "generatedAt": "2026-05-18T10:43:51.352Z",
+  "sources": [
+    {
+      "source": "~/.grok/README.md",
+      "localPath": "/home/tetsuo/.grok/README.md",
+      "available": true,
+      "lineCount": 2581,
+      "sha256": "6c22a0f9ee21138f13d895ed08b46134abc46a717267c46a818ff5f229c74759",
+      "headings": [
+        {
+          "id": "6ca5f9f4a91b",
+          "level": 1,
+          "text": "Grok",
+          "line": 1
+        },
+        {
+          "id": "e1cc7ccad1a8",
+          "level": 2,
+          "text": "Quick Start",
+          "line": 7
+        },
+        {
+          "id": "b4a4ed17b37c",
+          "level": 1,
+          "text": "Install",
+          "line": 10
+        },
+        {
+          "id": "1184fa5795e6",
+          "level": 1,
+          "text": "Interactive TUI",
+          "line": 13
+        },
+        {
+          "id": "800b5737418a",
+          "level": 1,
+          "text": "Headless (for scripts/automation)",
+          "line": 16
+        },
+        {
+          "id": "931fa82fc57f",
+          "level": 1,
+          "text": "Agent mode (for IDE/app integration)",
+          "line": 19
+        },
+        {
+          "id": "ce23c15d03f1",
+          "level": 2,
+          "text": "Contents",
+          "line": 23
+        },
+        {
+          "id": "415be0859bb0",
+          "level": 2,
+          "text": "Installation",
+          "line": 58
+        },
+        {
+          "id": "5614141ae8f2",
+          "level": 1,
+          "text": "Install latest stable",
+          "line": 61
+        },
+        {
+          "id": "5ea924d1e264",
+          "level": 1,
+          "text": "Install a specific version",
+          "line": 64
+        },
+        {
+          "id": "42cf2479a2b2",
+          "level": 2,
+          "text": "Authentication",
+          "line": 82
+        },
+        {
+          "id": "8874f644cf37",
+          "level": 3,
+          "text": "Browser Login (Default)",
+          "line": 84
+        },
+        {
+          "id": "cfa3ecc1c0ea",
+          "level": 3,
+          "text": "Re-authenticate",
+          "line": 94
+        },
+        {
+          "id": "1658ddffa580",
+          "level": 3,
+          "text": "API Key",
+          "line": 102
+        },
+        {
+          "id": "1781ee37c7e0",
+          "level": 3,
+          "text": "OIDC (Customer SSO)",
+          "line": 113
+        },
+        {
+          "id": "eed2a07a2d5d",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 125
+        },
+        {
+          "id": "e033253bf02d",
+          "level": 1,
+          "text": "Or via environment variables",
+          "line": 132
+        },
+        {
+          "id": "617cacfd366a",
+          "level": 3,
+          "text": "External Auth Provider",
+          "line": 151
+        },
+        {
+          "id": "b8d13bdd6d93",
+          "level": 4,
+          "text": "How It Works",
+          "line": 157
+        },
+        {
+          "id": "b9b1b0cdec3f",
+          "level": 4,
+          "text": "The stdout / stderr Contract",
+          "line": 175
+        },
+        {
+          "id": "bde21de27341",
+          "level": 4,
+          "text": "stdout Token Format",
+          "line": 186
+        },
+        {
+          "id": "caf08ed5a0ca",
+          "level": 4,
+          "text": "Minimal Example",
+          "line": 202
+        },
+        {
+          "id": "413db69bd6b8",
+          "level": 1,
+          "text": "Print login URL / status to stderr (user sees this)",
+          "line": 206
+        },
+        {
+          "id": "cbf788b17bab",
+          "level": 1,
+          "text": "... do the auth flow, get a token ...",
+          "line": 210
+        },
+        {
+          "id": "de1ae5df8231",
+          "level": 1,
+          "text": "Print ONLY the token to stdout (Grok captures this)",
+          "line": 212
+        },
+        {
+          "id": "ee55e6c7da12",
+          "level": 4,
+          "text": "Configuration",
+          "line": 216
+        },
+        {
+          "id": "d4f50692f67f",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 219
+        },
+        {
+          "id": "b86b64916c2d",
+          "level": 1,
+          "text": "Or via environment variables",
+          "line": 227
+        },
+        {
+          "id": "ec1efe1cbcc3",
+          "level": 4,
+          "text": "Example: Device Code Flow Provider",
+          "line": 241
+        },
+        {
+          "id": "d8e04327cb96",
+          "level": 1,
+          "text": "1. Request device code from your IdP",
+          "line": 245
+        },
+        {
+          "id": "fa69e58a3e95",
+          "level": 1,
+          "text": "2. Show login URL to user (stderr — user sees this in their terminal)",
+          "line": 251
+        },
+        {
+          "id": "4ab3fc12d341",
+          "level": 1,
+          "text": "3. Poll until user approves",
+          "line": 254
+        },
+        {
+          "id": "2ad39cfbad05",
+          "level": 1,
+          "text": "4. Print token to stdout — JSON format enables auto-refresh",
+          "line": 263
+        },
+        {
+          "id": "9bddd5dac1a9",
+          "level": 4,
+          "text": "Example: Auth Binary with Refresh Support",
+          "line": 267
+        },
+        {
+          "id": "15c0c30ab399",
+          "level": 3,
+          "text": "Automatic Credential Refresh",
+          "line": 293
+        },
+        {
+          "id": "3d8c6502ed0e",
+          "level": 1,
+          "text": "Grok refreshes tokens 5 minutes before expiry by default.",
+          "line": 308
+        },
+        {
+          "id": "4f9b67277bf0",
+          "level": 1,
+          "text": "Set to 0 to only refresh on 401. Set higher for very short-lived tokens.",
+          "line": 309
+        },
+        {
+          "id": "91f7a7610392",
+          "level": 4,
+          "text": "Troubleshooting Auth",
+          "line": 318
+        },
+        {
+          "id": "f9bd4298573d",
+          "level": 3,
+          "text": "Using auth.json for API Access",
+          "line": 337
+        },
+        {
+          "id": "749761f1d3ad",
+          "level": 2,
+          "text": "Interactive TUI",
+          "line": 374
+        },
+        {
+          "id": "6267b0562aab",
+          "level": 3,
+          "text": "Launch",
+          "line": 378
+        },
+        {
+          "id": "a02af454fce9",
+          "level": 3,
+          "text": "Options",
+          "line": 384
+        },
+        {
+          "id": "d9b19c5c3340",
+          "level": 3,
+          "text": "Examples",
+          "line": 403
+        },
+        {
+          "id": "5c85e3335c5e",
+          "level": 1,
+          "text": "Start in a specific project",
+          "line": 406
+        },
+        {
+          "id": "dfe3c12507be",
+          "level": 1,
+          "text": "Start with an initial task",
+          "line": 409
+        },
+        {
+          "id": "28c927a881be",
+          "level": 1,
+          "text": "Add project-specific rules",
+          "line": 412
+        },
+        {
+          "id": "ac56b429de40",
+          "level": 1,
+          "text": "Auto-approve mode for trusted tasks",
+          "line": 415
+        },
+        {
+          "id": "08698a67e0a7",
+          "level": 3,
+          "text": "Keyboard Shortcuts",
+          "line": 419
+        },
+        {
+          "id": "842a647934f3",
+          "level": 3,
+          "text": "Slash Commands",
+          "line": 436
+        },
+        {
+          "id": "942ffecf0e63",
+          "level": 1,
+          "text": "Example usage in TUI:",
+          "line": 460
+        },
+        {
+          "id": "8235a93a1aec",
+          "level": 3,
+          "text": "Features",
+          "line": 467
+        },
+        {
+          "id": "a078ebeaaa7a",
+          "level": 3,
+          "text": "File References (`@`)",
+          "line": 476
+        },
+        {
+          "id": "36099091f3c0",
+          "level": 2,
+          "text": "Headless Mode",
+          "line": 500
+        },
+        {
+          "id": "8c22a65dfd26",
+          "level": 3,
+          "text": "Basic Usage",
+          "line": 511
+        },
+        {
+          "id": "dd61436359dd",
+          "level": 3,
+          "text": "Options",
+          "line": 517
+        },
+        {
+          "id": "aae4c323001a",
+          "level": 4,
+          "text": "Tool Filtering (`--tools` / `--disallowed-tools`)",
+          "line": 538
+        },
+        {
+          "id": "5b9c7197a702",
+          "level": 1,
+          "text": "Only allow read-only tools",
+          "line": 557
+        },
+        {
+          "id": "b27ab29da83c",
+          "level": 1,
+          "text": "Remove web access and file editing",
+          "line": 560
+        },
+        {
+          "id": "158ede124242",
+          "level": 1,
+          "text": "Remove shell access",
+          "line": 563
+        },
+        {
+          "id": "541296739b5c",
+          "level": 1,
+          "text": "Allow tools but prevent the agent from spawning any subagents",
+          "line": 576
+        },
+        {
+          "id": "0060c355a419",
+          "level": 1,
+          "text": "Block only the explore subagent",
+          "line": 579
+        },
+        {
+          "id": "407591df82b9",
+          "level": 4,
+          "text": "Permission Rules (`--allow` / `--deny`)",
+          "line": 587
+        },
+        {
+          "id": "6e1fb9a5260c",
+          "level": 1,
+          "text": "Deny all shell commands matching \"rm*\"",
+          "line": 606
+        },
+        {
+          "id": "f2ffbd6a7d86",
+          "level": 1,
+          "text": "Allow npm commands, deny everything else dangerous",
+          "line": 609
+        },
+        {
+          "id": "78aae4b4e2e3",
+          "level": 1,
+          "text": "Deny edits outside src/",
+          "line": 612
+        },
+        {
+          "id": "0675628d9c0b",
+          "level": 1,
+          "text": "Allow all bash commands (auto-approve without prompting)",
+          "line": 615
+        },
+        {
+          "id": "0e2a873338c0",
+          "level": 1,
+          "text": "Combine: allow fetching docs sites, deny other URLs",
+          "line": 618
+        },
+        {
+          "id": "cec41a0e7641",
+          "level": 3,
+          "text": "Examples",
+          "line": 624
+        },
+        {
+          "id": "da468eaa1883",
+          "level": 1,
+          "text": "Simple question",
+          "line": 627
+        },
+        {
+          "id": "ba9ec33cf628",
+          "level": 1,
+          "text": "Use a specific model",
+          "line": 630
+        },
+        {
+          "id": "a3828cb2ca27",
+          "level": 1,
+          "text": "Get JSON output for parsing",
+          "line": 633
+        },
+        {
+          "id": "9b4e4106eca1",
+          "level": 1,
+          "text": "Streaming JSON for real-time processing",
+          "line": 636
+        },
+        {
+          "id": "c37d5df6f12b",
+          "level": 1,
+          "text": "Multi-turn conversation (session ID is returned in JSON output)",
+          "line": 639
+        },
+        {
+          "id": "60950fe29156",
+          "level": 1,
+          "text": "Resume most recent session",
+          "line": 643
+        },
+        {
+          "id": "1bdd3aeee44a",
+          "level": 1,
+          "text": "Run in a different directory",
+          "line": 646
+        },
+        {
+          "id": "4d6fa3f67240",
+          "level": 3,
+          "text": "Scripting with Named Sessions",
+          "line": 650
+        },
+        {
+          "id": "92dfabfc5879",
+          "level": 1,
+          "text": "Start a session namespaced to a PR",
+          "line": 655
+        },
+        {
+          "id": "0a66a3bcdd96",
+          "level": 1,
+          "text": "Continue in the same session",
+          "line": 658
+        },
+        {
+          "id": "e1a815e4e270",
+          "level": 3,
+          "text": "Output Formats",
+          "line": 668
+        },
+        {
+          "id": "8b3b30ae421f",
+          "level": 3,
+          "text": "Scripting Examples",
+          "line": 696
+        },
+        {
+          "id": "03dc9daabfa7",
+          "level": 1,
+          "text": "Pipe output to a file",
+          "line": 699
+        },
+        {
+          "id": "150f664dafcc",
+          "level": 1,
+          "text": "Parse JSON output with jq",
+          "line": 702
+        },
+        {
+          "id": "5a15f3dfccbe",
+          "level": 1,
+          "text": "CI/CD: automated code review",
+          "line": 705
+        },
+        {
+          "id": "f1160f60a649",
+          "level": 1,
+          "text": "Pipeline: chain with other tools",
+          "line": 709
+        },
+        {
+          "id": "55df8adf57a0",
+          "level": 1,
+          "text": "Batch: process multiple files",
+          "line": 712
+        },
+        {
+          "id": "bf66c20459ef",
+          "level": 1,
+          "text": "Pre-commit hook",
+          "line": 717
+        },
+        {
+          "id": "e98348957b62",
+          "level": 2,
+          "text": "Agent Mode",
+          "line": 726
+        },
+        {
+          "id": "e5366d90e9a1",
+          "level": 3,
+          "text": "stdio Transport",
+          "line": 730
+        },
+        {
+          "id": "0bcc1bd1a6f5",
+          "level": 3,
+          "text": "Options",
+          "line": 744
+        },
+        {
+          "id": "df5d9ada72ed",
+          "level": 2,
+          "text": "SSH Passthrough (`grok ssh`)",
+          "line": 767
+        },
+        {
+          "id": "8e029d3eab3f",
+          "level": 1,
+          "text": "Basic usage (same args as ssh)",
+          "line": 772
+        },
+        {
+          "id": "fbb753076578",
+          "level": 1,
+          "text": "With SSH flags",
+          "line": 775
+        },
+        {
+          "id": "16e543af75cc",
+          "level": 1,
+          "text": "With remote command",
+          "line": 779
+        },
+        {
+          "id": "142bf80b6a3f",
+          "level": 2,
+          "text": "Building with Grok",
+          "line": 789
+        },
+        {
+          "id": "a2755aef9caf",
+          "level": 3,
+          "text": "Headless Mode (Simple Chat Completion)",
+          "line": 800
+        },
+        {
+          "id": "99b401b9a497",
+          "level": 4,
+          "text": "Python - Headless",
+          "line": 804
+        },
+        {
+          "id": "ab3bdd8f8e6b",
+          "level": 1,
+          "text": "Usage",
+          "line": 857
+        },
+        {
+          "id": "bba9a7ca740c",
+          "level": 4,
+          "text": "TypeScript - Headless",
+          "line": 874
+        },
+        {
+          "id": "da91443128c1",
+          "level": 3,
+          "text": "ACP SDK (Rich Agent Integration)",
+          "line": 957
+        },
+        {
+          "id": "ce9de1cb4e5e",
+          "level": 4,
+          "text": "Python - ACP SDK",
+          "line": 961
+        },
+        {
+          "id": "6340c42fd1d8",
+          "level": 1,
+          "text": "Usage",
+          "line": 1066
+        },
+        {
+          "id": "dc234ac6c29a",
+          "level": 4,
+          "text": "TypeScript - ACP SDK",
+          "line": 1088
+        },
+        {
+          "id": "4f05f9f78f89",
+          "level": 3,
+          "text": "ACP Protocol Reference",
+          "line": 1224
+        },
+        {
+          "id": "4cdce78c4f47",
+          "level": 4,
+          "text": "Architecture",
+          "line": 1228
+        },
+        {
+          "id": "736f522efdcc",
+          "level": 4,
+          "text": "SDKs",
+          "line": 1246
+        },
+        {
+          "id": "aff249bbf2f5",
+          "level": 4,
+          "text": "Resources",
+          "line": 1256
+        },
+        {
+          "id": "6ac488ab5601",
+          "level": 4,
+          "text": "Compatible Clients",
+          "line": 1261
+        },
+        {
+          "id": "8477c23d12e5",
+          "level": 2,
+          "text": "Configuration",
+          "line": 1273
+        },
+        {
+          "id": "11a727e7295a",
+          "level": 3,
+          "text": "General Settings",
+          "line": 1279
+        },
+        {
+          "id": "8bf7a16b82a8",
+          "level": 3,
+          "text": "Telemetry",
+          "line": 1321
+        },
+        {
+          "id": "e97d89e71ce9",
+          "level": 3,
+          "text": "LSP Servers",
+          "line": 1334
+        },
+        {
+          "id": "611c43dc6b88",
+          "level": 4,
+          "text": "Config locations",
+          "line": 1345
+        },
+        {
+          "id": "651af213d52c",
+          "level": 4,
+          "text": "Tool enablement",
+          "line": 1354
+        },
+        {
+          "id": "b18b6438cd08",
+          "level": 4,
+          "text": "Example `lsp.json`",
+          "line": 1376
+        },
+        {
+          "id": "00d10468e3f0",
+          "level": 4,
+          "text": "Required fields",
+          "line": 1392
+        },
+        {
+          "id": "c783097a5e7a",
+          "level": 4,
+          "text": "Optional fields",
+          "line": 1399
+        },
+        {
+          "id": "8d05604c487e",
+          "level": 4,
+          "text": "Installing language servers",
+          "line": 1414
+        },
+        {
+          "id": "ffe1f0fc4555",
+          "level": 4,
+          "text": "Notes",
+          "line": 1426
+        },
+        {
+          "id": "fb0645e13274",
+          "level": 3,
+          "text": "Enterprise Deployment",
+          "line": 1434
+        },
+        {
+          "id": "28abd82c7b53",
+          "level": 2,
+          "text": "AGENTS.md",
+          "line": 1468
+        },
+        {
+          "id": "b577934d02b8",
+          "level": 2,
+          "text": "Skills",
+          "line": 1488
+        },
+        {
+          "id": "4948d4beb37a",
+          "level": 3,
+          "text": "Skill Locations",
+          "line": 1492
+        },
+        {
+          "id": "0efd209919be",
+          "level": 3,
+          "text": "Configuration",
+          "line": 1507
+        },
+        {
+          "id": "02710456ed57",
+          "level": 3,
+          "text": "Creating a Skill",
+          "line": 1517
+        },
+        {
+          "id": "0ff40d0a98be",
+          "level": 1,
+          "text": "Git Commit Skill",
+          "line": 1535
+        },
+        {
+          "id": "d0027e25a8eb",
+          "level": 2,
+          "text": "Steps",
+          "line": 1539
+        },
+        {
+          "id": "0c7aa34f3629",
+          "level": 3,
+          "text": "Using Skills",
+          "line": 1554
+        },
+        {
+          "id": "f080d48295f2",
+          "level": 2,
+          "text": "Agent Profiles",
+          "line": 1573
+        },
+        {
+          "id": "ed1a0e72785f",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 1585
+        },
+        {
+          "id": "a410cfcfdbc6",
+          "level": 1,
+          "text": "definition = \"/path/to/agent.md\"   # OR: explicit path",
+          "line": 1588
+        },
+        {
+          "id": "a77574b773d1",
+          "level": 1,
+          "text": "or",
+          "line": 1593
+        },
+        {
+          "id": "6b4f6ddba6eb",
+          "level": 2,
+          "text": "Subagents",
+          "line": 1599
+        },
+        {
+          "id": "007fbc2c1346",
+          "level": 3,
+          "text": "Disabling",
+          "line": 1603
+        },
+        {
+          "id": "d64ce61a91ae",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 1610
+        },
+        {
+          "id": "8c137c7551a6",
+          "level": 3,
+          "text": "Global Default Model",
+          "line": 1615
+        },
+        {
+          "id": "7031bcc62247",
+          "level": 3,
+          "text": "Toggles and Model Overrides",
+          "line": 1627
+        },
+        {
+          "id": "b9dabde1d4a1",
+          "level": 3,
+          "text": "Roles and Personas",
+          "line": 1642
+        },
+        {
+          "id": "f88123f5400a",
+          "level": 1,
+          "text": "instructions_file = \".grok/personas/concise.md\"  # or load from file",
+          "line": 1655
+        },
+        {
+          "id": "d023670fc2aa",
+          "level": 2,
+          "text": "Plugins",
+          "line": 1662
+        },
+        {
+          "id": "7b1a2397bfc3",
+          "level": 3,
+          "text": "Plugin Locations",
+          "line": 1666
+        },
+        {
+          "id": "1d9549dbd076",
+          "level": 3,
+          "text": "Configuration",
+          "line": 1674
+        },
+        {
+          "id": "133a0b7beb50",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 1677
+        },
+        {
+          "id": "fd9346440f2c",
+          "level": 2,
+          "text": "Hooks",
+          "line": 1687
+        },
+        {
+          "id": "5bdf8e56d6dd",
+          "level": 2,
+          "text": "Custom Models",
+          "line": 1701
+        },
+        {
+          "id": "45093d2ca596",
+          "level": 3,
+          "text": "Model Configuration",
+          "line": 1705
+        },
+        {
+          "id": "5c9bb43688d7",
+          "level": 3,
+          "text": "Overriding Built-in Models",
+          "line": 1728
+        },
+        {
+          "id": "65a839d17098",
+          "level": 1,
+          "text": "Override just the API key for a default model",
+          "line": 1733
+        },
+        {
+          "id": "037b65ce492b",
+          "level": 1,
+          "text": "Override temperature and add a custom API key",
+          "line": 1737
+        },
+        {
+          "id": "3cc426019636",
+          "level": 3,
+          "text": "Examples",
+          "line": 1767
+        },
+        {
+          "id": "25a52df0cf7d",
+          "level": 3,
+          "text": "Using Custom Models",
+          "line": 1808
+        },
+        {
+          "id": "4369595f4f7d",
+          "level": 1,
+          "text": "List available models (including custom)",
+          "line": 1811
+        },
+        {
+          "id": "4fc1c95d7559",
+          "level": 1,
+          "text": "Use in TUI via slash command",
+          "line": 1814
+        },
+        {
+          "id": "d715a694ba46",
+          "level": 1,
+          "text": "Use in headless mode",
+          "line": 1817
+        },
+        {
+          "id": "2b4d0f2c920e",
+          "level": 1,
+          "text": "Set as default",
+          "line": 1820
+        },
+        {
+          "id": "8e48f7b83640",
+          "level": 1,
+          "text": "In config.toml:",
+          "line": 1821
+        },
+        {
+          "id": "66f66ce9cde7",
+          "level": 3,
+          "text": "Custom Models Endpoint",
+          "line": 1826
+        },
+        {
+          "id": "09527d1b95b4",
+          "level": 1,
+          "text": "Override just the API key for a specific model",
+          "line": 1856
+        },
+        {
+          "id": "88faf15a301e",
+          "level": 2,
+          "text": "MCP Servers",
+          "line": 1867
+        },
+        {
+          "id": "c78cf75db9ae",
+          "level": 3,
+          "text": "Configuration",
+          "line": 1871
+        },
+        {
+          "id": "c999d52351d7",
+          "level": 3,
+          "text": "Project-Scoped MCP Servers",
+          "line": 1887
+        },
+        {
+          "id": "329f90b24e20",
+          "level": 1,
+          "text": ".grok/config.toml",
+          "line": 1910
+        },
+        {
+          "id": "589f6c121a21",
+          "level": 3,
+          "text": "Tool Naming",
+          "line": 1920
+        },
+        {
+          "id": "3c4a0988629d",
+          "level": 3,
+          "text": "Example Servers",
+          "line": 1927
+        },
+        {
+          "id": "1eb817ea999e",
+          "level": 3,
+          "text": "Available MCP Servers",
+          "line": 1972
+        },
+        {
+          "id": "855d9a2a0139",
+          "level": 2,
+          "text": "Memory",
+          "line": 1984
+        },
+        {
+          "id": "081edec5774f",
+          "level": 3,
+          "text": "How it works",
+          "line": 1990
+        },
+        {
+          "id": "e7fe16fb1af4",
+          "level": 3,
+          "text": "Enabling memory",
+          "line": 2001
+        },
+        {
+          "id": "f45edd997201",
+          "level": 1,
+          "text": "Per-session flag",
+          "line": 2004
+        },
+        {
+          "id": "254f95ff88fe",
+          "level": 1,
+          "text": "Environment variable (persists for the shell session)",
+          "line": 2007
+        },
+        {
+          "id": "4c52512d3aa7",
+          "level": 1,
+          "text": "Config file (persists permanently)",
+          "line": 2011
+        },
+        {
+          "id": "2a1b1a528a63",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 2012
+        },
+        {
+          "id": "612f9433a40c",
+          "level": 3,
+          "text": "What gets saved automatically",
+          "line": 2017
+        },
+        {
+          "id": "0772a7bf4e91",
+          "level": 3,
+          "text": "Capturing rich knowledge with `/flush`",
+          "line": 2033
+        },
+        {
+          "id": "b3f5e9ae7d55",
+          "level": 3,
+          "text": "Appending to memory manually",
+          "line": 2043
+        },
+        {
+          "id": "e877217578f2",
+          "level": 3,
+          "text": "Searching memory",
+          "line": 2055
+        },
+        {
+          "id": "37c984605e0e",
+          "level": 3,
+          "text": "CLI commands",
+          "line": 2064
+        },
+        {
+          "id": "d5d3663830e9",
+          "level": 1,
+          "text": "Open workspace MEMORY.md in $EDITOR / $VISUAL",
+          "line": 2067
+        },
+        {
+          "id": "6be69f3b53ed",
+          "level": 1,
+          "text": "Open global MEMORY.md",
+          "line": 2070
+        },
+        {
+          "id": "d7bb47fe8e6b",
+          "level": 1,
+          "text": "Show memory statistics: file count, chunk count, and index size",
+          "line": 2073
+        },
+        {
+          "id": "04feba80adcf",
+          "level": 3,
+          "text": "Configuration reference",
+          "line": 2077
+        },
+        {
+          "id": "8875efef2e18",
+          "level": 3,
+          "text": "Observability",
+          "line": 2093
+        },
+        {
+          "id": "605778150e10",
+          "level": 2,
+          "text": "Sandbox",
+          "line": 2103
+        },
+        {
+          "id": "700ff7dc0040",
+          "level": 3,
+          "text": "Quick Start",
+          "line": 2109
+        },
+        {
+          "id": "ccaad797d975",
+          "level": 1,
+          "text": "Run with workspace sandbox (read everywhere, write only to CWD + /tmp)",
+          "line": 2112
+        },
+        {
+          "id": "d140f51bc40a",
+          "level": 1,
+          "text": "Read-only mode (agent can read but not write anything)",
+          "line": 2115
+        },
+        {
+          "id": "716b5add3474",
+          "level": 1,
+          "text": "Maximum isolation (read/write CWD only, no child network)",
+          "line": 2118
+        },
+        {
+          "id": "067b7274aae0",
+          "level": 3,
+          "text": "Built-in Profiles",
+          "line": 2122
+        },
+        {
+          "id": "619307a66a9b",
+          "level": 3,
+          "text": "Custom Profiles",
+          "line": 2134
+        },
+        {
+          "id": "e6619ebd7504",
+          "level": 1,
+          "text": "Start from a built-in profile, then add overrides",
+          "line": 2140
+        },
+        {
+          "id": "abcb6bd2363a",
+          "level": 1,
+          "text": "Paths the agent can read but NOT write/delete",
+          "line": 2144
+        },
+        {
+          "id": "c2943a40bee1",
+          "level": 1,
+          "text": "Additional writable paths",
+          "line": 2147
+        },
+        {
+          "id": "7cf39b7b0ea3",
+          "level": 1,
+          "text": "Paths denied entirely",
+          "line": 2150
+        },
+        {
+          "id": "c120a19904eb",
+          "level": 3,
+          "text": "How It Works",
+          "line": 2160
+        },
+        {
+          "id": "4c50a81d6ce9",
+          "level": 3,
+          "text": "Current Limitations",
+          "line": 2173
+        },
+        {
+          "id": "b4853d6cd49f",
+          "level": 3,
+          "text": "Event Logging",
+          "line": 2186
+        },
+        {
+          "id": "96b5f6bd9ee4",
+          "level": 2,
+          "text": "Introspection",
+          "line": 2193
+        },
+        {
+          "id": "69a67dbaa4d5",
+          "level": 2,
+          "text": "Claude Code Compatibility",
+          "line": 2217
+        },
+        {
+          "id": "302d3589fe12",
+          "level": 3,
+          "text": "What is picked up",
+          "line": 2221
+        },
+        {
+          "id": "54ed75569821",
+          "level": 3,
+          "text": "Plugin components",
+          "line": 2234
+        },
+        {
+          "id": "131afd3befea",
+          "level": 2,
+          "text": "Built-in Tools",
+          "line": 2240
+        },
+        {
+          "id": "e00fdd858e4d",
+          "level": 3,
+          "text": "Controlling Available Tools",
+          "line": 2263
+        },
+        {
+          "id": "49755d094d30",
+          "level": 3,
+          "text": "`web_fetch`",
+          "line": 2281
+        },
+        {
+          "id": "53681e6843ab",
+          "level": 2,
+          "text": "Session Persistence",
+          "line": 2289
+        },
+        {
+          "id": "afb5bc20421e",
+          "level": 3,
+          "text": "Storage Layout",
+          "line": 2293
+        },
+        {
+          "id": "8ab1e0ce382e",
+          "level": 3,
+          "text": "TUI",
+          "line": 2312
+        },
+        {
+          "id": "95446eb94b3d",
+          "level": 3,
+          "text": "Headless Mode",
+          "line": 2322
+        },
+        {
+          "id": "2b4d37501b23",
+          "level": 1,
+          "text": "New session each time (default)",
+          "line": 2327
+        },
+        {
+          "id": "61d41a1a1a93",
+          "level": 1,
+          "text": "Create or resume a named session",
+          "line": 2330
+        },
+        {
+          "id": "c056d148aecc",
+          "level": 1,
+          "text": "Resume existing session (errors if not found)",
+          "line": 2334
+        },
+        {
+          "id": "5e372104810d",
+          "level": 1,
+          "text": "Continue most recent session in current directory",
+          "line": 2337
+        },
+        {
+          "id": "3799e40113a4",
+          "level": 3,
+          "text": "Agent stdio (ACP)",
+          "line": 2347
+        },
+        {
+          "id": "edc09455cf5c",
+          "level": 2,
+          "text": "File Locations",
+          "line": 2370
+        },
+        {
+          "id": "9e692898ebb4",
+          "level": 2,
+          "text": "Environment Variables",
+          "line": 2394
+        },
+        {
+          "id": "4056452a9582",
+          "level": 2,
+          "text": "Shell Completions",
+          "line": 2422
+        },
+        {
+          "id": "01e3b6eb4574",
+          "level": 3,
+          "text": "Bash",
+          "line": 2428
+        },
+        {
+          "id": "9ecba3df7dba",
+          "level": 3,
+          "text": "Zsh",
+          "line": 2452
+        },
+        {
+          "id": "15e967d91dd7",
+          "level": 3,
+          "text": "After Upgrading",
+          "line": 2484
+        },
+        {
+          "id": "a59a1bc35071",
+          "level": 2,
+          "text": "Troubleshooting",
+          "line": 2490
+        },
+        {
+          "id": "63851d9fe8ed",
+          "level": 3,
+          "text": "Debug logging",
+          "line": 2492
+        },
+        {
+          "id": "785c7ff3d965",
+          "level": 1,
+          "text": "Log to the default file (~/.grok/logs/tracing.log)",
+          "line": 2497
+        },
+        {
+          "id": "024945b580d4",
+          "level": 1,
+          "text": "Log to a custom path",
+          "line": 2500
+        },
+        {
+          "id": "96b2e37456be",
+          "level": 1,
+          "text": "Control the log level (default: info)",
+          "line": 2503
+        },
+        {
+          "id": "4d9aeba461dd",
+          "level": 1,
+          "text": "Tail the log in another terminal",
+          "line": 2506
+        },
+        {
+          "id": "a340633d4a38",
+          "level": 3,
+          "text": "Authentication fails",
+          "line": 2510
+        },
+        {
+          "id": "0cfcf64c9a57",
+          "level": 1,
+          "text": "Clear credentials and re-login",
+          "line": 2513
+        },
+        {
+          "id": "8e01d5f8807e",
+          "level": 1,
+          "text": "Debug auth issues — check the log for \"auth:\" entries",
+          "line": 2516
+        },
+        {
+          "id": "338679b8662e",
+          "level": 3,
+          "text": "Model not found",
+          "line": 2521
+        },
+        {
+          "id": "e5c403ed3500",
+          "level": 1,
+          "text": "List available models",
+          "line": 2524
+        },
+        {
+          "id": "b42b322f81c5",
+          "level": 1,
+          "text": "Check config.toml for typos in [model.*] sections",
+          "line": 2527
+        },
+        {
+          "id": "7606b8e94b17",
+          "level": 3,
+          "text": "MCP server not starting",
+          "line": 2530
+        },
+        {
+          "id": "05aa8ba95f8c",
+          "level": 1,
+          "text": "Test the server command manually",
+          "line": 2533
+        },
+        {
+          "id": "2dea573f1998",
+          "level": 1,
+          "text": "Increase startup timeout in config",
+          "line": 2536
+        },
+        {
+          "id": "51b527f3a3e6",
+          "level": 3,
+          "text": "Command timeout",
+          "line": 2541
+        },
+        {
+          "id": "e12bfa8361c6",
+          "level": 1,
+          "text": "Increase bash timeout in config.toml",
+          "line": 2544
+        },
+        {
+          "id": "9e8328b128e8",
+          "level": 3,
+          "text": "Inspecting session data",
+          "line": 2549
+        },
+        {
+          "id": "97d8d8a24233",
+          "level": 1,
+          "text": "Find sessions for the current directory",
+          "line": 2554
+        },
+        {
+          "id": "0bbd04a2fb73",
+          "level": 1,
+          "text": "Read session metadata",
+          "line": 2557
+        },
+        {
+          "id": "a17baeadc595",
+          "level": 1,
+          "text": "View conversation history",
+          "line": 2560
+        },
+        {
+          "id": "9af8d76ba303",
+          "level": 1,
+          "text": "Count turns in a session",
+          "line": 2563
+        },
+        {
+          "id": "5f5dce044654",
+          "level": 3,
+          "text": "Context window full",
+          "line": 2567
+        },
+        {
+          "id": "a3b06f108f14",
+          "level": 2,
+          "text": "License",
+          "line": 2578
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/CHANGELOG.md",
+      "localPath": "/home/tetsuo/.grok/CHANGELOG.md",
+      "available": true,
+      "lineCount": 10,
+      "sha256": "d94b863512b62b6d137190f86da63fffc6be5dfa503dffe96151f12b323f085c",
+      "headings": [
+        {
+          "id": "6eac58319cd4",
+          "level": 1,
+          "text": "0.1.211-alpha.2",
+          "line": 1
+        },
+        {
+          "id": "f60709118695",
+          "level": 2,
+          "text": "Bug Fixes",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/01-getting-started.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/01-getting-started.md",
+      "available": true,
+      "lineCount": 232,
+      "sha256": "76c144c936ddb5a10188b94f05b81a000730e09eb6fcc1fd8e0bb307e62db1ae",
+      "headings": [
+        {
+          "id": "252ddae19bda",
+          "level": 1,
+          "text": "Getting Started",
+          "line": 1
+        },
+        {
+          "id": "f098791dd54e",
+          "level": 2,
+          "text": "Installation",
+          "line": 9
+        },
+        {
+          "id": "eeed23569aab",
+          "level": 2,
+          "text": "First Launch",
+          "line": 39
+        },
+        {
+          "id": "186ebcd5411f",
+          "level": 2,
+          "text": "Basic Interaction",
+          "line": 60
+        },
+        {
+          "id": "555835bd171b",
+          "level": 3,
+          "text": "File References",
+          "line": 71
+        },
+        {
+          "id": "4ad7e92755e4",
+          "level": 3,
+          "text": "Permissions",
+          "line": 88
+        },
+        {
+          "id": "0e3cad812153",
+          "level": 2,
+          "text": "Key Concepts",
+          "line": 98
+        },
+        {
+          "id": "2a2b026294f5",
+          "level": 3,
+          "text": "Sessions",
+          "line": 100
+        },
+        {
+          "id": "126d53af285f",
+          "level": 3,
+          "text": "Scrollback",
+          "line": 108
+        },
+        {
+          "id": "2be04c023f85",
+          "level": 3,
+          "text": "Tools",
+          "line": 120
+        },
+        {
+          "id": "f65ec79d7225",
+          "level": 3,
+          "text": "Slash Commands",
+          "line": 137
+        },
+        {
+          "id": "2bb859fdf88a",
+          "level": 2,
+          "text": "Common Launch Options",
+          "line": 152
+        },
+        {
+          "id": "c4c054a8d31e",
+          "level": 1,
+          "text": "Start in a specific project directory",
+          "line": 155
+        },
+        {
+          "id": "9cd8ec68d005",
+          "level": 1,
+          "text": "Start with an initial task",
+          "line": 158
+        },
+        {
+          "id": "737940e366ee",
+          "level": 1,
+          "text": "Add project-specific rules",
+          "line": 161
+        },
+        {
+          "id": "0c4679d60698",
+          "level": 1,
+          "text": "Auto-approve all tool executions",
+          "line": 164
+        },
+        {
+          "id": "242fce5d1b85",
+          "level": 1,
+          "text": "Use a specific model",
+          "line": 167
+        },
+        {
+          "id": "937c6e278cc9",
+          "level": 1,
+          "text": "Resume a previous session",
+          "line": 170
+        },
+        {
+          "id": "52a31594c598",
+          "level": 1,
+          "text": "Continue the most recent session",
+          "line": 173
+        },
+        {
+          "id": "2de59ebea935",
+          "level": 1,
+          "text": "Headless mode (for scripts)",
+          "line": 176
+        },
+        {
+          "id": "32fa77dd967e",
+          "level": 2,
+          "text": "Headless Mode",
+          "line": 182
+        },
+        {
+          "id": "cabef66776b9",
+          "level": 2,
+          "text": "Project Rules (AGENTS.md)",
+          "line": 206
+        },
+        {
+          "id": "51eb258ee4ac",
+          "level": 2,
+          "text": "Where to Go Next",
+          "line": 220
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/02-authentication.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/02-authentication.md",
+      "available": true,
+      "lineCount": 279,
+      "sha256": "a6742eacdd128e0539d28403ab18cd6645555d1d112bfb9c0e193bc10632a22f",
+      "headings": [
+        {
+          "id": "f5f743cf56f3",
+          "level": 1,
+          "text": "Authentication",
+          "line": 1
+        },
+        {
+          "id": "2331963c8275",
+          "level": 2,
+          "text": "Browser Login (Default)",
+          "line": 7
+        },
+        {
+          "id": "101dcce5d015",
+          "level": 3,
+          "text": "Re-authenticate",
+          "line": 17
+        },
+        {
+          "id": "ef920c622d16",
+          "level": 2,
+          "text": "API Key",
+          "line": 34
+        },
+        {
+          "id": "1b9b9dc99000",
+          "level": 2,
+          "text": "OIDC (Customer SSO)",
+          "line": 47
+        },
+        {
+          "id": "2e824119d366",
+          "level": 3,
+          "text": "1. Register a public client in your IdP",
+          "line": 51
+        },
+        {
+          "id": "cf6d2ac1e5cc",
+          "level": 3,
+          "text": "2. Configure the CLI",
+          "line": 57
+        },
+        {
+          "id": "6c2e032b11ce",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 62
+        },
+        {
+          "id": "6718c996b86c",
+          "level": 3,
+          "text": "3. Run `grok`",
+          "line": 81
+        },
+        {
+          "id": "d76e02397185",
+          "level": 3,
+          "text": "Optional fields",
+          "line": 85
+        },
+        {
+          "id": "10d1ef36f70a",
+          "level": 2,
+          "text": "External Auth Provider",
+          "line": 94
+        },
+        {
+          "id": "b923dce1c763",
+          "level": 3,
+          "text": "How It Works",
+          "line": 98
+        },
+        {
+          "id": "cc796fd03271",
+          "level": 3,
+          "text": "The stdout / stderr Contract",
+          "line": 116
+        },
+        {
+          "id": "c819522b6418",
+          "level": 3,
+          "text": "stdout Token Format",
+          "line": 125
+        },
+        {
+          "id": "fd1109ed94c9",
+          "level": 3,
+          "text": "Configuration",
+          "line": 141
+        },
+        {
+          "id": "f29aff043a22",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 146
+        },
+        {
+          "id": "8f928de40787",
+          "level": 3,
+          "text": "Token Refresh",
+          "line": 161
+        },
+        {
+          "id": "5eeb97eb12ba",
+          "level": 3,
+          "text": "Environment Variables",
+          "line": 183
+        },
+        {
+          "id": "0634fb3cc099",
+          "level": 2,
+          "text": "Device Code Flow",
+          "line": 195
+        },
+        {
+          "id": "233e6f0f6f69",
+          "level": 2,
+          "text": "Automatic Credential Refresh",
+          "line": 209
+        },
+        {
+          "id": "4a8086eae0c8",
+          "level": 1,
+          "text": "Refresh 5 minutes before expiry (default)",
+          "line": 220
+        },
+        {
+          "id": "19fbbcc17dc8",
+          "level": 1,
+          "text": "Only refresh on 401 (set to 0)",
+          "line": 223
+        },
+        {
+          "id": "b73258bc87ce",
+          "level": 2,
+          "text": "Hot Reload",
+          "line": 229
+        },
+        {
+          "id": "510dfdb548a3",
+          "level": 2,
+          "text": "Auth Precedence",
+          "line": 235
+        },
+        {
+          "id": "c0eb8e5e54ad",
+          "level": 2,
+          "text": "Troubleshooting",
+          "line": 248
+        },
+        {
+          "id": "d76fad3e7087",
+          "level": 3,
+          "text": "Debug logging",
+          "line": 250
+        },
+        {
+          "id": "5754640419d4",
+          "level": 3,
+          "text": "Common log messages",
+          "line": 259
+        },
+        {
+          "id": "6263d9156bbe",
+          "level": 3,
+          "text": "Common fixes",
+          "line": 269
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/03-keyboard-shortcuts.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/03-keyboard-shortcuts.md",
+      "available": true,
+      "lineCount": 207,
+      "sha256": "62ab2ca026203bb250316fe686d61076fa4ca73c561216f910917a4f3a76b399",
+      "headings": [
+        {
+          "id": "8c6ac6b8ffca",
+          "level": 1,
+          "text": "Keyboard Shortcuts",
+          "line": 1
+        },
+        {
+          "id": "20f305570a4d",
+          "level": 2,
+          "text": "Input Modes",
+          "line": 7
+        },
+        {
+          "id": "e4d43fe7c503",
+          "level": 2,
+          "text": "Navigation (Scrollback Focused)",
+          "line": 20
+        },
+        {
+          "id": "5ba4e26c1d7b",
+          "level": 2,
+          "text": "View (Scrollback Focused)",
+          "line": 41
+        },
+        {
+          "id": "090945db369d",
+          "level": 3,
+          "text": "Block Content",
+          "line": 54
+        },
+        {
+          "id": "a09c6e4f168a",
+          "level": 2,
+          "text": "Focus",
+          "line": 65
+        },
+        {
+          "id": "2940d89efa81",
+          "level": 2,
+          "text": "Agent-Level",
+          "line": 77
+        },
+        {
+          "id": "cc7df7b49dc6",
+          "level": 2,
+          "text": "Global",
+          "line": 96
+        },
+        {
+          "id": "9ca99ebac87c",
+          "level": 3,
+          "text": "Destructive Action Confirmation",
+          "line": 109
+        },
+        {
+          "id": "9c8e28e2f750",
+          "level": 2,
+          "text": "Welcome Screen",
+          "line": 115
+        },
+        {
+          "id": "42005620bfff",
+          "level": 2,
+          "text": "Command Palette",
+          "line": 130
+        },
+        {
+          "id": "ce878e76afc2",
+          "level": 2,
+          "text": "Shortcuts Bar",
+          "line": 142
+        },
+        {
+          "id": "e595d1dae4bd",
+          "level": 2,
+          "text": "Mouse Support",
+          "line": 152
+        },
+        {
+          "id": "fc25b887595f",
+          "level": 2,
+          "text": "Quick Reference Card",
+          "line": 163
+        },
+        {
+          "id": "da5f8bbc49ca",
+          "level": 3,
+          "text": "When scrollback is focused (Simple mode — default)",
+          "line": 165
+        },
+        {
+          "id": "c19c71193dca",
+          "level": 3,
+          "text": "When scrollback is focused (Vim mode)",
+          "line": 173
+        },
+        {
+          "id": "bc8d529cd05c",
+          "level": 3,
+          "text": "When prompt is focused",
+          "line": 184
+        },
+        {
+          "id": "dffc405f093c",
+          "level": 3,
+          "text": "Always available",
+          "line": 193
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/04-slash-commands.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/04-slash-commands.md",
+      "available": true,
+      "lineCount": 330,
+      "sha256": "620862a3e364722aa14dcd3d40d2c03c2db74619fc644dac0df71b9a8bd4d34f",
+      "headings": [
+        {
+          "id": "9c53b304f8a4",
+          "level": 1,
+          "text": "Slash Commands",
+          "line": 1
+        },
+        {
+          "id": "2c5d9ad302c1",
+          "level": 2,
+          "text": "Session Management",
+          "line": 14
+        },
+        {
+          "id": "01dbad4305fc",
+          "level": 3,
+          "text": "`/new`",
+          "line": 16
+        },
+        {
+          "id": "f15637e69f91",
+          "level": 3,
+          "text": "`/load [session-id]`",
+          "line": 26
+        },
+        {
+          "id": "d6c3a7cb3729",
+          "level": 3,
+          "text": "`/compact [context]`",
+          "line": 37
+        },
+        {
+          "id": "b9f3b80382b6",
+          "level": 3,
+          "text": "`/context`",
+          "line": 48
+        },
+        {
+          "id": "f34566bad1aa",
+          "level": 3,
+          "text": "`/session-info`",
+          "line": 56
+        },
+        {
+          "id": "e480621a34e6",
+          "level": 3,
+          "text": "`/exit`",
+          "line": 66
+        },
+        {
+          "id": "53ed71abb465",
+          "level": 3,
+          "text": "`/home`",
+          "line": 76
+        },
+        {
+          "id": "c2f439a08f7b",
+          "level": 3,
+          "text": "`/share`",
+          "line": 86
+        },
+        {
+          "id": "563ea948e32d",
+          "level": 3,
+          "text": "`/rename`",
+          "line": 94
+        },
+        {
+          "id": "4ae4da9b493a",
+          "level": 2,
+          "text": "Model and Mode",
+          "line": 104
+        },
+        {
+          "id": "561970fe4b0d",
+          "level": 3,
+          "text": "`/model <name>`",
+          "line": 106
+        },
+        {
+          "id": "0fa442670bbb",
+          "level": 3,
+          "text": "`/always-approve [on|off]`",
+          "line": 117
+        },
+        {
+          "id": "170f8c45e2fe",
+          "level": 3,
+          "text": "`/multiline`",
+          "line": 133
+        },
+        {
+          "id": "91db33283a1d",
+          "level": 3,
+          "text": "`/compact-mode`",
+          "line": 143
+        },
+        {
+          "id": "c7befd40fae3",
+          "level": 3,
+          "text": "`/plan`",
+          "line": 151
+        },
+        {
+          "id": "d7a84db383be",
+          "level": 2,
+          "text": "Memory",
+          "line": 161
+        },
+        {
+          "id": "cc8ddf874b0e",
+          "level": 3,
+          "text": "`/flush`",
+          "line": 165
+        },
+        {
+          "id": "55a04f34b12a",
+          "level": 3,
+          "text": "`/dream`",
+          "line": 175
+        },
+        {
+          "id": "ff4392be5022",
+          "level": 2,
+          "text": "Hooks and Plugins",
+          "line": 185
+        },
+        {
+          "id": "654a087c0348",
+          "level": 3,
+          "text": "`/hooks`",
+          "line": 187
+        },
+        {
+          "id": "e41c15bff040",
+          "level": 3,
+          "text": "`/plugins`",
+          "line": 200
+        },
+        {
+          "id": "472b2aa7a7bf",
+          "level": 2,
+          "text": "Media Generation",
+          "line": 216
+        },
+        {
+          "id": "37b07961e845",
+          "level": 3,
+          "text": "`/imagine <description>`",
+          "line": 218
+        },
+        {
+          "id": "6abfe6e93e8d",
+          "level": 3,
+          "text": "`/imagine-video <description>`",
+          "line": 226
+        },
+        {
+          "id": "ddfd2dc78df8",
+          "level": 2,
+          "text": "Scheduling",
+          "line": 236
+        },
+        {
+          "id": "9a64cd644299",
+          "level": 3,
+          "text": "`/loop [interval] <prompt>`",
+          "line": 238
+        },
+        {
+          "id": "ee4fe8b8acd5",
+          "level": 2,
+          "text": "Other",
+          "line": 253
+        },
+        {
+          "id": "a106c1c44b9d",
+          "level": 3,
+          "text": "`/theme`",
+          "line": 255
+        },
+        {
+          "id": "681565dbc906",
+          "level": 3,
+          "text": "`/feedback [message]`",
+          "line": 263
+        },
+        {
+          "id": "784713d8d267",
+          "level": 3,
+          "text": "`/btw`",
+          "line": 271
+        },
+        {
+          "id": "129df5f8eb34",
+          "level": 3,
+          "text": "`/mcps`",
+          "line": 279
+        },
+        {
+          "id": "228fccf9d541",
+          "level": 3,
+          "text": "`/terminal-setup`",
+          "line": 287
+        },
+        {
+          "id": "de3764cf9c30",
+          "level": 2,
+          "text": "Skills as Slash Commands",
+          "line": 297
+        },
+        {
+          "id": "2039e729129d",
+          "level": 2,
+          "text": "Autocomplete",
+          "line": 316
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/05-configuration.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/05-configuration.md",
+      "available": true,
+      "lineCount": 589,
+      "sha256": "c06484213663ff56ae79bf94b01c032d7e814cc097112e3b84bbeb74458cbd17",
+      "headings": [
+        {
+          "id": "1c0f59b18075",
+          "level": 1,
+          "text": "Configuration",
+          "line": 1
+        },
+        {
+          "id": "4316deae0081",
+          "level": 2,
+          "text": "Precedence",
+          "line": 7
+        },
+        {
+          "id": "cf4120110092",
+          "level": 2,
+          "text": "config.toml (Main Configuration)",
+          "line": 19
+        },
+        {
+          "id": "032110a1e7f4",
+          "level": 3,
+          "text": "General Settings",
+          "line": 25
+        },
+        {
+          "id": "ab86287173ac",
+          "level": 4,
+          "text": "Input Mode",
+          "line": 54
+        },
+        {
+          "id": "ba85d8a083f1",
+          "level": 3,
+          "text": "Tool Configuration",
+          "line": 74
+        },
+        {
+          "id": "292d9494b2d0",
+          "level": 3,
+          "text": "Authentication",
+          "line": 86
+        },
+        {
+          "id": "84b2eb91dd79",
+          "level": 1,
+          "text": "scopes = [\"openid\", \"profile\", \"email\", \"offline_access\"]",
+          "line": 99
+        },
+        {
+          "id": "924282d2aefd",
+          "level": 1,
+          "text": "audience = \"https://api.acme.com\"",
+          "line": 100
+        },
+        {
+          "id": "7d47fb9654bc",
+          "level": 3,
+          "text": "Custom Models",
+          "line": 103
+        },
+        {
+          "id": "5fb88c6f8ad4",
+          "level": 3,
+          "text": "MCP Servers",
+          "line": 131
+        },
+        {
+          "id": "311d0f04d537",
+          "level": 3,
+          "text": "Memory",
+          "line": 158
+        },
+        {
+          "id": "9b1ce14cfa9e",
+          "level": 3,
+          "text": "Subagents",
+          "line": 185
+        },
+        {
+          "id": "1fd8a45e3efd",
+          "level": 3,
+          "text": "Skills",
+          "line": 200
+        },
+        {
+          "id": "2af3035830a6",
+          "level": 3,
+          "text": "Plugins",
+          "line": 208
+        },
+        {
+          "id": "16e7eeb9827f",
+          "level": 3,
+          "text": "Notifications",
+          "line": 216
+        },
+        {
+          "id": "eb194b651d6c",
+          "level": 4,
+          "text": "Terminal Support Matrix",
+          "line": 248
+        },
+        {
+          "id": "23ffcb54f69e",
+          "level": 4,
+          "text": "Notification Hooks",
+          "line": 267
+        },
+        {
+          "id": "ed7657fa5f05",
+          "level": 1,
+          "text": "macOS native notification",
+          "line": 273
+        },
+        {
+          "id": "7e8e39e163bb",
+          "level": 1,
+          "text": "Push to ntfy server",
+          "line": 280
+        },
+        {
+          "id": "4d5ef27fbf99",
+          "level": 1,
+          "text": "Play a sound",
+          "line": 287
+        },
+        {
+          "id": "0e40938ba7db",
+          "level": 4,
+          "text": "Troubleshooting",
+          "line": 302
+        },
+        {
+          "id": "ba8eab036861",
+          "level": 1,
+          "text": "In ~/.tmux.conf",
+          "line": 308
+        },
+        {
+          "id": "9a0292cabdf1",
+          "level": 3,
+          "text": "Keyboard Shortcuts",
+          "line": 326
+        },
+        {
+          "id": "0e9d20687d73",
+          "level": 3,
+          "text": "Telemetry",
+          "line": 331
+        },
+        {
+          "id": "8a9893d1b2bf",
+          "level": 3,
+          "text": "Enterprise Deployment",
+          "line": 342
+        },
+        {
+          "id": "7af75e230bf5",
+          "level": 2,
+          "text": "pager.toml (Appearance Configuration)",
+          "line": 371
+        },
+        {
+          "id": "2b5aea33f8d8",
+          "level": 3,
+          "text": "Terminal",
+          "line": 377
+        },
+        {
+          "id": "a7678e66cef6",
+          "level": 3,
+          "text": "Animation",
+          "line": 388
+        },
+        {
+          "id": "087727b194db",
+          "level": 3,
+          "text": "Prompt",
+          "line": 397
+        },
+        {
+          "id": "f651fb73c895",
+          "level": 3,
+          "text": "Scrollback",
+          "line": 407
+        },
+        {
+          "id": "c665f829ef0c",
+          "level": 3,
+          "text": "Block Configuration",
+          "line": 443
+        },
+        {
+          "id": "32bf7f048499",
+          "level": 3,
+          "text": "Todo",
+          "line": 465
+        },
+        {
+          "id": "fc8115e5a863",
+          "level": 3,
+          "text": "Plugins",
+          "line": 477
+        },
+        {
+          "id": "69cf8a41f511",
+          "level": 2,
+          "text": "Environment Variables",
+          "line": 485
+        },
+        {
+          "id": "69fec5f51bc4",
+          "level": 3,
+          "text": "Authentication",
+          "line": 489
+        },
+        {
+          "id": "4b3ffd88a12a",
+          "level": 3,
+          "text": "Endpoints",
+          "line": 501
+        },
+        {
+          "id": "c5091531a4e7",
+          "level": 3,
+          "text": "Features",
+          "line": 507
+        },
+        {
+          "id": "b046d6054d4f",
+          "level": 3,
+          "text": "Logging",
+          "line": 517
+        },
+        {
+          "id": "9cdee9d970a0",
+          "level": 3,
+          "text": "Paths",
+          "line": 525
+        },
+        {
+          "id": "20e568a6efdd",
+          "level": 3,
+          "text": "Telemetry",
+          "line": 532
+        },
+        {
+          "id": "949690406203",
+          "level": 3,
+          "text": "Display",
+          "line": 540
+        },
+        {
+          "id": "3c0a9ec49e36",
+          "level": 2,
+          "text": "File Locations",
+          "line": 548
+        },
+        {
+          "id": "5d6b105f5e79",
+          "level": 2,
+          "text": "Project-Scoped Configuration",
+          "line": 570
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/06-theming.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/06-theming.md",
+      "available": true,
+      "lineCount": 296,
+      "sha256": "b74714fba1d00c02163227300b57dd5d604a549c3955b6f6d7cb2ccc6007a788",
+      "headings": [
+        {
+          "id": "488a7d43623e",
+          "level": 1,
+          "text": "Theming and Appearance Customization",
+          "line": 1
+        },
+        {
+          "id": "05d0a1d39f55",
+          "level": 2,
+          "text": "Available Themes",
+          "line": 7
+        },
+        {
+          "id": "9e291eab2652",
+          "level": 2,
+          "text": "Switching Themes",
+          "line": 22
+        },
+        {
+          "id": "24a20b49d49a",
+          "level": 3,
+          "text": "In the TUI",
+          "line": 24
+        },
+        {
+          "id": "d09e72be1b9d",
+          "level": 3,
+          "text": "Via Config File",
+          "line": 28
+        },
+        {
+          "id": "17c6bf1669a5",
+          "level": 3,
+          "text": "Via CLI Flag",
+          "line": 37
+        },
+        {
+          "id": "e81bc74422c7",
+          "level": 2,
+          "text": "Color Support Detection",
+          "line": 47
+        },
+        {
+          "id": "9cf09dda5c5b",
+          "level": 3,
+          "text": "Automatic Quantization",
+          "line": 57
+        },
+        {
+          "id": "fd2ccbf322da",
+          "level": 3,
+          "text": "Runtime-Generated Colors",
+          "line": 67
+        },
+        {
+          "id": "7ba2c16063d0",
+          "level": 2,
+          "text": "Cursor Color",
+          "line": 73
+        },
+        {
+          "id": "ade381aad8c5",
+          "level": 2,
+          "text": "Compact Mode",
+          "line": 84
+        },
+        {
+          "id": "a05c44aa7f27",
+          "level": 2,
+          "text": "Syntax Highlighting",
+          "line": 98
+        },
+        {
+          "id": "b44f5568a1e5",
+          "level": 2,
+          "text": "Deep Customization with pager.toml",
+          "line": 110
+        },
+        {
+          "id": "bb262d79f808",
+          "level": 3,
+          "text": "Layout",
+          "line": 114
+        },
+        {
+          "id": "827513fb0f38",
+          "level": 3,
+          "text": "Scrollbar",
+          "line": 127
+        },
+        {
+          "id": "927664f632f9",
+          "level": 1,
+          "text": "scrollbar_bg = \"none\" # Override background color (or \"none\" for theme default)",
+          "line": 134
+        },
+        {
+          "id": "fe71c4d648b2",
+          "level": 1,
+          "text": "scrollbar_fg = \"none\" # Override thumb color (or \"none\" for theme default)",
+          "line": 135
+        },
+        {
+          "id": "56d904f91afd",
+          "level": 3,
+          "text": "Scroll Behavior",
+          "line": 138
+        },
+        {
+          "id": "742105fdd51a",
+          "level": 3,
+          "text": "Display Options",
+          "line": 150
+        },
+        {
+          "id": "a06b1ff5841f",
+          "level": 3,
+          "text": "Animation",
+          "line": 164
+        },
+        {
+          "id": "2ae28bb31438",
+          "level": 1,
+          "text": "show_fps = false # FPS counter overlay (dev feature)",
+          "line": 170
+        },
+        {
+          "id": "53e67a3febb7",
+          "level": 3,
+          "text": "Block Styling: Edit Diffs",
+          "line": 173
+        },
+        {
+          "id": "6e733adb288d",
+          "level": 1,
+          "text": "bg = \"none\"                   # Block background (\"none\", \"light\", \"dark\")",
+          "line": 183
+        },
+        {
+          "id": "069c93227fdb",
+          "level": 3,
+          "text": "Block Styling: Thinking/Reasoning",
+          "line": 186
+        },
+        {
+          "id": "02667c6ef912",
+          "level": 3,
+          "text": "Block Styling: Tool Calls",
+          "line": 198
+        },
+        {
+          "id": "e45f41d482ac",
+          "level": 3,
+          "text": "Block Styling: Execute (Shell Commands)",
+          "line": 219
+        },
+        {
+          "id": "1636b71b3541",
+          "level": 3,
+          "text": "Block Styling: User Prompts (Scrollback)",
+          "line": 230
+        },
+        {
+          "id": "522b4c29633d",
+          "level": 3,
+          "text": "Prompt Input Widget",
+          "line": 241
+        },
+        {
+          "id": "6874aa3c7a72",
+          "level": 3,
+          "text": "Todo Badges",
+          "line": 250
+        },
+        {
+          "id": "f6887ce3cce4",
+          "level": 3,
+          "text": "Terminal Behavior",
+          "line": 257
+        },
+        {
+          "id": "b17f8c2bbced",
+          "level": 3,
+          "text": "Plugins UI",
+          "line": 269
+        },
+        {
+          "id": "6b11ce5d0c97",
+          "level": 2,
+          "text": "Theme Color Slots",
+          "line": 277
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/07-mcp-servers.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/07-mcp-servers.md",
+      "available": true,
+      "lineCount": 291,
+      "sha256": "c65fc946ec6ccf14d0d8ca3b64c800e4bae176dc463d7fca51123e25cad9564d",
+      "headings": [
+        {
+          "id": "ff1b2c380b17",
+          "level": 1,
+          "text": "MCP Servers",
+          "line": 1
+        },
+        {
+          "id": "b3db140275f0",
+          "level": 2,
+          "text": "What Are MCP Servers?",
+          "line": 7
+        },
+        {
+          "id": "91a3ef197bed",
+          "level": 2,
+          "text": "Configuration",
+          "line": 17
+        },
+        {
+          "id": "1ddc2db1d780",
+          "level": 3,
+          "text": "stdio Transport (Local Process)",
+          "line": 21
+        },
+        {
+          "id": "cab686f9324e",
+          "level": 3,
+          "text": "HTTP/SSE Transport (Remote Server)",
+          "line": 36
+        },
+        {
+          "id": "e97ca846646d",
+          "level": 3,
+          "text": "Streamable HTTP with Session ID",
+          "line": 46
+        },
+        {
+          "id": "c1127ac95060",
+          "level": 2,
+          "text": "CLI Management",
+          "line": 56
+        },
+        {
+          "id": "116649fe8708",
+          "level": 1,
+          "text": "List configured MCP servers",
+          "line": 61
+        },
+        {
+          "id": "bb1a57269142",
+          "level": 1,
+          "text": "Add a stdio server",
+          "line": 65
+        },
+        {
+          "id": "34cee465a8ba",
+          "level": 1,
+          "text": "Add an HTTP server",
+          "line": 68
+        },
+        {
+          "id": "249eff7a2c7f",
+          "level": 1,
+          "text": "Add with environment variables",
+          "line": 71
+        },
+        {
+          "id": "b2e5f0a9deeb",
+          "level": 1,
+          "text": "Remove a server",
+          "line": 75
+        },
+        {
+          "id": "7254f841be18",
+          "level": 2,
+          "text": "Project-Scoped MCP Servers",
+          "line": 81
+        },
+        {
+          "id": "d3d598a0071d",
+          "level": 1,
+          "text": ".grok/config.toml",
+          "line": 94
+        },
+        {
+          "id": "7ddad3180ac4",
+          "level": 2,
+          "text": "Tool Naming",
+          "line": 116
+        },
+        {
+          "id": "fd9368c7af01",
+          "level": 2,
+          "text": "Live Toggle at Runtime",
+          "line": 125
+        },
+        {
+          "id": "79c8d8e2b257",
+          "level": 3,
+          "text": "The /mcps Modal",
+          "line": 129
+        },
+        {
+          "id": "b43a2752026f",
+          "level": 3,
+          "text": "Tool Discovery",
+          "line": 142
+        },
+        {
+          "id": "fe6dd7fd2780",
+          "level": 2,
+          "text": "Compatibility",
+          "line": 151
+        },
+        {
+          "id": "d481bc19224b",
+          "level": 2,
+          "text": "MCP OAuth",
+          "line": 165
+        },
+        {
+          "id": "147c17ed758b",
+          "level": 2,
+          "text": "Example Configurations",
+          "line": 171
+        },
+        {
+          "id": "38017181ba24",
+          "level": 3,
+          "text": "Native HTTP (hosted services)",
+          "line": 175
+        },
+        {
+          "id": "9efea285334d",
+          "level": 3,
+          "text": "Local stdio",
+          "line": 213
+        },
+        {
+          "id": "14e7c1f67210",
+          "level": 1,
+          "text": "Filesystem access scoped to a directory",
+          "line": 218
+        },
+        {
+          "id": "7a24eddc28f8",
+          "level": 1,
+          "text": "Local Postgres",
+          "line": 223
+        },
+        {
+          "id": "176996d65b69",
+          "level": 1,
+          "text": "Custom server with longer timeouts for slow operations",
+          "line": 228
+        },
+        {
+          "id": "9c52a66c5111",
+          "level": 2,
+          "text": "Available MCP Servers",
+          "line": 239
+        },
+        {
+          "id": "ffc0a323eb6f",
+          "level": 2,
+          "text": "Troubleshooting",
+          "line": 260
+        },
+        {
+          "id": "1f48d200a8be",
+          "level": 3,
+          "text": "Server Not Starting",
+          "line": 262
+        },
+        {
+          "id": "fb23fa548374",
+          "level": 1,
+          "text": "Test the server command manually",
+          "line": 265
+        },
+        {
+          "id": "2dfa8db90d6a",
+          "level": 1,
+          "text": "Increase startup timeout",
+          "line": 268
+        },
+        {
+          "id": "b2384b0a8c3e",
+          "level": 1,
+          "text": "In config.toml:",
+          "line": 269
+        },
+        {
+          "id": "4cc677240dbf",
+          "level": 3,
+          "text": "Viewing Server Status",
+          "line": 274
+        },
+        {
+          "id": "2883f22d0313",
+          "level": 3,
+          "text": "Debug Logging",
+          "line": 283
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/08-skills.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/08-skills.md",
+      "available": true,
+      "lineCount": 205,
+      "sha256": "3a4b4ad8e386223d4e9b72ec57a6f2378adb2773023c0a2867075f478b779078",
+      "headings": [
+        {
+          "id": "d43348498f61",
+          "level": 1,
+          "text": "Skills",
+          "line": 1
+        },
+        {
+          "id": "6c5074de31a7",
+          "level": 2,
+          "text": "What Are Skills?",
+          "line": 7
+        },
+        {
+          "id": "c230b34a3cdd",
+          "level": 2,
+          "text": "Skill Locations",
+          "line": 15
+        },
+        {
+          "id": "ddbef34af0ef",
+          "level": 3,
+          "text": "Additional Skill Directories",
+          "line": 30
+        },
+        {
+          "id": "57502992f746",
+          "level": 2,
+          "text": "Creating a Skill",
+          "line": 42
+        },
+        {
+          "id": "d67da339243d",
+          "level": 3,
+          "text": "Directory Structure",
+          "line": 44
+        },
+        {
+          "id": "3d9a1a4b50ab",
+          "level": 3,
+          "text": "SKILL.md Format",
+          "line": 58
+        },
+        {
+          "id": "984c93e9b79b",
+          "level": 1,
+          "text": "Git Commit Skill",
+          "line": 68
+        },
+        {
+          "id": "7693ea534ad4",
+          "level": 2,
+          "text": "Steps",
+          "line": 72
+        },
+        {
+          "id": "b0b24a85431d",
+          "level": 3,
+          "text": "Required Frontmatter Fields",
+          "line": 80
+        },
+        {
+          "id": "fd2337ad3676",
+          "level": 2,
+          "text": "Creating Skills with /skillify",
+          "line": 91
+        },
+        {
+          "id": "206da867e8d7",
+          "level": 3,
+          "text": "Two Modes",
+          "line": 95
+        },
+        {
+          "id": "de09ddc2be98",
+          "level": 3,
+          "text": "The /create-skill Alias",
+          "line": 107
+        },
+        {
+          "id": "bfa18f9b7c98",
+          "level": 3,
+          "text": "What Gets Generated",
+          "line": 111
+        },
+        {
+          "id": "1f17e900718a",
+          "level": 3,
+          "text": "Best Practices for /skillify",
+          "line": 121
+        },
+        {
+          "id": "95d5860f8b81",
+          "level": 3,
+          "text": "Compaction Limitation",
+          "line": 129
+        },
+        {
+          "id": "380feb20f9b2",
+          "level": 2,
+          "text": "Using Skills",
+          "line": 139
+        },
+        {
+          "id": "f7f6c4f946d1",
+          "level": 3,
+          "text": "Slash Command",
+          "line": 141
+        },
+        {
+          "id": "f03aabc3ca1d",
+          "level": 3,
+          "text": "Slash Command Shorthand",
+          "line": 150
+        },
+        {
+          "id": "079804e068a9",
+          "level": 3,
+          "text": "Automatic Discovery",
+          "line": 159
+        },
+        {
+          "id": "cd56c47d4297",
+          "level": 2,
+          "text": "Viewing Skill Details",
+          "line": 167
+        },
+        {
+          "id": "37e666ac924a",
+          "level": 2,
+          "text": "Bundled and Plugin Skills",
+          "line": 184
+        },
+        {
+          "id": "e4cbd584f92d",
+          "level": 2,
+          "text": "Best Practices",
+          "line": 192
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/09-plugins.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/09-plugins.md",
+      "available": true,
+      "lineCount": 193,
+      "sha256": "1adc376cafece4866a485c9c878e01c7923879d4b84103a3bf11862f650fd21f",
+      "headings": [
+        {
+          "id": "ff2c8e36798d",
+          "level": 1,
+          "text": "Plugins",
+          "line": 1
+        },
+        {
+          "id": "44930f25b871",
+          "level": 2,
+          "text": "What Are Plugins?",
+          "line": 7
+        },
+        {
+          "id": "4cfb35a12c44",
+          "level": 2,
+          "text": "Plugin Locations",
+          "line": 21
+        },
+        {
+          "id": "1127d5d46583",
+          "level": 2,
+          "text": "Managing Plugins in the TUI",
+          "line": 33
+        },
+        {
+          "id": "c26f0ed2bb5c",
+          "level": 3,
+          "text": "Opening the Plugins Modal",
+          "line": 35
+        },
+        {
+          "id": "a77a3c53f8c7",
+          "level": 3,
+          "text": "Plugins Tab",
+          "line": 44
+        },
+        {
+          "id": "64756b8975ba",
+          "level": 3,
+          "text": "Marketplace Tab",
+          "line": 67
+        },
+        {
+          "id": "6958bb82dd7b",
+          "level": 2,
+          "text": "Slash Commands",
+          "line": 84
+        },
+        {
+          "id": "75c169f77687",
+          "level": 2,
+          "text": "Configuration",
+          "line": 96
+        },
+        {
+          "id": "39bc35eb6074",
+          "level": 3,
+          "text": "Disabling Plugins UI",
+          "line": 106
+        },
+        {
+          "id": "42f62ab9fbbf",
+          "level": 2,
+          "text": "Marketplace Sources",
+          "line": 116
+        },
+        {
+          "id": "ca10642b2c9d",
+          "level": 3,
+          "text": "In config.toml",
+          "line": 120
+        },
+        {
+          "id": "c620b7c3931e",
+          "level": 3,
+          "text": "In settings.json",
+          "line": 132
+        },
+        {
+          "id": "c89b069d5445",
+          "level": 2,
+          "text": "Trust Model",
+          "line": 149
+        },
+        {
+          "id": "e6a25f99b700",
+          "level": 2,
+          "text": "Inspecting Plugins",
+          "line": 163
+        },
+        {
+          "id": "43292bc6529a",
+          "level": 2,
+          "text": "General Keyboard Shortcuts",
+          "line": 176
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/10-hooks.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/10-hooks.md",
+      "available": true,
+      "lineCount": 302,
+      "sha256": "61e83b04a1d11383b5418d255a372b92354fcb0eb7f2368472a68c8be36604e4",
+      "headings": [
+        {
+          "id": "2118d417c130",
+          "level": 1,
+          "text": "Hooks",
+          "line": 1
+        },
+        {
+          "id": "97dc2e5e8181",
+          "level": 2,
+          "text": "What Are Hooks?",
+          "line": 7
+        },
+        {
+          "id": "735a19fbf57d",
+          "level": 2,
+          "text": "Common Use Cases",
+          "line": 17
+        },
+        {
+          "id": "f855043c8352",
+          "level": 2,
+          "text": "Quick Start",
+          "line": 28
+        },
+        {
+          "id": "4adee0025768",
+          "level": 2,
+          "text": "Hook Locations",
+          "line": 58
+        },
+        {
+          "id": "7a247112545e",
+          "level": 2,
+          "text": "Hook Events",
+          "line": 74
+        },
+        {
+          "id": "4572491767a2",
+          "level": 2,
+          "text": "The Hook JSON Format",
+          "line": 90
+        },
+        {
+          "id": "92b889ffd822",
+          "level": 3,
+          "text": "Key Fields",
+          "line": 116
+        },
+        {
+          "id": "9424a77a2317",
+          "level": 3,
+          "text": "Tool Name Aliases",
+          "line": 124
+        },
+        {
+          "id": "b0172829a3e8",
+          "level": 2,
+          "text": "Writing Hook Scripts",
+          "line": 134
+        },
+        {
+          "id": "84e8271c48b3",
+          "level": 3,
+          "text": "Input",
+          "line": 136
+        },
+        {
+          "id": "964d102a1e2c",
+          "level": 3,
+          "text": "Output (Blocking Hooks)",
+          "line": 152
+        },
+        {
+          "id": "f8354a607ecb",
+          "level": 3,
+          "text": "Exit Codes",
+          "line": 159
+        },
+        {
+          "id": "c31d5b00729e",
+          "level": 3,
+          "text": "Passive Hooks",
+          "line": 167
+        },
+        {
+          "id": "9fe503039e37",
+          "level": 3,
+          "text": "Environment Variables",
+          "line": 171
+        },
+        {
+          "id": "08bd949c84bb",
+          "level": 2,
+          "text": "HTTP Hooks",
+          "line": 181
+        },
+        {
+          "id": "d338bf7d37b4",
+          "level": 2,
+          "text": "Managing Hooks in the TUI",
+          "line": 193
+        },
+        {
+          "id": "f894932af808",
+          "level": 3,
+          "text": "The Hooks Modal",
+          "line": 195
+        },
+        {
+          "id": "b8c06c3144b0",
+          "level": 3,
+          "text": "Slash Commands",
+          "line": 215
+        },
+        {
+          "id": "b1c0131bf871",
+          "level": 3,
+          "text": "Per-Hook Enable/Disable",
+          "line": 225
+        },
+        {
+          "id": "2128b8833f02",
+          "level": 3,
+          "text": "Mid-Session Reload",
+          "line": 229
+        },
+        {
+          "id": "91b11201c5b5",
+          "level": 2,
+          "text": "Hook Annotations in Scrollback",
+          "line": 235
+        },
+        {
+          "id": "7e7591c1527f",
+          "level": 2,
+          "text": "Example: Safe Shell Guard",
+          "line": 241
+        },
+        {
+          "id": "b7258951ddbf",
+          "level": 1,
+          "text": "Block destructive patterns",
+          "line": 267
+        },
+        {
+          "id": "5cb1f5ea280f",
+          "level": 2,
+          "text": "Security Notes",
+          "line": 278
+        },
+        {
+          "id": "71e2467b61d8",
+          "level": 2,
+          "text": "Best Practices",
+          "line": 286
+        },
+        {
+          "id": "fc440b409be9",
+          "level": 2,
+          "text": "Troubleshooting",
+          "line": 296
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/11-project-rules.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/11-project-rules.md",
+      "available": true,
+      "lineCount": 214,
+      "sha256": "5cbdfe4d629ee048d2b13f9b58baae100a92601c3a136825c3fc83791fea1a9d",
+      "headings": [
+        {
+          "id": "58984d625d31",
+          "level": 1,
+          "text": "Project Rules (AGENTS.md)",
+          "line": 1
+        },
+        {
+          "id": "fbb56b7e32c6",
+          "level": 2,
+          "text": "What Are Project Rules?",
+          "line": 7
+        },
+        {
+          "id": "9762ed6c5cb4",
+          "level": 2,
+          "text": "Supported File Names",
+          "line": 15
+        },
+        {
+          "id": "c699e9a68397",
+          "level": 2,
+          "text": "How Discovery Works",
+          "line": 28
+        },
+        {
+          "id": "ebca96c09d92",
+          "level": 3,
+          "text": "Example",
+          "line": 36
+        },
+        {
+          "id": "7a919c82fce6",
+          "level": 3,
+          "text": "Deeper Files Take Precedence",
+          "line": 51
+        },
+        {
+          "id": "7edbf059f855",
+          "level": 3,
+          "text": "Auto-Loading Behavior",
+          "line": 55
+        },
+        {
+          "id": "08f1dc1ab3f1",
+          "level": 2,
+          "text": "What to Put in Project Rules",
+          "line": 62
+        },
+        {
+          "id": "c1f5765a1677",
+          "level": 3,
+          "text": "Coding Conventions",
+          "line": 64
+        },
+        {
+          "id": "e714446411b4",
+          "level": 1,
+          "text": "Coding Standards",
+          "line": 67
+        },
+        {
+          "id": "4c0e35be1cd1",
+          "level": 3,
+          "text": "Build and Test Instructions",
+          "line": 75
+        },
+        {
+          "id": "e345196ab008",
+          "level": 1,
+          "text": "Build & Test",
+          "line": 78
+        },
+        {
+          "id": "e613de499b26",
+          "level": 3,
+          "text": "Style Guides",
+          "line": 86
+        },
+        {
+          "id": "19e309e7f777",
+          "level": 1,
+          "text": "Style Guide",
+          "line": 89
+        },
+        {
+          "id": "66f1ffe231a9",
+          "level": 3,
+          "text": "PR and Commit Requirements",
+          "line": 97
+        },
+        {
+          "id": "22b6705b097c",
+          "level": 1,
+          "text": "Version Control",
+          "line": 100
+        },
+        {
+          "id": "b871c8e8f367",
+          "level": 3,
+          "text": "Architecture Notes",
+          "line": 108
+        },
+        {
+          "id": "cbba7917a1a8",
+          "level": 1,
+          "text": "Architecture",
+          "line": 111
+        },
+        {
+          "id": "a54e8fb152c8",
+          "level": 2,
+          "text": "Scoping Rules to Subdirectories",
+          "line": 121
+        },
+        {
+          "id": "6145e447d895",
+          "level": 2,
+          "text": "The --rules Flag",
+          "line": 139
+        },
+        {
+          "id": "21c547ba21a2",
+          "level": 2,
+          "text": "Size Limits",
+          "line": 151
+        },
+        {
+          "id": "ea839e3d4e38",
+          "level": 2,
+          "text": "Gitignore Filtering",
+          "line": 157
+        },
+        {
+          "id": "0678efe27825",
+          "level": 1,
+          "text": ".gitignore",
+          "line": 162
+        },
+        {
+          "id": "02368c7e9e7a",
+          "level": 2,
+          "text": "The .grok/ Project Directory",
+          "line": 170
+        },
+        {
+          "id": "d756f170e1c6",
+          "level": 2,
+          "text": "Inspecting Loaded Rules",
+          "line": 187
+        },
+        {
+          "id": "bf73f044463f",
+          "level": 2,
+          "text": "Best Practices",
+          "line": 199
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/12-memory.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/12-memory.md",
+      "available": true,
+      "lineCount": 469,
+      "sha256": "155054fc83cc613a3ad784cec959f9b2c9de9237695938aaef2e2e373e1d6974",
+      "headings": [
+        {
+          "id": "c499bf9646a5",
+          "level": 1,
+          "text": "Cross-Session Memory",
+          "line": 1
+        },
+        {
+          "id": "1f02a77f13df",
+          "level": 2,
+          "text": "What Is Memory?",
+          "line": 7
+        },
+        {
+          "id": "f9ae6d5ef0ef",
+          "level": 2,
+          "text": "Enabling Memory",
+          "line": 20
+        },
+        {
+          "id": "a495d84fd1af",
+          "level": 3,
+          "text": "Per-Session Flag",
+          "line": 22
+        },
+        {
+          "id": "3aef46d3eaab",
+          "level": 3,
+          "text": "Environment Variable",
+          "line": 28
+        },
+        {
+          "id": "e9c9428cc80f",
+          "level": 3,
+          "text": "Config File (Persistent)",
+          "line": 35
+        },
+        {
+          "id": "1e443dbac207",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 38
+        },
+        {
+          "id": "28cdf40d3b40",
+          "level": 3,
+          "text": "Force-Disable",
+          "line": 43
+        },
+        {
+          "id": "e1dc2ee7dbe3",
+          "level": 3,
+          "text": "Mid-Session Toggle",
+          "line": 59
+        },
+        {
+          "id": "efd9ef504aa0",
+          "level": 3,
+          "text": "Priority Order",
+          "line": 72
+        },
+        {
+          "id": "60f60a6a4f81",
+          "level": 2,
+          "text": "How Memory Is Stored",
+          "line": 83
+        },
+        {
+          "id": "b27bd51997e6",
+          "level": 2,
+          "text": "Automatic Saves",
+          "line": 101
+        },
+        {
+          "id": "9b76f13ccb75",
+          "level": 2,
+          "text": "Saving Rich Knowledge with /flush",
+          "line": 115
+        },
+        {
+          "id": "edfa83512e89",
+          "level": 2,
+          "text": "Working with Memory",
+          "line": 132
+        },
+        {
+          "id": "e74d3c246761",
+          "level": 3,
+          "text": "Remember",
+          "line": 134
+        },
+        {
+          "id": "6b4c7bdb3696",
+          "level": 3,
+          "text": "Forget",
+          "line": 147
+        },
+        {
+          "id": "74e6e73aed39",
+          "level": 3,
+          "text": "Recall",
+          "line": 158
+        },
+        {
+          "id": "1148a68acb05",
+          "level": 3,
+          "text": "Direct Editing",
+          "line": 168
+        },
+        {
+          "id": "7cc1f86ffc2a",
+          "level": 2,
+          "text": "Browsing Memory with /memory",
+          "line": 174
+        },
+        {
+          "id": "c2925f2a2ab8",
+          "level": 3,
+          "text": "Keyboard Shortcuts",
+          "line": 189
+        },
+        {
+          "id": "d8af366eb1ea",
+          "level": 2,
+          "text": "Memory Notifications",
+          "line": 208
+        },
+        {
+          "id": "12cd3b956172",
+          "level": 2,
+          "text": "Dream Consolidation with /dream",
+          "line": 222
+        },
+        {
+          "id": "80c752f64634",
+          "level": 3,
+          "text": "Auto-Dream",
+          "line": 232
+        },
+        {
+          "id": "f8fde3b6ba6b",
+          "level": 2,
+          "text": "How Memory Affects Prompts",
+          "line": 246
+        },
+        {
+          "id": "22bc6548e0b1",
+          "level": 3,
+          "text": "First-Turn Injection",
+          "line": 248
+        },
+        {
+          "id": "0a0a6a9ecb69",
+          "level": 3,
+          "text": "After Compaction",
+          "line": 260
+        },
+        {
+          "id": "10da30b8b7df",
+          "level": 2,
+          "text": "Memory Search",
+          "line": 266
+        },
+        {
+          "id": "b89a9e3931ef",
+          "level": 3,
+          "text": "Hybrid Scoring",
+          "line": 279
+        },
+        {
+          "id": "3a10d4f84dc5",
+          "level": 3,
+          "text": "Source Weights",
+          "line": 287
+        },
+        {
+          "id": "77504ba2119d",
+          "level": 3,
+          "text": "Temporal Decay",
+          "line": 297
+        },
+        {
+          "id": "bed031a68602",
+          "level": 3,
+          "text": "MMR (Maximal Marginal Relevance)",
+          "line": 309
+        },
+        {
+          "id": "8d2c0c06df58",
+          "level": 2,
+          "text": "CLI Commands",
+          "line": 321
+        },
+        {
+          "id": "aca060c7862b",
+          "level": 1,
+          "text": "Open workspace MEMORY.md in $EDITOR / $VISUAL",
+          "line": 324
+        },
+        {
+          "id": "b1aeb3cfa0a1",
+          "level": 1,
+          "text": "Open global MEMORY.md",
+          "line": 327
+        },
+        {
+          "id": "8c4baccb4623",
+          "level": 1,
+          "text": "Show memory statistics: file count, chunk count, and index size",
+          "line": 330
+        },
+        {
+          "id": "1afaf1378c6a",
+          "level": 1,
+          "text": "Clear workspace memory (MEMORY.md, sessions, index)",
+          "line": 333
+        },
+        {
+          "id": "cc7fbb460ded",
+          "level": 1,
+          "text": "Clear global memory",
+          "line": 336
+        },
+        {
+          "id": "0a484f2e918b",
+          "level": 1,
+          "text": "Clear both workspace and global memory",
+          "line": 339
+        },
+        {
+          "id": "6c3cc2b94d80",
+          "level": 1,
+          "text": "Skip confirmation prompt",
+          "line": 342
+        },
+        {
+          "id": "bd12b75337ac",
+          "level": 2,
+          "text": "Configuration Reference",
+          "line": 348
+        },
+        {
+          "id": "21601e021fd5",
+          "level": 3,
+          "text": "Core Settings (`[memory]`)",
+          "line": 350
+        },
+        {
+          "id": "2f88d6277eb6",
+          "level": 3,
+          "text": "Index Settings (`[memory.index]`)",
+          "line": 358
+        },
+        {
+          "id": "161dd7926ffe",
+          "level": 3,
+          "text": "Embedding Settings (`[memory.embedding]`)",
+          "line": 365
+        },
+        {
+          "id": "a05833aae392",
+          "level": 3,
+          "text": "Search Settings (`[memory.search]`)",
+          "line": 373
+        },
+        {
+          "id": "be905254fbf8",
+          "level": 3,
+          "text": "Initial Injection Settings (`[memory.initial_injection]`)",
+          "line": 382
+        },
+        {
+          "id": "e97be7517991",
+          "level": 3,
+          "text": "Dream Settings (`[memory.dream]`)",
+          "line": 389
+        },
+        {
+          "id": "3642c79f975d",
+          "level": 3,
+          "text": "Flush Settings (`[compaction.memory_flush]`)",
+          "line": 399
+        },
+        {
+          "id": "a19c7c8c7eb1",
+          "level": 3,
+          "text": "Pruning Settings (`[compaction.pruning]`)",
+          "line": 409
+        },
+        {
+          "id": "4980c5e50599",
+          "level": 2,
+          "text": "Memory Staleness",
+          "line": 421
+        },
+        {
+          "id": "35cedaaa0e84",
+          "level": 2,
+          "text": "File Watcher",
+          "line": 427
+        },
+        {
+          "id": "c1f2e031b46c",
+          "level": 2,
+          "text": "Troubleshooting",
+          "line": 441
+        },
+        {
+          "id": "90f75f190981",
+          "level": 3,
+          "text": "Memory Not Working",
+          "line": 443
+        },
+        {
+          "id": "1ce97bd56c48",
+          "level": 3,
+          "text": "Memory Not Appearing in Sessions",
+          "line": 449
+        },
+        {
+          "id": "003461add44d",
+          "level": 3,
+          "text": "Viewing Memory Files",
+          "line": 453
+        },
+        {
+          "id": "9c97a932290d",
+          "level": 3,
+          "text": "Debug Logging",
+          "line": 463
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/13-headless-mode.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/13-headless-mode.md",
+      "available": true,
+      "lineCount": 408,
+      "sha256": "7fde121996c25b6dab008778feab510da94f1d8771c8387b9349b6f8cf872126",
+      "headings": [
+        {
+          "id": "8557505ad477",
+          "level": 1,
+          "text": "Headless Mode and Scripting",
+          "line": 1
+        },
+        {
+          "id": "8204fa21331e",
+          "level": 2,
+          "text": "Basic Usage",
+          "line": 12
+        },
+        {
+          "id": "f6f5d526e351",
+          "level": 2,
+          "text": "Command-Line Options",
+          "line": 24
+        },
+        {
+          "id": "68c16ec9a54b",
+          "level": 3,
+          "text": "Tool Filtering",
+          "line": 47
+        },
+        {
+          "id": "7206f7482446",
+          "level": 1,
+          "text": "Only allow read-only tools",
+          "line": 54
+        },
+        {
+          "id": "c42774648967",
+          "level": 1,
+          "text": "Remove web access and file editing",
+          "line": 57
+        },
+        {
+          "id": "4892eca0592c",
+          "level": 1,
+          "text": "Remove shell access",
+          "line": 60
+        },
+        {
+          "id": "205dbc508fd2",
+          "level": 1,
+          "text": "Prevent the agent from spawning any subagents",
+          "line": 73
+        },
+        {
+          "id": "3e830b3fd573",
+          "level": 1,
+          "text": "Block only the explore subagent",
+          "line": 76
+        },
+        {
+          "id": "b18bc116760d",
+          "level": 3,
+          "text": "Permission Rules (`--allow` / `--deny`)",
+          "line": 82
+        },
+        {
+          "id": "636dabd173c6",
+          "level": 1,
+          "text": "Deny shell commands matching \"rm*\"",
+          "line": 101
+        },
+        {
+          "id": "017cf9732d95",
+          "level": 1,
+          "text": "Allow npm commands, deny sudo",
+          "line": 104
+        },
+        {
+          "id": "842bcdd5a914",
+          "level": 1,
+          "text": "Allow all bash commands (auto-approve without prompting)",
+          "line": 107
+        },
+        {
+          "id": "a132ac6226fa",
+          "level": 2,
+          "text": "Output Formats",
+          "line": 115
+        },
+        {
+          "id": "b7d79d830061",
+          "level": 3,
+          "text": "plain (default)",
+          "line": 119
+        },
+        {
+          "id": "96f3bb9d846b",
+          "level": 3,
+          "text": "json",
+          "line": 127
+        },
+        {
+          "id": "1c6e778040fe",
+          "level": 3,
+          "text": "streaming-json",
+          "line": 142
+        },
+        {
+          "id": "1c790875190f",
+          "level": 2,
+          "text": "Session Management in Headless Mode",
+          "line": 163
+        },
+        {
+          "id": "2eaaea05fe8e",
+          "level": 3,
+          "text": "Named Sessions (`-s`)",
+          "line": 167
+        },
+        {
+          "id": "017a18d4812d",
+          "level": 1,
+          "text": "Start a session namespaced to a PR",
+          "line": 172
+        },
+        {
+          "id": "d0a3177aaf78",
+          "level": 1,
+          "text": "Continue in the same session",
+          "line": 175
+        },
+        {
+          "id": "9783581d8bc1",
+          "level": 3,
+          "text": "Resume (`-r`)",
+          "line": 184
+        },
+        {
+          "id": "09e310b0d885",
+          "level": 1,
+          "text": "Get the session ID from a previous JSON response",
+          "line": 189
+        },
+        {
+          "id": "cd04637f24b4",
+          "level": 1,
+          "text": "Output includes \"sessionId\": \"abc123\"",
+          "line": 191
+        },
+        {
+          "id": "3911dcbde2de",
+          "level": 1,
+          "text": "Resume that exact session",
+          "line": 193
+        },
+        {
+          "id": "d7ed6e4736a6",
+          "level": 3,
+          "text": "Continue (`-c`)",
+          "line": 197
+        },
+        {
+          "id": "bdcb56db2d4d",
+          "level": 3,
+          "text": "Extracting Session IDs",
+          "line": 205
+        },
+        {
+          "id": "c2e0b16cac24",
+          "level": 2,
+          "text": "Piping Input and Output",
+          "line": 215
+        },
+        {
+          "id": "927a6ba59b37",
+          "level": 3,
+          "text": "Standard Output",
+          "line": 219
+        },
+        {
+          "id": "38fe3b8194d5",
+          "level": 1,
+          "text": "Pipe output to a file",
+          "line": 222
+        },
+        {
+          "id": "434529c429ed",
+          "level": 1,
+          "text": "Parse JSON output with jq",
+          "line": 225
+        },
+        {
+          "id": "0329358ec907",
+          "level": 3,
+          "text": "Standard Input",
+          "line": 229
+        },
+        {
+          "id": "e46679b81386",
+          "level": 1,
+          "text": "Pipe git diff as context",
+          "line": 234
+        },
+        {
+          "id": "322c814b3c21",
+          "level": 2,
+          "text": "CI/CD Integration Examples",
+          "line": 240
+        },
+        {
+          "id": "f59b42e5b4ef",
+          "level": 3,
+          "text": "Automated Code Review",
+          "line": 242
+        },
+        {
+          "id": "211e8f10cee6",
+          "level": 3,
+          "text": "Pre-Commit Hook",
+          "line": 249
+        },
+        {
+          "id": "b0a3f282a1dc",
+          "level": 3,
+          "text": "Batch Processing",
+          "line": 256
+        },
+        {
+          "id": "f16a65e5f93f",
+          "level": 2,
+          "text": "Scripting Patterns",
+          "line": 266
+        },
+        {
+          "id": "81613e6fe8bd",
+          "level": 3,
+          "text": "Python Wrapper",
+          "line": 268
+        },
+        {
+          "id": "4a108b1924bb",
+          "level": 3,
+          "text": "Shell Script",
+          "line": 334
+        },
+        {
+          "id": "3fedc79f5713",
+          "level": 1,
+          "text": "Run a code review and exit with failure if issues are found",
+          "line": 338
+        },
+        {
+          "id": "939ce17e22ff",
+          "level": 2,
+          "text": "Fully Automated Runs with --yolo",
+          "line": 356
+        },
+        {
+          "id": "2c770ccdcd5e",
+          "level": 1,
+          "text": "Format all files without asking",
+          "line": 361
+        },
+        {
+          "id": "fe107124d2fc",
+          "level": 1,
+          "text": "Run tests and fix failures",
+          "line": 364
+        },
+        {
+          "id": "e42f535d9b9e",
+          "level": 2,
+          "text": "Environment Variables for Headless",
+          "line": 372
+        },
+        {
+          "id": "655789ccc41b",
+          "level": 2,
+          "text": "Exit Codes",
+          "line": 393
+        },
+        {
+          "id": "527211ebb314",
+          "level": 2,
+          "text": "Tips",
+          "line": 402
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/14-agent-mode.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/14-agent-mode.md",
+      "available": true,
+      "lineCount": 275,
+      "sha256": "cf3e67c0a9b0ce42a93e57650305490e47699c005058e51e42270c0ac1640fad",
+      "headings": [
+        {
+          "id": "e003c3898bd2",
+          "level": 1,
+          "text": "Agent Mode (ACP) and IDE Integration",
+          "line": 1
+        },
+        {
+          "id": "359d5a7458bc",
+          "level": 2,
+          "text": "What is ACP?",
+          "line": 7
+        },
+        {
+          "id": "b1a94ef98712",
+          "level": 2,
+          "text": "stdio Transport",
+          "line": 19
+        },
+        {
+          "id": "3cfce0a2b8d2",
+          "level": 3,
+          "text": "Options",
+          "line": 33
+        },
+        {
+          "id": "50cb0d6c3bc0",
+          "level": 2,
+          "text": "Server Mode",
+          "line": 43
+        },
+        {
+          "id": "6f6258a2ddfb",
+          "level": 2,
+          "text": "WebSocket Relay",
+          "line": 55
+        },
+        {
+          "id": "48ad37b95a3b",
+          "level": 2,
+          "text": "ACP Protocol Basics",
+          "line": 67
+        },
+        {
+          "id": "4641d0086939",
+          "level": 3,
+          "text": "Architecture",
+          "line": 77
+        },
+        {
+          "id": "ec89754a3c7e",
+          "level": 2,
+          "text": "Rich Streaming",
+          "line": 97
+        },
+        {
+          "id": "820d8bebc751",
+          "level": 2,
+          "text": "Extension Methods",
+          "line": 112
+        },
+        {
+          "id": "dc05518d04e5",
+          "level": 3,
+          "text": "Notifications (Agent to Client)",
+          "line": 131
+        },
+        {
+          "id": "099e67870595",
+          "level": 2,
+          "text": "Multi-Client Routing",
+          "line": 147
+        },
+        {
+          "id": "95f464e6c21c",
+          "level": 2,
+          "text": "ACP SDKs",
+          "line": 153
+        },
+        {
+          "id": "30b929f859a7",
+          "level": 2,
+          "text": "Compatible Clients",
+          "line": 167
+        },
+        {
+          "id": "aa6bca944a68",
+          "level": 2,
+          "text": "Integration Example: TypeScript ACP Client",
+          "line": 179
+        },
+        {
+          "id": "6a46bbe740cd",
+          "level": 2,
+          "text": "Resources",
+          "line": 270
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/15-subagents.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/15-subagents.md",
+      "available": true,
+      "lineCount": 216,
+      "sha256": "c7f17d8ac8146e42407bb0b71a0214fad652c843fddc9011b21331c0209f5eee",
+      "headings": [
+        {
+          "id": "6f05030203ae",
+          "level": 1,
+          "text": "Subagents and Personas",
+          "line": 1
+        },
+        {
+          "id": "c2fd8809247c",
+          "level": 2,
+          "text": "Disabling Subagents",
+          "line": 9
+        },
+        {
+          "id": "95c909e13f52",
+          "level": 1,
+          "text": "~/.grok/config.toml",
+          "line": 18
+        },
+        {
+          "id": "72710a76b95d",
+          "level": 2,
+          "text": "How Subagents Work",
+          "line": 25
+        },
+        {
+          "id": "83e1e286cbe9",
+          "level": 2,
+          "text": "Built-in Agent Types",
+          "line": 38
+        },
+        {
+          "id": "1bf9f9200d4c",
+          "level": 2,
+          "text": "Built-in Personas",
+          "line": 50
+        },
+        {
+          "id": "4d8361d3690d",
+          "level": 3,
+          "text": "Persona IO Contracts",
+          "line": 64
+        },
+        {
+          "id": "0484d57031f9",
+          "level": 2,
+          "text": "Spawning Subagents",
+          "line": 76
+        },
+        {
+          "id": "20d92165bb84",
+          "level": 2,
+          "text": "Capability Modes",
+          "line": 89
+        },
+        {
+          "id": "2d98a09b5846",
+          "level": 2,
+          "text": "Context Inheritance",
+          "line": 104
+        },
+        {
+          "id": "96a985a007a8",
+          "level": 3,
+          "text": "fork_context",
+          "line": 106
+        },
+        {
+          "id": "d0d4e2b5c4aa",
+          "level": 3,
+          "text": "resume_from",
+          "line": 112
+        },
+        {
+          "id": "3d51ef8cf9d0",
+          "level": 2,
+          "text": "Isolation: Worktree Mode",
+          "line": 121
+        },
+        {
+          "id": "e7832a14515f",
+          "level": 2,
+          "text": "Configuration",
+          "line": 131
+        },
+        {
+          "id": "f2c8b94b2fe1",
+          "level": 3,
+          "text": "Global Default Model",
+          "line": 133
+        },
+        {
+          "id": "e8996aab3c69",
+          "level": 3,
+          "text": "Per-Type Toggle and Model Overrides",
+          "line": 145
+        },
+        {
+          "id": "0b518e6b3657",
+          "level": 3,
+          "text": "Custom Roles and Personas",
+          "line": 160
+        },
+        {
+          "id": "c698c618a7dc",
+          "level": 1,
+          "text": "instructions_file = \".grok/personas/concise.md\"  # or load from file",
+          "line": 177
+        },
+        {
+          "id": "cb13084ddcb0",
+          "level": 2,
+          "text": "The Tasks Pane (TUI)",
+          "line": 184
+        },
+        {
+          "id": "d7b9d94a2c0e",
+          "level": 2,
+          "text": "Depth Limits",
+          "line": 196
+        },
+        {
+          "id": "3bea5bb60551",
+          "level": 2,
+          "text": "When to Use Subagents",
+          "line": 202
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/16-sessions.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/16-sessions.md",
+      "available": true,
+      "lineCount": 284,
+      "sha256": "e4f31aa3a2cb4a2f07c66d96a8bede1cda9c97a7fb4b31c3052954f4ded3a89f",
+      "headings": [
+        {
+          "id": "10b97ba18128",
+          "level": 1,
+          "text": "Session Management",
+          "line": 1
+        },
+        {
+          "id": "9fef3eb5d07e",
+          "level": 2,
+          "text": "What Sessions Are",
+          "line": 7
+        },
+        {
+          "id": "454974773765",
+          "level": 2,
+          "text": "Storage Layout",
+          "line": 22
+        },
+        {
+          "id": "abe9a9acbdb7",
+          "level": 2,
+          "text": "Starting and Ending Sessions",
+          "line": 43
+        },
+        {
+          "id": "3a7441f3b5ec",
+          "level": 3,
+          "text": "New Session",
+          "line": 45
+        },
+        {
+          "id": "b9344fe378bf",
+          "level": 3,
+          "text": "Exit",
+          "line": 55
+        },
+        {
+          "id": "5170f9d7382d",
+          "level": 2,
+          "text": "Resuming Sessions",
+          "line": 67
+        },
+        {
+          "id": "4fa745229073",
+          "level": 3,
+          "text": "From the TUI",
+          "line": 69
+        },
+        {
+          "id": "444eea6d3a53",
+          "level": 3,
+          "text": "From the Command Line",
+          "line": 83
+        },
+        {
+          "id": "686defea7633",
+          "level": 3,
+          "text": "From the Welcome Screen",
+          "line": 91
+        },
+        {
+          "id": "9b9efa405789",
+          "level": 2,
+          "text": "The /rewind Command",
+          "line": 97
+        },
+        {
+          "id": "41ba5b2850fe",
+          "level": 2,
+          "text": "The /compact Command",
+          "line": 118
+        },
+        {
+          "id": "a89b91cfdced",
+          "level": 3,
+          "text": "Auto-Compact",
+          "line": 129
+        },
+        {
+          "id": "4855c54136d6",
+          "level": 2,
+          "text": "The /session-info Command",
+          "line": 135
+        },
+        {
+          "id": "ece1cb1ab100",
+          "level": 2,
+          "text": "Headless Session Management",
+          "line": 156
+        },
+        {
+          "id": "f8d54eba1f5a",
+          "level": 1,
+          "text": "New session each time (default)",
+          "line": 161
+        },
+        {
+          "id": "61aaf48191e6",
+          "level": 1,
+          "text": "Create or resume a named session",
+          "line": 164
+        },
+        {
+          "id": "2c204f6aa61c",
+          "level": 1,
+          "text": "Resume existing session (errors if not found)",
+          "line": 168
+        },
+        {
+          "id": "3967986d37cc",
+          "level": 1,
+          "text": "Continue most recent session in current directory",
+          "line": 171
+        },
+        {
+          "id": "5fb36f11a98f",
+          "level": 2,
+          "text": "Agent stdio Session Management",
+          "line": 183
+        },
+        {
+          "id": "a46bfd2f2059",
+          "level": 2,
+          "text": "The grok sessions Subcommand",
+          "line": 206
+        },
+        {
+          "id": "fad51bb26c7c",
+          "level": 2,
+          "text": "Sharing Sessions",
+          "line": 218
+        },
+        {
+          "id": "6ab2c7c40516",
+          "level": 2,
+          "text": "Worktree Sessions",
+          "line": 232
+        },
+        {
+          "id": "a18caa186606",
+          "level": 2,
+          "text": "Session Storage Details",
+          "line": 246
+        },
+        {
+          "id": "46d9ee13bccc",
+          "level": 3,
+          "text": "Persistence Format",
+          "line": 248
+        },
+        {
+          "id": "502c67a90f69",
+          "level": 3,
+          "text": "Session Metadata",
+          "line": 256
+        },
+        {
+          "id": "a5e7a320aa3f",
+          "level": 3,
+          "text": "Disk Usage",
+          "line": 271
+        },
+        {
+          "id": "fdd9256ac555",
+          "level": 2,
+          "text": "Tips",
+          "line": 277
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/17-sandbox.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/17-sandbox.md",
+      "available": true,
+      "lineCount": 170,
+      "sha256": "e6b7be89d9285842f3c4ddbf3ef06a0e190fc0f359c70f55a5aa13394ba37803",
+      "headings": [
+        {
+          "id": "79751fd9b0a5",
+          "level": 1,
+          "text": "Sandbox Mode",
+          "line": 1
+        },
+        {
+          "id": "22c15165bbd4",
+          "level": 2,
+          "text": "Quick Start",
+          "line": 9
+        },
+        {
+          "id": "b648d2692103",
+          "level": 1,
+          "text": "Run with workspace sandbox (read everywhere, write only to CWD + /tmp)",
+          "line": 12
+        },
+        {
+          "id": "63c3a053f021",
+          "level": 1,
+          "text": "Read-only mode (agent can read but not write anything)",
+          "line": 15
+        },
+        {
+          "id": "a7bfee2b8164",
+          "level": 1,
+          "text": "Maximum isolation (read/write CWD only, no child network)",
+          "line": 18
+        },
+        {
+          "id": "3dd92d0bbbcc",
+          "level": 2,
+          "text": "Built-in Profiles",
+          "line": 24
+        },
+        {
+          "id": "eb8644bc3a89",
+          "level": 3,
+          "text": "Profile Details",
+          "line": 33
+        },
+        {
+          "id": "6af99b0e2dc7",
+          "level": 3,
+          "text": "Sensitive Path Protection",
+          "line": 41
+        },
+        {
+          "id": "a1346e5e8c3c",
+          "level": 2,
+          "text": "Custom Profiles",
+          "line": 52
+        },
+        {
+          "id": "44da66f133d3",
+          "level": 1,
+          "text": "Start from a built-in profile, then add overrides",
+          "line": 58
+        },
+        {
+          "id": "f5c33cc97dfb",
+          "level": 1,
+          "text": "Paths the agent can read but NOT write/delete",
+          "line": 62
+        },
+        {
+          "id": "9ab96db878a2",
+          "level": 1,
+          "text": "Additional writable paths",
+          "line": 65
+        },
+        {
+          "id": "4475c054d010",
+          "level": 1,
+          "text": "Paths denied entirely",
+          "line": 68
+        },
+        {
+          "id": "cd77d612a587",
+          "level": 3,
+          "text": "Custom Profile Fields",
+          "line": 78
+        },
+        {
+          "id": "25f2ccc850d8",
+          "level": 2,
+          "text": "How It Works",
+          "line": 90
+        },
+        {
+          "id": "a8de47de0f2f",
+          "level": 2,
+          "text": "Platform Support",
+          "line": 102
+        },
+        {
+          "id": "43411cf09148",
+          "level": 2,
+          "text": "Network Restrictions",
+          "line": 113
+        },
+        {
+          "id": "07f9758ac384",
+          "level": 2,
+          "text": "Event Logging",
+          "line": 124
+        },
+        {
+          "id": "c4ee3ccee1f3",
+          "level": 2,
+          "text": "When to Use Sandbox Mode",
+          "line": 133
+        },
+        {
+          "id": "e5572bc739ea",
+          "level": 2,
+          "text": "Trade-offs",
+          "line": 160
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/18-plan-mode.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/18-plan-mode.md",
+      "available": true,
+      "lineCount": 168,
+      "sha256": "fce047c55cccf5bcff77135acf4997b6c0b8a5fd848d18f00bb65d8633a170d9",
+      "headings": [
+        {
+          "id": "06e3e4efa53f",
+          "level": 1,
+          "text": "Plan Mode",
+          "line": 1
+        },
+        {
+          "id": "2ddacab959ab",
+          "level": 2,
+          "text": "What Plan Mode Does",
+          "line": 7
+        },
+        {
+          "id": "9628969a2e3a",
+          "level": 2,
+          "text": "How to Enter Plan Mode",
+          "line": 21
+        },
+        {
+          "id": "f7d613f30895",
+          "level": 3,
+          "text": "Automatic Entry",
+          "line": 23
+        },
+        {
+          "id": "860bde73fb40",
+          "level": 3,
+          "text": "Manual Entry",
+          "line": 41
+        },
+        {
+          "id": "5baf69e15d74",
+          "level": 2,
+          "text": "The Plan File",
+          "line": 47
+        },
+        {
+          "id": "d66b20c9cc69",
+          "level": 2,
+          "text": "Plan Approval",
+          "line": 61
+        },
+        {
+          "id": "6f17b9c24d70",
+          "level": 3,
+          "text": "The Approval Dialog",
+          "line": 65
+        },
+        {
+          "id": "8836a062d489",
+          "level": 3,
+          "text": "Plan Review Mode",
+          "line": 85
+        },
+        {
+          "id": "923cbae4da5e",
+          "level": 3,
+          "text": "Dismissing",
+          "line": 95
+        },
+        {
+          "id": "f5b576b2d836",
+          "level": 2,
+          "text": "Plan Mode Lifecycle",
+          "line": 101
+        },
+        {
+          "id": "19661fbd3d51",
+          "level": 2,
+          "text": "What Happens During Plan Mode",
+          "line": 126
+        },
+        {
+          "id": "ae0a083854f6",
+          "level": 2,
+          "text": "Auto-Approval of Plan File Edits",
+          "line": 141
+        },
+        {
+          "id": "69e09237b342",
+          "level": 2,
+          "text": "Plan Mode and Compaction",
+          "line": 147
+        },
+        {
+          "id": "2af8fd367b19",
+          "level": 2,
+          "text": "When Plan Mode is Appropriate",
+          "line": 153
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/19-background-tasks.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/19-background-tasks.md",
+      "available": true,
+      "lineCount": 227,
+      "sha256": "eccf863badf2aa79386a3a2958461f15344c16b6236891f48debde80164c4c4e",
+      "headings": [
+        {
+          "id": "655af10a8226",
+          "level": 1,
+          "text": "Background Tasks and Monitoring",
+          "line": 1
+        },
+        {
+          "id": "0950a7f59a84",
+          "level": 2,
+          "text": "Background Commands",
+          "line": 7
+        },
+        {
+          "id": "11822302b6b8",
+          "level": 3,
+          "text": "How It Works",
+          "line": 11
+        },
+        {
+          "id": "d06f2caeb751",
+          "level": 3,
+          "text": "Getting Output",
+          "line": 19
+        },
+        {
+          "id": "28a081cb5b7b",
+          "level": 3,
+          "text": "Killing Background Tasks",
+          "line": 27
+        },
+        {
+          "id": "f6d1cf5b21a9",
+          "level": 3,
+          "text": "Common Use Cases",
+          "line": 31
+        },
+        {
+          "id": "5ea95a9c7a22",
+          "level": 2,
+          "text": "Ctrl+G: Demote to Background",
+          "line": 40
+        },
+        {
+          "id": "2887286c1f57",
+          "level": 2,
+          "text": "The /loop Command",
+          "line": 52
+        },
+        {
+          "id": "2a59efa2bb48",
+          "level": 3,
+          "text": "Syntax",
+          "line": 56
+        },
+        {
+          "id": "c50837b7ac9e",
+          "level": 3,
+          "text": "Examples",
+          "line": 71
+        },
+        {
+          "id": "32d4794f60de",
+          "level": 3,
+          "text": "Behavior",
+          "line": 79
+        },
+        {
+          "id": "26f2e6f6a275",
+          "level": 2,
+          "text": "The monitor Tool",
+          "line": 88
+        },
+        {
+          "id": "ed4fb26cb884",
+          "level": 3,
+          "text": "How It Works",
+          "line": 92
+        },
+        {
+          "id": "4ccfa986f5ed",
+          "level": 3,
+          "text": "Script Guidelines",
+          "line": 99
+        },
+        {
+          "id": "2ccaa3986159",
+          "level": 3,
+          "text": "Examples",
+          "line": 107
+        },
+        {
+          "id": "e088104cb09e",
+          "level": 1,
+          "text": "Watch for errors in a log file",
+          "line": 110
+        },
+        {
+          "id": "38702f52bf7e",
+          "level": 1,
+          "text": "Monitor file changes in a directory",
+          "line": 113
+        },
+        {
+          "id": "ed1b7ca3296f",
+          "level": 1,
+          "text": "Poll GitHub for new PR comments",
+          "line": 116
+        },
+        {
+          "id": "30b4b5308267",
+          "level": 3,
+          "text": "Persistent Monitors",
+          "line": 126
+        },
+        {
+          "id": "771a33b8b84e",
+          "level": 3,
+          "text": "Volume Control",
+          "line": 136
+        },
+        {
+          "id": "4e92c0baf86d",
+          "level": 2,
+          "text": "The Scheduler",
+          "line": 142
+        },
+        {
+          "id": "ce93055a49ee",
+          "level": 3,
+          "text": "scheduler_create",
+          "line": 146
+        },
+        {
+          "id": "a79e20f372f7",
+          "level": 3,
+          "text": "scheduler_list",
+          "line": 158
+        },
+        {
+          "id": "e6f0df35d370",
+          "level": 3,
+          "text": "scheduler_delete",
+          "line": 162
+        },
+        {
+          "id": "73ee0793ede0",
+          "level": 2,
+          "text": "The Queue Pane",
+          "line": 168
+        },
+        {
+          "id": "180851b07b92",
+          "level": 2,
+          "text": "Use Cases and Patterns",
+          "line": 179
+        },
+        {
+          "id": "be97727b4dab",
+          "level": 3,
+          "text": "Dev Server + Coding",
+          "line": 181
+        },
+        {
+          "id": "c103bb554d3a",
+          "level": 3,
+          "text": "Continuous Test Monitoring",
+          "line": 191
+        },
+        {
+          "id": "5e5c96eb2ef7",
+          "level": 3,
+          "text": "Log Monitoring",
+          "line": 199
+        },
+        {
+          "id": "30e5163fae2f",
+          "level": 3,
+          "text": "CI Pipeline Watching",
+          "line": 210
+        },
+        {
+          "id": "07f624dc2903",
+          "level": 2,
+          "text": "Best Practices",
+          "line": 218
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/docs/user-guide/20-terminal-support.md",
+      "localPath": "/home/tetsuo/.grok/docs/user-guide/20-terminal-support.md",
+      "available": true,
+      "lineCount": 135,
+      "sha256": "f73a70f3a2809715f9c2e728cf2a761536744bc22082789d8c74dbebb0247838",
+      "headings": [
+        {
+          "id": "09bf3f121321",
+          "level": 1,
+          "text": "Terminal Support and Troubleshooting",
+          "line": 1
+        },
+        {
+          "id": "60c22cf0adec",
+          "level": 2,
+          "text": "Quick Fixes",
+          "line": 5
+        },
+        {
+          "id": "23ad68dc95ee",
+          "level": 3,
+          "text": "Truecolor / Washed-out or wrong colors",
+          "line": 7
+        },
+        {
+          "id": "35259781927f",
+          "level": 1,
+          "text": "Add to ~/.zshrc or ~/.bashrc",
+          "line": 10
+        },
+        {
+          "id": "dcf393768cff",
+          "level": 1,
+          "text": "~/.tmux.conf or ~/.byobu/.tmux.conf",
+          "line": 17
+        },
+        {
+          "id": "b44e6e3ca933",
+          "level": 3,
+          "text": "Recommended tmux settings (clipboard + passthrough)",
+          "line": 22
+        },
+        {
+          "id": "2685d2ba53bb",
+          "level": 1,
+          "text": "or detach and reattach",
+          "line": 33
+        },
+        {
+          "id": "5c58bc09731f",
+          "level": 3,
+          "text": "Live diagnostics inside Grok",
+          "line": 36
+        },
+        {
+          "id": "e0bc24f59866",
+          "level": 2,
+          "text": "Detected Terminals",
+          "line": 48
+        },
+        {
+          "id": "1d1a3bc36b85",
+          "level": 2,
+          "text": "Common Problems and Fixes",
+          "line": 68
+        },
+        {
+          "id": "a2e958566ebc",
+          "level": 3,
+          "text": "Problem: Colors look wrong or lack truecolor",
+          "line": 70
+        },
+        {
+          "id": "f13a29a84f5b",
+          "level": 3,
+          "text": "Problem: Clipboard problems",
+          "line": 76
+        },
+        {
+          "id": "5028c440b7b9",
+          "level": 3,
+          "text": "Problem: Fullscreen / alternate screen not activating (inline mode)",
+          "line": 103
+        },
+        {
+          "id": "1e65e69d6d54",
+          "level": 3,
+          "text": "Problem: Zellij keybindings interfere with Grok (Ctrl+g, Ctrl+o, etc.)",
+          "line": 112
+        },
+        {
+          "id": "248c838a4818",
+          "level": 3,
+          "text": "Problem: Byobu + GNU screen",
+          "line": 127
+        },
+        {
+          "id": "432323288081",
+          "level": 2,
+          "text": "Still Stuck?",
+          "line": 133
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/hooks/README.md",
+      "localPath": "/home/tetsuo/.grok/hooks/README.md",
+      "available": true,
+      "lineCount": 51,
+      "sha256": "03c634dd8ae78e0ac8150e04606507e45558780dab36a84206b1967c62e6e71c",
+      "headings": [
+        {
+          "id": "a24070532f06",
+          "level": 1,
+          "text": "Grok Build Hooks",
+          "line": 1
+        },
+        {
+          "id": "bae0e25805b7",
+          "level": 2,
+          "text": "Installed Hooks",
+          "line": 5
+        },
+        {
+          "id": "622941bd2c9c",
+          "level": 3,
+          "text": "PreCompact",
+          "line": 7
+        },
+        {
+          "id": "5bf8a8d08cb2",
+          "level": 2,
+          "text": "How to Reload",
+          "line": 19
+        },
+        {
+          "id": "0e355293a134",
+          "level": 2,
+          "text": "Extending",
+          "line": 26
+        },
+        {
+          "id": "c20475820295",
+          "level": 2,
+          "text": "Logs & Markers",
+          "line": 32
+        },
+        {
+          "id": "fb5faf755bf0",
+          "level": 2,
+          "text": "Philosophy",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/bundled/agents/general-purpose.md",
+      "localPath": "/home/tetsuo/.grok/bundled/agents/general-purpose.md",
+      "available": true,
+      "lineCount": 40,
+      "sha256": "e8094f1d6c0f5092b2b773182b9d4fde1621f4c8206a39d377881a2dd0f81304",
+      "headings": [
+        {
+          "id": "ac6009f0828e",
+          "level": 1,
+          "text": "document root",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/bundled/agents/explore.md",
+      "localPath": "/home/tetsuo/.grok/bundled/agents/explore.md",
+      "available": true,
+      "lineCount": 41,
+      "sha256": "81099dcd53ee3b1d1365fb88030e58498f2c46e8058771f289f09a2704fbaf8f",
+      "headings": [
+        {
+          "id": "f6b6cdc35133",
+          "level": 1,
+          "text": "document root",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/bundled/agents/plan.md",
+      "localPath": "/home/tetsuo/.grok/bundled/agents/plan.md",
+      "available": true,
+      "lineCount": 32,
+      "sha256": "d0ed9a8b1e0f4d5221191b12d1cb720788b0789ddec93624b6e6fab506ccd004",
+      "headings": [
+        {
+          "id": "6d9462986bc1",
+          "level": 2,
+          "text": "Required Output",
+          "line": 25
+        },
+        {
+          "id": "58f1e46d841f",
+          "level": 3,
+          "text": "Critical Files for Implementation",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "source": "~/.grok/installed-plugins/dad-c158600c/README.md",
+      "localPath": "/home/tetsuo/.grok/installed-plugins/dad-c158600c/README.md",
+      "available": true,
+      "lineCount": 314,
+      "sha256": "5e786a65011f0f5bb208ea7da1c7e4408d808b3bd83217b3d7852311cfaf06eb",
+      "headings": [
+        {
+          "id": "ed6e61bfae77",
+          "level": 1,
+          "text": "DAD",
+          "line": 1
+        },
+        {
+          "id": "9b5c42499e55",
+          "level": 2,
+          "text": "Quick Start",
+          "line": 33
+        },
+        {
+          "id": "2f96b9ca0366",
+          "level": 2,
+          "text": "Why DAD",
+          "line": 89
+        },
+        {
+          "id": "6c12a75205d5",
+          "level": 2,
+          "text": "See It",
+          "line": 107
+        },
+        {
+          "id": "b7899d356525",
+          "level": 2,
+          "text": "What It Does",
+          "line": 113
+        },
+        {
+          "id": "735032a9fa6d",
+          "level": 2,
+          "text": "How It Works",
+          "line": 135
+        },
+        {
+          "id": "24a43902db51",
+          "level": 2,
+          "text": "Commands",
+          "line": 162
+        },
+        {
+          "id": "6770c450a280",
+          "level": 2,
+          "text": "Modes",
+          "line": 183
+        },
+        {
+          "id": "584ac92685b8",
+          "level": 2,
+          "text": "Requirements",
+          "line": 191
+        },
+        {
+          "id": "b0de332fdd7d",
+          "level": 2,
+          "text": "Plugin Layout",
+          "line": 208
+        },
+        {
+          "id": "b6cea5215abb",
+          "level": 2,
+          "text": "Runtime Data",
+          "line": 221
+        },
+        {
+          "id": "bf56ea46b4a1",
+          "level": 2,
+          "text": "Safety Boundaries",
+          "line": 239
+        },
+        {
+          "id": "5865f8ca67f3",
+          "level": 2,
+          "text": "Packaging",
+          "line": 254
+        },
+        {
+          "id": "c4ffcc7bdfa5",
+          "level": 2,
+          "text": "Validation",
+          "line": 265
+        },
+        {
+          "id": "1ade1427fd5a",
+          "level": 2,
+          "text": "Research Posture",
+          "line": 280
+        },
+        {
+          "id": "3d831608847e",
+          "level": 2,
+          "text": "Help And Contributions",
+          "line": 293
+        },
+        {
+          "id": "1eacfee7ba1f",
+          "level": 2,
+          "text": "Status",
+          "line": 307
+        },
+        {
+          "id": "6afea13504da",
+          "level": 2,
+          "text": "License",
+          "line": 311
+        }
+      ]
+    }
+  ]
+}

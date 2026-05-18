@@ -21,6 +21,7 @@
     "check:e2e-coverage": "tsx scripts/check-e2e-coverage.ts",
     "check:schemas": "tsx scripts/check-schema-contract.ts",
     "check:docs": "tsx scripts/check-docs-contract.ts",
+    "snapshot:grok-docs": "tsx scripts/snapshot-grok-doc-coverage.ts",
     "doctor": "tsx scripts/doctor.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

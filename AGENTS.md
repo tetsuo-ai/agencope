@@ -299,6 +299,8 @@ Current scripts:
   local-state, and extension schema contracts.
 - `npm run check:docs`: verifies docs, env vars, package scripts, and safety
   claims do not drift.
+- `npm run snapshot:grok-docs`: refreshes the local Grok docs inventory and
+  heading-level feature matrix from `~/.grok`.
 - `npm run doctor`: runs local setup diagnostics.
 - `npm run test`: Vitest unit tests.
 - `npm run test:coverage`: Vitest with 100% statement, branch, function, and

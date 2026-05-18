@@ -1,9 +1,11 @@
 # Grok Doc Coverage
 
 This document tracks the local Grok sources that must map into AgentScope
-surfaces, tests, and docs. The executable matrix is
+surfaces, tests, and docs. The source snapshot is
+`docs/grok-docs-inventory.json`. The executable matrix is
 `docs/grok-feature-matrix.json`; `npm run check:grok-docs` verifies that every
-source listed in `TODO.md` appears here and in the matrix.
+source listed in `TODO.md` appears here, that every snapshot heading has a
+matrix row, and that changed local docs are re-snapshotted before completion.
 
 Local source availability may differ across machines. Missing local Grok docs
 must be reported as compatibility/setup state, not ignored.

@@ -26,20 +26,20 @@
       "section": "Source Documentation Coverage",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["TODO.md"],
-      "testFiles": ["tests/foundation.test.ts"],
-      "docs": ["docs/architecture.md", "docs/scope.md"],
-      "manualVerification": ["Verify local Grok docs inventory and feature matrix when the Grok doc coverage system is implemented."],
+      "targetFiles": ["docs/grok-docs-inventory.json", "docs/grok-feature-matrix.json", "scripts/check-grok-doc-coverage.ts", "scripts/snapshot-grok-doc-coverage.ts"],
+      "testFiles": ["tests/contract/checkers.test.ts"],
+      "docs": ["docs/grok-doc-coverage.md", "docs/scope.md"],
+      "manualVerification": ["Run npm run snapshot:grok-docs after local Grok docs change, then run npm run check:grok-docs."],
       "notes": "Coverage system for mapping Grok documentation headings to AgentScope surfaces."
     },
     {
       "section": "Required Local Grok Sources",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["TODO.md"],
-      "testFiles": ["tests/foundation.test.ts"],
-      "docs": ["docs/scope.md"],
-      "manualVerification": ["Confirm every listed local Grok source exists or has a documented unavailable-version fallback."],
+      "targetFiles": ["docs/grok-docs-inventory.json", "docs/grok-feature-matrix.json"],
+      "testFiles": ["tests/contract/checkers.test.ts"],
+      "docs": ["docs/grok-doc-coverage.md"],
+      "manualVerification": ["Confirm every listed local Grok source exists in the inventory or has a documented unavailable-version fallback."],
       "notes": "Inventory of Grok docs that must be covered by the source documentation matrix."
     },
     {

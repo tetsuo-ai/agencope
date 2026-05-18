@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import {
   assertFileExists,
   assertNonEmptyArray,
@@ -9,6 +10,7 @@ import {
 interface GrokFeatureRow {
   source: string;
   heading: string;
+  headingId?: string;
   requiredBehavior: string;
   uiSurface: string;
   serverSurface: string;
@@ -20,7 +22,22 @@ interface GrokFeatureRow {
 
 interface GrokFeatureMatrix {
   version: number;
+  inventory?: string;
   rows: GrokFeatureRow[];
+}
+
+interface GrokDocsInventory {
+  version: number;
+  sources: Array<{
+    source: string;
+    localPath: string;
+    sha256: string | null;
+    headings: Array<{
+      id: string;
+      text: string;
+      line: number;
+    }>;
+  }>;
 }
 
 export function checkGrokDocCoverage(
@@ -37,6 +54,12 @@ export function checkGrokDocCoverage(
   assertNonEmptyArray(matrix.rows, "rows");
 
   const requiredSources = requiredGrokSources(todoPath);
+  const inventoryPath = matrix.inventory ?? "docs/grok-docs-inventory.json";
+  assertFileExists(inventoryPath, "Grok docs inventory");
+  const inventory = readJsonFile<GrokDocsInventory>(inventoryPath);
+  if (inventory.version !== 1) {
+    throw new Error("Grok docs inventory must use version 1.");
+  }
   const coverageDoc = readFileSync(coverageDocPath, "utf8");
   const rowsBySource = new Map<string, GrokFeatureRow[]>();
   for (const row of matrix.rows) {
@@ -50,13 +73,21 @@ export function checkGrokDocCoverage(
     if (!coverageDoc.includes(source)) {
       errors.push(`Coverage doc missing source: ${source}`);
     }
-    const rows = rowsBySource.get(source);
-    if (!rows?.length) {
-      errors.push(`Feature matrix missing source: ${source}`);
+    const sourceInventory = inventory.sources.find((entry) => entry.source === source);
+    if (!sourceInventory) {
+      errors.push(`Inventory missing source: ${source}`);
       continue;
     }
+    validateLocalSnapshot(sourceInventory, errors);
+    const rows = rowsBySource.get(source) ?? [];
+    const rowHeadingIds = new Set(rows.map((row) => row.headingId));
+    for (const heading of sourceInventory.headings) {
+      if (!rowHeadingIds.has(heading.id)) {
+        errors.push(`Feature matrix missing heading ${source}#${heading.text}`);
+      }
+    }
     for (const row of rows) {
-      validateRow(row, errors);
+      validateRow(row, sourceInventory.headings.map((heading) => heading.id), errors);
     }
   }
 
@@ -72,7 +103,7 @@ export function checkGrokDocCoverage(
   return requiredSources;
 }
 
-function requiredGrokSources(todoPath: string): string[] {
+export function requiredGrokSources(todoPath: string): string[] {
   const todo = readFileSync(todoPath, "utf8");
   const section = todo.split("## Product Architecture")[0]?.split("### Required Local Grok Sources")[1];
   if (!section) {
@@ -81,7 +112,11 @@ function requiredGrokSources(todoPath: string): string[] {
   return [...new Set([...section.matchAll(/`(~\/\.grok\/[^`]+)`/g)].map((match) => match[1]))];
 }
 
-function validateRow(row: GrokFeatureRow, errors: string[]): void {
+function validateRow(
+  row: GrokFeatureRow,
+  headingIds: string[],
+  errors: string[]
+): void {
   for (const field of [
     "source",
     "heading",
@@ -97,6 +132,9 @@ function validateRow(row: GrokFeatureRow, errors: string[]): void {
   if (!["required", "implemented", "blocked"].includes(row.status)) {
     errors.push(`${row.source}: invalid status ${row.status}`);
   }
+  if (!row.headingId || !headingIds.includes(row.headingId)) {
+    errors.push(`${row.source}: headingId is missing or not in inventory for "${row.heading}"`);
+  }
   for (const field of ["tests", "docs"] as const) {
     try {
       assertNonEmptyArray(row[field], `${row.source}.${field}`);
@@ -105,6 +143,34 @@ function validateRow(row: GrokFeatureRow, errors: string[]): void {
     }
     for (const path of row[field] ?? []) {
       assertFileExists(path, `${row.source}.${field}`);
+    }
+  }
+}
+
+function validateLocalSnapshot(
+  source: GrokDocsInventory["sources"][number],
+  errors: string[]
+): void {
+  if (!existsSync(source.localPath)) {
+    return;
+  }
+  const content = readFileSync(source.localPath, "utf8");
+  const sha256 = createHash("sha256").update(content).digest("hex");
+  if (source.sha256 && source.sha256 !== sha256) {
+    errors.push(`Local Grok doc changed since snapshot: ${source.source}`);
+  }
+  const currentHeadings = [...content.matchAll(/^#{1,6}\s+(.+)$/gm)].map((match) =>
+    match[1].trim()
+  );
+  const snapshotHeadings = source.headings.map((heading) => heading.text);
+  for (const heading of currentHeadings) {
+    if (!snapshotHeadings.includes(heading)) {
+      errors.push(`Local Grok doc gained unmapped heading ${source.source}#${heading}`);
+    }
+  }
+  for (const heading of snapshotHeadings) {
+    if (!currentHeadings.includes(heading) && heading !== "document root") {
+      errors.push(`Local Grok doc lost snapshot heading ${source.source}#${heading}`);
     }
   }
 }
