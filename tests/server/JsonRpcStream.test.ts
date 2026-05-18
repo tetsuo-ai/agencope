@@ -104,6 +104,24 @@ describe("JsonRpcStream", () => {
 
     expect(errors[0]).toContain("Malformed JSON-RPC line");
   });
+
+  it("ignores unknown JSON-RPC responses without emitting fatal errors", () => {
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child
+    });
+    const errors: string[] = [];
+    stream.onError((error) => errors.push(error.message));
+
+    child.stdout.write(
+      JSON.stringify({ jsonrpc: "2.0", id: "skills-reload", result: { ok: true } }) + "\n"
+    );
+
+    expect(errors).toEqual([]);
+  });
 });
 
 function fakeChild(): RpcChild & { writes: string[]; stdout: PassThrough } {

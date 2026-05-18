@@ -194,7 +194,6 @@ export class JsonRpcStream {
   private handleResponse(message: JsonRpcSuccessResponse | JsonRpcErrorResponse): void {
     const pending = this.pending.get(message.id);
     if (!pending) {
-      this.emitError(new Error(`Received response for unknown JSON-RPC id: ${message.id}`));
       return;
     }
 

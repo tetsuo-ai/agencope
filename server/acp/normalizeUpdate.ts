@@ -31,7 +31,7 @@ export function normalizeUpdate(
   const params = asRecord(message.params);
   const update = asRecord(params.update ?? params.sessionUpdate ?? params);
   const updateType = String(
-    update.type ?? update.kind ?? update.sessionUpdateType ?? "unknown"
+    update.type ?? update.kind ?? update.sessionUpdate ?? update.sessionUpdateType ?? "unknown"
   );
   const sessionId = stringOrUndefined(params.sessionId ?? update.sessionId);
 
@@ -122,6 +122,7 @@ function toolCall(
   const name = String(
     update.name ??
       update.toolName ??
+      stringOrUndefined(update.tool) ??
       asRecord(update.tool).name ??
       asRecord(update.call).name ??
       "unknown"

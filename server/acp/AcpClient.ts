@@ -21,6 +21,8 @@ export interface AcpClientOptions {
   streamOptions?: Partial<JsonRpcStreamOptions>;
 }
 
+const PROMPT_TURN_TIMEOUT_MS = 10 * 60_000;
+
 export class AcpClient {
   private readonly stream: JsonRpcStream;
   private readonly callbacks = new Set<AgentScopeEventCallback>();
@@ -132,15 +134,19 @@ export class AcpClient {
   }
 
   async prompt(sessionId: string, text: string): Promise<void> {
-    await this.stream.request("session/prompt", {
-      sessionId,
-      prompt: [
-        {
-          type: "text",
-          text
-        }
-      ]
-    });
+    await this.stream.request(
+      "session/prompt",
+      {
+        sessionId,
+        prompt: [
+          {
+            type: "text",
+            text
+          }
+        ]
+      },
+      PROMPT_TURN_TIMEOUT_MS
+    );
   }
 
   async sendPermissionDecision(

@@ -50,6 +50,48 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("normalizes documented sessionUpdate fields from Grok ACP", () => {
+    const [messageEvent] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            sessionUpdate: "agent_message_chunk",
+            content: { text: "hello from grok" }
+          }
+        }
+      },
+      options
+    );
+    const [toolEvent] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            sessionUpdate: "tool_call",
+            tool: "x.ai/fs/list",
+            status: "completed"
+          }
+        }
+      },
+      options
+    );
+
+    expect(messageEvent).toMatchObject({
+      type: "agent_message_chunk",
+      text: "hello from grok"
+    });
+    expect(toolEvent).toMatchObject({
+      type: "tool_call",
+      name: "x.ai/fs/list",
+      risk: "read"
+    });
+  });
+
   it("normalizes plans", () => {
     const [event] = normalizeUpdate(
       {
