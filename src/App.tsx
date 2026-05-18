@@ -54,6 +54,7 @@ import {
   deleteBrowserStorage,
   loadBrowserStorage,
   saveBrowserStorage,
+  type BrowserSelectedPanel,
   type BrowserStorageState
 } from "./lib/browserStorage";
 import {
@@ -624,6 +625,13 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const selectedPanel = browserStorageRef.current.ui.selectedPanel;
+    if (selectedPanel !== "timeline") {
+      window.requestAnimationFrame(() => focusPanelTarget(selectedPanel));
+    }
+  }, []);
+
+  useEffect(() => {
     const sessionId = state.server.session.sessionId;
     if (sessionId) {
       commitBrowserStorage(addRecentSession(browserStorageRef.current, sessionId));
@@ -651,9 +659,8 @@ export function App() {
   };
 
   const openPanel = (target: PanelCommandTarget) => {
-    const panel = document.querySelector<HTMLElement>(`[data-panel-target~="${target}"]`);
-    panel?.scrollIntoView?.({ block: "start" });
-    panel?.focus({ preventScroll: true });
+    rememberSelectedPanel(target);
+    focusPanelTarget(target);
   };
 
   const submitPromptText = (text: string) => {
@@ -719,6 +726,16 @@ export function App() {
           ...browserStorageRef.current.ui.timeline,
           ...next
         }
+      }
+    });
+  };
+
+  const rememberSelectedPanel = (selectedPanel: BrowserSelectedPanel) => {
+    commitBrowserStorage({
+      ...browserStorageRef.current,
+      ui: {
+        ...browserStorageRef.current.ui,
+        selectedPanel
       }
     });
   };
@@ -884,20 +901,22 @@ export function App() {
           </PanelBoundary>
           <div className="feature-grid">
             <PanelBoundary label="Permission cockpit panel">
-              <PermissionCockpit
-                permissions={state.permissions}
-                debugRaw={state.server.debugRaw}
-                rules={permissionRules}
-                onDecision={(requestId, decision) => {
-                  connectionRef.current?.send({ type: "permission", requestId, decision });
-                  emitSafetyAudit(
-                    "permission_decision",
-                    String(requestId),
-                    decision === "approved" ? "approved" : "denied",
-                    `Permission request ${decision}.`
-                  );
-                }}
-              />
+              <div data-panel-target="permissions" tabIndex={-1}>
+                <PermissionCockpit
+                  permissions={state.permissions}
+                  debugRaw={state.server.debugRaw}
+                  rules={permissionRules}
+                  onDecision={(requestId, decision) => {
+                    connectionRef.current?.send({ type: "permission", requestId, decision });
+                    emitSafetyAudit(
+                      "permission_decision",
+                      String(requestId),
+                      decision === "approved" ? "approved" : "denied",
+                      `Permission request ${decision}.`
+                    );
+                  }}
+                />
+              </div>
             </PanelBoundary>
             <div data-panel-target="mcps" tabIndex={-1}>
               <PanelBoundary label="MCP explorer panel">
@@ -1027,14 +1046,16 @@ export function App() {
             <ExtensionPanelHost />
           </div>
           <PanelBoundary label="Event log panel">
-            <EventLog
-              events={state.events}
-              debugRaw={state.server.debugRaw}
-              state={state.server}
-              onCopyExport={copyEventExport}
-              onReplayImport={importReplayEvents}
-              onAudit={emitSafetyAudit}
-            />
+            <div data-panel-target="events" tabIndex={-1}>
+              <EventLog
+                events={state.events}
+                debugRaw={state.server.debugRaw}
+                state={state.server}
+                onCopyExport={copyEventExport}
+                onReplayImport={importReplayEvents}
+                onAudit={emitSafetyAudit}
+              />
+            </div>
           </PanelBoundary>
           </ErrorBoundary>
         </>
@@ -1091,6 +1112,15 @@ export function App() {
 
 function PanelBoundary({ label, children }: { label: string; children: ReactNode }) {
   return <ErrorBoundary label={label}>{children}</ErrorBoundary>;
+}
+
+function focusPanelTarget(target: BrowserSelectedPanel) {
+  if (target === "timeline") {
+    return;
+  }
+  const panel = document.querySelector<HTMLElement>(`[data-panel-target~="${target}"]`);
+  panel?.scrollIntoView?.({ block: "start" });
+  panel?.focus({ preventScroll: true });
 }
 
 function formatMcpAction(action: McpUnsupportedAction): string {

@@ -366,12 +366,14 @@ describe("App", () => {
     });
     fireEvent.click(within(palette).getByRole("button", { name: /Open memory browser/i }));
     expect(document.activeElement).toHaveAttribute("data-panel-target", "memory");
+    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").ui.selectedPanel).toBe("memory");
 
     fireEvent.change(screen.getByLabelText(/prompt text/i), {
       target: { value: "/mcps" }
     });
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
     expect(document.activeElement).toHaveAttribute("data-panel-target", "mcps");
+    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").ui.selectedPanel).toBe("mcps");
   });
 
   it("does not copy when there is no active session", () => {

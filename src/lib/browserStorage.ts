@@ -3,6 +3,7 @@ import {
   normalizeTimelineControlsState,
   type TimelineControlsState
 } from "./timeline";
+import type { PanelCommandTarget } from "./commandRegistry";
 import { isSecretLikeText as containsSecretLikeText } from "./redaction";
 
 export const AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 2;
@@ -12,7 +13,11 @@ export const PROMPT_DRAFT_MAX_CHARS = 4_000;
 export const RECENT_SESSIONS_LIMIT = 10;
 
 export type BrowserDensity = "comfortable" | "compact";
-export type BrowserSelectedPanel = "timeline" | "permissions" | "mcp" | "memory" | "events";
+export type BrowserSelectedPanel =
+  | "timeline"
+  | "permissions"
+  | "events"
+  | PanelCommandTarget;
 
 export interface BrowserPromptDraft {
   templateId: string;
@@ -180,7 +185,7 @@ function normalizeUiPreferences(value: unknown): BrowserUiPreferences {
   const record = isRecord(value) ? value : {};
   return {
     density: record.density === "compact" ? "compact" : "comfortable",
-    selectedPanel: isSelectedPanel(record.selectedPanel) ? record.selectedPanel : "timeline",
+    selectedPanel: normalizeSelectedPanel(record.selectedPanel),
     timeline: normalizeTimelineControlsState(record.timeline)
   };
 }
@@ -196,7 +201,7 @@ function migrateBrowserStorageV1(
       promptDraft: normalizePromptDraft(value.promptDraft, warnings),
       ui: {
         density: record.density === "compact" ? "compact" : "comfortable",
-        selectedPanel: isSelectedPanel(record.selectedPanel) ? record.selectedPanel : "timeline",
+        selectedPanel: normalizeSelectedPanel(record.selectedPanel),
         timeline: defaultTimelineControlsState()
       },
       recentSessions: normalizeRecentSessions(value.recentSessions),
@@ -218,8 +223,26 @@ function normalizeRecentSessions(value: unknown): string[] {
   )).slice(0, RECENT_SESSIONS_LIMIT);
 }
 
+function normalizeSelectedPanel(value: unknown): BrowserSelectedPanel {
+  if (value === "mcp") {
+    return "mcps";
+  }
+  return isSelectedPanel(value) ? value : "timeline";
+}
+
 function isSelectedPanel(value: unknown): value is BrowserSelectedPanel {
-  return ["timeline", "permissions", "mcp", "memory", "events"].includes(String(value));
+  return [
+    "timeline",
+    "permissions",
+    "events",
+    "theme",
+    "mcps",
+    "hooks",
+    "plugins",
+    "memory",
+    "plan",
+    "terminal-setup"
+  ].includes(String(value));
 }
 
 function browserStorage(): BrowserStorage | undefined {

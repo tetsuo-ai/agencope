@@ -212,10 +212,10 @@ the browser only allow localhost origins. HTTP responses set a local
 isolation, and a restrictive permissions policy. HTTP JSON, WebSocket messages,
 WebSocket frames, and replay imports are bounded before parsing. Browser
 storage is schema-versioned and only keeps safe prompt drafts, UI preferences,
-selected panel state, demo fixture state, and recent session IDs; secret-looking
-or oversized drafts are refused. The prompt dock autosaves safe drafts, exposes
-clear and restore controls, and truncates oversized pasted text before it can
-enter browser draft storage.
+selected panel command targets, demo fixture state, and recent session IDs;
+secret-looking or oversized drafts are refused. The prompt dock autosaves safe
+drafts, exposes clear and restore controls, and truncates oversized pasted text
+before it can enter browser draft storage.
 
 Workspace-local `.agentscope/state.json` persistence is disabled by default.
 When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope stores redacted replay

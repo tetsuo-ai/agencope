@@ -195,6 +195,18 @@ describe("browser storage policy", () => {
       selectedPanel: "timeline",
       timeline: defaultTimelineControlsState()
     });
+    expect(normalizeBrowserStorage({
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      ui: {
+        selectedPanel: "mcp"
+      }
+    }).state.ui.selectedPanel).toBe("mcps");
+    expect(normalizeBrowserStorage({
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      ui: {
+        selectedPanel: "terminal-setup"
+      }
+    }).state.ui.selectedPanel).toBe("terminal-setup");
 
     const normalized = normalizeBrowserStorage({
       schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,

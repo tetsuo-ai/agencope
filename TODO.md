@@ -352,7 +352,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add timeline virtualization or equivalent rendering strategy for huge
   sessions, high-frequency token streams, large command outputs, and imported
   replay bundles.
-- [ ] Preserve selected item, filters, scroll position, prompt draft, and panel
+- [x] Preserve selected item, filters, scroll position, prompt draft, and panel
   state across reconnects and responsive layout changes without storing
   secrets.
 - [x] Ensure no mobile or desktop overflow, overlapping text, or unreadable

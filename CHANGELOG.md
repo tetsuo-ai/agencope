@@ -81,7 +81,8 @@ All notable changes to AgentScope will be documented in this file.
   permission cockpit, sandbox panel, rules inspector, subagent, config,
   headless, export dialog, and event-log panels.
 - Reconciled completed Interaction Model TODO coverage for timeline selection,
-  filters, search, follow-scroll behavior, transcript export, stop, and retry.
+  filters, search, follow-scroll behavior, prompt and panel state persistence,
+  transcript export, stop, and retry.
 - Reconciled completed Sessions And Replay TODO coverage for ACP session load
   by ID and browser load-session failure states.
 - Added missing test-repair and docs-update prompt templates and reconciled
