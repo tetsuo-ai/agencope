@@ -15,8 +15,23 @@ describe("config", () => {
     expect(config.grokBin).toBe("grok");
     expect(config.grokArgs).toEqual(["agent", "stdio"]);
     expect(config.debugRaw).toBe(false);
+    expect(config.requestTimeoutMs).toBe(30_000);
+    expect(config.promptTimeoutMs).toBe(600_000);
     expect(config.yoloWarning).toBe(false);
     expect(config.mcpServers).toEqual([]);
+  });
+
+  it("parses request and prompt timeouts", () => {
+    const config = loadConfig(
+      {
+        AGENTSCOPE_REQUEST_TIMEOUT_MS: "25",
+        AGENTSCOPE_PROMPT_TIMEOUT_MS: "50"
+      },
+      process.cwd()
+    );
+
+    expect(config.requestTimeoutMs).toBe(25);
+    expect(config.promptTimeoutMs).toBe(50);
   });
 
   it("detects yolo args", () => {

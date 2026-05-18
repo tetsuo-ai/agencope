@@ -12,6 +12,8 @@ export interface AgentScopeConfig {
   debugRaw: boolean;
   defaultPromptMode: "readonly" | "normal";
   readOnlyPrompt: boolean;
+  requestTimeoutMs: number;
+  promptTimeoutMs: number;
   enableLocalState: boolean;
   enableDadPanel: boolean;
   mcpServers: McpServerConfig[];
@@ -31,6 +33,8 @@ export function loadConfig(
   const grokArgs = parseArgs(env.AGENTSCOPE_GROK_ARGS || "agent stdio");
   const debugRaw = parseBoolean(env.AGENTSCOPE_DEBUG_RAW, false);
   const readOnlyPrompt = parseBoolean(env.AGENTSCOPE_READ_ONLY_PROMPT, true);
+  const requestTimeoutMs = parsePositiveInteger(env.AGENTSCOPE_REQUEST_TIMEOUT_MS, 30_000);
+  const promptTimeoutMs = parsePositiveInteger(env.AGENTSCOPE_PROMPT_TIMEOUT_MS, 10 * 60_000);
   const enableLocalState = parseBoolean(env.AGENTSCOPE_ENABLE_LOCAL_STATE, false);
   const enableDadPanel = parseBoolean(env.AGENTSCOPE_ENABLE_DAD_PANEL, false);
   const defaultPromptMode =
@@ -53,6 +57,8 @@ export function loadConfig(
     debugRaw,
     defaultPromptMode,
     readOnlyPrompt,
+    requestTimeoutMs,
+    promptTimeoutMs,
     enableLocalState,
     enableDadPanel,
     mcpServers: parseMcpServers(env.AGENTSCOPE_MCP_SERVERS_JSON),
@@ -109,8 +115,16 @@ export function parseBoolean(value: string | undefined, fallback: boolean): bool
 }
 
 function parsePort(value: string | undefined, fallback: number): number {
+  return parsePositiveInteger(value, fallback, 65_535);
+}
+
+function parsePositiveInteger(
+  value: string | undefined,
+  fallback: number,
+  max = Number.MAX_SAFE_INTEGER
+): number {
   const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed <= 0 || parsed > 65535) {
+  if (!Number.isInteger(parsed) || parsed <= 0 || parsed > max) {
     return fallback;
   }
 

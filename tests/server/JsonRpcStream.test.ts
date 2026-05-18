@@ -65,6 +65,50 @@ describe("JsonRpcStream", () => {
     vi.useRealTimers();
   });
 
+  it("keeps request IDs distinct when responses arrive out of order", async () => {
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child
+    });
+
+    const first = stream.request("first");
+    const second = stream.request("second");
+
+    expect(JSON.parse(child.writes[0])).toMatchObject({ id: 1, method: "first" });
+    expect(JSON.parse(child.writes[1])).toMatchObject({ id: 2, method: "second" });
+
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 2, result: "two" }) + "\n");
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: "one" }) + "\n");
+
+    await expect(first).resolves.toBe("one");
+    await expect(second).resolves.toBe("two");
+  });
+
+  it("ignores late responses after request timeout", async () => {
+    vi.useFakeTimers();
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child,
+      requestTimeoutMs: 10
+    });
+    const errors: string[] = [];
+    stream.onError((error) => errors.push(error.message));
+
+    const resultPromise = stream.request("session/new").catch((error) => error);
+    await vi.advanceTimersByTimeAsync(11);
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { late: true } }) + "\n");
+
+    expect(await resultPromise).toBeInstanceOf(Error);
+    expect(errors).toEqual([]);
+    vi.useRealTimers();
+  });
+
   it("routes notifications and agent requests", () => {
     const child = fakeChild();
     const stream = new JsonRpcStream({
@@ -105,6 +149,73 @@ describe("JsonRpcStream", () => {
     expect(errors[0]).toContain("Malformed JSON-RPC line");
   });
 
+  it("forwards stderr lines", () => {
+    const child = fakeChild();
+    const stderr = vi.fn();
+    new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child,
+      onStderr: stderr
+    });
+
+    child.stderr.write("auth warning\n");
+
+    expect(stderr).toHaveBeenCalledWith("auth warning");
+  });
+
+  it("rejects pending requests on child process errors and exits", async () => {
+    const errorChild = fakeChild();
+    const errorStream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => errorChild
+    });
+    const streamErrors: string[] = [];
+    errorStream.onError((error) => streamErrors.push(error.message));
+    const pendingError = errorStream.request("initialize").catch((error) => error);
+
+    errorChild.emit("error", new Error("spawn failed"));
+
+    expect(await pendingError).toBeInstanceOf(Error);
+    expect(streamErrors).toEqual(["spawn failed"]);
+
+    const exitChild = fakeChild();
+    const exitStream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => exitChild
+    });
+    const exits: Array<number | null> = [];
+    exitStream.onExit((code) => exits.push(code));
+    const pendingExit = exitStream.request("initialize").catch((error) => error);
+
+    exitChild.emit("exit", 42, null);
+
+    expect(await pendingExit).toBeInstanceOf(Error);
+    expect(exits).toEqual([42]);
+  });
+
+  it("rejects pending requests and kills the child when disposed", async () => {
+    const child = fakeChild();
+    const stream = new JsonRpcStream({
+      command: "grok",
+      args: ["agent", "stdio"],
+      cwd: process.cwd(),
+      childFactory: () => child
+    });
+    const pending = stream.request("initialize").catch((error) => error);
+
+    stream.dispose();
+
+    expect(await pending).toBeInstanceOf(Error);
+    expect(child.kill).toHaveBeenCalledWith("SIGTERM");
+    await expect(stream.request("after-dispose")).rejects.toThrow("disposed");
+  });
+
   it("ignores unknown JSON-RPC responses without emitting fatal errors", () => {
     const child = fakeChild();
     const stream = new JsonRpcStream({
@@ -124,12 +235,24 @@ describe("JsonRpcStream", () => {
   });
 });
 
-function fakeChild(): RpcChild & { writes: string[]; stdout: PassThrough } {
+function fakeChild(): RpcChild & {
+  writes: string[];
+  stdout: PassThrough;
+  stderr: PassThrough;
+  emit: (event: "exit" | "error", ...args: unknown[]) => void;
+  kill: ReturnType<typeof vi.fn>;
+} {
   const stdout = new PassThrough();
   const stderr = new PassThrough();
   const writes: string[] = [];
   const listeners = new Map<string, Function[]>();
-  const child: RpcChild & { writes: string[]; stdout: PassThrough } = {
+  const child: RpcChild & {
+    writes: string[];
+    stdout: PassThrough;
+    stderr: PassThrough;
+    emit: (event: "exit" | "error", ...args: unknown[]) => void;
+    kill: ReturnType<typeof vi.fn>;
+  } = {
     stdin: {
       write(chunk: string | Uint8Array): boolean {
         writes.push(String(chunk).trim());
@@ -143,6 +266,11 @@ function fakeChild(): RpcChild & { writes: string[]; stdout: PassThrough } {
     on(event: "exit" | "error", listener: Function) {
       listeners.set(event, [...(listeners.get(event) ?? []), listener]);
       return this;
+    },
+    emit(event: "exit" | "error", ...args: unknown[]) {
+      for (const listener of listeners.get(event) ?? []) {
+        listener(...args);
+      }
     }
   };
   return child;

@@ -46,36 +46,53 @@ export function App() {
   const templates = useMemo(() => getPromptTemplates(), []);
 
   useEffect(() => {
-    connectionRef.current = connectAgentScope({
-      onState: (serverState) => dispatch({ type: "state", state: serverState }),
-      onEvent: (event) => dispatch({ type: "event", event }),
-      onClose: () =>
-        dispatch({
-          type: "event",
-          event: {
-            id: "ws-closed",
-            type: "error",
-            timestamp: new Date().toISOString(),
-            message: "WebSocket connection closed.",
-            code: "WS_CLOSED",
-            recoverable: true
-          }
-        }),
-      onError: (message) =>
-        dispatch({
-          type: "event",
-          event: {
-            id: "ws-error",
-            type: "error",
-            timestamp: new Date().toISOString(),
-            message,
-            code: "WS_ERROR",
-            recoverable: true
-          }
-        })
-    });
+    let disposed = false;
+    let reconnectTimer: number | undefined;
 
-    return () => connectionRef.current?.close();
+    const connect = () => {
+      connectionRef.current = connectAgentScope({
+        onState: (serverState) => dispatch({ type: "state", state: serverState }),
+        onEvent: (event) => dispatch({ type: "event", event }),
+        onClose: () => {
+          dispatch({
+            type: "event",
+            event: {
+              id: `ws-closed-${Date.now()}`,
+              type: "error",
+              timestamp: new Date().toISOString(),
+              message: "WebSocket connection closed.",
+              code: "WS_CLOSED",
+              recoverable: true
+            }
+          });
+          if (!disposed) {
+            reconnectTimer = window.setTimeout(connect, 500);
+          }
+        },
+        onError: (message) =>
+          dispatch({
+            type: "event",
+            event: {
+              id: `ws-error-${Date.now()}`,
+              type: "error",
+              timestamp: new Date().toISOString(),
+              message,
+              code: "WS_ERROR",
+              recoverable: true
+            }
+          })
+      });
+    };
+
+    connect();
+
+    return () => {
+      disposed = true;
+      if (reconnectTimer !== undefined) {
+        window.clearTimeout(reconnectTimer);
+      }
+      connectionRef.current?.close();
+    };
   }, []);
 
   const copySession = () => {

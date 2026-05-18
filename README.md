@@ -46,8 +46,9 @@ npm run dev
 ```
 
 The Vite UI normally runs on `127.0.0.1:5173`. The bridge server runs on
-`127.0.0.1:5179`. If `5173` is busy, Vite may choose the next available
-localhost port; the backend accepts localhost browser origins only.
+`127.0.0.1:5179`. Both dev servers fail clearly if their configured port is
+busy. Pass a different Vite port with `npm run dev:web -- --port 5174` and set
+`VITE_AGENTSCOPE_WS_URL` if you move the backend port.
 
 In development, the browser connects directly to `ws://127.0.0.1:5179/ws` to
 avoid noisy WebSocket proxy shutdown errors from Vite. If you change
@@ -63,6 +64,8 @@ AGENTSCOPE_PORT=5179
 AGENTSCOPE_SESSION_ID=
 AGENTSCOPE_DEBUG_RAW=0
 AGENTSCOPE_MCP_SERVERS_JSON=[]
+AGENTSCOPE_REQUEST_TIMEOUT_MS=30000
+AGENTSCOPE_PROMPT_TIMEOUT_MS=600000
 AGENTSCOPE_REAL_GROK_TIMEOUT_MS=120000
 VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:5179/ws
 ```

@@ -25,22 +25,44 @@ rl.on("line", (line) => {
 
   switch (message.method) {
     case "initialize":
+      if (mode === "hang-initialize") {
+        return;
+      }
+      if (mode === "initialize-error") {
+        respondError(message.id, -32000, "initialize failed");
+        return;
+      }
       respond(message.id, {
         protocolVersion: "1",
         serverInfo: { name: "mock-grok-agent", version: "0.0.0" }
       });
+      if (mode === "invalid-json") {
+        process.stdout.write("not json\n");
+      }
       if (mode === "unknown-response") {
         respond("skills-reload", { ok: true });
       }
       break;
     case "session/new":
+      if (mode === "session-new-error") {
+        respondError(message.id, -32001, "session new failed");
+        return;
+      }
       respond(message.id, { sessionId });
       break;
     case "session/load":
+      if (mode === "session-load-error") {
+        respondError(message.id, -32002, "session load failed");
+        return;
+      }
       respond(message.id, { sessionId: message.params?.sessionId ?? sessionId });
       break;
     case "session/prompt":
-      if (mode === "permission-request") {
+      if (mode === "prompt-error") {
+        respondError(message.id, -32003, "prompt failed");
+        return;
+      }
+      if (mode === "permission-request" || promptText(message).includes("permission")) {
         write({
           jsonrpc: "2.0",
           id: "host-request-1",
@@ -88,6 +110,19 @@ function emitUpdate(type, update) {
 
 function respond(id, result) {
   write({ jsonrpc: "2.0", id, result });
+}
+
+function respondError(id, code, message) {
+  write({ jsonrpc: "2.0", id, error: { code, message } });
+}
+
+function promptText(message) {
+  return String(
+    message.params?.prompt
+      ?.map((part) => part?.text ?? "")
+      .join(" ")
+      .toLowerCase() ?? ""
+  );
 }
 
 function write(message) {

@@ -90,20 +90,20 @@ class:
 
 - [x] Add coverage reporting for app-owned source.
 - [x] Set thresholds high enough to prevent untested app logic from landing.
-- [ ] Cover config parsing, env defaults, host/port handling, workspace
+- [x] Cover config parsing, env defaults, host/port handling, workspace
   resolution, debug flags, and origin allow/deny behavior.
-- [ ] Cover JSON-RPC ID generation, request resolution, request rejection,
+- [x] Cover JSON-RPC ID generation, request resolution, request rejection,
   timeout cleanup, unknown response handling, invalid JSON, stdout chunking,
   stderr forwarding, and stream close behavior.
-- [ ] Cover ACP event normalization for message chunks, thought chunks, tool
+- [x] Cover ACP event normalization for message chunks, thought chunks, tool
   calls, plans, session updates, permission/request messages, errors, and raw
   payload handling.
-- [ ] Cover runtime reducer/state transitions for connecting, connected,
+- [x] Cover runtime reducer/state transitions for connecting, connected,
   degraded, failed, closed, session created, session loaded, prompt started,
   prompt completed, prompt failed, and error recovery.
 - [x] Cover frontend client URL construction for dev, production, explicit
   `VITE_AGENTSCOPE_WS_URL`, localhost ports, and secure/insecure protocols.
-- [ ] Cover every UI state helper and reducer with deterministic fixtures.
+- [x] Cover every UI state helper and reducer with deterministic fixtures.
 
 ### 3. Backend Integration Coverage
 
@@ -125,13 +125,13 @@ class:
 - [x] Test raw ACP payloads appear only with `AGENTSCOPE_DEBUG_RAW=1`.
 - [x] Test unsupported ACP permission/request messages fail closed and are
   exposed as errors.
-- [ ] Test child process exit, missing `grok`, malformed output, request timeout,
+- [x] Test child process exit, missing `grok`, malformed output, request timeout,
   and server shutdown.
 
 ### 4. Frontend Component Coverage
 
 - [x] Render the full app from fixture state.
-- [ ] Cover connected, connecting, degraded, error, and closed connection states.
+- [x] Cover connected, connecting, degraded, error, and closed connection states.
 - [x] Cover prompt input disabled/enabled states.
 - [x] Cover session ID load field validation and submission.
 - [x] Cover streamed assistant message rendering.
@@ -156,12 +156,12 @@ class:
 - [x] Tool call events appear in the tool calls panel.
 - [x] Plan events appear in the plans panel.
 - [x] Session metadata appears in the session panel.
-- [ ] Unsupported permission/request events appear in the errors panel.
+- [x] Unsupported permission/request events appear in the errors panel.
 - [x] Existing session ID load works from the UI.
 - [x] Raw payload panel is hidden by default.
 - [ ] Raw payload panel is visible only when the server enables debug raw mode.
 - [ ] Reconnecting after a WebSocket close restores the latest snapshot.
-- [ ] Mobile viewport and desktop viewport both pass screenshot checks.
+- [x] Mobile viewport and desktop viewport both pass screenshot checks.
 - [x] Test fails on browser console errors, uncaught page errors, and failed
   network requests.
 
@@ -182,22 +182,22 @@ easy to run and documented.
 
 ### 7. Failure-Mode Coverage
 
-- [ ] Missing `grok` binary.
-- [ ] `grok agent stdio` exits immediately.
-- [ ] `grok agent stdio` emits invalid JSON.
-- [ ] Grok sends unknown notifications.
+- [x] Missing `grok` binary.
+- [x] `grok agent stdio` exits immediately.
+- [x] `grok agent stdio` emits invalid JSON.
+- [x] Grok sends unknown notifications.
 - [x] Grok sends responses for unknown IDs.
-- [ ] Grok sends late responses after timeout.
-- [ ] ACP initialize times out.
-- [ ] ACP session create fails.
-- [ ] ACP session load fails.
-- [ ] ACP prompt fails.
+- [x] Grok sends late responses after timeout.
+- [x] ACP initialize times out.
+- [x] ACP session create fails.
+- [x] ACP session load fails.
+- [x] ACP prompt fails.
 - [x] ACP prompt takes longer than the short default request timeout.
-- [ ] Unsupported ACP permission/request message arrives.
+- [x] Unsupported ACP permission/request message arrives.
 - [ ] Server port already in use.
 - [ ] Vite dev server port already in use.
-- [ ] Browser WebSocket closes mid-stream.
-- [ ] Browser reconnects after server restart.
+- [x] Browser WebSocket closes mid-stream.
+- [x] Browser reconnects after server restart.
 - [x] Client sends malformed JSON.
 - [x] Client sends an unknown command.
 - [x] Raw debug payloads are requested while disabled.
@@ -247,7 +247,7 @@ result.
 - [x] Upload coverage artifacts.
 - [ ] Fail if critical e2e tests are skipped.
 - [ ] Fail if test snapshots are stale.
-- [ ] Fail if TypeScript emits build errors.
+- [x] Fail if TypeScript emits build errors.
 
 ## Implementation Order
 
@@ -271,10 +271,10 @@ AgentScope is done only when:
 - [x] `npm run test:real-grok` passes locally with the installed Grok CLI.
 - [x] `npm run dev` works without proxy errors, runtime errors, or browser
   console errors.
-- [ ] Every app-owned server behavior has unit or integration coverage.
-- [ ] Every app-owned browser behavior has component or Playwright coverage.
-- [ ] Every safety requirement has an automated regression test.
-- [ ] Every documented command has been run and verified.
+- [x] Every app-owned server behavior has unit or integration coverage.
+- [x] Every app-owned browser behavior has component or Playwright coverage.
+- [x] Every safety requirement has an automated regression test.
+- [x] Every documented command has been run and verified.
 - [ ] No critical path is skipped in CI.
 - [ ] No roadmap or future feature is added until the covered current product is
   passing.

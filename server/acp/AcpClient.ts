@@ -21,8 +21,6 @@ export interface AcpClientOptions {
   streamOptions?: Partial<JsonRpcStreamOptions>;
 }
 
-const PROMPT_TURN_TIMEOUT_MS = 10 * 60_000;
-
 export class AcpClient {
   private readonly stream: JsonRpcStream;
   private readonly callbacks = new Set<AgentScopeEventCallback>();
@@ -38,7 +36,7 @@ export class AcpClient {
       command: options.config.grokBin,
       args: options.config.grokArgs,
       cwd: options.config.workspace,
-      requestTimeoutMs: 30_000,
+      requestTimeoutMs: options.config.requestTimeoutMs,
       onStderr: (line) => console.error(`[grok] ${line}`),
       ...options.streamOptions
     });
@@ -145,7 +143,7 @@ export class AcpClient {
           }
         ]
       },
-      PROMPT_TURN_TIMEOUT_MS
+      this.options.config.promptTimeoutMs
     );
   }
 

@@ -27,6 +27,9 @@ jobs:
       - name: Lint and typecheck
         run: npm run lint
 
+      - name: Validation contract
+        run: npm run check:validation
+
       - name: Coverage
         run: npm run test:coverage
 

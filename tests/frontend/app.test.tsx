@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
-import type { AgentScopeClientHandlers } from "../../src/lib/client";
+import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
 import type { AgentScopeEvent, AgentScopeState } from "../../src/lib/events";
 
 const client = vi.hoisted(() => ({
@@ -25,6 +25,7 @@ describe("App", () => {
     client.handlers = undefined;
     client.send.mockReset();
     client.close.mockReset();
+    vi.mocked(connectAgentScope).mockClear();
   });
 
   it("renders server snapshots and sends prompt text", () => {
@@ -116,6 +117,26 @@ describe("App", () => {
 
     act(() => client.handlers?.onClose?.());
     expect(screen.getByText("Errors: 1")).toBeInTheDocument();
+  });
+
+  it("reconnects after WebSocket close and accepts the next snapshot", () => {
+    vi.useFakeTimers();
+    render(<App />);
+    emitState(connectedState());
+
+    act(() => client.handlers?.onClose?.());
+    expect(connectAgentScope).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(connectAgentScope).toHaveBeenCalledTimes(2);
+
+    emitState(connectedState({
+      session: { sessionId: "reconnected-session", workspace: "/repo" }
+    }));
+    expect(screen.getByText("reconnected-session")).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });
 
