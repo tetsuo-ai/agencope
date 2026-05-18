@@ -13,6 +13,7 @@
     "docs/security-review.md",
     "docs/extending.md",
     "docs/governance.md",
+    "docs/demo.md",
     "docs/e2e-coverage.md",
     "docs/todo-contract-matrix.json",
     "docs/e2e-coverage-matrix.json",
@@ -121,6 +122,17 @@
         "Support Boundaries",
         "Release Ownership",
         "Data Users Should Never Share"
+      ]
+    },
+    {
+      "id": "demo-assets",
+      "docs": ["README.md", "docs/demo.md", "docs/e2e-coverage.md"],
+      "requiredText": [
+        "npm run test:visual",
+        "deterministic",
+        "redacted",
+        "tests/visual/app.visual.spec.ts-snapshots/cockpit-visual-desktop-visual-desktop-linux.png",
+        "tests/visual/app.visual.spec.ts-snapshots/command-palette-visual-desktop-visual-desktop-linux.png"
       ]
     }
   ]

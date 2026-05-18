@@ -743,7 +743,7 @@ side panels explain, steer, and audit the timeline.
 
 ## Open Source Reference App
 
-- [ ] Keep README current with install, safety, quick start, doctor, demo mode,
+- [x] Keep README current with install, safety, quick start, doctor, demo mode,
   architecture, screenshots, and test commands.
 - [x] Update architecture docs for every server and UI subsystem.
 - [x] Update ACP event map for every normalized event.
@@ -753,7 +753,7 @@ side panels explain, steer, and audit the timeline.
   templates, and timeline renderers.
 - [x] Add example fork recipes for code review console, migration assistant,
   security audit dashboard, release checklist, and plugin demo shell.
-- [ ] Add screenshots and short demo script.
+- [x] Add screenshots and short demo script.
 - [x] Keep `AGENTS.md` aligned with local-main-only project rules.
 - [x] Keep changelog updated after each completed section.
 - [x] Keep `package-lock.json`, Node engine docs, npm install instructions, and
@@ -764,7 +764,7 @@ side panels explain, steer, and audit the timeline.
   dependency review, security update policy, and lockfile integrity checks.
 - [x] Add repository governance docs for maintainers, issue triage, support
   boundaries, release ownership, and what data users should never share.
-- [ ] Add demo assets and screenshots that are deterministic, redacted, and
+- [x] Add demo assets and screenshots that are deterministic, redacted, and
   reproducible from local fixtures.
 
 ## Release, Distribution, And Compatibility

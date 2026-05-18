@@ -57,7 +57,8 @@ describe("completion contract checkers", () => {
       expect.arrayContaining([
         "local-main-only",
         "e2e-coverage",
-        "repository-governance"
+        "repository-governance",
+        "demo-assets"
       ])
     );
     expect(checkGrokDocCoverage()).toContain("~/.grok/docs/user-guide/14-agent-mode.md");

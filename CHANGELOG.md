@@ -128,6 +128,8 @@ All notable changes to AgentScope will be documented in this file.
   reconciled completed release/distribution TODO coverage for versioning,
   health/UI metadata, validation steps, artifact policy, fork upgrades, and
   dependency update workflow.
+- Added deterministic demo and screenshot documentation with README baselines,
+  local fixture screenshot paths, and docs-contract checks.
 - Reconciled completed Accessibility TODO coverage for responsive overflow
   prevention, zoom/mobile/touch/high-contrast/reduced-motion support, risk
   label accessibility, and automated accessibility smoke checks.

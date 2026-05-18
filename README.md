@@ -213,6 +213,27 @@ That prompt is guidance, not hard enforcement. True enforcement needs Grok
 permission rules, tool filtering, sandboxing, or AgentScope's permission control
 surface.
 
+## Demo Mode And Screenshots
+
+For a safe first-run walkthrough, use the read-only prompt above in a disposable
+repository and confirm `git status --short` is clean before and after the run.
+For deterministic screenshot review, run:
+
+```bash
+npm run test:visual
+```
+
+The visual gate uses mocked Grok ACP activity, fixed doctor output, reduced
+motion, masked timestamps, and committed Playwright baselines. The current
+desktop baselines are:
+
+![AgentScope cockpit desktop screenshot](tests/visual/app.visual.spec.ts-snapshots/cockpit-visual-desktop-visual-desktop-linux.png)
+
+![AgentScope command palette desktop screenshot](tests/visual/app.visual.spec.ts-snapshots/command-palette-visual-desktop-visual-desktop-linux.png)
+
+The full demo script, tablet/mobile screenshot paths, and release review notes
+are in [Demo and screenshots](docs/demo.md).
+
 ## Fork Points
 
 - Backend: `server/config.ts`, `server/acp/*`, and `server/routes/*`.
@@ -295,6 +316,7 @@ surface.
 - [Scope](docs/scope.md)
 - [Forking](docs/forking.md)
 - [Governance](docs/governance.md)
+- [Demo and screenshots](docs/demo.md)
 - [Release](docs/release.md)
 - [Blog/post draft](docs/blog-post.md)
 
