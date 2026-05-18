@@ -178,13 +178,16 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   center run stage, right inspector rail, sticky prompt dock, and status row.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
   AgentScope events into bounded timeline entries for the latest run activity
-  with search, category filters, follow-stream controls, and scroll anchor
-  restoration.
+  with search, category filters, tool-category routing for terminal/MCP/memory/
+  background activity, follow-stream controls, and scroll anchor restoration.
 - `src/components/InspectorRail.tsx`: renders the selected timeline item's
-  summary metadata and only shows JSON payload details when raw debug is
-  explicitly enabled.
+  summary, audit metadata, related events, copy action, redacted event JSON, and
+  raw JSON only when debug mode is explicitly enabled.
 - `src/components/PromptDock.tsx`: keeps the prompt composer anchored with
   visible local/raw/yolo/stop-retry safety state.
+- `src/components/PromptComposer.tsx`: renders prompt templates, slash command
+  suggestions, plan-first and safety-profile controls, send, stop, retry, and
+  load-plan actions.
 - `src/lib/slashCommands.ts`: versioned local slash-command contract for
   prompt-dock suggestions, command routing, argument validation, and
   fail-closed unsupported command errors before text is sent to Grok.
@@ -193,8 +196,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/SessionsPanel.tsx`: renders the active workspace, current
   session, local-state status, replay event counts, warnings, refresh/delete
   controls, and bounded recent-session load actions.
-- `src/components/ErrorBoundary.tsx`: contains failures in the shell, rails,
-  timeline, inspector, and prompt areas so one panel cannot blank the app.
+- `src/components/ErrorBoundary.tsx`: contains failures in the system bar,
+  rails, timeline, inspector, prompt dock, and status areas so one panel cannot
+  blank the app.
 - `src/components/EventLog.tsx`: remains the advanced/debug event table rather
   than the primary run surface. It renders searchable normalized events with
   timestamps, durations, sequence/source/correlation metadata, severity filters,

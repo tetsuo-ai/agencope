@@ -329,8 +329,8 @@ AgentScope must feel like a Grok Build ACP cockpit: a dense, beautiful local
 operations console for live agent runs. The center timeline is the product. The
 side panels explain, steer, and audit the timeline.
 
-- [ ] Replace the current two-column panel stack with a three-pane cockpit.
-- [ ] Add a top system bar with identity, connection, model, workspace, session,
+- [x] Replace the current two-column panel stack with a three-pane cockpit.
+- [x] Add a top system bar with identity, connection, model, workspace, session,
   sandbox, memory, raw debug, and yolo state.
 - [ ] Add a left rail for sessions, workspace, prompt templates, command
   palette, saved runs, setup doctor, and primary navigation.
@@ -338,24 +338,24 @@ side panels explain, steer, and audit the timeline.
   tool calls, plans, permissions, file changes, terminal tasks, background
   tasks, MCP calls, memory events, hooks, plugin events, session events, and
   errors.
-- [ ] Add a right inspector rail for the selected timeline item with summary,
+- [x] Add a right inspector rail for the selected timeline item with summary,
   payload, audit, related events, copy actions, and redacted raw JSON.
-- [ ] Add a sticky bottom prompt dock with templates, slash autocomplete, mode
+- [x] Add a sticky bottom prompt dock with templates, slash autocomplete, mode
   toggles, safety profile, send, stop, retry, and plan controls.
 - [ ] Add tablet layout with collapsed icon rail and inspector drawer.
 - [ ] Add mobile layout with timeline first, prompt dock sticky bottom,
   full-screen inspector sheet, and tabbed secondary panels.
-- [ ] Add polished deterministic demo mode for screenshots, docs, and tests
+- [x] Add polished deterministic demo mode for screenshots, docs, and tests
   without needing Grok.
 - [ ] Add app-level error boundaries for shell, timeline, inspector, panels, and
   extension-rendered content.
-- [ ] Add timeline virtualization or equivalent rendering strategy for huge
+- [x] Add timeline virtualization or equivalent rendering strategy for huge
   sessions, high-frequency token streams, large command outputs, and imported
   replay bundles.
 - [ ] Preserve selected item, filters, scroll position, prompt draft, and panel
   state across reconnects and responsive layout changes without storing
   secrets.
-- [ ] Ensure no mobile or desktop overflow, overlapping text, or unreadable
+- [x] Ensure no mobile or desktop overflow, overlapping text, or unreadable
   button labels.
 
 ## Visual Design System

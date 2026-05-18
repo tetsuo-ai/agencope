@@ -1,4 +1,4 @@
-import { CircleStop, Send } from "lucide-react";
+import { CircleStop, ListChecks, RotateCcw, Send, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { PromptTemplate } from "../lib/promptTemplates";
 import { slashCommandHints } from "../lib/slashCommands";
@@ -10,9 +10,11 @@ interface PromptComposerProps {
   initialTemplateId?: string;
   initialText?: string;
   draftPersistenceWarning?: string;
+  lastPrompt?: string;
   onDraftChange?: (draft: { templateId: string; text: string }) => void;
   onSubmit: (text: string) => void;
   onCancel: () => void;
+  onRetry?: () => void;
 }
 
 export function PromptComposer({
@@ -22,12 +24,16 @@ export function PromptComposer({
   initialTemplateId,
   initialText,
   draftPersistenceWarning,
+  lastPrompt,
   onDraftChange,
   onSubmit,
-  onCancel
+  onCancel,
+  onRetry
 }: PromptComposerProps) {
   const defaultTemplate = templates[0];
   const [templateId, setTemplateId] = useState(initialTemplateId ?? defaultTemplate?.id ?? "");
+  const [planFirst, setPlanFirst] = useState(false);
+  const [readOnlyProfile, setReadOnlyProfile] = useState(true);
   const selected = useMemo(
     () => templates.find((template) => template.id === templateId) ?? defaultTemplate,
     [defaultTemplate, templateId, templates]
@@ -62,6 +68,41 @@ export function PromptComposer({
           </option>
         ))}
       </select>
+      <div className="prompt-mode-controls" aria-label="Prompt mode controls">
+        <button
+          type="button"
+          className={planFirst ? "active" : ""}
+          aria-pressed={planFirst}
+          onClick={() => setPlanFirst(!planFirst)}
+        >
+          <ListChecks size={16} aria-hidden="true" />
+          Plan first
+        </button>
+        <button
+          type="button"
+          className={readOnlyProfile ? "active" : ""}
+          aria-pressed={readOnlyProfile}
+          onClick={() => setReadOnlyProfile(!readOnlyProfile)}
+        >
+          <ShieldCheck size={16} aria-hidden="true" />
+          Read-only profile
+        </button>
+        {selected && (
+          <button
+            type="button"
+            onClick={() => {
+              const planTemplate = templates.find((template) => template.id.includes("plan")) ?? selected;
+              setTemplateId(planTemplate.id);
+              setText(planTemplate.body);
+              setPlanFirst(true);
+              updateDraft(planTemplate.id, planTemplate.body);
+            }}
+          >
+            <ListChecks size={16} aria-hidden="true" />
+            Load plan
+          </button>
+        )}
+      </div>
       <textarea
         value={text}
         onChange={(event) => {
@@ -95,7 +136,7 @@ export function PromptComposer({
           className="primary"
           type="button"
           disabled={disabled || running || text.trim().length === 0}
-          onClick={() => onSubmit(text)}
+          onClick={() => onSubmit(promptTextForSubmit(text, planFirst))}
         >
           <Send size={16} aria-hidden="true" />
           Send prompt
@@ -108,7 +149,26 @@ export function PromptComposer({
           <CircleStop size={16} aria-hidden="true" data-icon-role="stop" />
           Stop
         </button>
+        <button
+          type="button"
+          disabled={disabled || running || !lastPrompt || !onRetry}
+          onClick={onRetry}
+        >
+          <RotateCcw size={16} aria-hidden="true" data-icon-role="retry" />
+          Retry
+        </button>
       </div>
+      <p className="muted">
+        Safety profile: {readOnlyProfile ? "read-only prompt guidance" : "guarded local default"}.
+      </p>
     </section>
   );
+}
+
+function promptTextForSubmit(text: string, planFirst: boolean): string {
+  const trimmed = text.trim();
+  if (!planFirst || trimmed.startsWith("/")) {
+    return text;
+  }
+  return `${text}\n\nPlan first: propose the plan, risks, and verification before implementation.`;
 }

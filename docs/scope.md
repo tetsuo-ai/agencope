@@ -15,8 +15,11 @@ minimal label.
   lifecycle events, raw-debug events, and errors.
 - Timeline search, category filters, follow-stream controls, selected-entry
   persistence, and scroll-anchor restoration.
-- Right inspector rail for the selected timeline item.
-- Sticky prompt dock.
+- Right inspector rail for the selected timeline item, including audit
+  metadata, related events, copy actions, redacted JSON, and raw-debug-gated
+  payloads.
+- Sticky prompt dock with templates, slash autocomplete, mode controls, safety
+  profile, send, stop, retry, and plan-template actions.
 - Command palette.
 - Prompt slash-command suggestions and local command routing for supported
   AgentScope commands.

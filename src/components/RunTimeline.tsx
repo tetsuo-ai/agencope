@@ -230,12 +230,33 @@ export function filterTimelineEntries(
 ): TimelineEntry[] {
   const normalizedQuery = query.trim().toLowerCase();
   return entries.filter((entry) => {
-    if (!filters[timelineFilterKeyForType(entry.type)]) {
+    if (!filters[timelineFilterKeyForEntry(entry)]) {
       return false;
     }
     return normalizedQuery.length === 0 ||
       timelineSearchText(entry).includes(normalizedQuery);
   });
+}
+
+function timelineFilterKeyForEntry(entry: TimelineEntry): TimelineFilterKey {
+  const payload = entry.payload;
+  if (isToolCallPayload(payload)) {
+    switch (payload.category) {
+      case "terminal":
+        return "terminal";
+      case "mcp":
+        return "mcp";
+      case "memory":
+        return "memory";
+      case "background":
+      case "scheduler":
+      case "task":
+        return "background";
+      default:
+        break;
+    }
+  }
+  return timelineFilterKeyForType(entry.type);
 }
 
 function timelineSearchText(entry: TimelineEntry): string {
@@ -267,4 +288,13 @@ function findScrollAnchorId(list: HTMLOListElement): string | null {
 function findEntryElement(list: HTMLOListElement | null, entryId: string): HTMLElement | undefined {
   return Array.from(list?.querySelectorAll<HTMLElement>("[data-timeline-entry-id]") ?? [])
     .find((item) => item.dataset.timelineEntryId === entryId);
+}
+
+function isToolCallPayload(value: unknown): value is { type: "tool_call"; category: string } {
+  return value !== null &&
+    typeof value === "object" &&
+    "type" in value &&
+    "category" in value &&
+    value.type === "tool_call" &&
+    typeof value.category === "string";
 }

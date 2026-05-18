@@ -92,6 +92,12 @@ button.primary {
   font-weight: 700;
 }
 
+button.active,
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 select,
 input,
 textarea {
@@ -564,6 +570,9 @@ kbd {
   padding: 10px 14px;
   display: grid;
   gap: 8px;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
 }
 
 .prompt-dock .prompt-panel {
@@ -573,6 +582,12 @@ kbd {
 
 .prompt-panel {
   gap: 9px;
+}
+
+.prompt-mode-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .slash-hints {

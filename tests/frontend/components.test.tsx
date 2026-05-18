@@ -317,6 +317,61 @@ describe("dashboard components", () => {
         payload: undefined
       }
     ], "undefined-payload", defaultTimelineControlsState().filters)).toHaveLength(1);
+
+    const timestamp = new Date().toISOString();
+    const categoryTools = timelineEntriesFromEvents([
+      {
+        id: "terminal-tool",
+        type: "tool_call",
+        timestamp,
+        name: "x.ai/terminal/create",
+        status: "running",
+        risk: "execute",
+        category: "terminal"
+      },
+      {
+        id: "mcp-tool",
+        type: "tool_call",
+        timestamp,
+        name: "x.ai/mcp/list",
+        status: "completed",
+        risk: "read",
+        category: "mcp"
+      },
+      {
+        id: "memory-tool",
+        type: "tool_call",
+        timestamp,
+        name: "x.ai/memory/search",
+        status: "completed",
+        risk: "read",
+        category: "memory"
+      },
+      {
+        id: "background-tool",
+        type: "tool_call",
+        timestamp,
+        name: "x.ai/background/start",
+        status: "running",
+        risk: "execute",
+        category: "background"
+      }
+    ]);
+    expect(filterTimelineEntries(
+      categoryTools,
+      "",
+      { ...defaultTimelineControlsState().filters, tools: false, terminal: true }
+    ).map((entry) => entry.id)).toContain("terminal-tool");
+    expect(filterTimelineEntries(
+      categoryTools,
+      "",
+      { ...defaultTimelineControlsState().filters, terminal: false }
+    ).map((entry) => entry.id)).not.toContain("terminal-tool");
+    expect(filterTimelineEntries(
+      categoryTools,
+      "",
+      { ...defaultTimelineControlsState().filters, mcp: false, memory: false, background: false }
+    ).map((entry) => entry.id)).toEqual(["terminal-tool"]);
   });
 
   it("renders timeline item icon branches and selection state", () => {
@@ -362,7 +417,27 @@ describe("dashboard components", () => {
 
   it("renders inspector states and copies selected event JSON", () => {
     const onCopy = vi.fn();
-    const entry = timelineEntriesFromEvents([message("Inspect me")])[0];
+    const entries = timelineEntriesFromEvents([
+      {
+        ...message("Inspect me"),
+        correlationId: "corr-1",
+        source: "acp",
+        sequence: 7,
+        raw: { authorization: "Bearer secret-token" }
+      },
+      {
+        id: "audit-related",
+        type: "safety_audit",
+        timestamp: new Date().toISOString(),
+        correlationId: "corr-1",
+        action: "export",
+        target: "JSON replay bundle",
+        status: "copied",
+        summary: "Copied replay export",
+        risk: "read"
+      }
+    ]);
+    const entry = entries[0];
     const { rerender } = render(
       <InspectorRail entry={null} debugRaw={false} onCopy={onCopy} />
     );
@@ -370,13 +445,60 @@ describe("dashboard components", () => {
     expect(screen.getByText("No selection")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /copy selected event json/i })).toBeDisabled();
 
-    rerender(<InspectorRail entry={entry} debugRaw={false} onCopy={onCopy} />);
-    expect(screen.getByText(/Raw payload display is disabled/i)).toBeInTheDocument();
+    rerender(<InspectorRail entry={entry} entries={entries} debugRaw={false} onCopy={onCopy} />);
+    expect(screen.getByText(/Raw ACP fields are hidden/i)).toBeInTheDocument();
+    expect(screen.getByText("Correlation")).toBeInTheDocument();
+    expect(screen.getByText("Safety audit")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
     expect(onCopy).toHaveBeenCalledWith(expect.stringContaining("Inspect me"));
+    expect(onCopy).not.toHaveBeenCalledWith(expect.stringContaining("Bearer secret-token"));
 
-    rerender(<InspectorRail entry={entry} debugRaw={true} onCopy={onCopy} />);
+    rerender(<InspectorRail entry={entry} entries={entries} debugRaw={true} onCopy={onCopy} />);
     expect(screen.getAllByText(/Inspect me/).length).toBeGreaterThan(1);
+    expect(screen.getByText(/\[redacted\]/)).toBeInTheDocument();
+
+    rerender(
+      <InspectorRail
+        entry={{
+          id: "no-refs",
+          type: "custom_event",
+          title: "No refs",
+          summary: "No payload refs",
+          timestamp: new Date().toISOString(),
+          payload: undefined
+        }}
+        entries={entries}
+        debugRaw={false}
+        onCopy={onCopy}
+      />
+    );
+    expect(screen.queryByText("Related events")).not.toBeInTheDocument();
+
+    rerender(
+      <InspectorRail
+        entry={{
+          id: "with-ref",
+          type: "custom_event",
+          title: "With ref",
+          summary: "Has one request ref",
+          timestamp: new Date().toISOString(),
+          payload: { requestId: "request-3" }
+        }}
+        entries={[
+          {
+            id: "no-payload",
+            type: "custom_event",
+            title: "No payload",
+            summary: "No payload",
+            timestamp: new Date().toISOString(),
+            payload: undefined
+          }
+        ]}
+        debugRaw={false}
+        onCopy={onCopy}
+      />
+    );
+    expect(screen.queryByText("No payload")).not.toBeInTheDocument();
   });
 
   it("runs command palette commands through click and keyboard paths", () => {
@@ -592,16 +714,20 @@ describe("dashboard components", () => {
   it("handles prompt template changes, empty templates, and disabled submits", () => {
     const onSubmit = vi.fn();
     const onCancel = vi.fn();
+    const onRetry = vi.fn();
     render(
       <PromptComposer
         templates={[
           { id: "write", label: "Write", body: "Write code", readOnly: false },
-          { id: "read", label: "Read", body: "Read code", readOnly: true }
+          { id: "read", label: "Read", body: "Read code", readOnly: true },
+          { id: "migration-plan", label: "Migration plan", body: "Plan migration", readOnly: true }
         ]}
         disabled={false}
         running={false}
+        lastPrompt="Previous prompt"
         onSubmit={onSubmit}
         onCancel={onCancel}
+        onRetry={onRetry}
       />
     );
 
@@ -614,6 +740,31 @@ describe("dashboard components", () => {
     });
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("");
     expect(screen.getByRole("button", { name: /send prompt/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /read-only profile/i }));
+    expect(screen.getByText(/Safety profile: guarded local default/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /read-only profile/i }));
+    fireEvent.click(screen.getByRole("button", { name: /plan first/i }));
+    fireEvent.click(screen.getByRole("button", { name: /plan first/i }));
+    fireEvent.click(screen.getByRole("button", { name: /load plan/i }));
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Plan migration");
+    fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
+    expect(onSubmit).toHaveBeenLastCalledWith(expect.stringContaining("Plan first:"));
+    fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(screen.getByText(/Safety profile: read-only prompt guidance/i)).toBeInTheDocument();
+
+    const { unmount: unmountFallback } = render(
+      <PromptComposer
+        templates={[{ id: "write", label: "Write", body: "Write code", readOnly: false }]}
+        disabled={false}
+        running={false}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+      />
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: /load plan/i }).at(-1) as HTMLElement);
+    expect(screen.getAllByLabelText(/prompt text/i).at(-1)).toHaveValue("Write code");
+    unmountFallback();
 
     const { unmount } = render(
       <PromptComposer

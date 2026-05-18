@@ -197,6 +197,7 @@ export function App() {
   const [skillPreviews, setSkillPreviews] = useState<Record<string, SkillPreviewApiResponse>>({});
   const [skillPreviewErrors, setSkillPreviewErrors] = useState<Record<string, string>>({});
   const [skillPreviewLoadingId, setSkillPreviewLoadingId] = useState<string | null>(null);
+  const [lastPromptText, setLastPromptText] = useState("");
   const [selectedTimelineId, setSelectedTimelineId] = useState(
     browserStorageLoad.state.ui.timeline.selectedEventId
   );
@@ -627,6 +628,7 @@ export function App() {
     const parsed = parsePromptInput(text);
     switch (parsed.kind) {
       case "prompt":
+        setLastPromptText(parsed.text);
         connectionRef.current?.send({ type: "prompt", text: parsed.text });
         return;
       case "newSession":
@@ -656,6 +658,12 @@ export function App() {
             recoverable: true
           }
         });
+    }
+  };
+
+  const retryLastPrompt = () => {
+    if (lastPromptText) {
+      connectionRef.current?.send({ type: "prompt", text: lastPromptText });
     }
   };
 
@@ -782,6 +790,7 @@ export function App() {
         <ErrorBoundary label="Inspector">
           <InspectorRail
             entry={selectedTimelineEntry}
+            entries={timelineEntries}
             debugRaw={state.server.debugRaw}
             onCopy={copySelectedEvent}
           />
@@ -867,29 +876,37 @@ export function App() {
         </ErrorBoundary>
       }
       promptDock={
-        <PromptDock state={state.server}>
-          <PromptComposer
-            templates={templates}
-            disabled={state.server.connection !== "connected"}
-            running={state.server.promptStatus === "running"}
-            initialTemplateId={browserStorageState.promptDraft?.templateId}
-            initialText={browserStorageState.promptDraft?.text}
-            draftPersistenceWarning={storageWarning}
-            onDraftChange={(draft) =>
-              commitBrowserStorage({
-                ...browserStorageRef.current,
-                promptDraft: {
-                  ...draft,
-                  updatedAt: new Date().toISOString()
-                }
-              })
-            }
-            onSubmit={submitPromptText}
-            onCancel={() => connectionRef.current?.send({ type: "cancelPrompt" })}
-          />
-        </PromptDock>
+        <ErrorBoundary label="Prompt dock">
+          <PromptDock state={state.server}>
+            <PromptComposer
+              templates={templates}
+              disabled={state.server.connection !== "connected"}
+              running={state.server.promptStatus === "running"}
+              initialTemplateId={browserStorageState.promptDraft?.templateId}
+              initialText={browserStorageState.promptDraft?.text}
+              draftPersistenceWarning={storageWarning}
+              lastPrompt={lastPromptText}
+              onDraftChange={(draft) =>
+                commitBrowserStorage({
+                  ...browserStorageRef.current,
+                  promptDraft: {
+                    ...draft,
+                    updatedAt: new Date().toISOString()
+                  }
+                })
+              }
+              onSubmit={submitPromptText}
+              onCancel={() => connectionRef.current?.send({ type: "cancelPrompt" })}
+              onRetry={retryLastPrompt}
+            />
+          </PromptDock>
+        </ErrorBoundary>
       }
-      status={<StatusBar state={state.server} errors={errors} />}
+      status={
+        <ErrorBoundary label="Status bar">
+          <StatusBar state={state.server} errors={errors} />
+        </ErrorBoundary>
+      }
     />
   );
 }
