@@ -477,7 +477,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add prompt templates for repo exploration, code review, security audit,
   migration plan, release checklist, test repair, and docs update.
 - [x] Add multiline mode.
-- [ ] Add attachments/file reference UI for future `@file` support.
+- [x] Add attachments/file reference UI for future `@file` support.
 - [x] Add prompt safety preview that shows workspace, mode, raw-debug state,
   yolo state, likely tool risk, and whether the prompt is read-only guidance or
   enforced policy.

@@ -604,6 +604,13 @@ kbd {
   font-size: 0.78rem;
 }
 
+.file-reference-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
 .slash-hints {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -1275,6 +1282,10 @@ summary {
     padding: 0 4px;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  .file-reference-row {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -829,6 +829,21 @@ describe("dashboard components", () => {
     expect(within(safetyPreview).getByText("Raw debug: on")).toBeInTheDocument();
     expect(within(safetyPreview).getByText("Yolo: configured")).toBeInTheDocument();
     expect(within(safetyPreview).getByText("Policy: guarded local default, not enforced")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/file reference path/i), {
+      target: { value: "src/App.tsx" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add @file/i }));
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Saved draft\n@src/App.tsx");
+    expect(screen.getByText(/text-only @file reference/i)).toBeInTheDocument();
+    expect(onDraftChange).toHaveBeenLastCalledWith({
+      templateId: "write",
+      text: "Saved draft\n@src/App.tsx"
+    });
+    fireEvent.change(screen.getByLabelText(/file reference path/i), {
+      target: { value: "../secret" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add @file/i }));
+    expect(screen.getByText(/Enter a relative file reference/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/prompt template/i), {
       target: { value: "read" }
     });

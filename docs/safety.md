@@ -221,7 +221,9 @@ Browser-local prompt drafts are convenience state, not a secret store.
 AgentScope refuses drafts that look like tokens, API keys, bearer values,
 passwords, or authorization headers, and drops malformed or unsupported stored
 payloads during normalization. Prompt controls let users clear or restore the
-last draft, and large pasted text is truncated before draft autosave.
+last draft, and large pasted text is truncated before draft autosave. `@file`
+references in the prompt dock are text-only; AgentScope does not read or upload
+the referenced file.
 
 Workspace-local `.agentscope/state.json` is disabled by default. When enabled,
 it stores recent sessions and replay event metadata only after normalization and

@@ -194,7 +194,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   empty prompt into slash-command autocomplete, and `Esc` closes the command
   palette dialog through the palette boundary. The prompt safety preview shows
   workspace, bind mode, raw-debug/yolo state, likely risk, and whether
-  read-only mode is guidance rather than an enforced policy.
+  read-only mode is guidance rather than an enforced policy. Text-only `@file`
+  reference insertion prepares the prompt surface for future ACP attachments
+  without adding a file read or upload API.
 - `src/lib/slashCommands.ts`: versioned local slash-command contract for
   prompt-dock suggestions, command routing, argument validation, and
   fail-closed unsupported command errors before text is sent to Grok. Built-in

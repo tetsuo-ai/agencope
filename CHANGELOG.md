@@ -86,8 +86,8 @@ All notable changes to AgentScope will be documented in this file.
   completed prompt/slash-command TODO coverage for backend routing,
   unsupported commands, multiline prompts, `/btw` fail-closed behavior,
   built-in plus skill command palette entries, slash autocomplete metadata,
-  qualified skill commands, prompt safety preview, draft clear/restore,
-  large-paste handling, and command tests.
+  qualified skill commands, text-only `@file` references, prompt safety preview,
+  draft clear/restore, large-paste handling, and command tests.
 - Reconciled completed Permissions, Safety, And Sandbox TODO coverage for
   supported permission decisions, unsupported request fail-closed handling,
   permission/safety audit events, redacted permission audit exports with

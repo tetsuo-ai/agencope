@@ -1,4 +1,4 @@
-import { CircleStop, Eraser, ListChecks, RotateCcw, Send, ShieldCheck } from "lucide-react";
+import { CircleStop, Eraser, ListChecks, Paperclip, RotateCcw, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PROMPT_DRAFT_MAX_CHARS } from "../lib/browserStorage";
 import type { PromptTemplate } from "../lib/promptTemplates";
@@ -61,6 +61,8 @@ export function PromptComposer({
   const [text, setText] = useState(initialText ?? selected?.body ?? "");
   const [restorableDraft, setRestorableDraft] = useState(initialText ?? "");
   const [pasteWarning, setPasteWarning] = useState("");
+  const [fileReference, setFileReference] = useState("");
+  const [fileReferenceWarning, setFileReferenceWarning] = useState("");
   const slashHints = useMemo(() => slashCommandHints(text, slashCommands), [text, slashCommands]);
 
   const updateDraft = (nextTemplateId: string, nextText: string) => {
@@ -89,6 +91,20 @@ export function PromptComposer({
     setText(restorableDraft);
     setPasteWarning("");
     updateDraft(templateId, restorableDraft);
+    textareaRef.current?.focus();
+  };
+  const addFileReference = () => {
+    const normalized = normalizeFileReference(fileReference);
+    if (!normalized) {
+      setFileReferenceWarning("Enter a relative file reference such as src/App.tsx.");
+      return;
+    }
+    const prefix = text.trim().length === 0 || text.endsWith("\n") ? "" : "\n";
+    const nextText = `${text}${prefix}@${normalized}`;
+    setText(nextText);
+    updateDraft(templateId, nextText);
+    setFileReference("");
+    setFileReferenceWarning("Added text-only @file reference; AgentScope does not upload or read attachments yet.");
     textareaRef.current?.focus();
   };
 
@@ -232,6 +248,22 @@ export function PromptComposer({
           ))}
         </div>
       )}
+      <div className="file-reference-row" aria-label="File reference controls">
+        <label>
+          <span className="sr-only">File reference path</span>
+          <input
+            value={fileReference}
+            onChange={(event) => setFileReference(event.target.value)}
+            placeholder="src/App.tsx"
+          />
+        </label>
+        <button type="button" onClick={addFileReference}>
+          <Paperclip size={16} aria-hidden="true" />
+          Add @file
+        </button>
+        <span className="muted">Text reference only</span>
+      </div>
+      {fileReferenceWarning && <p className="inline-error">{fileReferenceWarning}</p>}
       {draftPersistenceWarning && <p className="inline-error">{draftPersistenceWarning}</p>}
       {pasteWarning && <p className="inline-error">{pasteWarning}</p>}
       <div className="safety-preview" aria-label="Prompt safety preview">
@@ -291,6 +323,22 @@ function promptTextForSubmit(text: string, planFirst: boolean): string {
     return text;
   }
   return `${text}\n\nPlan first: propose the plan, risks, and verification before implementation.`;
+}
+
+function normalizeFileReference(value: string): string | null {
+  const trimmed = value.trim().replace(/^@+/, "");
+  if (
+    trimmed.length === 0 ||
+    trimmed.length > 200 ||
+    trimmed.includes("\n") ||
+    trimmed.includes("\0") ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("~") ||
+    trimmed.includes("..")
+  ) {
+    return null;
+  }
+  return trimmed;
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
