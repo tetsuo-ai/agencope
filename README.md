@@ -278,6 +278,10 @@ surface.
 - React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.
+- Copy/export paths: the header copies session IDs, the inspector copies
+  selected event JSON, the tool timeline copies tool args/results and redacted
+  raw payloads, and the Event Log copies Markdown transcripts and replay
+  bundles.
 
 ## Docs
 

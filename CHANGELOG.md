@@ -246,3 +246,6 @@ All notable changes to AgentScope will be documented in this file.
   focus, with existing command-palette `Ctrl+K` and `Esc` behavior documented.
 - Added icon-backed risk labels for permission requests and tool calls so risk
   state is conveyed by icon, text, and color together.
+- Added tool timeline copy actions for tool arguments, tool results, and
+  redacted raw payloads alongside the existing session, event, and transcript
+  copy paths.

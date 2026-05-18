@@ -74,6 +74,8 @@ risk. Unsupported and blocked controls stay visible in the timeline and Event
 Log so the denial can be reviewed without exposing an unsafe action path.
 Permission and tool risk labels use visible text, color, and an icon together
 for `read`, `write`, `execute`, `network`, and `unknown` risk levels.
+Tool argument/result copy actions and raw payload copy actions use the same
+redaction checks before placing text on the clipboard.
 
 ## MCP
 

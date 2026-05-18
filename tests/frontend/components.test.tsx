@@ -1014,9 +1014,11 @@ describe("dashboard components", () => {
   });
 
   it("renders detailed tool call branches", () => {
+    const onCopyToolValue = vi.fn();
     render(
       <ToolCallTimeline
         debugRaw={true}
+        onCopyToolValue={onCopyToolValue}
         tools={[
           {
             ...tool("x.ai/fs/write_file"),
@@ -1025,7 +1027,7 @@ describe("dashboard components", () => {
             category: "filesystem",
             arguments: { path: "TODO.md" },
             output: { truncated: true, preview: "wrote TODO.md" },
-            raw: { safe: true }
+            raw: { safe: true, token: "sk-secret" }
           },
           {
             ...tool("x.ai/unknown"),
@@ -1046,6 +1048,21 @@ describe("dashboard components", () => {
     expect(screen.getByText("Raw")).toBeInTheDocument();
     expect(screen.getByText("x.ai/unknown")).toBeInTheDocument();
     expect(screen.getByLabelText("unknown risk label")).toHaveTextContent("unknown");
+
+    fireEvent.click(screen.getByRole("button", { name: /copy tool args/i }));
+    fireEvent.click(screen.getByRole("button", { name: /copy tool result/i }));
+    fireEvent.click(screen.getByRole("button", { name: /copy redacted raw payload/i }));
+
+    expect(onCopyToolValue).toHaveBeenCalledWith("tool arguments", expect.stringContaining("TODO.md"));
+    expect(onCopyToolValue).toHaveBeenCalledWith("tool result", "wrote TODO.md");
+    expect(onCopyToolValue).toHaveBeenCalledWith(
+      "redacted raw payload",
+      expect.stringContaining("[redacted]")
+    );
+    expect(onCopyToolValue).not.toHaveBeenCalledWith(
+      "redacted raw payload",
+      expect.stringContaining("sk-secret")
+    );
   });
 
   it("renders terminal task ids and string output", () => {

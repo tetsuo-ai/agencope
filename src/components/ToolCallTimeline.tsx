@@ -1,13 +1,15 @@
-import { Wrench } from "lucide-react";
+import { Clipboard, Wrench } from "lucide-react";
 import type { ToolCallEvent } from "../lib/events";
 import { RiskLabel } from "./RiskLabel";
 
 export function ToolCallTimeline({
   tools,
-  debugRaw
+  debugRaw,
+  onCopyToolValue
 }: {
   tools: ToolCallEvent[];
   debugRaw: boolean;
+  onCopyToolValue?: (label: string, value: string) => void;
 }) {
   return (
     <section className="panel">
@@ -32,15 +34,40 @@ export function ToolCallTimeline({
                 {tool.taskId && <span>task {tool.taskId}</span>}
               </div>
               {tool.arguments !== undefined && (
-                <code>{formatToolValue(tool.arguments)}</code>
+                <>
+                  <code>{formatToolValue(tool.arguments)}</code>
+                  <button
+                    type="button"
+                    onClick={() => onCopyToolValue?.("tool arguments", formatCopyValue(tool.arguments))}
+                  >
+                    <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
+                    Copy tool args
+                  </button>
+                </>
               )}
               {tool.output !== undefined && (
-                <pre className="tool-output">{formatToolValue(tool.output)}</pre>
+                <>
+                  <pre className="tool-output">{formatToolValue(tool.output)}</pre>
+                  <button
+                    type="button"
+                    onClick={() => onCopyToolValue?.("tool result", formatCopyValue(tool.output))}
+                  >
+                    <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
+                    Copy tool result
+                  </button>
+                </>
               )}
               {debugRaw && tool.raw !== undefined && (
                 <details>
                   <summary>Raw</summary>
                   <pre>{JSON.stringify(tool.raw, null, 2)}</pre>
+                  <button
+                    type="button"
+                    onClick={() => onCopyToolValue?.("redacted raw payload", formatCopyValue(tool.raw))}
+                  >
+                    <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
+                    Copy redacted raw payload
+                  </button>
                 </details>
               )}
             </li>
@@ -61,9 +88,46 @@ function formatToolValue(value: unknown): string {
   return JSON.stringify(value, null, 2) ?? "";
 }
 
+function formatCopyValue(value: unknown): string {
+  return formatToolValue(redactCopyValue(value, "tool"));
+}
+
+function redactCopyValue(value: unknown, key: string): unknown {
+  if (secretKey(key)) {
+    return "[redacted]";
+  }
+  if (typeof value === "string") {
+    return secretText(value) ? "[redacted]" : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((entry) => redactCopyValue(entry, key));
+  }
+  if (isRecord(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([entryKey, entryValue]) => [
+        entryKey,
+        redactCopyValue(entryValue, entryKey)
+      ])
+    );
+  }
+  return value;
+}
+
 function isTruncatedDisplayValue(value: unknown): value is { truncated: true; preview: string } {
   return Boolean(value) &&
     typeof value === "object" &&
     (value as { truncated?: unknown }).truncated === true &&
     typeof (value as { preview?: unknown }).preview === "string";
+}
+
+function secretKey(key: string): boolean {
+  return /api[_-]?key|authorization|credential|password|secret|token/i.test(key);
+}
+
+function secretText(value: string): boolean {
+  return /Bearer\s+\S+|sk-[A-Za-z0-9_-]+|xai-[A-Za-z0-9_-]+|xox[baprs]-[A-Za-z0-9_-]+/i.test(value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }

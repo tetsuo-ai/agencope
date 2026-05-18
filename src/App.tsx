@@ -795,7 +795,11 @@ export function App() {
             onCopy={copySelectedEvent}
           />
           <PlanPanel entries={state.plan} />
-          <ToolCallTimeline tools={state.tools} debugRaw={state.server.debugRaw} />
+          <ToolCallTimeline
+            tools={state.tools}
+            debugRaw={state.server.debugRaw}
+            onCopyToolValue={copyEventExport}
+          />
           <BackgroundTasksPanel tools={state.tools} />
           <ThoughtPanel thoughts={state.thoughts} />
           <div className="feature-grid">

@@ -422,7 +422,7 @@ side panels explain, steer, and audit the timeline.
   normalized payload fields.
 - [x] Add follow-stream toggle.
 - [x] Pause auto-scroll when the user scrolls upward.
-- [ ] Add copy actions for session ID, event JSON, tool args, tool result,
+- [x] Add copy actions for session ID, event JSON, tool args, tool result,
   markdown transcript, and redacted raw payload.
 - [x] Add export transcript as Markdown and JSON.
 - [x] Add stop current turn.
