@@ -30,8 +30,11 @@ describe("backend integration", () => {
       debugRaw: false
     });
     expect(session).toMatchObject({
-      sessionId: "mock-session-001",
-      workspace: process.cwd()
+      schemaVersion: 1,
+      session: {
+        sessionId: "mock-session-001",
+        workspace: process.cwd()
+      }
     });
   });
 

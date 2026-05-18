@@ -10,6 +10,7 @@ describe("routes", () => {
     const body = await response.json();
 
     expect(body.name).toBe("AgentScope");
+    expect(body.schemaVersion).toBe(1);
     expect(body.localOnly).toBe(true);
     expect(runtime.state().session.workspace).toBe(process.cwd());
   });
@@ -31,6 +32,7 @@ describe("routes", () => {
 
     try {
       await expect(fetchJson(`${baseUrl}/api/mcp`)).resolves.toMatchObject({
+        schemaVersion: 1,
         servers: [{ name: "local", command: "node" }]
       });
       const loaded = await fetch(`${baseUrl}/api/session/load`, {
@@ -40,16 +42,66 @@ describe("routes", () => {
       });
 
       await expect(loaded.json()).resolves.toMatchObject({
-        sessionId: "from-http",
-        workspace: process.cwd()
+        schemaVersion: 1,
+        session: {
+          sessionId: "from-http",
+          workspace: process.cwd()
+        }
       });
       const rejected = await fetch(`${baseUrl}/api/session/load`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({})
       });
+      expect(rejected.status).toBe(400);
       await expect(rejected.json()).resolves.toMatchObject({
-        sessionId: "from-http"
+        schemaVersion: 1,
+        error: {
+          code: "HTTP_REQUEST_INVALID",
+          message: "Session ID is required."
+        }
+      });
+      const extra = await fetch(`${baseUrl}/api/session/load`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId: "from-http", extra: true })
+      });
+      expect(extra.status).toBe(400);
+      await expect(extra.json()).resolves.toMatchObject({
+        error: { message: "Load session request contains unsupported fields." }
+      });
+      const unsupportedVersion = await fetch(`${baseUrl}/api/session/load`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ schemaVersion: 2, sessionId: "from-http" })
+      });
+      expect(unsupportedVersion.status).toBe(400);
+      await expect(unsupportedVersion.json()).resolves.toMatchObject({
+        error: { message: "Unsupported HTTP request schema version." }
+      });
+      const malformed = await fetch(`${baseUrl}/api/session/load`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{"
+      });
+      expect(malformed.status).toBe(400);
+      await expect(malformed.json()).resolves.toMatchObject({
+        error: {
+          code: "HTTP_JSON_INVALID",
+          message: "Invalid HTTP JSON body."
+        }
+      });
+      const huge = await fetch(`${baseUrl}/api/session/load`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId: "x".repeat(140_000) })
+      });
+      expect(huge.status).toBe(413);
+      await expect(huge.json()).resolves.toMatchObject({
+        error: {
+          code: "HTTP_BODY_TOO_LARGE",
+          message: "HTTP request body is too large."
+        }
       });
     } finally {
       created.runtime.dispose();

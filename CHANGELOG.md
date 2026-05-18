@@ -22,3 +22,6 @@ All notable changes to AgentScope will be documented in this file.
   client/server boundary validators.
 - Added runtime event sequence/source metadata, command correlation IDs, and
   target-client WebSocket event routing.
+- Added versioned HTTP route envelopes and fail-closed load-session request
+  validation for malformed, oversized, unknown-field, and unsupported-version
+  bodies.

@@ -22,6 +22,16 @@
       "expectedExports": ["AGENTSCOPE_MESSAGE_SCHEMA_VERSION", "ClientPromptMessage", "ClientResetSessionMessage", "ClientLoadSessionMessage", "ClientPermissionMessage", "serializeClientMessage", "parseClientMessageJson", "parseServerMessageJson", "validateClientMessage"]
     },
     {
+      "id": "http-endpoints",
+      "versioned": true,
+      "sources": ["server/app.ts", "server/routes/health.ts", "server/routes/httpSchemas.ts"],
+      "consumers": ["server/runtime.ts", "tests/integration/backend.test.ts"],
+      "tests": ["tests/server/httpSchemas.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
+      "migrations": "HTTP response envelopes carry AGENTSCOPE_HTTP_SCHEMA_VERSION. Request validators accept the initial unversioned load-session body for compatibility, reject unsupported versions and unknown fields, and surface malformed or oversized JSON as versioned error envelopes.",
+      "validation": "HTTP schema, route, integration, docs, and schema contract checks.",
+      "expectedExports": ["AGENTSCOPE_HTTP_SCHEMA_VERSION", "validateLoadSessionRequest", "jsonBodyErrorHandler", "httpError"]
+    },
+    {
       "id": "configuration-and-redaction",
       "versioned": true,
       "sources": ["server/config.ts", ".env.example"],

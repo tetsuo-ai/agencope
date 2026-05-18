@@ -139,7 +139,10 @@ features.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
 - Current HTTP surface is `/health`, `/api/session`, `/api/mcp`, and
-  `POST /api/session/load`.
+  `POST /api/session/load`. HTTP responses carry
+  `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session bodies are validated in
+  `server/routes/httpSchemas.ts` and reject unsupported schema versions,
+  unknown fields, malformed JSON, and oversized JSON bodies.
 - Current WebSocket client messages are `prompt`, `resetSession`, `loadSession`,
   and `permission`. Add new browser commands through typed messages in
   `src/lib/events.ts`, then update the WebSocket route, runtime, and tests.

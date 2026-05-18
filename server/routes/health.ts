@@ -1,10 +1,16 @@
 import type { Express } from "express";
 import type { AgentScopeRuntime } from "../runtime";
+import {
+  AGENTSCOPE_HTTP_SCHEMA_VERSION,
+  httpError,
+  validateLoadSessionRequest
+} from "./httpSchemas";
 
 export function registerHealthRoutes(app: Express, runtime: AgentScopeRuntime): void {
   app.get("/health", (_request, response) => {
     const state = runtime.state();
     response.json({
+      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
       ok: state.connection !== "error",
       name: "AgentScope",
       connection: state.connection,
@@ -17,17 +23,30 @@ export function registerHealthRoutes(app: Express, runtime: AgentScopeRuntime): 
   });
 
   app.get("/api/session", (_request, response) => {
-    response.json(runtime.state().session);
+    response.json({
+      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      session: runtime.state().session
+    });
   });
 
   app.get("/api/mcp", (_request, response) => {
-    response.json({ servers: runtime.mcpServers() });
+    response.json({
+      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      servers: runtime.mcpServers()
+    });
   });
 
   app.post("/api/session/load", async (request, response) => {
-    const sessionId =
-      typeof request.body?.sessionId === "string" ? request.body.sessionId : "";
-    await runtime.loadSession(sessionId);
-    response.json(runtime.state().session);
+    const parsed = validateLoadSessionRequest(request.body);
+    if (!parsed.ok) {
+      response.status(400).json(httpError("HTTP_REQUEST_INVALID", parsed.error));
+      return;
+    }
+
+    await runtime.loadSession(parsed.value.sessionId);
+    response.json({
+      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      session: runtime.state().session
+    });
   });
 }
