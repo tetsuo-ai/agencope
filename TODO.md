@@ -698,7 +698,7 @@ side panels explain, steer, and audit the timeline.
 
 ## Performance, Reliability, And Local Data
 
-- [ ] Define performance budgets for first paint, initial connection, prompt
+- [x] Define performance budgets for first paint, initial connection, prompt
   submit, event ingestion, timeline append, filter/search, session replay,
   export, import, and memory usage.
 - [ ] Virtualize or incrementally render timelines, event logs, inspectors,
@@ -709,7 +709,7 @@ side panels explain, steer, and audit the timeline.
   exports, screenshots, and replay fixtures.
 - [ ] Add user controls to clear local AgentScope state, prompt history, recent
   workspaces, cached diagnostics, demo state, and replay imports.
-- [ ] Add `.agentscope/` corruption recovery, schema migration, version
+- [x] Add `.agentscope/` corruption recovery, schema migration, version
   rollback handling, and safe deletion.
 - [ ] Add browser storage migration, reset, disabled-storage, private browsing,
   quota exceeded, and multi-tab behavior.
