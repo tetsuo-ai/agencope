@@ -22,6 +22,7 @@ import {
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
 import { SessionHeader } from "../../src/components/SessionHeader";
+import { SessionsPanel } from "../../src/components/SessionsPanel";
 import { SetupDoctor } from "../../src/components/SetupDoctor";
 import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
@@ -402,6 +403,87 @@ describe("dashboard components", () => {
     expect(screen.getByText("review bind")).toBeInTheDocument();
     expect(screen.getByText("raw on")).toBeInTheDocument();
     expect(screen.getByText("--yolo configured")).toBeInTheDocument();
+  });
+
+  it("renders session persistence states and controls", () => {
+    const onRefresh = vi.fn();
+    const onDelete = vi.fn();
+    const onLoadSession = vi.fn();
+    const { rerender } = render(
+      <SessionsPanel
+        state={initialServerState}
+        localState={null}
+        loading={true}
+        error=""
+        onRefresh={onRefresh}
+        onDelete={onDelete}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText("Loading local history.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete state/i })).toBeDisabled();
+
+    rerender(
+      <SessionsPanel
+        state={initialServerState}
+        localState={{
+          schemaVersion: 1,
+          enabled: false,
+          state: localStatePayload({ recentSessions: [], replayEvents: [] }),
+          warnings: []
+        }}
+        loading={false}
+        error="Local state failed."
+        onRefresh={onRefresh}
+        onDelete={onDelete}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText(/Local history disabled/i)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Local state failed.");
+
+    rerender(
+      <SessionsPanel
+        state={{ ...initialServerState, connection: "connected" }}
+        localState={{
+          schemaVersion: 1,
+          enabled: true,
+          state: localStatePayload(),
+          warnings: ["Recovered local state backup."]
+        }}
+        loading={false}
+        error=""
+        onRefresh={onRefresh}
+        onDelete={onDelete}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText(/2 of 2 sessions shown/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recovered local state backup/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /^load$/i })[0]);
+    expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onDelete).toHaveBeenCalledOnce();
+    expect(onLoadSession).toHaveBeenCalledWith("session-1");
+
+    rerender(
+      <SessionsPanel
+        state={{ ...initialServerState, connection: "connected" }}
+        localState={{
+          schemaVersion: 1,
+          enabled: true,
+          state: localStatePayload({ recentSessions: [] }),
+          warnings: []
+        }}
+        loading={false}
+        error=""
+        onRefresh={onRefresh}
+        onDelete={onDelete}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText("No persisted sessions yet.")).toBeInTheDocument();
   });
 
   it("contains render failures inside error boundaries", () => {
@@ -918,6 +1000,39 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
     summary: "Permission request fails closed until mapped.",
     workspace: "/repo",
     risk: "unknown"
+  };
+}
+
+function localStatePayload(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: 1,
+    updatedAt: "2026-05-18T00:00:00.000Z",
+    retention: {
+      maxRecentSessions: 50,
+      maxReplayEvents: 500
+    },
+    recentSessions: [
+      {
+        sessionId: "session-1",
+        workspace: "/repo",
+        updatedAt: "2026-05-18T00:00:00.000Z",
+        model: "grok-build"
+      },
+      {
+        sessionId: "session-2",
+        workspace: "/repo",
+        updatedAt: "2026-05-18T00:00:01.000Z"
+      }
+    ],
+    replayEvents: [
+      {
+        id: "event-1",
+        type: "agent_message_chunk",
+        timestamp: "2026-05-18T00:00:02.000Z",
+        event: { text: "safe" }
+      }
+    ],
+    ...overrides
   };
 }
 

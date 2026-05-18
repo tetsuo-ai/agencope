@@ -53,12 +53,12 @@
     {
       "id": "local-state",
       "versioned": true,
-      "sources": ["server/localState.ts", "server/runtime.ts", "server/routes/health.ts", ".gitignore"],
-      "consumers": ["docs/safety.md", "docs/architecture.md", "README.md"],
-      "tests": ["tests/server/localState.test.ts", "tests/server/runtime.test.ts", "tests/server/routes.test.ts"],
-      "migrations": ".agentscope/ state carries AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION. The local state store migrates schema version 0, rejects unsupported future/rollback versions, backs up corrupt state before reset, applies retention limits, redacts replay events before persistence, supports JSON export, and deletes only the workspace .agentscope directory.",
-      "validation": "Local state, runtime, route, docs, and schema contract checks.",
-      "expectedExports": ["AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION", "AgentScopeLocalState", "LocalStateStore", "defaultLocalState", "normalizeLocalState"]
+      "sources": ["server/localState.ts", "server/runtime.ts", "server/routes/health.ts", "src/lib/localState.ts", ".gitignore"],
+      "consumers": ["src/App.tsx", "src/components/SessionsPanel.tsx", "docs/safety.md", "docs/architecture.md", "README.md"],
+      "tests": ["tests/server/localState.test.ts", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/frontend/localState.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "migrations": ".agentscope/ state carries AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION. The local state store migrates schema version 0, rejects unsupported future/rollback versions, backs up corrupt state before reset, applies retention limits, redacts replay events before persistence, supports JSON export, deletes only the workspace .agentscope directory, and exposes a browser-validated /api/local-state response before React renders recent sessions or replay metadata.",
+      "validation": "Local state, runtime, route, frontend local-state, component, app, docs, and schema contract checks.",
+      "expectedExports": ["AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION", "AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION", "AgentScopeLocalState", "AgentScopeLocalStateSnapshot", "LocalStateStore", "LocalStateApiSnapshot", "defaultLocalState", "normalizeLocalState", "validateLocalStateApiResponse", "validateDeleteLocalStateResponse", "fetchLocalStateSnapshot", "deleteLocalStateSnapshot"]
     },
     {
       "id": "browser-storage",

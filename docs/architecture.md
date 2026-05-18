@@ -62,6 +62,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   redacted replay metadata and recent sessions. It owns schema migrations,
   retention limits, corrupt-state backups, JSON export, and deletion of only the
   workspace `.agentscope/` directory.
+- `src/lib/localState.ts`: browser-side validator and local API client for
+  `/api/local-state`. It rejects unsupported response schemas before recent
+  sessions, replay counts, warnings, refresh, delete, or load controls reach the
+  React panel.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
   drafts, UI preferences, selected panel state, timeline controls, demo fixture
   state, and recent session IDs. It migrates v1 browser state to v2 timeline
@@ -93,6 +97,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   visible local/raw/yolo/stop-retry safety state.
 - `src/components/CommandPalette.tsx`: exposes keyboard and mouse command
   paths for session, setup, and copy actions.
+- `src/components/SessionsPanel.tsx`: renders the active workspace, current
+  session, local-state status, replay event counts, warnings, refresh/delete
+  controls, and bounded recent-session load actions.
 - `src/components/ErrorBoundary.tsx`: contains failures in the shell, rails,
   timeline, inspector, and prompt areas so one panel cannot blank the app.
 - `src/components/EventLog.tsx`: remains the advanced/debug event table rather

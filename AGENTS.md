@@ -108,6 +108,7 @@ src/
     events.ts               # shared browser/server event and message contract
     extensions.tsx          # panel/event/prompt-template extension registry
     featureFixtures.ts      # temporary placeholder data for future surfaces
+    localState.ts           # browser local-state API validation/client
     promptTemplates.ts      # built-in prompt templates
     timeline.ts             # timeline control policy and filter mapping
   styles.css                # all app styling
@@ -248,6 +249,8 @@ errors; update tests before changing those caps.
 - `.agentscope/` local state must stay disabled by default, schema-versioned,
   redacted before persistence, bounded by retention limits, recoverable from
   corruption with backups, and deletable only within the active workspace.
+  Browser code must validate `/api/local-state` responses through
+  `src/lib/localState.ts` before rendering recent sessions or replay metadata.
 
 ## Frontend Rules
 

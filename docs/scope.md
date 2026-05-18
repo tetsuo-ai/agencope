@@ -30,6 +30,8 @@ minimal label.
 - Permission panel with fail-closed defaults.
 - MCP explorer with redacted config and allowlist guidance.
 - Sessions and workspace panel.
+- Validated local-state refresh/delete controls and bounded recent-session load
+  actions.
 - Explicit worktree flows.
 - Memory browser.
 - Hook/plugin inspector.

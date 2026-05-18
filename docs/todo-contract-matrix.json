@@ -116,11 +116,11 @@
       "section": "Sessions And Replay",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["server/runtime.ts", "server/localState.ts", "server/routes/health.ts", "src/components/SessionsPanel.tsx", "src/lib/dashboardState.ts"],
-      "testFiles": ["tests/server/runtime.test.ts", "tests/server/localState.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts", "tests/frontend/components.test.tsx"],
+      "targetFiles": ["server/runtime.ts", "server/localState.ts", "server/routes/health.ts", "src/lib/localState.ts", "src/components/SessionsPanel.tsx", "src/lib/dashboardState.ts", "src/App.tsx"],
+      "testFiles": ["tests/server/runtime.test.ts", "tests/server/localState.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts", "tests/frontend/localState.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
       "docs": ["docs/architecture.md", "docs/safety.md"],
-      "manualVerification": ["Create, load, replay, export, corrupt, recover, and delete sessions/local state without exposing secrets."],
-      "notes": "Session lifecycle, local-state replay metadata, migration, retention, corruption backup, safe deletion, and privacy controls."
+      "manualVerification": ["Create, load, refresh, replay, export, corrupt, recover, and delete sessions/local state without exposing secrets; verify browser-side schema rejection before rendering local-state data."],
+      "notes": "Session lifecycle, local-state replay metadata, migration, retention, corruption backup, safe deletion, browser-validated recent-session controls, and privacy controls."
     },
     {
       "section": "Prompt, Slash Commands, And Command Palette",

@@ -138,6 +138,10 @@ surface.
 - Setup diagnostics: `server/setupDoctor.ts`, `src/lib/setupDoctor.ts`,
   `/api/doctor`, `scripts/doctor.ts`, and `src/components/SetupDoctor.tsx`
   share one versioned report schema.
+- Local state and sessions: `server/localState.ts`, `/api/local-state`,
+  `src/lib/localState.ts`, and `src/components/SessionsPanel.tsx` expose
+  validated, schema-versioned recent-session and replay metadata with refresh,
+  delete, and load controls.
 - React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
   `TimelineItem.tsx`, `InspectorRail.tsx`, `PromptDock.tsx`, and
   `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`

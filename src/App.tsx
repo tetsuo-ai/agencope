@@ -37,6 +37,11 @@ import {
 import { dadUnavailable, emptyMcpServers, memoryFixtures, pluginFixtures } from "./lib/featureFixtures";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
+import {
+  deleteLocalStateSnapshot,
+  fetchLocalStateSnapshot,
+  type LocalStateApiSnapshot
+} from "./lib/localState";
 import type { DoctorReport } from "./lib/setupDoctor";
 import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterState } from "./lib/timeline";
 
@@ -73,6 +78,9 @@ export function App() {
   const [doctorReport, setDoctorReport] = useState<DoctorReport | null>(null);
   const [doctorLoading, setDoctorLoading] = useState(false);
   const [doctorError, setDoctorError] = useState("");
+  const [localStateSnapshot, setLocalStateSnapshot] = useState<LocalStateApiSnapshot | null>(null);
+  const [localStateLoading, setLocalStateLoading] = useState(false);
+  const [localStateError, setLocalStateError] = useState("");
   const [selectedTimelineId, setSelectedTimelineId] = useState(
     browserStorageLoad.state.ui.timeline.selectedEventId
   );
@@ -171,14 +179,41 @@ export function App() {
     }
   };
 
+  const loadLocalState = async () => {
+    setLocalStateLoading(true);
+    setLocalStateError("");
+    try {
+      setLocalStateSnapshot(await fetchLocalStateSnapshot());
+    } catch (error) {
+      setLocalStateError(error instanceof Error ? error.message : "Local state could not be loaded.");
+    } finally {
+      setLocalStateLoading(false);
+    }
+  };
+
+  const clearLocalState = async () => {
+    setLocalStateLoading(true);
+    setLocalStateError("");
+    try {
+      await deleteLocalStateSnapshot();
+      setLocalStateSnapshot(await fetchLocalStateSnapshot());
+    } catch (error) {
+      setLocalStateError(error instanceof Error ? error.message : "Local state could not be deleted.");
+    } finally {
+      setLocalStateLoading(false);
+    }
+  };
+
   useEffect(() => {
     void loadDoctor();
+    void loadLocalState();
   }, []);
 
   useEffect(() => {
     const sessionId = state.server.session.sessionId;
     if (sessionId) {
       commitBrowserStorage(addRecentSession(browserStorageRef.current, sessionId));
+      void loadLocalState();
     }
   }, [state.server.session.sessionId]);
 
@@ -296,7 +331,17 @@ export function App() {
             }
             onCopySession={copySession}
           />
-          <SessionsPanel state={state.server} />
+          <SessionsPanel
+            state={state.server}
+            localState={localStateSnapshot}
+            loading={localStateLoading}
+            error={localStateError}
+            onRefresh={() => void loadLocalState()}
+            onDelete={() => void clearLocalState()}
+            onLoadSession={(sessionId) =>
+              connectionRef.current?.send({ type: "loadSession", sessionId })
+            }
+          />
         </ErrorBoundary>
       }
       timeline={
