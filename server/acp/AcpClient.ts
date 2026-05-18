@@ -24,6 +24,10 @@ export interface AcpClientOptions {
 export class AcpClient {
   private readonly stream: JsonRpcStream;
   private readonly callbacks = new Set<AgentScopeEventCallback>();
+  private readonly pendingPermissionRequests = new Map<
+    string | number,
+    PermissionRequestedEvent
+  >();
   private session: AcpSession | null = null;
   private connected = false;
 
@@ -143,7 +147,18 @@ export class AcpClient {
     requestId: string | number,
     decision: "approved" | "denied"
   ): Promise<void> {
+    const pending = this.pendingPermissionRequests.get(requestId);
+    this.pendingPermissionRequests.delete(requestId);
     this.stream.respond(requestId, { decision });
+    this.emit({
+      id: makeEventId("permission-audit"),
+      type: "permission_audit",
+      timestamp: new Date().toISOString(),
+      requestId,
+      method: pending?.method ?? "unknown",
+      status: decision,
+      summary: `Permission request ${decision}.`
+    });
   }
 
   onUpdate(callback: AgentScopeEventCallback): () => void {
@@ -156,6 +171,15 @@ export class AcpClient {
   }
 
   private handleAgentRequest(request: JsonRpcRequest): void {
+    if (isKnownPermissionRequest(request.method)) {
+      const permission = this.permissionRequestFromKnownMethod(request);
+      if (request.id !== null) {
+        this.pendingPermissionRequests.set(request.id, permission);
+      }
+      this.emit(permission);
+      return;
+    }
+
     const unsupported = normalizeUnsupportedRequest(request, {
       debugRaw: this.options.config.debugRaw,
       workspace: this.options.config.workspace
@@ -181,6 +205,25 @@ export class AcpClient {
       -32601,
       `AgentScope does not support host method "${request.method}" yet. Request blocked.`
     );
+  }
+
+  private permissionRequestFromKnownMethod(request: JsonRpcRequest): PermissionRequestedEvent {
+    const params = request.params && typeof request.params === "object"
+      ? (request.params as Record<string, unknown>)
+      : {};
+    const toolName = String(params.toolName ?? params.tool ?? params.method ?? request.method);
+    return {
+      id: makeEventId("permission"),
+      type: "permission_requested",
+      timestamp: new Date().toISOString(),
+      requestId: request.id,
+      method: request.method,
+      status: "pending",
+      summary: `Grok requested permission for ${toolName}. Review before choosing approve or deny.`,
+      workspace: this.options.config.workspace,
+      risk: classifyToolRisk(toolName),
+      raw: this.options.config.debugRaw ? redactSecrets(request) : undefined
+    };
   }
 
   private emit(event: AgentScopeEvent): void {
@@ -245,4 +288,13 @@ function sanitizeMcpServers(mcpServers: McpServerConfig[]): McpServerConfig[] {
     env: server.env ? redactSecrets(server.env) : undefined,
     headers: server.headers ? redactSecrets(server.headers) : undefined
   }));
+}
+
+function isKnownPermissionRequest(method: string): boolean {
+  return [
+    "permission/request",
+    "session/request_permission",
+    "x.ai/permission/request",
+    "x.ai/session/request_permission"
+  ].includes(method);
 }

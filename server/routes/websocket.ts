@@ -52,8 +52,7 @@ export function registerWebSocket(
           await runtime.loadSession(message.sessionId);
           break;
         case "permission":
-          // Permission decisions are wired in the UI and event model. Known ACP
-          // request approval flows stay blocked until request types are mapped.
+          await runtime.permissionDecision(message.requestId, message.decision);
           break;
       }
 

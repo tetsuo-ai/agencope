@@ -69,8 +69,29 @@ describe("dashboard components", () => {
     render(<McpExplorer servers={[]} />);
     expect(screen.getByText(/No MCP servers configured/i)).toBeInTheDocument();
 
+    render(
+      <McpExplorer
+        servers={[
+          {
+            name: "mock-mcp",
+            command: "node",
+            args: ["server.js"],
+            enabled: true,
+            status: "connected",
+            tools: [{ name: "read_repo", risk: "read" }]
+          }
+        ]}
+      />
+    );
+    expect(screen.getByText("mock-mcp")).toBeInTheDocument();
+    expect(screen.getByText("read_repo")).toBeInTheDocument();
+
     render(<MemoryBrowser items={memoryFixtures} />);
     expect(screen.getByText("Architecture decision")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/search memory/i), {
+      target: { value: "private" }
+    });
+    expect(screen.getByText("Private setup note")).toBeInTheDocument();
 
     render(<HookPluginInspector plugins={pluginFixtures} />);
     expect(screen.getByText("Core Grok Build plugins")).toBeInTheDocument();

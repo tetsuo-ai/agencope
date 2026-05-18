@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isAllowedOrigin, loadConfig, parseArgs, redactSecrets } from "../../server/config";
+import {
+  isAllowedOrigin,
+  loadConfig,
+  parseArgs,
+  parseMcpServers,
+  redactSecrets
+} from "../../server/config";
 
 describe("config", () => {
   it("uses local-only safe defaults", () => {
@@ -47,6 +53,29 @@ describe("config", () => {
     ).toEqual({
       Authorization: "[redacted]",
       nested: { api_key: "[redacted]", safe: "value" }
+    });
+  });
+
+  it("parses MCP server metadata with redaction", () => {
+    const servers = parseMcpServers(
+      JSON.stringify([
+        {
+          name: "local",
+          command: "node",
+          args: ["server.js"],
+          env: { API_KEY: "sk-test" },
+          enabled: true
+        }
+      ])
+    );
+
+    expect(servers[0]).toMatchObject({
+      name: "local",
+      command: "node",
+      args: ["server.js"],
+      env: { API_KEY: "[redacted]" },
+      enabled: true,
+      status: "unknown"
     });
   });
 });

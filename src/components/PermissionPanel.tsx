@@ -21,8 +21,7 @@ export function PermissionPanel({ permissions, debugRaw, onDecision }: Permissio
           {permissions.map((permission) => {
             const canAct =
               permission.status === "pending" &&
-              permission.requestId !== null &&
-              permission.risk !== "unknown";
+              permission.requestId !== null;
             return (
               <li key={permission.id}>
                 <div className="timeline-head">

@@ -55,11 +55,44 @@ export function loadConfig(
     readOnlyPrompt,
     enableLocalState,
     enableDadPanel,
-    mcpServers: [],
+    mcpServers: parseMcpServers(env.AGENTSCOPE_MCP_SERVERS_JSON),
     yoloWarning: grokArgs.includes("--yolo"),
     allowedOrigins,
     workspaceExists: existsSync(workspace)
   };
+}
+
+export function parseMcpServers(value: string | undefined): McpServerConfig[] {
+  if (!value) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return parsed
+      .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === "object"))
+      .map((entry) => ({
+        name: String(entry.name ?? "unnamed"),
+        command: typeof entry.command === "string" ? entry.command : undefined,
+        args: Array.isArray(entry.args) ? entry.args.map(String) : undefined,
+        url: typeof entry.url === "string" ? entry.url : undefined,
+        enabled: entry.enabled !== false,
+        env: isStringRecord(entry.env) ? redactSecrets(entry.env) : undefined,
+        headers: isStringRecord(entry.headers) ? redactSecrets(entry.headers) : undefined,
+        status:
+          entry.enabled === false
+            ? "disabled"
+            : typeof entry.status === "string"
+              ? (entry.status as McpServerConfig["status"])
+              : "unknown"
+      }));
+  } catch {
+    return [];
+  }
 }
 
 export function parseArgs(value: string): string[] {
@@ -82,6 +115,14 @@ function parsePort(value: string | undefined, fallback: number): number {
   }
 
   return parsed;
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  return Object.values(value).every((entry) => typeof entry === "string");
 }
 
 export function isAllowedOrigin(

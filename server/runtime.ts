@@ -133,6 +133,18 @@ export class AgentScopeRuntime {
     }
   }
 
+  async permissionDecision(
+    requestId: string | number,
+    decision: "approved" | "denied"
+  ): Promise<void> {
+    if (!this.acp) {
+      this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true);
+      return;
+    }
+
+    await this.acp.sendPermissionDecision(requestId, decision);
+  }
+
   mcpServers(): McpServerConfig[] {
     return this.config.mcpServers;
   }
