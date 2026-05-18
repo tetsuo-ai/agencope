@@ -53,9 +53,10 @@ registerPromptTemplate({
 AgentScope discovers read-only MCP config from `AGENTSCOPE_MCP_SERVERS_JSON`,
 project `.mcp.json`, and project `.claude.json`. The bridge passes the redacted
 server metadata into ACP session setup and the UI shows source, transport,
-enabled state, tools, and redacted env/header counts. Keep MCP actions
-allowlist-oriented; live enable/disable or tool execution should fail closed
-until a fork deliberately implements and tests that trust workflow.
+enabled state, tools, and redacted env/header counts through the browser
+validator in `src/lib/mcp.ts`. Keep MCP actions allowlist-oriented; live
+enable/disable or tool execution should fail closed until a fork deliberately
+implements and tests that trust workflow.
 
 ## Add Skill Or Plugin Workflows
 

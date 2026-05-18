@@ -69,5 +69,7 @@ All notable changes to AgentScope will be documented in this file.
 - Added read-only MCP config discovery from `AGENTSCOPE_MCP_SERVERS_JSON`,
   workspace `.mcp.json`, and workspace `.claude.json` with source metadata,
   transport labels, tool summaries, and credential redaction.
+- Added browser-validated MCP metadata loading with refresh, loading, and error
+  states in the MCP panel.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

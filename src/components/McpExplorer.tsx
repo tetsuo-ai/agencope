@@ -1,13 +1,32 @@
 import type { McpServerConfig } from "../../server/acp/AcpTypes";
 
-export function McpExplorer({ servers }: { servers: McpServerConfig[] }) {
+export function McpExplorer({
+  servers,
+  loading = false,
+  error = "",
+  onRefresh
+}: {
+  servers: McpServerConfig[];
+  loading?: boolean;
+  error?: string;
+  onRefresh?: () => void;
+}) {
   return (
     <section className="panel">
       <div className="panel-title">
         <h2>MCP</h2>
         <span className="badge">{servers.length} servers</span>
+        {onRefresh && (
+          <button type="button" onClick={onRefresh} disabled={loading}>
+            Refresh
+          </button>
+        )}
       </div>
-      {servers.length === 0 ? (
+      {loading ? (
+        <p className="empty-state">Loading MCP server config...</p>
+      ) : error ? (
+        <p className="inline-error">{error}</p>
+      ) : servers.length === 0 ? (
         <p className="empty-state">No MCP servers configured. AgentScope starts with an empty allowlist.</p>
       ) : (
         <ul className="stack-list">

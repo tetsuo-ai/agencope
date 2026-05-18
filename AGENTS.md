@@ -110,6 +110,7 @@ src/
     backgroundTasks.ts      # terminal/background/scheduler task summaries
     featureFixtures.ts      # temporary placeholder data for future surfaces
     localState.ts           # browser local-state API validation/client
+    mcp.ts                  # browser MCP API validation/client
     promptTemplates.ts      # built-in prompt templates
     slashCommands.ts        # local slash-command parser and suggestions
     timeline.ts             # timeline control policy and filter mapping

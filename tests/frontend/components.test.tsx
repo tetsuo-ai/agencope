@@ -866,6 +866,16 @@ describe("dashboard components", () => {
   });
 
   it("renders MCP fallback metadata branches", () => {
+    const onRefresh = vi.fn();
+    render(<McpExplorer servers={[]} loading={true} onRefresh={onRefresh} />);
+    expect(screen.getByText(/Loading MCP server config/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /refresh/i })).toBeDisabled();
+
+    render(<McpExplorer servers={[]} error="MCP failed" onRefresh={onRefresh} />);
+    expect(screen.getByText("MCP failed")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /refresh/i })[1]);
+    expect(onRefresh).toHaveBeenCalled();
+
     render(
       <McpExplorer
         servers={[

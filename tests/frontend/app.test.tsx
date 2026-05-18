@@ -416,6 +416,7 @@ describe("App", () => {
     emitState(connectedState());
 
     const sessionList = await screen.findByLabelText("Recent persisted sessions");
+    const localStatePanel = sessionList.closest("section") as HTMLElement;
     expect(within(sessionList).getByText("session-2")).toBeInTheDocument();
     fireEvent.click(within(sessionList).getAllByRole("button", { name: /^load$/i })[0]);
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "session-1" });
@@ -427,8 +428,32 @@ describe("App", () => {
       headers: { accept: "application/json" }
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
+    fireEvent.click(within(localStatePanel).getByRole("button", { name: /^refresh$/i }));
     expect(await screen.findByText("No persisted sessions yet.")).toBeInTheDocument();
+  });
+
+  it("loads and refreshes MCP server metadata", async () => {
+    let refreshed = false;
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse(refreshed ? "refreshed-mcp" : "project-mcp")));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const mcpPanel = screen.getByRole("heading", { name: "MCP" }).closest("section") as HTMLElement;
+    expect(await within(mcpPanel).findAllByText("project-mcp")).not.toHaveLength(0);
+    refreshed = true;
+    fireEvent.click(within(mcpPanel).getByRole("button", { name: /refresh/i }));
+    expect(await within(mcpPanel).findAllByText("refreshed-mcp")).not.toHaveLength(0);
   });
 
   it("renders local state delete failures", async () => {
@@ -470,6 +495,22 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText("Local state could not be loaded.")).toBeInTheDocument();
+  });
+
+  it("renders MCP load failures", async () => {
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      return Promise.resolve(new Response("failed", { status: 500 }));
+    });
+
+    render(<App />);
+
+    expect(await screen.findByText(/MCP request failed with HTTP 500/i)).toBeInTheDocument();
   });
 
   it("renders setup doctor HTTP and thrown failures", async () => {
@@ -573,6 +614,25 @@ function localStateApiResponse({ deleted = false }: { deleted?: boolean } = {}) 
           ]
     },
     warnings: []
+  };
+}
+
+function mcpApiResponse(name: string) {
+  return {
+    schemaVersion: 1,
+    servers: [
+      {
+        name,
+        source: "project-mcp",
+        sourcePath: "/repo/.mcp.json",
+        transport: "stdio",
+        command: "node",
+        args: ["server.js"],
+        enabled: true,
+        tools: [{ name: "read_repo" }],
+        status: "unknown"
+      }
+    ]
   };
 }
 

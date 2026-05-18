@@ -35,7 +35,7 @@ import {
   reduceEvent,
   type DashboardState
 } from "./lib/dashboardState";
-import { dadUnavailable, emptyMcpServers, memoryFixtures, pluginFixtures } from "./lib/featureFixtures";
+import { dadUnavailable, memoryFixtures, pluginFixtures } from "./lib/featureFixtures";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
 import {
@@ -43,6 +43,7 @@ import {
   fetchLocalStateSnapshot,
   type LocalStateApiSnapshot
 } from "./lib/localState";
+import { fetchMcpSnapshot, type McpApiSnapshot } from "./lib/mcp";
 import { parsePromptInput } from "./lib/slashCommands";
 import type { DoctorReport } from "./lib/setupDoctor";
 import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterState } from "./lib/timeline";
@@ -83,6 +84,9 @@ export function App() {
   const [localStateSnapshot, setLocalStateSnapshot] = useState<LocalStateApiSnapshot | null>(null);
   const [localStateLoading, setLocalStateLoading] = useState(false);
   const [localStateError, setLocalStateError] = useState("");
+  const [mcpSnapshot, setMcpSnapshot] = useState<McpApiSnapshot | null>(null);
+  const [mcpLoading, setMcpLoading] = useState(false);
+  const [mcpError, setMcpError] = useState("");
   const [selectedTimelineId, setSelectedTimelineId] = useState(
     browserStorageLoad.state.ui.timeline.selectedEventId
   );
@@ -193,6 +197,18 @@ export function App() {
     }
   };
 
+  const loadMcpServers = async () => {
+    setMcpLoading(true);
+    setMcpError("");
+    try {
+      setMcpSnapshot(await fetchMcpSnapshot());
+    } catch (error) {
+      setMcpError(error instanceof Error ? error.message : "MCP config could not be loaded.");
+    } finally {
+      setMcpLoading(false);
+    }
+  };
+
   const clearLocalState = async () => {
     setLocalStateLoading(true);
     setLocalStateError("");
@@ -209,6 +225,7 @@ export function App() {
   useEffect(() => {
     void loadDoctor();
     void loadLocalState();
+    void loadMcpServers();
   }, []);
 
   useEffect(() => {
@@ -418,7 +435,12 @@ export function App() {
                 connectionRef.current?.send({ type: "permission", requestId, decision })
               }
             />
-            <McpExplorer servers={emptyMcpServers} />
+            <McpExplorer
+              servers={mcpSnapshot?.servers ?? []}
+              loading={mcpLoading}
+              error={mcpError}
+              onRefresh={() => void loadMcpServers()}
+            />
             <MemoryBrowser items={memoryFixtures} />
             <HookPluginInspector plugins={pluginFixtures} />
             <DadPanel state={dadUnavailable} />

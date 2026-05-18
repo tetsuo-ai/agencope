@@ -42,6 +42,16 @@
       "expectedExports": ["AgentScopeConfig", "TruncatedDisplayValue", "DISPLAY_VALUE_MAX_BYTES", "loadConfig", "discoverProjectMcpServers", "parseMcpServers", "redactSecrets", "sanitizeForDisplay"]
     },
     {
+      "id": "mcp-api",
+      "versioned": true,
+      "sources": ["src/lib/mcp.ts", "server/routes/health.ts"],
+      "consumers": ["src/App.tsx", "src/components/McpExplorer.tsx"],
+      "tests": ["tests/frontend/mcp.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/server/routes.test.ts"],
+      "migrations": "MCP API responses carry AGENTSCOPE_MCP_API_SCHEMA_VERSION/schemaVersion 1 through the local HTTP bridge. Browser validation rejects unsupported response schemas, server shapes, transports, statuses, env/header records, and tool summaries before React renders MCP metadata.",
+      "validation": "MCP browser API tests, app refresh/error tests, component state tests, route tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_MCP_API_SCHEMA_VERSION", "McpApiSnapshot", "fetchMcpSnapshot", "validateMcpApiResponse"]
+    },
+    {
       "id": "export-and-replay-bundles",
       "versioned": true,
       "sources": ["TODO.md", "docs/e2e-coverage-matrix.json"],
