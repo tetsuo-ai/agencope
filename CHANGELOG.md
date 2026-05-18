@@ -98,6 +98,9 @@ All notable changes to AgentScope will be documented in this file.
   for skill discovery, priority, metadata rendering, redacted previews,
   bundled/plugin skills, roles, personas, subagent task lineage, depth warnings,
   child sessions, worktree fail-closed controls, and coverage tests.
+- Reconciled completed Hooks, Plugins, Marketplace, And DAD TODO coverage for
+  hook discovery, trust requirements, fail-closed hook/plugin actions, and
+  plugin discovery from project/user/CLI/extra/marketplace sources.
 - Added persisted timeline controls for run search, category filters,
   follow-stream state, selected entries, scroll anchors, and browser-storage v1
   migration to schema v2.

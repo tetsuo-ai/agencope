@@ -584,18 +584,18 @@ side panels explain, steer, and audit the timeline.
 
 ## Hooks, Plugins, Marketplace, And DAD
 
-- [ ] Discover hooks from global, project, Claude-compatible, plugin, and custom
+- [x] Discover hooks from global, project, Claude-compatible, plugin, and custom
   locations.
-- [ ] Show trust requirements for project hooks and plugins.
+- [x] Show trust requirements for project hooks and plugins.
 - [ ] Render hook event, matcher, type, command or URL, timeout, source, enabled
   state, status, and last result.
 - [ ] Render hook annotations in the timeline.
 - [ ] Render hook stdin envelopes, stdout decisions, exit code behavior,
   fail-open errors, reload state, and trust state without leaking env secrets.
-- [ ] Support reload, enable/disable, add, remove, trust, and untrust when safe
+- [x] Support reload, enable/disable, add, remove, trust, and untrust when safe
   and available; otherwise fail closed.
 - [ ] Show hook errors as fail-open hook failures, not as permission approvals.
-- [ ] Discover plugins from project, user, CLI, extra paths, and marketplace
+- [x] Discover plugins from project, user, CLI, extra paths, and marketplace
   sources.
 - [ ] Support marketplace unavailable, offline, duplicate plugin, unsigned or
   untrusted plugin, version mismatch, and update conflict states.
