@@ -13,6 +13,8 @@ minimal label.
 - Timeline-first cockpit shell.
 - Center run timeline for messages, thoughts, tools, plans, permissions,
   lifecycle events, raw-debug events, and errors.
+- Timeline search, category filters, follow-stream controls, selected-entry
+  persistence, and scroll-anchor restoration.
 - Right inspector rail for the selected timeline item.
 - Sticky prompt dock.
 - Command palette.

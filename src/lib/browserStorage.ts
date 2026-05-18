@@ -1,5 +1,12 @@
-export const AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 1;
-export const AGENTSCOPE_BROWSER_STORAGE_KEY = "agentscope.browserState.v1";
+import {
+  defaultTimelineControlsState,
+  normalizeTimelineControlsState,
+  type TimelineControlsState
+} from "./timeline";
+
+export const AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 2;
+export const AGENTSCOPE_BROWSER_STORAGE_KEY = "agentscope.browserState.v2";
+export const AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS = ["agentscope.browserState.v1"];
 export const PROMPT_DRAFT_MAX_CHARS = 4_000;
 export const RECENT_SESSIONS_LIMIT = 10;
 
@@ -15,6 +22,7 @@ export interface BrowserPromptDraft {
 export interface BrowserUiPreferences {
   density: BrowserDensity;
   selectedPanel: BrowserSelectedPanel;
+  timeline: TimelineControlsState;
 }
 
 export interface BrowserStorageState {
@@ -37,7 +45,8 @@ const defaultState: BrowserStorageState = {
   promptDraft: null,
   ui: {
     density: "comfortable",
-    selectedPanel: "timeline"
+    selectedPanel: "timeline",
+    timeline: defaultTimelineControlsState()
   },
   recentSessions: [],
   demoFixtures: false
@@ -53,7 +62,7 @@ export function loadBrowserStorage(storage: BrowserStorage | null | undefined = 
   }
 
   try {
-    const raw = storage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY);
+    const raw = readStoredBrowserState(storage);
     if (!raw) {
       return { state: defaultBrowserStorageState(), warnings: [] };
     }
@@ -90,6 +99,9 @@ export function saveBrowserStorage(
 export function deleteBrowserStorage(storage: BrowserStorage | null | undefined = browserStorage()): void {
   try {
     storage?.removeItem(AGENTSCOPE_BROWSER_STORAGE_KEY);
+    for (const key of AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS) {
+      storage?.removeItem(key);
+    }
   } catch {
     return;
   }
@@ -107,7 +119,16 @@ export function addRecentSession(
 
 export function normalizeBrowserStorage(value: unknown): BrowserStorageResult {
   const warnings: string[] = [];
-  if (!isRecord(value) || value.schemaVersion !== AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION) {
+  if (!isRecord(value)) {
+    return {
+      state: defaultBrowserStorageState(),
+      warnings: ["Browser storage schema is unsupported."]
+    };
+  }
+  if (value.schemaVersion === 1) {
+    return migrateBrowserStorageV1(value, warnings);
+  }
+  if (value.schemaVersion !== AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION) {
     return {
       state: defaultBrowserStorageState(),
       warnings: ["Browser storage schema is unsupported."]
@@ -158,7 +179,29 @@ function normalizeUiPreferences(value: unknown): BrowserUiPreferences {
   const record = isRecord(value) ? value : {};
   return {
     density: record.density === "compact" ? "compact" : "comfortable",
-    selectedPanel: isSelectedPanel(record.selectedPanel) ? record.selectedPanel : "timeline"
+    selectedPanel: isSelectedPanel(record.selectedPanel) ? record.selectedPanel : "timeline",
+    timeline: normalizeTimelineControlsState(record.timeline)
+  };
+}
+
+function migrateBrowserStorageV1(
+  value: Record<string, unknown>,
+  warnings: string[]
+): BrowserStorageResult {
+  const record = isRecord(value.ui) ? value.ui : {};
+  return {
+    state: {
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      promptDraft: normalizePromptDraft(value.promptDraft, warnings),
+      ui: {
+        density: record.density === "compact" ? "compact" : "comfortable",
+        selectedPanel: isSelectedPanel(record.selectedPanel) ? record.selectedPanel : "timeline",
+        timeline: defaultTimelineControlsState()
+      },
+      recentSessions: normalizeRecentSessions(value.recentSessions),
+      demoFixtures: value.demoFixtures === true
+    },
+    warnings
   };
 }
 
@@ -190,6 +233,20 @@ function browserStorage(): BrowserStorage | undefined {
   } catch {
     return undefined;
   }
+}
+
+function readStoredBrowserState(storage: BrowserStorage): string | null {
+  const current = storage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY);
+  if (current) {
+    return current;
+  }
+  for (const key of AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS) {
+    const legacy = storage.getItem(key);
+    if (legacy) {
+      return legacy;
+    }
+  }
+  return null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

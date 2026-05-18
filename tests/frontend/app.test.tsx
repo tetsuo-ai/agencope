@@ -207,6 +207,29 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("copy-event"));
 
+    fireEvent.change(screen.getByLabelText(/search timeline/i), {
+      target: { value: "Copy" }
+    });
+    fireEvent.click(screen.getByLabelText("tools"));
+    fireEvent.click(screen.getByRole("button", { name: /follow stream/i }));
+    const list = document.querySelector(".run-timeline-list") as HTMLOListElement;
+    Object.defineProperties(list, {
+      scrollHeight: { configurable: true, value: 300 },
+      clientHeight: { configurable: true, value: 100 },
+      scrollTop: { configurable: true, value: 0 }
+    });
+    fireEvent.scroll(list);
+    const storedTimeline = JSON.parse(
+      localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}"
+    ).ui.timeline;
+    expect(storedTimeline).toMatchObject({
+      query: "Copy",
+      followStream: false,
+      selectedEventId: "copy-event",
+      scrollAnchorId: "copy-event"
+    });
+    expect(storedTimeline.filters.tools).toBe(false);
+
     fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
     let palette = screen.getByRole("dialog", { name: /command palette/i });
     fireEvent.click(within(palette).getByRole("button", { name: /New session/i }));

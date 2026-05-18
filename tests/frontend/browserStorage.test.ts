@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   AGENTSCOPE_BROWSER_STORAGE_KEY,
+  AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS,
   AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
   PROMPT_DRAFT_MAX_CHARS,
   RECENT_SESSIONS_LIMIT,
@@ -12,6 +13,7 @@ import {
   normalizeBrowserStorage,
   saveBrowserStorage
 } from "../../src/lib/browserStorage";
+import { defaultTimelineControlsState, TIMELINE_QUERY_MAX_CHARS } from "../../src/lib/timeline";
 
 describe("browser storage policy", () => {
   it("loads defaults when storage is missing or empty and deletes safely", () => {
@@ -47,7 +49,18 @@ describe("browser storage policy", () => {
       },
       ui: {
         density: "compact" as const,
-        selectedPanel: "events" as const
+        selectedPanel: "events" as const,
+        timeline: {
+          ...defaultTimelineControlsState(),
+          query: "tool",
+          filters: {
+            ...defaultTimelineControlsState().filters,
+            thoughts: false
+          },
+          followStream: false,
+          selectedEventId: "event-1",
+          scrollAnchorId: "event-0"
+        }
       },
       recentSessions: [
         "session-1",
@@ -66,7 +79,21 @@ describe("browser storage policy", () => {
     expect(saved.warnings).toEqual([]);
     expect(loaded.state).toEqual(saved.state);
     expect(loaded.state.promptDraft).toEqual(state.promptDraft);
-    expect(loaded.state.ui).toEqual({ density: "compact", selectedPanel: "events" });
+    expect(loaded.state.ui).toEqual({
+      density: "compact",
+      selectedPanel: "events",
+      timeline: {
+        ...defaultTimelineControlsState(),
+        query: "tool",
+        filters: {
+          ...defaultTimelineControlsState().filters,
+          thoughts: false
+        },
+        followStream: false,
+        selectedEventId: "event-1",
+        scrollAnchorId: "event-0"
+      }
+    });
     expect(loaded.state.recentSessions).toHaveLength(RECENT_SESSIONS_LIMIT);
     expect(loaded.state.recentSessions[0]).toBe("session-1");
     expect(loaded.state.recentSessions).not.toContain("sk-secret");
@@ -74,7 +101,7 @@ describe("browser storage policy", () => {
   });
 
   it("rejects malformed, unsupported, oversized, and sensitive drafts", () => {
-    expect(normalizeBrowserStorage({ schemaVersion: 2 })).toEqual({
+    expect(normalizeBrowserStorage({ schemaVersion: 999 })).toEqual({
       state: defaultBrowserStorageState(),
       warnings: ["Browser storage schema is unsupported."]
     });
@@ -119,6 +146,77 @@ describe("browser storage policy", () => {
       state: { promptDraft: null },
       warnings: ["Prompt draft was not saved because it looks sensitive."]
     });
+  });
+
+  it("migrates legacy browser state and normalizes timeline controls", () => {
+    const storage = memoryStorage();
+    storage.setItem(AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS[0], JSON.stringify({
+      schemaVersion: 1,
+      promptDraft: {
+        templateId: "repo",
+        text: "Legacy draft.",
+        updatedAt: "2026-05-18T00:00:00.000Z"
+      },
+      ui: {
+        density: "compact",
+        selectedPanel: "memory"
+      },
+      recentSessions: ["legacy-session"],
+      demoFixtures: true
+    }));
+
+    expect(loadBrowserStorage(storage).state).toMatchObject({
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      promptDraft: { text: "Legacy draft." },
+      ui: {
+        density: "compact",
+        selectedPanel: "memory",
+        timeline: defaultTimelineControlsState()
+      },
+      recentSessions: ["legacy-session"],
+      demoFixtures: true
+    });
+    deleteBrowserStorage(storage);
+    expect(storage.getItem(AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS[0])).toBeNull();
+
+    expect(normalizeBrowserStorage({
+      schemaVersion: 1,
+      ui: {
+        density: "wide",
+        selectedPanel: "bad"
+      }
+    }).state.ui).toEqual({
+      density: "comfortable",
+      selectedPanel: "timeline",
+      timeline: defaultTimelineControlsState()
+    });
+    expect(normalizeBrowserStorage({ schemaVersion: 1 }).state.ui).toEqual({
+      density: "comfortable",
+      selectedPanel: "timeline",
+      timeline: defaultTimelineControlsState()
+    });
+
+    const normalized = normalizeBrowserStorage({
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      promptDraft: null,
+      ui: {
+        timeline: {
+          query: "x".repeat(TIMELINE_QUERY_MAX_CHARS + 1),
+          filters: { tools: false, errors: true },
+          followStream: false,
+          selectedEventId: "selected",
+          scrollAnchorId: "x".repeat(201)
+        }
+      },
+      recentSessions: [],
+      demoFixtures: false
+    });
+    expect(normalized.state.ui.timeline.query).toHaveLength(TIMELINE_QUERY_MAX_CHARS);
+    expect(normalized.state.ui.timeline.filters.tools).toBe(false);
+    expect(normalized.state.ui.timeline.filters.messages).toBe(true);
+    expect(normalized.state.ui.timeline.followStream).toBe(false);
+    expect(normalized.state.ui.timeline.selectedEventId).toBe("selected");
+    expect(normalized.state.ui.timeline.scrollAnchorId).toBeNull();
   });
 
   it("handles read and write failures without exposing stored data", () => {

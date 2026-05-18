@@ -63,23 +63,29 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   retention limits, corrupt-state backups, JSON export, and deletion of only the
   workspace `.agentscope/` directory.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
-  drafts, UI preferences, selected panel state, demo fixture state, and recent
-  session IDs. It rejects unsupported versions, malformed payloads,
+  drafts, UI preferences, selected panel state, timeline controls, demo fixture
+  state, and recent session IDs. It migrates v1 browser state to v2 timeline
+  defaults and rejects unsupported versions, malformed payloads,
   secret-looking drafts, oversized drafts, and unusable browser storage before
   values reach React state.
+- `src/lib/timeline.ts`: bounded timeline-control policy for search text,
+  category filters, follow-stream state, selected entries, scroll anchors, and
+  event-type-to-filter mapping.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
   `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
 ## Frontend Modules
 
 - `src/App.tsx`: composes the cockpit, owns the browser WebSocket connection,
-  runs setup-doctor refreshes, stores safe browser draft/session metadata, and
-  wires prompt, session, permission, inspector-copy, and command-palette
-  actions.
+  runs setup-doctor refreshes, stores safe browser draft/session/timeline
+  metadata, and wires prompt, session, permission, inspector-copy,
+  timeline-control, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
   center run stage, right inspector rail, sticky prompt dock, and status row.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
-  AgentScope events into bounded timeline entries for the latest run activity.
+  AgentScope events into bounded timeline entries for the latest run activity
+  with search, category filters, follow-stream controls, and scroll anchor
+  restoration.
 - `src/components/InspectorRail.tsx`: renders the selected timeline item's
   summary metadata and only shows JSON payload details when raw debug is
   explicitly enabled.

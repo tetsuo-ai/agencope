@@ -14,7 +14,11 @@ import { PermissionPanel } from "../../src/components/PermissionPanel";
 import { PlanPanel } from "../../src/components/PlanPanel";
 import { PromptComposer } from "../../src/components/PromptComposer";
 import { PromptDock } from "../../src/components/PromptDock";
-import { RunTimeline, timelineEntriesFromEvents } from "../../src/components/RunTimeline";
+import {
+  RunTimeline,
+  filterTimelineEntries,
+  timelineEntriesFromEvents
+} from "../../src/components/RunTimeline";
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
 import { SessionHeader } from "../../src/components/SessionHeader";
@@ -25,6 +29,7 @@ import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
 import { dadUnavailable, memoryFixtures, pluginFixtures } from "../../src/lib/featureFixtures";
 import { promptTemplates } from "../../src/lib/promptTemplates";
+import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
   AgentMessageChunkEvent,
   AgentScopeEvent,
@@ -56,15 +61,16 @@ describe("dashboard components", () => {
 
   it("renders run timeline states and selects entries", () => {
     const onSelect = vi.fn();
+    const timelineProps = defaultTimelineProps(onSelect);
     const events = allTimelineEvents();
-    render(<RunTimeline events={[]} selectedId={null} onSelect={onSelect} />);
+    render(<RunTimeline events={[]} selectedId={null} {...timelineProps} />);
     expect(screen.getByText(/No run activity yet/i)).toBeInTheDocument();
 
-    render(<RunTimeline events={events} selectedId="tool" onSelect={onSelect} />);
+    render(<RunTimeline events={events} selectedId="tool" {...timelineProps} />);
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
-    expect(screen.getByText("latest 11")).toBeInTheDocument();
+    expect(screen.getByText("11 of 11")).toBeInTheDocument();
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
@@ -76,6 +82,123 @@ describe("dashboard components", () => {
     expect(screen.getByText("Session ready")).toBeInTheDocument();
     expect(screen.getByText("raw/method")).toBeInTheDocument();
     expect(screen.getByText("E_TEST")).toBeInTheDocument();
+  });
+
+  it("filters, searches, follows, and anchors the run timeline", () => {
+    const onSelect = vi.fn();
+    const onQueryChange = vi.fn();
+    const onFilterChange = vi.fn();
+    const onFollowStreamChange = vi.fn();
+    const onScrollAnchorChange = vi.fn();
+    const scrollIntoView = vi.fn();
+    const previousScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const timelineState = defaultTimelineControlsState();
+
+    const { container, rerender } = render(
+      <RunTimeline
+        events={allTimelineEvents()}
+        selectedId={null}
+        query="read_file"
+        filters={timelineState.filters}
+        followStream={true}
+        scrollAnchorId={null}
+        onSelect={onSelect}
+        onQueryChange={onQueryChange}
+        onFilterChange={onFilterChange}
+        onFollowStreamChange={onFollowStreamChange}
+        onScrollAnchorChange={onScrollAnchorChange}
+      />
+    );
+
+    expect(screen.getByText("1 of 11")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/search timeline/i), {
+      target: { value: "permission" }
+    });
+    expect(onQueryChange).toHaveBeenCalledWith("permission");
+    fireEvent.click(screen.getByLabelText("tools"));
+    expect(onFilterChange).toHaveBeenCalledWith("tools", false);
+    fireEvent.click(screen.getByRole("button", { name: /follow stream/i }));
+    expect(onFollowStreamChange).toHaveBeenCalledWith(false);
+    expect(scrollIntoView).toHaveBeenCalled();
+
+    const list = container.querySelector(".run-timeline-list") as HTMLOListElement;
+    Object.defineProperties(list, {
+      scrollHeight: { configurable: true, value: 300 },
+      clientHeight: { configurable: true, value: 100 },
+      scrollTop: { configurable: true, value: 0 }
+    });
+    fireEvent.scroll(list);
+    expect(onScrollAnchorChange).toHaveBeenCalledWith("tool");
+    Object.defineProperty(list, "scrollHeight", { configurable: true, value: 2000 });
+    Object.defineProperty(list, "scrollTop", { configurable: true, value: 1000 });
+    fireEvent.scroll(list);
+    expect(onScrollAnchorChange).toHaveBeenLastCalledWith(null);
+
+    rerender(
+      <RunTimeline
+        events={allTimelineEvents()}
+        selectedId={null}
+        query="missing"
+        filters={{ ...timelineState.filters, tools: false }}
+        followStream={false}
+        scrollAnchorId="tool"
+        onSelect={onSelect}
+        onQueryChange={onQueryChange}
+        onFilterChange={onFilterChange}
+        onFollowStreamChange={onFollowStreamChange}
+        onScrollAnchorChange={onScrollAnchorChange}
+      />
+    );
+    expect(screen.getByText(/No matching activity/i)).toBeInTheDocument();
+
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+    render(
+      <RunTimeline
+        events={allTimelineEvents()}
+        selectedId={null}
+        query=""
+        filters={timelineState.filters}
+        followStream={true}
+        scrollAnchorId={null}
+        onSelect={onSelect}
+        onQueryChange={onQueryChange}
+        onFilterChange={onFilterChange}
+        onFollowStreamChange={onFollowStreamChange}
+        onScrollAnchorChange={onScrollAnchorChange}
+      />
+    );
+    Element.prototype.scrollIntoView = previousScrollIntoView;
+    render(
+      <RunTimeline
+        events={allTimelineEvents()}
+        selectedId={null}
+        query=""
+        filters={timelineState.filters}
+        followStream={false}
+        scrollAnchorId="tool"
+        onSelect={onSelect}
+        onQueryChange={onQueryChange}
+        onFilterChange={onFilterChange}
+        onFollowStreamChange={onFollowStreamChange}
+        onScrollAnchorChange={onScrollAnchorChange}
+      />
+    );
+    render(
+      <RunTimeline
+        events={allTimelineEvents()}
+        selectedId={null}
+        query=""
+        filters={timelineState.filters}
+        followStream={false}
+        scrollAnchorId="missing-anchor"
+        onSelect={onSelect}
+        onQueryChange={onQueryChange}
+        onFilterChange={onFilterChange}
+        onFollowStreamChange={onFollowStreamChange}
+        onScrollAnchorChange={onScrollAnchorChange}
+      />
+    );
   });
 
   it("maps timeline event metadata, truncates long text, and limits retained events", () => {
@@ -116,6 +239,29 @@ describe("dashboard components", () => {
         session: { sessionId: null, workspace: "/repo" }
       }
     ])[0].summary).toBe("New session");
+
+    const circularPayload: { self?: unknown } = {};
+    circularPayload.self = circularPayload;
+    expect(filterTimelineEntries([
+      {
+        id: "circular",
+        type: "custom_event",
+        title: "Circular",
+        summary: "Circular payload",
+        timestamp: new Date().toISOString(),
+        payload: circularPayload
+      }
+    ], "missing", defaultTimelineControlsState().filters)).toEqual([]);
+    expect(filterTimelineEntries([
+      {
+        id: "undefined-payload",
+        type: "custom_event",
+        title: "Undefined payload",
+        summary: "No payload",
+        timestamp: new Date().toISOString(),
+        payload: undefined
+      }
+    ], "undefined-payload", defaultTimelineControlsState().filters)).toHaveLength(1);
   });
 
   it("renders timeline item icon branches and selection state", () => {
@@ -772,6 +918,21 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
     summary: "Permission request fails closed until mapped.",
     workspace: "/repo",
     risk: "unknown"
+  };
+}
+
+function defaultTimelineProps(onSelect = vi.fn()) {
+  const timelineState = defaultTimelineControlsState();
+  return {
+    query: timelineState.query,
+    filters: timelineState.filters,
+    followStream: timelineState.followStream,
+    scrollAnchorId: timelineState.scrollAnchorId,
+    onSelect,
+    onQueryChange: vi.fn(),
+    onFilterChange: vi.fn(),
+    onFollowStreamChange: vi.fn(),
+    onScrollAnchorChange: vi.fn()
   };
 }
 

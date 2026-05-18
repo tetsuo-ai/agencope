@@ -38,6 +38,7 @@ import { dadUnavailable, emptyMcpServers, memoryFixtures, pluginFixtures } from 
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import type { AgentScopeEvent, AgentScopeState } from "./lib/events";
 import type { DoctorReport } from "./lib/setupDoctor";
+import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterState } from "./lib/timeline";
 
 type DashboardAction =
   | { type: "state"; state: AgentScopeState }
@@ -66,12 +67,25 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
 export function App() {
   const [state, dispatch] = useReducer(reducer, initialDashboardState);
   const [copied, setCopied] = useState(false);
-  const [browserStorageState, setBrowserStorageState] = useState(() => loadBrowserStorage().state);
-  const [storageWarning, setStorageWarning] = useState(() => loadBrowserStorage().warnings[0] ?? "");
+  const [browserStorageLoad] = useState(() => loadBrowserStorage());
+  const [browserStorageState, setBrowserStorageState] = useState(browserStorageLoad.state);
+  const [storageWarning, setStorageWarning] = useState(browserStorageLoad.warnings[0] ?? "");
   const [doctorReport, setDoctorReport] = useState<DoctorReport | null>(null);
   const [doctorLoading, setDoctorLoading] = useState(false);
   const [doctorError, setDoctorError] = useState("");
-  const [selectedTimelineId, setSelectedTimelineId] = useState<string | null>(null);
+  const [selectedTimelineId, setSelectedTimelineId] = useState(
+    browserStorageLoad.state.ui.timeline.selectedEventId
+  );
+  const [timelineQuery, setTimelineQuery] = useState(browserStorageLoad.state.ui.timeline.query);
+  const [timelineFilters, setTimelineFilters] = useState(
+    browserStorageLoad.state.ui.timeline.filters
+  );
+  const [followStream, setFollowStream] = useState(
+    browserStorageLoad.state.ui.timeline.followStream
+  );
+  const [scrollAnchorId, setScrollAnchorId] = useState(
+    browserStorageLoad.state.ui.timeline.scrollAnchorId
+  );
   const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
   const connectionRef = useRef<AgentScopeConnection | null>(null);
   const templates = useMemo(() => getPromptTemplates(), []);
@@ -180,6 +194,48 @@ export function App() {
 
   const selectTimelineEntry = (entry: TimelineEntry) => {
     setSelectedTimelineId(entry.id);
+    updateTimelineState({
+      selectedEventId: entry.id,
+      scrollAnchorId: entry.id
+    });
+  };
+
+  const updateTimelineState = (next: Partial<BrowserStorageState["ui"]["timeline"]>) => {
+    commitBrowserStorage({
+      ...browserStorageRef.current,
+      ui: {
+        ...browserStorageRef.current.ui,
+        timeline: {
+          ...browserStorageRef.current.ui.timeline,
+          ...next
+        }
+      }
+    });
+  };
+
+  const changeTimelineQuery = (query: string) => {
+    const nextQuery = normalizeTimelineQuery(query);
+    setTimelineQuery(nextQuery);
+    updateTimelineState({ query: nextQuery });
+  };
+
+  const changeTimelineFilter = (filter: TimelineFilterKey, enabled: boolean) => {
+    const nextFilters: TimelineFilterState = {
+      ...timelineFilters,
+      [filter]: enabled
+    };
+    setTimelineFilters(nextFilters);
+    updateTimelineState({ filters: nextFilters });
+  };
+
+  const changeFollowStream = (enabled: boolean) => {
+    setFollowStream(enabled);
+    updateTimelineState({ followStream: enabled });
+  };
+
+  const changeScrollAnchor = (entryId: string | null) => {
+    setScrollAnchorId(entryId);
+    updateTimelineState({ scrollAnchorId: entryId });
   };
 
   const commandItems: CommandPaletteItem[] = [
@@ -248,7 +304,15 @@ export function App() {
           <RunTimeline
             events={state.events}
             selectedId={selectedTimelineEntry?.id ?? null}
+            query={timelineQuery}
+            filters={timelineFilters}
+            followStream={followStream}
+            scrollAnchorId={scrollAnchorId}
             onSelect={selectTimelineEntry}
+            onQueryChange={changeTimelineQuery}
+            onFilterChange={changeTimelineFilter}
+            onFollowStreamChange={changeFollowStream}
+            onScrollAnchorChange={changeScrollAnchor}
           />
         </ErrorBoundary>
       }

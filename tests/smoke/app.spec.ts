@@ -65,6 +65,21 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(page.getByText(/mocked Grok Build ACP events/i).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Assistant message/i }).first()).toBeVisible();
   await expect(page.getByText("x.ai/fs/list").first()).toBeVisible();
+  await page.getByLabel(/search timeline/i).fill("x.ai/fs/list");
+  await expect(page.getByText(/1 of \d+/).first()).toBeVisible();
+  await page.getByLabel("tools").uncheck();
+  await expect(page.getByText(/No matching activity/i)).toBeVisible();
+  await page.getByLabel("tools").check();
+  await page.getByRole("button", { name: /follow stream/i }).click();
+  await expect(page.getByRole("button", { name: /follow stream/i })).toHaveAttribute("aria-pressed", "false");
+  await expect
+    .poll(() => page.evaluate(() => {
+      const timeline = JSON.parse(localStorage.getItem("agentscope.browserState.v2") ?? "{}")?.ui?.timeline;
+      return `${timeline?.query}:${timeline?.followStream}`;
+    }))
+    .toBe("x.ai/fs/list:false");
+  await page.getByLabel(/search timeline/i).fill("");
+  await page.getByRole("button", { name: /follow stream/i }).click();
   await page.getByRole("button", { name: /x\.ai\/fs\/list/i }).first().click();
   await expect(
     page.getByLabel("Selected event inspector").getByRole("heading", { name: "x.ai/fs/list" })

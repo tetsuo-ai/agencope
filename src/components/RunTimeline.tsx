@@ -1,17 +1,76 @@
-import { ListFilter } from "lucide-react";
+import { ListFilter, Pause, Play, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, type UIEvent } from "react";
 import type { AgentScopeEvent } from "../lib/events";
+import {
+  TIMELINE_FILTER_KEYS,
+  timelineFilterKeyForType,
+  type TimelineFilterKey,
+  type TimelineFilterState
+} from "../lib/timeline";
 import { TimelineItem, type TimelineEntry } from "./TimelineItem";
 
 interface RunTimelineProps {
   events: AgentScopeEvent[];
   selectedId: string | null;
+  query: string;
+  filters: TimelineFilterState;
+  followStream: boolean;
+  scrollAnchorId: string | null;
   onSelect: (entry: TimelineEntry) => void;
+  onQueryChange: (query: string) => void;
+  onFilterChange: (filter: TimelineFilterKey, enabled: boolean) => void;
+  onFollowStreamChange: (enabled: boolean) => void;
+  onScrollAnchorChange: (entryId: string | null) => void;
 }
 
 const TIMELINE_LIMIT = 150;
 
-export function RunTimeline({ events, selectedId, onSelect }: RunTimelineProps) {
+export function RunTimeline({
+  events,
+  selectedId,
+  query,
+  filters,
+  followStream,
+  scrollAnchorId,
+  onSelect,
+  onQueryChange,
+  onFilterChange,
+  onFollowStreamChange,
+  onScrollAnchorChange
+}: RunTimelineProps) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const endRef = useRef<HTMLLIElement>(null);
   const entries = timelineEntriesFromEvents(events);
+  const visibleEntries = useMemo(
+    () => filterTimelineEntries(entries, query, filters),
+    [entries, query, filters]
+  );
+
+  useEffect(() => {
+    if (followStream) {
+      endRef.current?.scrollIntoView?.({ block: "end" });
+    }
+  }, [followStream, visibleEntries.length, visibleEntries.at(-1)?.id]);
+
+  useEffect(() => {
+    if (!followStream && scrollAnchorId) {
+      const anchor = findEntryElement(listRef.current, scrollAnchorId);
+      if (anchor) {
+        anchor.scrollIntoView({ block: "nearest" });
+      }
+    }
+  }, [followStream, scrollAnchorId, visibleEntries.length]);
+
+  const handleScroll = (event: UIEvent<HTMLOListElement>) => {
+    const list = event.currentTarget;
+    const distanceFromBottom = list.scrollHeight - list.scrollTop - list.clientHeight;
+    if (distanceFromBottom > 80) {
+      onScrollAnchorChange(findScrollAnchorId(list));
+      if (followStream) {
+        onFollowStreamChange(false);
+      }
+    }
+  };
 
   return (
     <section className="run-timeline">
@@ -22,17 +81,54 @@ export function RunTimeline({ events, selectedId, onSelect }: RunTimelineProps) 
         </div>
         <span className="badge">
           <ListFilter size={14} />
-          latest {entries.length}
+          {visibleEntries.length} of {entries.length}
         </span>
+      </div>
+      <div className="timeline-controls">
+        <label className="timeline-search">
+          <Search size={15} aria-hidden="true" />
+          <span className="sr-only">Search timeline</span>
+          <input
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder="Search timeline"
+          />
+        </label>
+        <button
+          type="button"
+          className={`follow-toggle ${followStream ? "active" : ""}`}
+          aria-pressed={followStream}
+          onClick={() => onFollowStreamChange(!followStream)}
+        >
+          {followStream ? <Play size={15} /> : <Pause size={15} />}
+          Follow stream
+        </button>
+        <div className="timeline-filter-grid" aria-label="Timeline filters">
+          {TIMELINE_FILTER_KEYS.map((filter) => (
+            <label key={filter} className="filter-chip">
+              <input
+                type="checkbox"
+                checked={filters[filter]}
+                onChange={(event) => onFilterChange(filter, event.target.checked)}
+              />
+              {filter}
+            </label>
+          ))}
+        </div>
       </div>
       {entries.length === 0 ? (
         <div className="timeline-empty">
           <h3>No run activity yet</h3>
           <p>Submit a prompt to watch messages, thoughts, tools, plans, permissions, and errors stream here.</p>
         </div>
+      ) : visibleEntries.length === 0 ? (
+        <div className="timeline-empty">
+          <h3>No matching activity</h3>
+          <p>Adjust filters or search to restore timeline entries.</p>
+        </div>
       ) : (
-        <ol className="run-timeline-list">
-          {entries.map((entry) => (
+        <ol className="run-timeline-list" ref={listRef} onScroll={handleScroll}>
+          {visibleEntries.map((entry) => (
             <TimelineItem
               key={entry.id}
               entry={entry}
@@ -40,6 +136,7 @@ export function RunTimeline({ events, selectedId, onSelect }: RunTimelineProps) 
               onSelect={onSelect}
             />
           ))}
+          <li ref={endRef} className="timeline-end" aria-hidden="true" />
         </ol>
       )}
     </section>
@@ -122,4 +219,50 @@ function eventStatus(event: AgentScopeEvent): string | undefined {
 
 function compact(value: string): string {
   return value.length > 160 ? `${value.slice(0, 157)}...` : value;
+}
+
+export function filterTimelineEntries(
+  entries: TimelineEntry[],
+  query: string,
+  filters: TimelineFilterState
+): TimelineEntry[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (!filters[timelineFilterKeyForType(entry.type)]) {
+      return false;
+    }
+    return normalizedQuery.length === 0 ||
+      timelineSearchText(entry).includes(normalizedQuery);
+  });
+}
+
+function timelineSearchText(entry: TimelineEntry): string {
+  return [
+    entry.id,
+    entry.type,
+    entry.title,
+    entry.summary,
+    entry.status,
+    entry.risk,
+    stringifyPayload(entry.payload)
+  ].filter(Boolean).join(" ").toLowerCase();
+}
+
+function stringifyPayload(payload: unknown): string {
+  try {
+    return JSON.stringify(payload) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function findScrollAnchorId(list: HTMLOListElement): string | null {
+  const items = Array.from(list.querySelectorAll<HTMLElement>("[data-timeline-entry-id]"));
+  const anchor = items.find((item) => item.offsetTop + item.offsetHeight >= list.scrollTop);
+  return anchor?.dataset.timelineEntryId ?? null;
+}
+
+function findEntryElement(list: HTMLOListElement | null, entryId: string): HTMLElement | undefined {
+  return Array.from(list?.querySelectorAll<HTMLElement>("[data-timeline-entry-id]") ?? [])
+    .find((item) => item.dataset.timelineEntryId === entryId);
 }

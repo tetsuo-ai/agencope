@@ -51,5 +51,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added the timeline-first cockpit shell with a left setup rail, center run
   timeline, right inspector rail, sticky prompt dock, command palette, and
   app-level error boundaries.
+- Added persisted timeline controls for run search, category filters,
+  follow-stream state, selected entries, scroll anchors, and browser-storage v1
+  migration to schema v2.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.

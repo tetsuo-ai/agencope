@@ -102,12 +102,14 @@ src/
   App.tsx                   # dashboard composition and WebSocket connection
   components/               # all React panels and shell components
   lib/
+    browserStorage.ts       # browser storage schema, migrations, and deletion
     client.ts               # browser WebSocket client
     dashboardState.ts       # event reducer and bounded UI state
     events.ts               # shared browser/server event and message contract
     extensions.tsx          # panel/event/prompt-template extension registry
     featureFixtures.ts      # temporary placeholder data for future surfaces
     promptTemplates.ts      # built-in prompt templates
+    timeline.ts             # timeline control policy and filter mapping
   styles.css                # all app styling
 examples/prompts/           # safe read-only prompt templates
 docs/                       # architecture, event map, safety, extension docs
@@ -240,8 +242,9 @@ errors; update tests before changing those caps.
   secret-bearing. Use `sanitizeForDisplay`, `redactSecrets`, or an equivalent
   before display/logging.
 - Browser storage must be schema-versioned, bounded, and normalized before it
-  reaches React state. Do not persist secret-looking or oversized prompt
-  drafts.
+  reaches React state. Persisted UI state includes timeline search, category
+  filters, follow-stream state, selected entries, and scroll anchors. Do not
+  persist secret-looking or oversized prompt drafts.
 - `.agentscope/` local state must stay disabled by default, schema-versioned,
   redacted before persistence, bounded by retention limits, recoverable from
   corruption with backups, and deletable only within the active workspace.

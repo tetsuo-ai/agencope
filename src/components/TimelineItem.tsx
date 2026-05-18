@@ -22,7 +22,7 @@ export function TimelineItem({ entry, selected, onSelect }: TimelineItemProps) {
   const Icon = iconForType(entry.type);
 
   return (
-    <li>
+    <li data-timeline-entry-id={entry.id}>
       <button
         type="button"
         className={`timeline-item ${selected ? "selected" : ""}`}
