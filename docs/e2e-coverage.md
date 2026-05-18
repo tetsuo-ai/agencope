@@ -52,6 +52,9 @@ errors, search, copy, stop, retry, settings, and export.
 It also checks font semantics so code, commands, paths, JSON, logs, keyboard
 shortcuts, and tool output use monospace while headings, buttons, body copy, and
 assistant prose streams remain sans-serif.
+Interactive state coverage checks visible focus rings, hover border changes,
+selected timeline styling, disabled affordances, loading text/spinners, empty
+states, and error states.
 
 The matrix is intentionally stricter than the current UI. It records the
 coverage each shipped user-facing TODO row must have before the row can be

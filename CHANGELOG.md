@@ -128,6 +128,8 @@ All notable changes to AgentScope will be documented in this file.
   smoke coverage that verifies every required icon role is rendered.
 - Added browser smoke coverage for monospace font semantics across code-like
   surfaces while keeping prose UI text sans-serif.
+- Added browser smoke coverage for visual interaction states including hover,
+  selected, disabled, loading, empty, and error styling.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge
   across dev ports while rejecting non-local origins.
 - Tightened ACP MCP session setup so only Grok-compatible stdio launch

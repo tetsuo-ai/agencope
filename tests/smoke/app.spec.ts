@@ -318,6 +318,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(page.getByText(/Inspecting repository context/i).first()).toBeVisible();
 
   const commandSearchButton = page.getByRole("button", { name: /search commands/i });
+  const hoverBorderBefore = await commandSearchButton.evaluate((element) => getComputedStyle(element).borderColor);
+  await commandSearchButton.hover();
+  const hoverBorderAfter = await commandSearchButton.evaluate((element) => getComputedStyle(element).borderColor);
+  expect(hoverBorderAfter).not.toBe(hoverBorderBefore);
   await commandSearchButton.focus();
   await expect(commandSearchButton).toBeFocused();
   const focusOutline = await commandSearchButton.evaluate((element) => {
@@ -329,6 +333,47 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   });
   expect(focusOutline.style).not.toBe("none");
   expect(focusOutline.width).toBeGreaterThan(0);
+  const visualStateIssues = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;visibility:hidden;";
+    probe.innerHTML = `
+      <button data-state-probe="disabled" disabled>Disabled action</button>
+      <button class="timeline-item" data-state-probe="plain">Plain item</button>
+      <button class="timeline-item selected" data-state-probe="selected">Selected item</button>
+      <p class="empty-state" data-state-probe="empty">Empty state</p>
+      <p class="inline-error" data-state-probe="error">Error state</p>
+      <span class="badge" data-state-probe="loading">loading</span>
+      <span class="spin" data-state-probe="spinner"></span>
+    `;
+    document.body.append(probe);
+    const issues: string[] = [];
+    const styleFor = (selector: string) =>
+      getComputedStyle(document.querySelector(selector) as Element);
+    const disabled = styleFor("[data-state-probe='disabled']");
+    if (Number.parseFloat(disabled.opacity) >= 1) {
+      issues.push("disabled state is not visually muted");
+    }
+    const plain = styleFor("[data-state-probe='plain']");
+    const selected = styleFor("[data-state-probe='selected']");
+    if (selected.borderColor === plain.borderColor || selected.backgroundColor === plain.backgroundColor) {
+      issues.push("selected state does not differ from default timeline item");
+    }
+    const empty = styleFor("[data-state-probe='empty']");
+    const error = styleFor("[data-state-probe='error']");
+    if (error.color === empty.color) {
+      issues.push("error state does not differ from empty state");
+    }
+    const loadingText = document.querySelector("[data-state-probe='loading']")?.textContent?.trim();
+    if (loadingText !== "loading") {
+      issues.push("loading text state missing");
+    }
+    if (!document.querySelector("[data-state-probe='spinner']")?.classList.contains("spin")) {
+      issues.push("loading spinner state missing");
+    }
+    probe.remove();
+    return issues;
+  });
+  expect(visualStateIssues).toEqual([]);
   await page.keyboard.press("Enter");
   const palette = page.getByRole("dialog", { name: /command palette/i });
   await expect(palette).toBeVisible();
