@@ -4,15 +4,15 @@ These instructions apply to the entire repository.
 
 ## Git Workflow
 
-- Work directly on `main` for this repository.
+- Work directly on local `main` for this repository.
 - Do not create feature branches.
 - Do not create git worktrees.
 - Do not switch branches unless the user explicitly asks for a one-off recovery
   or inspection task.
 - Commit completed work locally to `main`.
 - Use conventional commit messages.
-- Never add AI attribution to commits, documentation, comments, PR text, or any
-  other project output.
+- Never add AI attribution to commits, documentation, comments, PR text, issues,
+  generated files, or any other project output.
 
 ## Source Of Truth
 
@@ -23,8 +23,10 @@ These instructions apply to the entire repository.
 - Keep work aligned with the AgentScope work matrix in `TODO.md`.
 - Do not reframe the product with alternate release labels; call it AgentScope
   and use the scope language from `TODO.md`.
-- If code and `TODO.md` disagree, stop and reconcile the mismatch before
+- If code, docs, and `TODO.md` disagree, stop and reconcile the mismatch before
   expanding implementation scope.
+- Do not silently defer TODO rows. If Grok changes or a behavior cannot be
+  implemented, add a failing contract row with the reason and tests.
 
 ## What We Are Building
 
@@ -38,8 +40,9 @@ The project is a forkable React + Node reference app that:
 - Speaks JSON-RPC over stdio to the ACP agent process.
 - Streams ACP activity into a browser UI over WebSocket.
 - Normalizes raw ACP updates into stable app-facing TypeScript events.
-- Provides reusable panels for messages, thoughts, tool calls, plans, session
-  state, event logs, status, and errors.
+- Provides reusable panels for messages, thoughts, tool calls, plans,
+  permissions, sessions, MCP, memory, hooks/plugins, DAD state, event logs,
+  status, and errors.
 - Gives developers a clean base to fork for internal tools, review consoles,
   migration assistants, audit dashboards, IDE sidebars, observability views, and
   evaluation harnesses.
@@ -59,8 +62,8 @@ Primary value:
 - Backend: Express + `ws`.
 - Frontend: Vite + React + TypeScript.
 - Styling: plain CSS in `src/styles.css`.
-- Test runner: Vitest.
-- Browser smoke tests: Playwright after the UI is wired.
+- Test runner: Vitest through `vite.config.ts`.
+- Browser smoke tests: Playwright.
 - Default workspace: server process cwd, overridable with
   `AGENTSCOPE_WORKSPACE`.
 - Grok launch command: `grok agent stdio`.
@@ -72,104 +75,92 @@ Primary value:
 - Unsupported ACP permission/request messages must fail closed and appear in the
   UI.
 
-## AgentScope Architecture
-
-```text
-Browser React UI
-  WebSocket
-Node bridge server
-  JSON-RPC over stdio
-grok agent stdio
-```
-
-The browser must not directly own a local stdio process. The Node server owns the
-Grok subprocess, manages ACP session lifecycle, normalizes events, and forwards
-only the intended local API to the UI.
-
-## Target Repository Shape
-
-AgentScope should grow toward this structure from `TODO.md`:
-
-```text
-server/
-  index.ts
-  acp/
-    AcpClient.ts
-    AcpTypes.ts
-    normalizeUpdate.ts
-    JsonRpcStream.ts
-  routes/
-    websocket.ts
-    health.ts
-  config.ts
-src/
-  main.tsx
-  App.tsx
-  lib/
-    client.ts
-    events.ts
-    components/
-      AppShell.tsx
-      SessionHeader.tsx
-      PromptComposer.tsx
-      SessionControls.tsx
-      MessageStream.tsx
-      ThoughtPanel.tsx
-      ToolCallTimeline.tsx
-      PlanPanel.tsx
-      PermissionPanel.tsx
-      McpExplorer.tsx
-      SessionsPanel.tsx
-      MemoryBrowser.tsx
-      HookPluginInspector.tsx
-      DadPanel.tsx
-      EventLog.tsx
-      StatusBar.tsx
-      SafetyBanner.tsx
-  styles.css
-examples/
-  prompts/
-docs/
-.github/
-```
-
 Do not add unrelated frameworks, component libraries, databases, cloud auth, or
 hosted-service infrastructure for the core local app.
 
-## AgentScope Work Matrix
+## Current Repository Map
 
-Every AgentScope row needs implementation, tests, docs where applicable, and
-manual verification notes before the related feature is considered done.
+Keep new work in these existing areas unless `TODO.md` explicitly changes the
+architecture:
 
-- A0: Open-source foundation with MIT license, README, contribution docs,
-  security policy, changelog, CI, issue templates, PR template, and clear
-  free/open-source positioning.
-- A1: ACP process bridge that can spawn `grok agent stdio`, initialize ACP,
-  create/load sessions, send prompts, parse JSON-RPC, route notifications, and
-  shut down cleanly.
-- A2: WebSocket bridge so the browser can connect locally, submit prompts,
-  receive normalized events, and see connection/session state.
-- A3: Event normalization for message chunks, thought chunks, tool calls, plan
-  updates, errors, unknown events, and unsupported requests.
-- A4: Dashboard UI with prompt composer, session header, message stream,
-  thoughts, tool timeline, plan panel, event log, status bar, loading states,
-  empty states, and errors.
-- A5: Safety defaults for localhost binding, no default `--yolo`, raw logs off
-  by default, fail-closed unsupported permissions, and visible workspace.
-- A6: Forkability docs for architecture, event map, extension points, prompt
-  templates, safety model, panels, and workflows.
-- A7: Safe read-only demo prompt that produces visible activity without file
-  edits.
-- A8-A15: Extension API, permission control surface, MCP explorer, sessions and
-  workspaces, explicit worktree flows, memory browser, hook/plugin inspector,
-  DAD panel/example, and shareable Grok Build demo polish.
+```text
+server/
+  app.ts                    # Express/http composition
+  index.ts                  # entrypoint, startup, port errors, shutdown
+  runtime.ts                # connection/session/prompt state and event fanout
+  config.ts                 # env parsing, local defaults, origin checks, redaction
+  acp/
+    AcpClient.ts            # ACP lifecycle, sessions, prompts, host requests
+    AcpTypes.ts             # JSON-RPC and ACP support types
+    JsonRpcStream.ts        # child process stdio JSON-RPC transport
+    normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
+  routes/
+    health.ts               # /health, /api/session, /api/mcp, session load
+    websocket.ts            # /ws browser bridge
+src/
+  main.tsx
+  App.tsx                   # dashboard composition and WebSocket connection
+  components/               # all React panels and shell components
+  lib/
+    client.ts               # browser WebSocket client
+    dashboardState.ts       # event reducer and bounded UI state
+    events.ts               # shared browser/server event and message contract
+    extensions.tsx          # panel/event/prompt-template extension registry
+    featureFixtures.ts      # temporary placeholder data for future surfaces
+    promptTemplates.ts      # built-in prompt templates
+  styles.css                # all app styling
+examples/prompts/           # safe read-only prompt templates
+docs/                       # architecture, event map, safety, extension docs
+.github/                    # CI, issue templates, PR template
+tests/                      # Vitest, integration, Playwright, fixtures
+scripts/                    # validation and real-Grok smoke helpers
+```
+
+The UI is currently transitional: it is a working dashboard with panels and
+feature fixtures. `TODO.md` defines the target timeline-first cockpit with
+`RunTimeline`, `TimelineItem`, `InspectorRail`, `PromptDock`, setup doctor, and
+other full product surfaces. Build new cockpit components under
+`src/components/`, keep `EventLog.tsx` as an advanced/debug view, and replace
+fixture-backed panels with real backend/store data when implementing those
+features.
+
+## Backend Boundaries
+
+- The browser must never spawn or directly own a local stdio process.
+- `JsonRpcStream` owns child process stdio, JSON-RPC framing, request IDs,
+  response correlation, timeouts, stderr capture, parse errors, exit handling,
+  and shutdown.
+- `AcpClient` owns ACP methods, session lifecycle, prompts, known permission
+  requests, and fail-closed host request handling.
+- `normalizeUpdate.ts` owns conversion from raw ACP notifications/requests to
+  `AgentScopeEvent` values.
+- `runtime.ts` owns connection state, current session metadata, prompt running
+  state, recoverable setup errors, and event fanout.
+- Routes must call runtime methods; they should not talk to `AcpClient` or
+  `JsonRpcStream` directly.
+- Current HTTP surface is `/health`, `/api/session`, `/api/mcp`, and
+  `POST /api/session/load`.
+- Current WebSocket client messages are `prompt`, `resetSession`, `loadSession`,
+  and `permission`. Add new browser commands through typed messages in
+  `src/lib/events.ts`, then update the WebSocket route, runtime, and tests.
 
 ## Event Model
 
 Use normalized events so forked apps do not handle raw ACP payloads throughout
 the UI.
 
-Required initial event types:
+`src/lib/events.ts` is the shared browser/server contract. Do not invent
+component-local event shapes for ACP data. For event changes, update:
+
+- `src/lib/events.ts`
+- `server/acp/normalizeUpdate.ts`
+- `server/acp/AcpClient.ts` if host requests or permission flow change
+- `src/lib/dashboardState.ts`
+- affected `src/components/*`
+- `docs/acp-event-map.md`
+- server, frontend, and integration tests
+
+Current event types include:
 
 - `SessionReadyEvent`
 - `AgentMessageChunkEvent`
@@ -178,21 +169,32 @@ Required initial event types:
 - `PlanUpdatedEvent`
 - `PermissionRequestedEvent`
 - `UnsupportedRequestEvent`
+- `PermissionAuditEvent`
 - `ErrorEvent`
 - `RawAcpEvent`
 
-Initial mapping:
+Current mapping:
 
 - Raw `session/update` + `agent_message_chunk` -> `AgentMessageChunkEvent`.
 - Raw `session/update` + `agent_thought_chunk` -> `AgentThoughtChunkEvent`.
 - Raw `session/update` + `tool_call` -> `ToolCallEvent`.
 - Raw `session/update` + `plan` -> `PlanUpdatedEvent`.
-- Unknown updates must not crash the app.
-- Raw payload fields are only exposed when debug mode is enabled.
+- Unknown updates -> `RawAcpEvent` without payload unless debug raw mode is on.
+- Unsupported host JSON-RPC requests -> `UnsupportedRequestEvent`,
+  `PermissionRequestedEvent` with `status: "unsupported"`, and JSON-RPC
+  `-32601`.
+- Permission decisions -> `PermissionAuditEvent`.
+
+Preserve event ordering and causal links. `src/lib/dashboardState.ts` currently
+bounds stored UI history to 200 events, 25 permissions, 50 audits, and 20
+errors; update tests before changing those caps.
 
 ## Safety Rules
 
 - Treat AgentScope as a local developer tool, not a hosted multi-user service.
+- Keep the server bound to `127.0.0.1` by default.
+- WebSocket origin checks currently allow missing origin plus `localhost` and
+  `127.0.0.1` hostnames. Do not broaden this casually.
 - Do not add arbitrary shell command endpoints.
 - Do not add arbitrary file read/write endpoints in AgentScope's own bridge API.
 - Keep `.agentscope/` runtime data out of git.
@@ -202,12 +204,145 @@ Initial mapping:
 - Print or display a warning if configured Grok args contain `--yolo`.
 - Recommend disposable repos, permission rules, tool filtering, or sandboxing
   for risky prompts.
-- Do not log secrets, tokens, private session logs, or raw ACP payloads by
-  default.
+- Do not log secrets, tokens, private session logs, raw ACP payloads, or
+  sensitive local paths by default.
+- Do not read or expose private Grok credential files such as
+  `~/.grok/auth.json` or `~/.grok/mcp_credentials.json`; only show presence,
+  health, and redacted metadata.
 - If raw debug payload capture is enabled, keep it explicitly gated and redact
   obvious secrets where practical.
+- Treat normalized tool arguments, MCP config, health errors, stderr output,
+  raw payloads, exports, screenshots, and test fixtures as potentially
+  secret-bearing. Use `redactSecrets` or an equivalent before display/logging.
 
-## AgentScope Non-Goals
+## Frontend Rules
+
+- Keep frontend design utilitarian and developer-tool focused.
+- The first screen should be the working app, not a marketing landing page.
+- All app styling belongs in `src/styles.css`; use plain CSS for the core app.
+- Use `lucide-react` icons for new icon UI when an icon is appropriate.
+- Major UI work should move toward the `TODO.md` cockpit direction: semantic
+  color tokens, neutral dark surfaces, dense layout, accessible states,
+  8px-or-less panel/card radius, no decorative blobs/gradients, no overflow,
+  and no overlapping text.
+- Browser code should use `src/lib/client.ts` and typed
+  `AgentScopeClientMessage` values rather than parsing ACP directly.
+- `VITE_AGENTSCOPE_WS_URL` overrides the default WebSocket URL; local Vite
+  development connects to backend port `5179` by default.
+- `src/lib/extensions.tsx` currently supports `registerPanel`,
+  `registerEventHandler`, and `registerPromptTemplate`, but only prompt
+  templates and event handlers are wired into `App.tsx`. Do not imply the panel
+  registry UI is complete until it is rendered and tested.
+- `src/lib/featureFixtures.ts` is temporary/demo fixture data for placeholder
+  Memory, Plugin, DAD, and empty MCP panels. Real implementations should use
+  backend/store data with redaction and tests.
+
+## Documentation And Foundation Files
+
+Open-source foundation files exist and must stay current:
+
+- `LICENSE`
+- `README.md`
+- `CONTRIBUTING.md`
+- `SECURITY.md`
+- `CHANGELOG.md`
+- `CODE_OF_CONDUCT.md`
+- `.github/workflows/ci.yml`
+- `.github/ISSUE_TEMPLATE/*`
+- `.github/pull_request_template.md`
+
+When changing ACP behavior, event names, safety defaults, extension APIs,
+configuration, env vars, fork points, or validation commands, update the
+matching docs in the same change:
+
+- `README.md`
+- `.env.example`
+- `docs/architecture.md`
+- `docs/acp-event-map.md`
+- `docs/safety.md`
+- `docs/extending.md`
+- `docs/scope.md`
+- `docs/forking.md`
+- `docs/release.md`
+- `CHANGELOG.md` under `Unreleased`
+- PR template or CI workflow if the validation contract changes
+
+Environment/config changes must keep `server/config.ts`, `.env.example`,
+README, safety docs, architecture docs, and tests synchronized.
+
+## Testing And Validation
+
+The current deterministic gate is:
+
+```bash
+npm run test:all
+```
+
+`test:all` runs typecheck through `format:check`, validation contract checks,
+coverage, integration tests, Playwright e2e, raw-debug Playwright e2e, and the
+production build. It does not run `npm run test:real-grok` or
+`npm audit --omit=dev`.
+
+Current scripts:
+
+- `npm run lint` and `npm run format:check`: currently typecheck aliases.
+- `npm run check:validation`: verifies required scripts and fails on skipped or
+  focused tests.
+- `npm run test`: Vitest unit tests.
+- `npm run test:coverage`: Vitest with 100% statement, branch, function, and
+  line thresholds for `server/**/*.ts` and `src/**/*.{ts,tsx}`.
+- `npm run test:integration`: backend integration tests.
+- `npm run test:e2e`: Playwright smoke tests with mock Grok on ports
+  `6179/6173`.
+- `npm run test:e2e:raw`: Playwright raw-debug smoke tests with
+  `AGENTSCOPE_DEBUG_RAW=1` on ports `6279/6273`.
+- `npm run build`: typecheck and Vite production build.
+- `npm run test:real-grok`: local-only real Grok smoke test requiring installed
+  and authenticated Grok Build.
+
+Do not lower coverage thresholds, exclude app code to pass coverage, add
+test-only production paths, or commit skipped/focused tests. `npm run doctor`
+and `npm run check:grok-docs` are TODO-required future gates, but they are not
+current package scripts until implemented.
+
+Use targeted tests while developing, then run the appropriate gate before
+committing:
+
+- Backend/ACP/runtime/WebSocket changes: update `tests/server/*` and
+  `tests/integration/backend.test.ts`; use `tests/fixtures/mock-grok-agent.mjs`
+  for deterministic tests.
+- Frontend/event/UI changes: update `tests/frontend/*`; event model changes also
+  need server normalizer/client tests.
+- Smoke-sensitive UI changes: run `npm run test:e2e`; run
+  `npm run test:e2e:raw` for raw payload/debug UI changes.
+- ACP bridge, runtime, WebSocket, or release-readiness changes: also run
+  `npm run test:real-grok` when Grok is available.
+- Dependency/security/release work: include `npm audit --omit=dev`.
+
+Manual checks when relevant:
+
+- `npm run dev`
+- `/health`
+- WebSocket connection and reconnect behavior
+- prompt streaming
+- new session and load session flows
+- unsupported permission/request visibly fails closed
+- raw payloads absent by default and visible only with `AGENTSCOPE_DEBUG_RAW=1`
+- `git status --short` before and after safe demo prompts to confirm no demo
+  file edits
+
+## Development Expectations
+
+- Prefer small, focused changes that match the phase currently being
+  implemented.
+- Preserve separation between ACP process code, WebSocket routing, event
+  normalization, runtime state, and React rendering.
+- Add tests with behavior changes.
+- Update docs with product-visible, safety-relevant, or public API changes.
+- Keep examples in `examples/prompts/` read-only and safe by default.
+- Avoid adding abstractions before AgentScope needs them.
+
+## Non-Goals
 
 Do not implement these unless `TODO.md` is updated first:
 
@@ -217,70 +352,25 @@ Do not implement these unless `TODO.md` is updated first:
 - Destructive git/file operations from the UI.
 - Replacement for the Grok TUI.
 
-AgentScope full scope includes:
-
-- Permission control surface.
-- MCP explorer.
-- Session, workspace, and explicit worktree flows.
-- Memory browser.
-- Hook/plugin inspector.
-- DAD panel/example.
-- Stable public event and extension APIs.
-
-## Development Expectations
-
-- Prefer small, focused changes that match the phase currently being
-  implemented.
-- Preserve the separation between ACP process code, WebSocket routing, event
-  normalization, and React rendering.
-- Add tests with behavior changes.
-- Keep frontend design utilitarian and developer-tool focused.
-- The first screen should be the working app, not a marketing landing page.
-- Use plain CSS for core app styling.
-- Avoid adding abstractions before AgentScope needs them.
-
-## Validation
-
-Run the available validation commands after changes and report any command that
-cannot run because the project has not been scaffolded yet.
-
-Expected commands once Phase 0 exists:
-
-```bash
-npm run typecheck
-npm run test
-npm run build
-```
-
-Additional checks when relevant:
-
-- `npm run lint` after the lint script exists.
-- Playwright smoke tests after the UI is wired.
-- Manual local app run for WebSocket, session, and streaming behavior.
-- `git status --short` before and after the safe demo prompt to confirm no demo
-  file edits.
-
-## Definition Of Done For AgentScope
-
-AgentScope core is not complete until:
-
-- A developer can clone, install dependencies, and run the app.
-- The repo is MIT licensed and clearly free/open source.
-- Open-source project docs, templates, and CI exist.
-- The backend starts `grok agent stdio`.
-- The backend initializes ACP and creates a session.
-- The backend can load an existing ACP session ID.
-- The browser can submit prompts.
-- The UI renders streamed answer chunks, thought chunks, tool calls, plan
-  events, session metadata, connection status, errors, and fail-closed
-  unsupported requests.
-- Missing auth or missing Grok binary produces a friendly setup error.
-- Safety docs are conservative and clear.
-- Typecheck, tests, build, and CI pass.
-- The safe demo prompt runs without file edits.
-- `docs/release.md` is ready for `v0.1.0`.
-
-The full AgentScope scope also includes the extension API, permission control
+AgentScope full scope does include the extension API, permission control
 surface, MCP explorer, sessions/workspaces/worktrees, memory browser,
 hook/plugin inspector, optional DAD panel/example, and shareable demo polish
 listed in `TODO.md`.
+
+## Definition Of Done
+
+A completed AgentScope section needs:
+
+- Implementation aligned with `TODO.md`.
+- Tests covering behavior, failure modes, redaction, and safety defaults.
+- Documentation updates where applicable.
+- Manual verification notes for UI, WebSocket, session, safety, or demo flows
+  touched by the change.
+- Passing relevant validation commands, with any unavailable command reported.
+- `CHANGELOG.md` updated under `Unreleased` for completed product sections.
+- Work committed locally to `main` with a conventional commit message and no
+  attribution.
+
+AgentScope core is not complete until the full definition of done in `TODO.md`
+is satisfied, including CI, real Grok smoke coverage, conservative safety docs,
+safe demo prompt verification, and `docs/release.md` readiness.
