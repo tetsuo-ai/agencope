@@ -45,8 +45,13 @@ npm install
 npm run dev
 ```
 
-The Vite UI runs on `127.0.0.1:5173`. The bridge server runs on
-`127.0.0.1:5179`.
+The Vite UI normally runs on `127.0.0.1:5173`. The bridge server runs on
+`127.0.0.1:5179`. If `5173` is busy, Vite may choose the next available
+localhost port; the backend accepts localhost browser origins only.
+
+In development, the browser connects directly to `ws://127.0.0.1:5179/ws` to
+avoid noisy WebSocket proxy shutdown errors from Vite. If you change
+`AGENTSCOPE_PORT`, set `VITE_AGENTSCOPE_WS_URL` as well.
 
 Useful environment variables:
 
@@ -56,6 +61,7 @@ AGENTSCOPE_GROK_BIN=grok
 AGENTSCOPE_GROK_ARGS="agent stdio"
 AGENTSCOPE_SESSION_ID=
 AGENTSCOPE_DEBUG_RAW=0
+VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:5179/ws
 ```
 
 ## Safety Model

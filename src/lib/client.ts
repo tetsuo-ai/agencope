@@ -52,9 +52,29 @@ export function connectAgentScope(
   };
 }
 
-function websocketUrl(): string {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${window.location.host}/ws`;
+interface BrowserLocationParts {
+  protocol: string;
+  hostname: string;
+  host: string;
+  port: string;
+}
+
+export function websocketUrl(
+  location: BrowserLocationParts = window.location,
+  configured = import.meta.env.VITE_AGENTSCOPE_WS_URL
+): string {
+  if (configured) {
+    return configured;
+  }
+
+  const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  const { hostname, port } = location;
+
+  if ((hostname === "127.0.0.1" || hostname === "localhost") && port !== "5179") {
+    return `${protocol}//${hostname}:5179/ws`;
+  }
+
+  return `${protocol}//${location.host}/ws`;
 }
 
 function parseServerMessage(value: unknown): AgentScopeServerMessage | null {

@@ -8,11 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": "http://127.0.0.1:5179",
-      "/health": "http://127.0.0.1:5179",
-      "/ws": {
-        target: "ws://127.0.0.1:5179",
-        ws: true
-      }
+      "/health": "http://127.0.0.1:5179"
     }
   },
   test: {

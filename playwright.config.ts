@@ -4,21 +4,22 @@ export default defineConfig({
   testDir: "tests/smoke",
   timeout: 30_000,
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: "http://127.0.0.1:6173",
     trace: "retain-on-failure"
   },
   webServer: [
     {
       command:
-        "AGENTSCOPE_GROK_BIN=node AGENTSCOPE_GROK_ARGS=tests/fixtures/mock-grok-agent.mjs npm run dev:server",
-      url: "http://127.0.0.1:5179/health",
-      reuseExistingServer: !process.env.CI,
+        "AGENTSCOPE_PORT=6179 AGENTSCOPE_GROK_BIN=node AGENTSCOPE_GROK_ARGS=tests/fixtures/mock-grok-agent.mjs npm run dev:server",
+      url: "http://127.0.0.1:6179/health",
+      reuseExistingServer: false,
       timeout: 30_000
     },
     {
-      command: "npm run dev:web",
-      url: "http://127.0.0.1:5173",
-      reuseExistingServer: !process.env.CI,
+      command:
+        "VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:6179/ws npm run dev:web -- --port 6173 --strictPort",
+      url: "http://127.0.0.1:6173",
+      reuseExistingServer: false,
       timeout: 30_000
     }
   ],

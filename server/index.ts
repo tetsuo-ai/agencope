@@ -21,11 +21,23 @@ export function createApp() {
 const { app, server, runtime, config } = createApp();
 
 if (process.env.NODE_ENV !== "test") {
-  void runtime.start();
+  server.on("error", (error: NodeJS.ErrnoException) => {
+    if (error.code === "EADDRINUSE") {
+      console.error(
+        `AgentScope server could not bind http://${config.host}:${config.port}. ` +
+          "Another process is already using that port. Stop it or set AGENTSCOPE_PORT."
+      );
+      process.exit(1);
+    }
+
+    throw error;
+  });
+
   server.listen(config.port, config.host, () => {
     console.log(
       `AgentScope server listening on http://${config.host}:${config.port}`
     );
+    void runtime.start();
   });
 
   const shutdown = () => {

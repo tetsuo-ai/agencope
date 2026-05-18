@@ -127,7 +127,7 @@ function isStringRecord(value: unknown): value is Record<string, string> {
 
 export function isAllowedOrigin(
   origin: string | undefined,
-  allowedOrigins: string[]
+  _allowedOrigins: string[]
 ): boolean {
   if (!origin) {
     return true;
@@ -135,9 +135,7 @@ export function isAllowedOrigin(
 
   try {
     const parsed = new URL(origin);
-    const isLocalhost =
-      parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
-    return isLocalhost && allowedOrigins.includes(origin);
+    return parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
   } catch {
     return false;
   }
