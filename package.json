@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "npm run typecheck",
     "format:check": "npm run lint",
-    "check:validation": "node scripts/check-validation-contract.mjs",
+    "check:validation": "tsx scripts/check-validation-contract.ts",
     "check:grok-docs": "tsx scripts/check-grok-doc-coverage.ts",
     "check:todo": "tsx scripts/check-todo-contract.ts",
     "check:e2e-coverage": "tsx scripts/check-e2e-coverage.ts",

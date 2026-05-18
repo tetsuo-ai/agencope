@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { checkDocsContract } from "../../scripts/check-docs-contract";
 import { checkE2ECoverage } from "../../scripts/check-e2e-coverage";
 import { checkGrokDocCoverage } from "../../scripts/check-grok-doc-coverage";
@@ -6,6 +9,10 @@ import { checkSchemaContract } from "../../scripts/check-schema-contract";
 import { checkTodoContract } from "../../scripts/check-todo-contract";
 import { parseTodoRows } from "../../scripts/contract-utils";
 import { runDoctor } from "../../scripts/doctor";
+import {
+  findSkippedOrFocusedTests,
+  formatTestPolicyViolations
+} from "../../scripts/test-file-policy";
 
 describe("completion contract checkers", () => {
   it("parses TODO rows with stable ids and sections", () => {
@@ -32,6 +39,29 @@ describe("completion contract checkers", () => {
       expect.arrayContaining(["local-main-only", "e2e-coverage"])
     );
     expect(checkGrokDocCoverage()).toContain("~/.grok/docs/user-guide/14-agent-mode.md");
+  });
+
+  it("rejects skipped or focused tests", () => {
+    expect(findSkippedOrFocusedTests()).toEqual([]);
+
+    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-test-policy-"));
+    try {
+      const focused = join(tempDir, "focused.test.ts");
+      const skipped = join(tempDir, "skipped.test.ts");
+      writeFileSync(focused, "import { it } from 'vitest';\n" + "it" + ".only('focus', () => {});\n");
+      writeFileSync(skipped, "import { test } from 'vitest';\n" + "test" + ".skip('skip', () => {});\n");
+
+      const violations = findSkippedOrFocusedTests([focused, skipped]);
+
+      expect(violations).toEqual([
+        { file: focused, kind: "only" },
+        { file: skipped, kind: "skip" }
+      ]);
+      expect(formatTestPolicyViolations(violations)).toContain("focused.test.ts: only");
+      expect(formatTestPolicyViolations(violations)).toContain("skipped.test.ts: skip");
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("runs the setup doctor without exposing unsafe defaults", async () => {

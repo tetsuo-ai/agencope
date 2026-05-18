@@ -276,17 +276,17 @@
       "section": "Testing Contract",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["vite.config.ts", "scripts/check-validation-contract.mjs", "package.json"],
-      "testFiles": ["tests/foundation.test.ts", "tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
+      "targetFiles": ["vite.config.ts", "scripts/check-validation-contract.ts", "scripts/test-file-policy.ts", "package.json"],
+      "testFiles": ["tests/foundation.test.ts", "tests/contract/checkers.test.ts", "tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
       "docs": ["README.md", "AGENTS.md"],
       "manualVerification": ["Run targeted tests, coverage, e2e, raw e2e, contract gates, real Grok smoke when available, and inspect artifacts."],
-      "notes": "Coverage, integration, e2e, accessibility, visual, performance, security, and fixture test requirements."
+      "notes": "Coverage, integration, e2e, accessibility, visual, performance, security, fixture, and skipped/focused-test policy requirements."
     },
     {
       "section": "Required Validation Commands",
       "status": "required",
       "sourceDocs": ["TODO.md"],
-      "targetFiles": ["package.json", "scripts/check-validation-contract.mjs"],
+      "targetFiles": ["package.json", "scripts/check-validation-contract.ts", "scripts/test-file-policy.ts"],
       "testFiles": ["tests/foundation.test.ts"],
       "docs": ["README.md", "AGENTS.md"],
       "manualVerification": ["Run every listed validation command before calling a section complete."],
