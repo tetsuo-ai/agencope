@@ -536,6 +536,39 @@ describe("App", () => {
     expect(await within(configPanel).findByText("Refreshed Grok Build")).toBeInTheDocument();
   });
 
+  it("maps Grok compact mode metadata onto cockpit density", async () => {
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse("Grok Build", { compact: true, density: "compact" })));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const configPanel = screen.getByRole("heading", { name: "Config" }).closest("section") as HTMLElement;
+    expect(await within(configPanel).findByText("Grok Build")).toBeInTheDocument();
+    expect(document.querySelector(".app-frame")).toHaveClass("density-compact");
+  });
+
   it("renders headless lab commands and blocks browser-started runs", async () => {
     const writeText = vi.fn();
     Object.defineProperty(navigator, "clipboard", {
@@ -639,6 +672,8 @@ describe("App", () => {
     });
 
     render(<App />);
+    expect(document.querySelector(".app-frame")).toHaveClass("density-compact");
+
     const performancePanel = screen.getByRole("heading", { name: "Performance" }).closest("section") as HTMLElement;
     expect(await within(performancePanel).findByText(/1 clients \/ 0 dropped sends/i)).toBeInTheDocument();
     fireEvent.click(within(performancePanel).getByRole("button", { name: /refresh diagnostics/i }));
@@ -1084,7 +1119,12 @@ function mcpApiResponse(name: string) {
   };
 }
 
-function configOverviewApiResponse(modelLabel = "Grok Build") {
+function configOverviewApiResponse(
+  modelLabel = "Grok Build",
+  options: { compact?: boolean; density?: string } = {}
+) {
+  const compact = options.compact ?? false;
+  const density = options.density ?? "normal";
   return {
     schemaVersion: 1,
     sources: [
@@ -1109,6 +1149,26 @@ function configOverviewApiResponse(modelLabel = "Grok Build") {
         precedence: 0,
         redacted: true,
         details: ["CLI, env, config, default"]
+      },
+      {
+        id: "ui.compact",
+        label: "Compact mode",
+        category: "ui",
+        value: compact,
+        source: compact ? "CLI compact flag" : "default",
+        precedence: compact ? 100 : 0,
+        redacted: true,
+        details: ["Grok compact mode is read-only from AgentScope"]
+      },
+      {
+        id: "ui.density",
+        label: "Browser density",
+        category: "ui",
+        value: density,
+        source: compact ? "Grok compact mode" : "default",
+        precedence: compact ? 100 : 0,
+        redacted: true,
+        details: ["Browser density follows Grok compact metadata"]
       }
     ],
     auth: {
@@ -1187,8 +1247,8 @@ function configOverviewApiResponse(modelLabel = "Grok Build") {
         builtIn: true,
         active: true,
         source: "built-in",
-        compact: false,
-        density: "normal",
+        compact,
+        density,
         syntaxStyle: "grok-night.tmTheme",
         redacted: true
       }
@@ -1213,7 +1273,7 @@ function configOverviewApiResponse(modelLabel = "Grok Build") {
       }
     ],
     browser: {
-      density: "normal",
+      density,
       theme: "groknight",
       reducedMotion: "browser-managed",
       rawDebugVisible: false,

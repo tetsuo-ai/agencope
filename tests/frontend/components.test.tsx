@@ -53,7 +53,7 @@ import type {
 
 describe("dashboard components", () => {
   it("renders the cockpit shell slots with landmarks", () => {
-    render(
+    const { container } = render(
       <AppShell
         header={<div>Header slot</div>}
         leftRail={<div>Left rail slot</div>}
@@ -64,12 +64,29 @@ describe("dashboard components", () => {
       />
     );
 
+    expect(container.querySelector(".app-frame")).toHaveClass("density-comfortable");
     expect(screen.getByRole("banner")).toHaveTextContent("Header slot");
     expect(screen.getByRole("navigation", { name: "AgentScope navigation and setup" })).toHaveTextContent("Left rail slot");
     expect(screen.getByRole("main", { name: "Agent run timeline" })).toHaveTextContent("Timeline slot");
     expect(screen.getByRole("complementary", { name: "Selected event inspector" })).toHaveTextContent("Inspector slot");
     expect(screen.getByText("Prompt dock slot")).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Status slot");
+  });
+
+  it("applies compact cockpit density", () => {
+    const { container } = render(
+      <AppShell
+        density="compact"
+        header={<div>Header slot</div>}
+        leftRail={<div>Left rail slot</div>}
+        timeline={<div>Timeline slot</div>}
+        inspector={<div>Inspector slot</div>}
+        promptDock={<div>Prompt dock slot</div>}
+        status={<div>Status slot</div>}
+      />
+    );
+
+    expect(container.querySelector(".app-frame")).toHaveClass("density-compact");
   });
 
   it("announces high-level status changes without streaming every token", () => {

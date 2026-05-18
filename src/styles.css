@@ -146,6 +146,68 @@ h3 {
   grid-template-rows: auto minmax(0, 1fr) auto auto;
 }
 
+.density-compact .session-header {
+  padding: 9px 12px;
+  gap: 10px;
+}
+
+.density-compact .left-rail,
+.density-compact .run-stage,
+.density-compact .inspector-rail {
+  padding: 10px;
+}
+
+.density-compact .left-rail,
+.density-compact .inspector-rail,
+.density-compact .panel,
+.density-compact .inspector-panel,
+.density-compact .palette-popover,
+.density-compact .command-list,
+.density-compact .remediation,
+.density-compact .form-grid {
+  gap: 7px;
+}
+
+.density-compact .panel,
+.density-compact .inspector-panel {
+  padding: 9px;
+}
+
+.density-compact button {
+  min-height: 30px;
+  gap: 5px;
+  padding: 0 9px;
+}
+
+.density-compact .icon-button {
+  width: 30px;
+}
+
+.density-compact .command-list button {
+  min-height: 38px;
+}
+
+.density-compact select,
+.density-compact input,
+.density-compact textarea {
+  padding: 7px 8px;
+}
+
+.density-compact textarea {
+  min-height: 96px;
+}
+
+.density-compact .badge,
+.density-compact .risk {
+  min-height: 20px;
+  padding: 1px 6px;
+}
+
+.density-compact .code-block {
+  max-height: 180px;
+  padding: 8px;
+}
+
 .top-bar,
 .status-row,
 .prompt-dock {

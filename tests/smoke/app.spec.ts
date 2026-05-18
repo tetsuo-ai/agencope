@@ -386,6 +386,36 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     return issues;
   });
   expect(syntaxHighlightIssues).toEqual([]);
+  const compactDensityIssues = await page.evaluate(() => {
+    const frame = document.querySelector(".app-frame");
+    const panel = document.querySelector(".panel");
+    const button = document.querySelector("button");
+    if (!(frame instanceof HTMLElement) || !(panel instanceof HTMLElement) || !(button instanceof HTMLElement)) {
+      return ["compact density probe target missing"];
+    }
+
+    const numericStyle = (element: Element, property: string) =>
+      Number.parseFloat(getComputedStyle(element).getPropertyValue(property)) || 0;
+    const comfortablePanelPadding = numericStyle(panel, "padding-top");
+    const comfortableButtonHeight = numericStyle(button, "min-height");
+
+    frame.classList.remove("density-comfortable");
+    frame.classList.add("density-compact");
+    const compactPanelPadding = numericStyle(panel, "padding-top");
+    const compactButtonHeight = numericStyle(button, "min-height");
+    frame.classList.remove("density-compact");
+    frame.classList.add("density-comfortable");
+
+    const issues: string[] = [];
+    if (!(compactPanelPadding < comfortablePanelPadding)) {
+      issues.push("compact density does not reduce panel padding");
+    }
+    if (!(compactButtonHeight < comfortableButtonHeight)) {
+      issues.push("compact density does not reduce control height");
+    }
+    return issues;
+  });
+  expect(compactDensityIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();

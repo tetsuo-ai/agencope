@@ -122,6 +122,21 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
   return reduceEvent(state, action.event);
 }
 
+function grokCompactModeEnabled(snapshot: ConfigOverviewSnapshot | null): boolean {
+  if (!snapshot) {
+    return false;
+  }
+
+  const effectiveCompact = snapshot.effectiveSettings.some(
+    (setting) => setting.id === "ui.compact" && setting.value === true
+  );
+  const activeThemeCompact = snapshot.themes.some(
+    (theme) => theme.active && theme.compact === true
+  );
+  const browserDensity = snapshot.browser.density.toLowerCase();
+  return effectiveCompact || activeThemeCompact || browserDensity === "compact";
+}
+
 export function App() {
   const [state, dispatch] = useReducer(reducer, initialDashboardState);
   const [copied, setCopied] = useState(false);
@@ -691,9 +706,14 @@ export function App() {
     ...state.server.errors,
     ...state.errors.map((error) => error.message)
   ];
+  const cockpitDensity =
+    browserStorageState.ui.density === "compact" || grokCompactModeEnabled(configOverviewSnapshot)
+      ? "compact"
+      : "comfortable";
 
   return (
     <AppShell
+      density={cockpitDensity}
       header={
         <ErrorBoundary label="System bar">
           <SessionHeader
