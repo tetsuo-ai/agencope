@@ -64,7 +64,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   `--experimental-memory`, `--no-memory`, `GROK_MEMORY`, `[memory]` config, and
   `~/.grok/memory/` file stats without reading memory file bodies by default;
   explicit previews are bounded, redacted, and limited to discovered memory item
-  IDs.
+  IDs. The same snapshot exposes retention, disabled-by-policy, stale-index,
+  clear, export, import, and rebuild states without adding mutation endpoints.
 - `server/hooksPlugins.ts`: read-only hook and plugin metadata inspection for
   global/project hook JSON, Claude-compatible settings hooks, user/project/CLI
   plugin directories, config plugin paths, installed plugins, marketplace

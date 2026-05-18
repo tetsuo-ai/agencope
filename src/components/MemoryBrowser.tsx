@@ -106,6 +106,44 @@ export function MemoryBrowser({
               ))}
             </ul>
           )}
+          <div>
+            <h3>Operations</h3>
+            <ul className="compact-list" aria-label="Memory operation states">
+              <li>
+                <strong>Retention</strong>
+                <span>{snapshot.states.retention}</span>
+                <span className="muted">
+                  {snapshot.states.retentionDays === null
+                    ? "default policy"
+                    : `${snapshot.states.retentionDays} days`}
+                </span>
+              </li>
+              <li>
+                <strong>Disabled by policy</strong>
+                <span>{snapshot.states.disabledByPolicy ? "yes" : "no"}</span>
+                {snapshot.states.disabledByPolicyReasons.length > 0 && (
+                  <span className="muted">{snapshot.states.disabledByPolicyReasons.join(", ")}</span>
+                )}
+              </li>
+              <li>
+                <strong>Stale index rebuild</strong>
+                <span>{snapshot.states.staleIndex}</span>
+                <span className="muted">{snapshot.actions.rebuildIndex}</span>
+              </li>
+              <li>
+                <strong>Clear</strong>
+                <span>{snapshot.actions.clear}</span>
+              </li>
+              <li>
+                <strong>Export</strong>
+                <span>{snapshot.actions.export}</span>
+              </li>
+              <li>
+                <strong>Import</strong>
+                <span>{snapshot.actions.import}</span>
+              </li>
+            </ul>
+          </div>
           {runtimeEvents.length > 0 && (
             <div>
               <h3>Runtime Events</h3>

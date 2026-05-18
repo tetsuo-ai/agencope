@@ -16,13 +16,16 @@ describe("memory metadata inspection", () => {
       enabled = true
       [memory.search]
       max_results = 8
+      [memory.retention]
+      days = 14
       ignored = "safe"
       not an assignment
     `)).toEqual({
       enabled: true,
       watcherEnabled: false,
       initialInjectionEnabled: true,
-      searchMaxResults: 8
+      searchMaxResults: 8,
+      retentionDays: 14
     });
   });
 
@@ -36,7 +39,10 @@ describe("memory metadata inspection", () => {
     mkdirSync(sessions, { recursive: true });
     mkdirSync(join(workspace, ".git"), { recursive: true });
     mkdirSync(join(home, ".grok"), { recursive: true });
-    writeFileSync(join(home, ".grok", "config.toml"), "[memory]\nenabled = true\n[memory.search]\nmax_results = 5\n");
+    writeFileSync(
+      join(home, ".grok", "config.toml"),
+      "[memory]\nenabled = true\n[memory.search]\nmax_results = 5\n[memory.retention]\ndays = 30\n"
+    );
     writeFileSync(join(memoryRoot, "MEMORY.md"), "token=secret global memory");
     writeFileSync(join(projectMemory, "MEMORY.md"), "secret workspace memory");
     writeFileSync(join(sessions, "2026-05-18.md"), "secret session memory");
@@ -69,7 +75,21 @@ describe("memory metadata inspection", () => {
           cli: "enabled",
           configEnabled: true,
           searchMaxResults: 5,
+          retentionDays: 30,
           configSources: ["~/.grok/config.toml"]
+        },
+        states: {
+          disabledByPolicy: false,
+          disabledByPolicyReasons: [],
+          retention: "configured",
+          retentionDays: 30,
+          staleIndex: "current"
+        },
+        actions: {
+          clear: "fail-closed",
+          export: "metadata-json",
+          import: "fail-closed",
+          rebuildIndex: "fail-closed"
         }
       });
       expect(snapshot.items).toEqual(expect.arrayContaining([
@@ -147,7 +167,13 @@ describe("memory metadata inspection", () => {
           configEnabled: true,
           watcherEnabled: true,
           searchMaxResults: 4,
+          retentionDays: null,
           configSources: ["~/.grok/config.toml", join(workspace, ".grok", "config.toml")]
+        },
+        states: {
+          retention: "default",
+          retentionDays: null,
+          staleIndex: "missing"
         }
       });
       expect(snapshot.items).toEqual(expect.arrayContaining([
@@ -182,6 +208,13 @@ describe("memory metadata inspection", () => {
       root: null,
       disabledReasons: ["--no-memory", "GROK_MEMORY=0"],
       warnings: ["Home directory is unavailable; Grok memory metadata cannot be inspected."],
+      states: {
+        disabledByPolicy: true,
+        disabledByPolicyReasons: ["--no-memory", "GROK_MEMORY=0"],
+        retention: "unknown",
+        retentionDays: null,
+        staleIndex: "missing"
+      },
       items: []
     });
   });
@@ -211,6 +244,9 @@ describe("memory metadata inspection", () => {
         settings: {
           env: "enabled",
           configEnabled: false
+        },
+        states: {
+          disabledByPolicy: false
         }
       });
       expect(inspectMemory(baseConfig, { HOME: home, GROK_MEMORY: "false" })).toMatchObject({
@@ -219,6 +255,10 @@ describe("memory metadata inspection", () => {
         disabledReasons: ["GROK_MEMORY=0"],
         settings: {
           env: "disabled"
+        },
+        states: {
+          disabledByPolicy: true,
+          disabledByPolicyReasons: ["GROK_MEMORY=0"]
         }
       });
       expect(inspectMemory(baseConfig, { HOME: home })).toMatchObject({
@@ -228,6 +268,10 @@ describe("memory metadata inspection", () => {
         settings: {
           env: "unset",
           configEnabled: false
+        },
+        states: {
+          disabledByPolicy: true,
+          disabledByPolicyReasons: ["config.toml [memory].enabled=false"]
         }
       });
     } finally {
@@ -254,7 +298,11 @@ describe("memory metadata inspection", () => {
       expect(inspectMemory(config, { HOME: home })).toMatchObject({
         enabled: false,
         status: "unknown",
-        warnings: ["Grok memory directory is not present."]
+        warnings: ["Grok memory directory is not present."],
+        states: {
+          retention: "default",
+          staleIndex: "missing"
+        }
       });
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -304,6 +352,11 @@ describe("memory metadata inspection", () => {
         status: "unknown",
         root: "~/.grok/memory",
         warnings: ["Grok memory directory is not present."],
+        states: {
+          disabledByPolicy: false,
+          retention: "default",
+          staleIndex: "missing"
+        },
         items: []
       });
     } finally {

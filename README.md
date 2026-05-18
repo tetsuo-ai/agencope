@@ -129,9 +129,11 @@ paths, redacted stale-file warnings, and no automatic content previews. Search
 results show query matches with metadata source, score, recency, and a
 metadata-only snippet. File previews require an explicit click and return a
 bounded redacted preview for discovered memory item IDs only. Malformed
-session-log metadata appears as a warning without reading file bodies. Delete
-actions require confirmation and remain fail-closed until a safe trust workflow
-is implemented.
+session-log metadata appears as a warning without reading file bodies.
+Retention, disabled-by-policy, stale-index rebuild, clear, export, and import
+states are visible; destructive and import/rebuild controls stay fail-closed,
+and export is metadata-only until a safe trust workflow is implemented. Delete
+actions require confirmation and remain fail-closed.
 
 Hooks and plugins are metadata-only. AgentScope discovers global and project
 hook JSON, Claude-compatible settings hooks, user/project/CLI/config plugin

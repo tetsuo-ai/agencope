@@ -627,7 +627,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Render file watcher state.
 - [ ] Support opening/editing/deleting memory only through explicit safe actions
   with confirmation and redaction.
-- [ ] Add memory retention, clear, export, import, stale-index rebuild, and
+- [x] Add memory retention, clear, export, import, stale-index rebuild, and
   disabled-by-policy states.
 - [x] Add tests for disabled memory, missing files, malformed session logs,
   stale entries, redaction, search scoring display, and delete confirmation.

@@ -34,7 +34,18 @@ export interface MemorySettingsSnapshot {
   watcherEnabled: boolean | null;
   initialInjectionEnabled: boolean | null;
   searchMaxResults: number | null;
+  retentionDays: number | null;
   configSources: string[];
+}
+
+export type MemoryStaleIndexState = "current" | "stale" | "missing" | "unknown";
+
+export interface MemoryStateSnapshot {
+  disabledByPolicy: boolean;
+  disabledByPolicyReasons: string[];
+  retention: "configured" | "default" | "unknown";
+  retentionDays: number | null;
+  staleIndex: MemoryStaleIndexState;
 }
 
 export interface MemoryApiSnapshot {
@@ -46,11 +57,16 @@ export interface MemoryApiSnapshot {
   disabledReasons: string[];
   warnings: string[];
   settings: MemorySettingsSnapshot;
+  states: MemoryStateSnapshot;
   items: MemoryMetadataItem[];
   actions: {
     preview: MemoryPreviewPolicy;
     delete: MemoryActionPolicy;
     search: "metadata-only";
+    clear: MemoryActionPolicy;
+    export: "metadata-json";
+    import: MemoryActionPolicy;
+    rebuildIndex: MemoryActionPolicy;
   };
 }
 
@@ -76,6 +92,7 @@ interface MemoryTomlSettings {
   watcherEnabled: boolean | null;
   initialInjectionEnabled: boolean | null;
   searchMaxResults: number | null;
+  retentionDays: number | null;
   sources: string[];
 }
 
@@ -84,6 +101,7 @@ const EMPTY_TOML_SETTINGS: MemoryTomlSettings = {
   watcherEnabled: null,
   initialInjectionEnabled: null,
   searchMaxResults: null,
+  retentionDays: null,
   sources: []
 };
 const MEMORY_STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -124,13 +142,25 @@ export function inspectMemory(
       watcherEnabled: toml.watcherEnabled,
       initialInjectionEnabled: toml.initialInjectionEnabled,
       searchMaxResults: toml.searchMaxResults,
+      retentionDays: toml.retentionDays,
       configSources: toml.sources.map((source) => displayPath(source, home))
+    },
+    states: {
+      disabledByPolicy: disabledReasons.length > 0,
+      disabledByPolicyReasons: disabledReasons,
+      retention: toml.retentionDays !== null ? "configured" : home ? "default" : "unknown",
+      retentionDays: toml.retentionDays,
+      staleIndex: memoryStaleIndexState(itemSources.map((source) => source.item))
     },
     items: itemSources.map((source) => source.item),
     actions: {
       preview: "redacted-preview",
       delete: "fail-closed",
-      search: "metadata-only"
+      search: "metadata-only",
+      clear: "fail-closed",
+      export: "metadata-json",
+      import: "fail-closed",
+      rebuildIndex: "fail-closed"
     }
   };
 }
@@ -368,6 +398,7 @@ function discoverMemoryTomlSettings(home: string, workspace: string): MemoryToml
     settings.watcherEnabled = parsed.watcherEnabled ?? settings.watcherEnabled;
     settings.initialInjectionEnabled = parsed.initialInjectionEnabled ?? settings.initialInjectionEnabled;
     settings.searchMaxResults = parsed.searchMaxResults ?? settings.searchMaxResults;
+    settings.retentionDays = parsed.retentionDays ?? settings.retentionDays;
   }
   return settings;
 }
@@ -386,7 +417,8 @@ export function parseMemoryToml(value: string): Omit<MemoryTomlSettings, "source
     enabled: null,
     watcherEnabled: null,
     initialInjectionEnabled: null,
-    searchMaxResults: null
+    searchMaxResults: null,
+    retentionDays: null
   };
   let section = "";
 
@@ -421,9 +453,26 @@ export function parseMemoryToml(value: string): Omit<MemoryTomlSettings, "source
     if (section === "memory.search" && key === "max_results") {
       settings.searchMaxResults = numberValue;
     }
+    if (section === "memory.retention" && (key === "days" || key === "retention_days")) {
+      settings.retentionDays = numberValue;
+    }
   }
 
   return settings;
+}
+
+function memoryStaleIndexState(items: MemoryMetadataItem[]): MemoryStaleIndexState {
+  const indexes = items.filter((item) => item.kind === "index");
+  if (indexes.length === 0) {
+    return "missing";
+  }
+  if (indexes.some((item) => item.stale)) {
+    return "stale";
+  }
+  if (indexes.every((item) => item.exists)) {
+    return "current";
+  }
+  return "unknown";
 }
 
 function safeReadDir(path: string): Dirent[] {

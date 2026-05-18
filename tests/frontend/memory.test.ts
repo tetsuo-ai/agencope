@@ -38,7 +38,14 @@ describe("memory browser API", () => {
       { ...valid, settings: { ...valid.settings, watcherEnabled: "yes" } },
       { ...valid, settings: { ...valid.settings, initialInjectionEnabled: "yes" } },
       { ...valid, settings: { ...valid.settings, searchMaxResults: -1 } },
+      { ...valid, settings: { ...valid.settings, retentionDays: -1 } },
       { ...valid, settings: { ...valid.settings, configSources: [1] } },
+      { ...valid, states: { ...valid.states, extra: true } },
+      { ...valid, states: { ...valid.states, disabledByPolicy: "yes" } },
+      { ...valid, states: { ...valid.states, disabledByPolicyReasons: [1] } },
+      { ...valid, states: { ...valid.states, retention: "forever" } },
+      { ...valid, states: { ...valid.states, retentionDays: -1 } },
+      { ...valid, states: { ...valid.states, staleIndex: "rebuilding" } },
       { ...valid, items: "none" },
       { ...valid, items: [{ ...valid.items[0], extra: true }] },
       { ...valid, items: [{ ...valid.items[0], id: 1 }] },
@@ -56,7 +63,11 @@ describe("memory browser API", () => {
       { ...valid, items: [{ ...valid.items[0], staleReason: 1 }] },
       { ...valid, actions: { ...valid.actions, preview: "allow" } },
       { ...valid, actions: { ...valid.actions, delete: "allow" } },
-      { ...valid, actions: { ...valid.actions, search: "content" } }
+      { ...valid, actions: { ...valid.actions, search: "content" } },
+      { ...valid, actions: { ...valid.actions, clear: "allow" } },
+      { ...valid, actions: { ...valid.actions, export: "contents" } },
+      { ...valid, actions: { ...valid.actions, import: "allow" } },
+      { ...valid, actions: { ...valid.actions, rebuildIndex: "allow" } }
     ];
 
     for (const value of cases) {
@@ -129,12 +140,24 @@ function memorySnapshot() {
       watcherEnabled: true,
       initialInjectionEnabled: true,
       searchMaxResults: 6,
+      retentionDays: 14,
       configSources: ["~/.grok/config.toml"]
+    },
+    states: {
+      disabledByPolicy: false,
+      disabledByPolicyReasons: [],
+      retention: "configured",
+      retentionDays: 14,
+      staleIndex: "current"
     },
     actions: {
       preview: "redacted-preview",
       delete: "fail-closed",
-      search: "metadata-only"
+      search: "metadata-only",
+      clear: "fail-closed",
+      export: "metadata-json",
+      import: "fail-closed",
+      rebuildIndex: "fail-closed"
     },
     items: [
       {

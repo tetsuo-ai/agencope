@@ -862,6 +862,8 @@ describe("App", () => {
 
     const memoryPanel = screen.getByRole("heading", { name: "Memory" }).closest("section") as HTMLElement;
     expect(await within(memoryPanel).findByText("project session summaries")).toBeInTheDocument();
+    expect(within(memoryPanel).getByText("Stale index rebuild")).toBeInTheDocument();
+    expect(within(memoryPanel).getByText("metadata-json")).toBeInTheDocument();
     const globalMemoryItem = within(memoryPanel).getByText("Global MEMORY.md").closest("li") as HTMLElement;
     fireEvent.click(within(globalMemoryItem).getByRole("button", { name: /reveal preview/i }));
     expect(await within(memoryPanel).findByText("[redacted memory preview]")).toBeInTheDocument();
@@ -1512,12 +1514,24 @@ function memoryApiResponse(title = "project session summaries") {
       watcherEnabled: true,
       initialInjectionEnabled: true,
       searchMaxResults: 6,
+      retentionDays: 14,
       configSources: ["~/.grok/config.toml"]
+    },
+    states: {
+      disabledByPolicy: false,
+      disabledByPolicyReasons: [],
+      retention: "configured",
+      retentionDays: 14,
+      staleIndex: "stale"
     },
     actions: {
       preview: "redacted-preview",
       delete: "fail-closed",
-      search: "metadata-only"
+      search: "metadata-only",
+      clear: "fail-closed",
+      export: "metadata-json",
+      import: "fail-closed",
+      rebuildIndex: "fail-closed"
     },
     items: [
       {

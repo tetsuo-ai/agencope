@@ -63,6 +63,7 @@ export function validateMemoryApiResponse(value: unknown): MemoryApiResult {
     "disabledReasons",
     "warnings",
     "settings",
+    "states",
     "items",
     "actions"
   ])) {
@@ -79,6 +80,7 @@ export function validateMemoryApiResponse(value: unknown): MemoryApiResult {
     !stringArray(value.disabledReasons) ||
     !stringArray(value.warnings) ||
     !memorySettings(value.settings) ||
+    !memoryStates(value.states) ||
     !memoryItems(value.items) ||
     !memoryActions(value.actions)
   ) {
@@ -132,6 +134,7 @@ function memorySettings(value: unknown): boolean {
       "watcherEnabled",
       "initialInjectionEnabled",
       "searchMaxResults",
+      "retentionDays",
       "configSources"
     ]) &&
     memorySettingState(value.env) &&
@@ -140,7 +143,24 @@ function memorySettings(value: unknown): boolean {
     nullableBoolean(value.watcherEnabled) &&
     nullableBoolean(value.initialInjectionEnabled) &&
     nullableNumber(value.searchMaxResults) &&
+    nullableNumber(value.retentionDays) &&
     stringArray(value.configSources);
+}
+
+function memoryStates(value: unknown): boolean {
+  return isRecord(value) &&
+    hasOnlyKeys(value, [
+      "disabledByPolicy",
+      "disabledByPolicyReasons",
+      "retention",
+      "retentionDays",
+      "staleIndex"
+    ]) &&
+    typeof value.disabledByPolicy === "boolean" &&
+    stringArray(value.disabledByPolicyReasons) &&
+    ["configured", "default", "unknown"].includes(String(value.retention)) &&
+    nullableNumber(value.retentionDays) &&
+    ["current", "stale", "missing", "unknown"].includes(String(value.staleIndex));
 }
 
 function memoryItems(value: unknown): value is MemoryMetadataItem[] {
@@ -179,10 +199,14 @@ function memoryItems(value: unknown): value is MemoryMetadataItem[] {
 
 function memoryActions(value: unknown): boolean {
   return isRecord(value) &&
-    hasOnlyKeys(value, ["preview", "delete", "search"]) &&
+    hasOnlyKeys(value, ["preview", "delete", "search", "clear", "export", "import", "rebuildIndex"]) &&
     value.preview === "redacted-preview" &&
     value.delete === "fail-closed" &&
-    value.search === "metadata-only";
+    value.search === "metadata-only" &&
+    value.clear === "fail-closed" &&
+    value.export === "metadata-json" &&
+    value.import === "fail-closed" &&
+    value.rebuildIndex === "fail-closed";
 }
 
 function memoryStatus(value: unknown): boolean {

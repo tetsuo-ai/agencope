@@ -2011,6 +2011,19 @@ describe("dashboard components", () => {
     expect(screen.getByText("config enabled")).toBeInTheDocument();
     expect(screen.getByText("runtime enabled")).toBeInTheDocument();
     expect(screen.getByText("Malformed session log metadata in project: broken.tmp")).toBeInTheDocument();
+    const memoryOperations = screen.getByLabelText("Memory operation states");
+    expect(within(memoryOperations).getByText("Retention")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("configured")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("14 days")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Disabled by policy")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("no")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Stale index rebuild")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("stale")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Clear")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Export")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("metadata-json")).toBeInTheDocument();
+    expect(within(memoryOperations).getByText("Import")).toBeInTheDocument();
+    expect(within(memoryOperations).getAllByText("fail-closed")).toHaveLength(3);
     expect(screen.getByText("Runtime Events")).toBeInTheDocument();
     expect(screen.getByText("Runtime status")).toBeInTheDocument();
     expect(screen.getByText("First-turn injection")).toBeInTheDocument();
@@ -2019,7 +2032,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("/dream")).toBeInTheDocument();
     expect(screen.getByText("output ~/.grok/memory/project/sessions/2026-05-18.md")).toBeInTheDocument();
     expect(screen.getByText("output ~/.grok/memory/project/MEMORY.md")).toBeInTheDocument();
-    expect(screen.getByText("stale")).toBeInTheDocument();
+    expect(screen.getAllByText("stale").length).toBeGreaterThan(1);
     expect(screen.getByText("Memory metadata is older than 30 days.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search memory metadata/i), {
       target: { value: "sessions" }
@@ -3238,12 +3251,24 @@ function memoryApiResponse() {
       watcherEnabled: true,
       initialInjectionEnabled: true,
       searchMaxResults: 6,
+      retentionDays: 14,
       configSources: ["~/.grok/config.toml"]
+    },
+    states: {
+      disabledByPolicy: false,
+      disabledByPolicyReasons: [],
+      retention: "configured" as const,
+      retentionDays: 14,
+      staleIndex: "stale" as const
     },
     actions: {
       preview: "redacted-preview" as const,
       delete: "fail-closed" as const,
-      search: "metadata-only" as const
+      search: "metadata-only" as const,
+      clear: "fail-closed" as const,
+      export: "metadata-json" as const,
+      import: "fail-closed" as const,
+      rebuildIndex: "fail-closed" as const
     },
     items: [
       {
