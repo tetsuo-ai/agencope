@@ -171,6 +171,120 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     }
   });
   expect(semanticColorIssues).toEqual([]);
+  const wcagContrastIssues = await page.evaluate(() => {
+    const frame = document.querySelector(".app-frame");
+    if (!(frame instanceof HTMLElement)) {
+      return ["contrast probe target missing"];
+    }
+    const appFrame = frame;
+    const probe = document.createElement("div");
+    probe.className = "panel";
+    probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;";
+    probe.innerHTML = `
+      <p data-contrast="text">Readable text</p>
+      <p class="muted" data-contrast="muted">Muted text</p>
+      <button data-contrast="button">Plain button</button>
+      <button class="primary" data-contrast="primary">Primary button</button>
+      <span class="badge good" data-contrast="badge-good">safe</span>
+      <span class="badge warn" data-contrast="badge-warn">warning</span>
+      <span class="risk read" data-contrast="risk-read">read</span>
+      <span class="risk write" data-contrast="risk-write">write</span>
+      <span class="risk execute" data-contrast="risk-execute">execute</span>
+      <span class="risk unknown" data-contrast="risk-unknown">unknown</span>
+    `;
+    appFrame.append(probe);
+    const issues = [
+      ...contrastIssuesForTheme("dark"),
+      ...contrastIssuesForTheme("light")
+    ];
+    probe.remove();
+    appFrame.classList.remove("theme-light");
+    appFrame.classList.add("theme-dark");
+    return issues;
+
+    function contrastIssuesForTheme(theme: "dark" | "light"): string[] {
+      appFrame.classList.toggle("theme-light", theme === "light");
+      appFrame.classList.toggle("theme-dark", theme === "dark");
+      const themeIssues: string[] = [];
+      for (const element of probe.querySelectorAll<HTMLElement>("[data-contrast]")) {
+        const foreground = textColor(element);
+        const background = effectiveBackground(element);
+        if (!foreground || !background) {
+          themeIssues.push(
+            `${theme} ${element.dataset.contrast} unparsed color ${getComputedStyle(element).color} / ${getComputedStyle(element).backgroundColor}`
+          );
+          continue;
+        }
+        const ratio = contrastRatio(foreground, background);
+        if (ratio < 4.5) {
+          themeIssues.push(`${theme} ${element.dataset.contrast} contrast ${ratio.toFixed(2)}`);
+        }
+      }
+      return themeIssues;
+    }
+
+    function textColor(element: HTMLElement): Rgb | null {
+      return parseColor(getComputedStyle(element).color);
+    }
+
+    function effectiveBackground(element: HTMLElement): Rgb {
+      let current: HTMLElement | null = element;
+      while (current) {
+        const parsed = parseColor(getComputedStyle(current).backgroundColor);
+        if (parsed) {
+          return parsed;
+        }
+        current = current.parentElement;
+      }
+      return { red: 255, green: 255, blue: 255 };
+    }
+
+    function contrastRatio(foreground: Rgb, background: Rgb): number {
+      const lighter = Math.max(luminance(foreground), luminance(background));
+      const darker = Math.min(luminance(foreground), luminance(background));
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    function luminance(color: Rgb): number {
+      const channels = [color.red, color.green, color.blue].map((channel) => {
+        const normalized = channel / 255;
+        return normalized <= 0.03928
+          ? normalized / 12.92
+          : ((normalized + 0.055) / 1.055) ** 2.4;
+      });
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    }
+
+    function parseColor(value: string): Rgb | null {
+      const rgb = /^rgba?\(\s*([\d.]+)(?:,|\s)\s*([\d.]+)(?:,|\s)\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?/.exec(value);
+      if (rgb) {
+        if (rgb[4] === "0" || rgb[4] === "0%") {
+          return null;
+        }
+        return {
+          red: Number(rgb[1]),
+          green: Number(rgb[2]),
+          blue: Number(rgb[3])
+        };
+      }
+      const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(value);
+      if (srgb) {
+        return {
+          red: Math.round(Number(srgb[1]) * 255),
+          green: Math.round(Number(srgb[2]) * 255),
+          blue: Math.round(Number(srgb[3]) * 255)
+        };
+      }
+      return null;
+    }
+
+    interface Rgb {
+      red: number;
+      green: number;
+      blue: number;
+    }
+  });
+  expect(wcagContrastIssues).toEqual([]);
   const neutralCockpitIssues = await page.evaluate(() => {
     const issues: string[] = [];
     const cockpit = document.querySelector(".cockpit-grid");

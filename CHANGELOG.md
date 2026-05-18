@@ -253,3 +253,5 @@ All notable changes to AgentScope will be documented in this file.
   validation, docs, and the MCP panel.
 - Expanded the docs drift contract to catch stale public-doc commands, local
   paths, package script paths, CI/template references, and event names.
+- Added browser accessibility coverage for WCAG AA contrast on core text,
+  buttons, badges, and risk labels across dark and light themes.

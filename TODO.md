@@ -787,7 +787,7 @@ side panels explain, steer, and audit the timeline.
 
 ## Accessibility
 
-- [ ] Meet WCAG AA contrast.
+- [x] Meet WCAG AA contrast.
 - [x] Add landmarks for header, nav, main, aside, and footer.
 - [x] Give every icon button an accessible label and tooltip.
 - [ ] Support keyboard-only operation for every command.
