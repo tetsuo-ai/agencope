@@ -1,22 +1,40 @@
+import http from "node:http";
 import express from "express";
+import { loadConfig } from "./config";
+import { registerHealthRoutes } from "./routes/health";
+import { registerWebSocket } from "./routes/websocket";
+import { AgentScopeRuntime } from "./runtime";
 
-const host = "127.0.0.1";
-const port = Number(process.env.AGENTSCOPE_PORT ?? 5179);
-const app = express();
+export function createApp() {
+  const config = loadConfig();
+  const app = express();
+  const server = http.createServer(app);
+  const runtime = new AgentScopeRuntime(config);
 
-app.get("/health", (_request, response) => {
-  response.json({
-    ok: true,
-    name: "AgentScope",
-    grokConnected: false,
-    mode: "foundation"
-  });
-});
+  app.use(express.json({ limit: "128kb" }));
+  registerHealthRoutes(app, runtime);
+  registerWebSocket(server, runtime, config);
 
-if (process.env.NODE_ENV !== "test") {
-  app.listen(port, host, () => {
-    console.log(`AgentScope server listening on http://${host}:${port}`);
-  });
+  return { app, server, runtime, config };
 }
 
-export { app };
+const { app, server, runtime, config } = createApp();
+
+if (process.env.NODE_ENV !== "test") {
+  void runtime.start();
+  server.listen(config.port, config.host, () => {
+    console.log(
+      `AgentScope server listening on http://${config.host}:${config.port}`
+    );
+  });
+
+  const shutdown = () => {
+    runtime.dispose();
+    server.close(() => process.exit(0));
+  };
+
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
+
+export { app, server, runtime };

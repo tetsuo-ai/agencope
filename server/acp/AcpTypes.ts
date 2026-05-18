@@ -1,0 +1,72 @@
+import type { AgentScopeEvent } from "../../src/lib/events";
+
+export type JsonRpcId = string | number | null;
+
+export interface JsonRpcRequest {
+  jsonrpc: "2.0";
+  id: JsonRpcId;
+  method: string;
+  params?: unknown;
+}
+
+export interface JsonRpcNotification {
+  jsonrpc: "2.0";
+  method: string;
+  params?: unknown;
+}
+
+export interface JsonRpcSuccessResponse {
+  jsonrpc: "2.0";
+  id: JsonRpcId;
+  result: unknown;
+}
+
+export interface JsonRpcErrorObject {
+  code: number;
+  message: string;
+  data?: unknown;
+}
+
+export interface JsonRpcErrorResponse {
+  jsonrpc: "2.0";
+  id: JsonRpcId;
+  error: JsonRpcErrorObject;
+}
+
+export type JsonRpcMessage =
+  | JsonRpcRequest
+  | JsonRpcNotification
+  | JsonRpcSuccessResponse
+  | JsonRpcErrorResponse;
+
+export interface McpServerConfig {
+  name: string;
+  command?: string;
+  args?: string[];
+  url?: string;
+  enabled: boolean;
+  env?: Record<string, string>;
+  headers?: Record<string, string>;
+  tools?: McpToolSummary[];
+  status?: "unknown" | "connected" | "disconnected" | "auth_error" | "disabled";
+}
+
+export interface McpToolSummary {
+  name: string;
+  description?: string;
+  risk?: string;
+}
+
+export interface AcpSession {
+  sessionId: string;
+  cwd: string;
+  createdAt: string;
+}
+
+export interface CreateOrLoadSessionOptions {
+  cwd: string;
+  sessionId?: string | null;
+  mcpServers: McpServerConfig[];
+}
+
+export type AgentScopeEventCallback = (event: AgentScopeEvent) => void;

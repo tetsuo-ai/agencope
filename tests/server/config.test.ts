@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { isAllowedOrigin, loadConfig, parseArgs, redactSecrets } from "../../server/config";
+
+describe("config", () => {
+  it("uses local-only safe defaults", () => {
+    const config = loadConfig({}, process.cwd());
+
+    expect(config.host).toBe("127.0.0.1");
+    expect(config.grokBin).toBe("grok");
+    expect(config.grokArgs).toEqual(["agent", "stdio"]);
+    expect(config.debugRaw).toBe(false);
+    expect(config.yoloWarning).toBe(false);
+    expect(config.mcpServers).toEqual([]);
+  });
+
+  it("detects yolo args", () => {
+    const config = loadConfig(
+      { AGENTSCOPE_GROK_ARGS: "agent stdio --yolo" },
+      process.cwd()
+    );
+
+    expect(config.yoloWarning).toBe(true);
+  });
+
+  it("parses quoted Grok args", () => {
+    expect(parseArgs('agent stdio --model "grok-build"')).toEqual([
+      "agent",
+      "stdio",
+      "--model",
+      "grok-build"
+    ]);
+  });
+
+  it("refuses non-local origins", () => {
+    const config = loadConfig({}, process.cwd());
+
+    expect(isAllowedOrigin("http://127.0.0.1:5173", config.allowedOrigins)).toBe(true);
+    expect(isAllowedOrigin("https://example.com", config.allowedOrigins)).toBe(false);
+  });
+
+  it("redacts obvious secrets", () => {
+    expect(
+      redactSecrets({
+        Authorization: "Bearer secret",
+        nested: { api_key: "sk-test", safe: "value" }
+      })
+    ).toEqual({
+      Authorization: "[redacted]",
+      nested: { api_key: "[redacted]", safe: "value" }
+    });
+  });
+});
