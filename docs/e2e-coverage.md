@@ -45,6 +45,8 @@ colors, and semantic hue roles for cyan live/streaming, green read/safe, amber
 caution/write, red destructive/blocked, and violet unknown/system states.
 It verifies the app shell is a neutral dark cockpit instead of a brown panel
 grid by checking responsive cockpit columns and surface background hue/lightness.
+Light-theme coverage verifies GrokDay/light theme metadata maps onto the shell
+and that the same surfaces invert to readable light backgrounds with dark text.
 It also enforces visual-discipline bounds for 1px borders, dense core spacing,
 restrained shadow blur, heading hierarchy, and absence of decorative gradient,
 blob, or orb CSS.

@@ -569,6 +569,42 @@ describe("App", () => {
     expect(document.querySelector(".app-frame")).toHaveClass("density-compact");
   });
 
+  it("maps GrokDay theme metadata onto light cockpit theme", async () => {
+    vi.mocked(window.fetch).mockImplementation((input) => {
+      if (String(input) === "/api/doctor") {
+        return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state") {
+        return Promise.resolve(jsonResponse(localStateApiResponse()));
+      }
+      if (String(input) === "/api/mcp") {
+        return Promise.resolve(jsonResponse(mcpApiResponse("project-mcp")));
+      }
+      if (String(input) === "/api/config-overview") {
+        return Promise.resolve(jsonResponse(configOverviewApiResponse("Grok Build", {
+          themeId: "grokday",
+          themeLabel: "GrokDay"
+        })));
+      }
+      if (String(input) === "/api/memory") {
+        return Promise.resolve(jsonResponse(memoryApiResponse()));
+      }
+      if (String(input) === "/api/hooks-plugins") {
+        return Promise.resolve(jsonResponse(hookPluginApiResponse()));
+      }
+      if (String(input) === "/api/skills-agents") {
+        return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+
+    render(<App />);
+
+    const configPanel = screen.getByRole("heading", { name: "Config" }).closest("section") as HTMLElement;
+    expect(await within(configPanel).findByText("GrokDay")).toBeInTheDocument();
+    expect(document.querySelector(".app-frame")).toHaveClass("theme-light");
+  });
+
   it("renders headless lab commands and blocks browser-started runs", async () => {
     const writeText = vi.fn();
     Object.defineProperty(navigator, "clipboard", {
@@ -1121,10 +1157,13 @@ function mcpApiResponse(name: string) {
 
 function configOverviewApiResponse(
   modelLabel = "Grok Build",
-  options: { compact?: boolean; density?: string } = {}
+  options: { compact?: boolean; density?: string; themeId?: string; themeLabel?: string } = {}
 ) {
   const compact = options.compact ?? false;
   const density = options.density ?? "normal";
+  const themeId = options.themeId ?? "groknight";
+  const themeLabel = options.themeLabel ?? "GrokNight";
+  const syntaxStyle = themeId === "grokday" ? "grok-day.tmTheme" : "grok-night.tmTheme";
   return {
     schemaVersion: 1,
     sources: [
@@ -1149,6 +1188,16 @@ function configOverviewApiResponse(
         precedence: 0,
         redacted: true,
         details: ["CLI, env, config, default"]
+      },
+      {
+        id: "ui.theme",
+        label: "Theme",
+        category: "ui",
+        value: themeId,
+        source: "default",
+        precedence: 0,
+        redacted: true,
+        details: ["Built-in and custom web themes are reported separately"]
       },
       {
         id: "ui.compact",
@@ -1242,14 +1291,14 @@ function configOverviewApiResponse(
     ],
     themes: [
       {
-        id: "groknight",
-        label: "GrokNight",
+        id: themeId,
+        label: themeLabel,
         builtIn: true,
         active: true,
         source: "built-in",
         compact,
         density,
-        syntaxStyle: "grok-night.tmTheme",
+        syntaxStyle,
         redacted: true
       }
     ],
@@ -1274,7 +1323,7 @@ function configOverviewApiResponse(
     ],
     browser: {
       density,
-      theme: "groknight",
+      theme: themeId,
       reducedMotion: "browser-managed",
       rawDebugVisible: false,
       defaultPanelLayout: "cockpit",

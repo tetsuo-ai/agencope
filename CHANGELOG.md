@@ -134,6 +134,8 @@ All notable changes to AgentScope will be documented in this file.
   for distinct token and diff line treatments.
 - Added browser smoke coverage for visual interaction states including hover,
   selected, disabled, loading, empty, and error styling.
+- Added light cockpit theme support mapped from GrokDay/light theme metadata,
+  with React and browser smoke coverage for readable inverted surfaces.
 - Added compact cockpit density mapped from browser storage and Grok compact-mode
   metadata, with React and browser smoke coverage.
 - Added a local-only HTTP CORS guard so browser API calls can reach the bridge

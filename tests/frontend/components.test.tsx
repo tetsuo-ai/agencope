@@ -65,6 +65,7 @@ describe("dashboard components", () => {
     );
 
     expect(container.querySelector(".app-frame")).toHaveClass("density-comfortable");
+    expect(container.querySelector(".app-frame")).toHaveClass("theme-dark");
     expect(screen.getByRole("banner")).toHaveTextContent("Header slot");
     expect(screen.getByRole("navigation", { name: "AgentScope navigation and setup" })).toHaveTextContent("Left rail slot");
     expect(screen.getByRole("main", { name: "Agent run timeline" })).toHaveTextContent("Timeline slot");
@@ -87,6 +88,22 @@ describe("dashboard components", () => {
     );
 
     expect(container.querySelector(".app-frame")).toHaveClass("density-compact");
+  });
+
+  it("applies light cockpit theme", () => {
+    const { container } = render(
+      <AppShell
+        theme="light"
+        header={<div>Header slot</div>}
+        leftRail={<div>Left rail slot</div>}
+        timeline={<div>Timeline slot</div>}
+        inspector={<div>Inspector slot</div>}
+        promptDock={<div>Prompt dock slot</div>}
+        status={<div>Status slot</div>}
+      />
+    );
+
+    expect(container.querySelector(".app-frame")).toHaveClass("theme-light");
   });
 
   it("announces high-level status changes without streaming every token", () => {

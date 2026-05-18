@@ -137,6 +137,32 @@ function grokCompactModeEnabled(snapshot: ConfigOverviewSnapshot | null): boolea
   return effectiveCompact || activeThemeCompact || browserDensity === "compact";
 }
 
+function grokLightThemeEnabled(snapshot: ConfigOverviewSnapshot | null): boolean {
+  if (!snapshot) {
+    return false;
+  }
+
+  const themeSetting = snapshot.effectiveSettings.find(
+    (setting) => setting.id === "ui.theme" && typeof setting.value === "string"
+  )?.value;
+  const activeTheme = snapshot.themes.find((theme) => theme.active);
+  return [
+    snapshot.browser.theme,
+    themeSetting,
+    activeTheme?.id,
+    activeTheme?.label
+  ].some((theme) => isGrokLightTheme(theme));
+}
+
+function isGrokLightTheme(theme: unknown): boolean {
+  if (typeof theme !== "string") {
+    return false;
+  }
+
+  const normalized = theme.toLowerCase().replace(/[\s_-]/g, "");
+  return normalized === "grokday" || normalized === "day" || normalized === "light";
+}
+
 export function App() {
   const [state, dispatch] = useReducer(reducer, initialDashboardState);
   const [copied, setCopied] = useState(false);
@@ -710,10 +736,12 @@ export function App() {
     browserStorageState.ui.density === "compact" || grokCompactModeEnabled(configOverviewSnapshot)
       ? "compact"
       : "comfortable";
+  const cockpitTheme = grokLightThemeEnabled(configOverviewSnapshot) ? "light" : "dark";
 
   return (
     <AppShell
       density={cockpitDensity}
+      theme={cockpitTheme}
       header={
         <ErrorBoundary label="System bar">
           <SessionHeader

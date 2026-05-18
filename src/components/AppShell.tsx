@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 interface AppShellProps {
   density?: "comfortable" | "compact";
+  theme?: "dark" | "light";
   header: ReactNode;
   leftRail: ReactNode;
   timeline: ReactNode;
@@ -12,6 +13,7 @@ interface AppShellProps {
 
 export function AppShell({
   density = "comfortable",
+  theme = "dark",
   header,
   leftRail,
   timeline,
@@ -20,7 +22,7 @@ export function AppShell({
   status
 }: AppShellProps) {
   return (
-    <div className={`app-frame density-${density}`}>
+    <div className={`app-frame density-${density} theme-${theme}`}>
       <header className="top-bar">{header}</header>
       <div className="cockpit-grid">
         <nav className="left-rail" aria-label="AgentScope navigation and setup">

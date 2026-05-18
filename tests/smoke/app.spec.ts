@@ -194,6 +194,64 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     }
   });
   expect(neutralCockpitIssues).toEqual([]);
+  const lightThemeIssues = await page.evaluate(() => {
+    const frame = document.querySelector(".app-frame");
+    if (!(frame instanceof HTMLElement)) {
+      return ["theme probe target missing"];
+    }
+
+    frame.classList.remove("theme-dark");
+    frame.classList.add("theme-light");
+    const issues: string[] = [];
+    for (const selector of [
+      ".app-frame",
+      ".top-bar",
+      ".left-rail",
+      ".run-stage",
+      ".inspector-rail",
+      ".panel",
+      ".inspector-panel",
+      ".prompt-dock"
+    ]) {
+      const element = document.querySelector(selector);
+      const color = element ? parseRgb(getComputedStyle(element).backgroundColor) : null;
+      if (!color) {
+        issues.push(`${selector} light theme background missing`);
+        continue;
+      }
+      const lightness = rgbLightness(color.red, color.green, color.blue);
+      if (lightness < 0.74) {
+        issues.push(`${selector} background is not light in GrokDay theme`);
+      }
+    }
+    const text = parseRgb(getComputedStyle(frame).color);
+    if (!text || rgbLightness(text.red, text.green, text.blue) > 0.28) {
+      issues.push("light theme text is not dark enough");
+    }
+    frame.classList.remove("theme-light");
+    frame.classList.add("theme-dark");
+    return issues;
+
+    function parseRgb(value: string): { red: number; green: number; blue: number } | null {
+      const match = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value);
+      if (!match || value.endsWith(", 0)")) {
+        return null;
+      }
+      return {
+        red: Number(match[1]),
+        green: Number(match[2]),
+        blue: Number(match[3])
+      };
+    }
+
+    function rgbLightness(red: number, green: number, blue: number) {
+      const r = red / 255;
+      const g = green / 255;
+      const b = blue / 255;
+      return (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
+    }
+  });
+  expect(lightThemeIssues).toEqual([]);
   const visualDisciplineIssues = await page.evaluate(() => {
     const issues: string[] = [];
     const cssText = [...document.styleSheets].flatMap((sheet) => {

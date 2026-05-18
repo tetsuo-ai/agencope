@@ -372,7 +372,7 @@ side panels explain, steer, and audit the timeline.
   MCP, terminal, plugins, hooks, sandbox, errors, search, copy, stop, retry,
   settings, and export.
 - [x] Use monospace only for code, commands, paths, IDs, JSON, logs, and diffs.
-- [ ] Add light theme support if the Grok theme matrix requires it.
+- [x] Add light theme support if the Grok theme matrix requires it.
 - [x] Add compact density mode mapped to Grok compact-mode behavior.
 - [x] Add syntax highlighting styles for code blocks and diffs.
 - [x] Add accessible focus rings, hover states, selected states, disabled states,

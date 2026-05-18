@@ -144,6 +144,8 @@ h3 {
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .density-compact .session-header {
@@ -938,6 +940,98 @@ summary {
   to {
     transform: rotate(360deg);
   }
+}
+
+.theme-light {
+  --surface: #f6f8fb;
+  --surfaceRaised: #ffffff;
+  --surface-raised: var(--surfaceRaised);
+  --surface-panel: #eef3f8;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #111827;
+  --muted: #526174;
+  --accent: #007f8b;
+  --success: #087a4c;
+  --warning: #946200;
+  --danger: #c02f40;
+  --info: #2563eb;
+  --unknown: #6d4edb;
+}
+
+.theme-light button,
+.theme-light select,
+.theme-light input,
+.theme-light textarea {
+  background: #ffffff;
+  color: var(--text);
+}
+
+.theme-light button.primary {
+  background: #007f8b;
+  color: #ffffff;
+}
+
+.theme-light .top-bar,
+.theme-light .status-row,
+.theme-light .prompt-dock {
+  background: rgba(246, 248, 251, 0.98);
+}
+
+.theme-light .left-rail,
+.theme-light .inspector-rail {
+  background: #eef3f8;
+}
+
+.theme-light .run-stage {
+  background: #f8fafc;
+}
+
+.theme-light .panel,
+.theme-light .inspector-panel,
+.theme-light .timeline-toolbar,
+.theme-light .timeline-search,
+.theme-light .follow-toggle {
+  background: #ffffff;
+}
+
+.theme-light .panel.safety {
+  border-color: #57aa9d;
+}
+
+.theme-light .panel.danger {
+  border-color: #e08a95;
+}
+
+.theme-light .code-block,
+.theme-light .json-preview,
+.theme-light .tool-output {
+  background: #f8fafc;
+  color: var(--text);
+}
+
+.theme-light .badge,
+.theme-light .risk,
+.theme-light .filter-chip,
+.theme-light .prompt-dock .prompt-panel,
+.theme-light .stack-list > li,
+.theme-light .timeline > li,
+.theme-light .plan-list > li {
+  background: #f8fafc;
+}
+
+.theme-light .timeline-item.selected {
+  background: #dff7fb;
+}
+
+.theme-light .stream-text,
+.theme-light pre {
+  color: var(--text);
+}
+
+.theme-light .inspector-meta dt,
+.theme-light .meta-list dt {
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
