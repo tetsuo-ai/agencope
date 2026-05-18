@@ -217,8 +217,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   labels, fail-closed decision controls, raw details when debug mode is enabled,
   and redacted CLI `--allow`/`--deny` rules from config overview metadata.
 - `src/components/SessionsPanel.tsx`: renders the active workspace, current
-  session, explicit worktree note, bounded recent-session load actions, and the
+  session, explicit worktree note, `SessionBrowser` rows, and the
   `LocalStateManager` status/control surface.
+- `src/components/SessionBrowser.tsx`: renders bounded recent-session rows with
+  workspace/model/timestamp metadata and explicit load controls.
 - `src/components/LocalStateManager.tsx`: renders local-state status, replay
   event counts, retention summaries, warnings, refresh, and safe delete
   controls for workspace `.agentscope/` metadata.

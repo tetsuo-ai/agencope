@@ -266,7 +266,7 @@ are in [Demo and screenshots](docs/demo.md).
   share one versioned report schema.
 - Local state and sessions: `server/localState.ts`, `/api/local-state`,
   `src/lib/localState.ts`, `src/components/LocalStateManager.tsx`, and
-  `src/components/SessionsPanel.tsx` expose validated, schema-versioned
+  `src/components/SessionBrowser.tsx` expose validated, schema-versioned
   recent-session and replay metadata with refresh, delete, and load controls.
 - Extension metadata: `server/hooksPlugins.ts`, `/api/hooks-plugins`,
   `src/lib/hooksPlugins.ts`, and `src/components/HookPluginInspector.tsx`

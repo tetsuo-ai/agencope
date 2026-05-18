@@ -27,6 +27,7 @@ import {
 } from "../../src/components/RunTimeline";
 import { SafetyBanner } from "../../src/components/SafetyBanner";
 import { SessionControls } from "../../src/components/SessionControls";
+import { SessionBrowser } from "../../src/components/SessionBrowser";
 import { SessionHeader } from "../../src/components/SessionHeader";
 import { SessionsPanel } from "../../src/components/SessionsPanel";
 import { SetupDoctor } from "../../src/components/SetupDoctor";
@@ -796,6 +797,34 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(onDelete).toHaveBeenCalledOnce();
+  });
+
+  it("renders SessionBrowser rows and disabled load state", () => {
+    const onLoadSession = vi.fn();
+    const { rerender } = render(
+      <SessionBrowser
+        sessions={localStatePayload().recentSessions}
+        disabled={false}
+        onLoadSession={onLoadSession}
+      />
+    );
+
+    expect(screen.getByLabelText("Recent persisted sessions")).toBeInTheDocument();
+    expect(screen.getByText("session-1")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /^load$/i })[0]);
+    expect(onLoadSession).toHaveBeenCalledWith("session-1");
+
+    rerender(
+      <SessionBrowser
+        sessions={localStatePayload().recentSessions}
+        disabled={true}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getAllByRole("button", { name: /^load$/i })[0]).toBeDisabled();
+
+    rerender(<SessionBrowser sessions={[]} disabled={false} onLoadSession={onLoadSession} />);
+    expect(screen.getByText(/No recent session rows/i)).toBeInTheDocument();
   });
 
   it("contains render failures inside error boundaries", () => {

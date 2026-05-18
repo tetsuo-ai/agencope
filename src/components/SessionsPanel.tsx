@@ -1,10 +1,10 @@
 import type { AgentScopeState } from "../lib/events";
 import {
   LOCAL_STATE_SESSION_RENDER_LIMIT,
-  type LocalStateApiSnapshot,
-  type LocalStateSessionRecord
+  type LocalStateApiSnapshot
 } from "../lib/localState";
 import { LocalStateManager } from "./LocalStateManager";
+import { SessionBrowser } from "./SessionBrowser";
 
 interface SessionsPanelProps {
   state: AgentScopeState;
@@ -50,46 +50,12 @@ export function SessionsPanel({
         onDelete={onDelete}
       />
       {recentSessions.length > 0 && (
-        <ol className="compact-list session-list" aria-label="Recent persisted sessions">
-          {recentSessions.map((session) => (
-            <SessionRow
-              key={`${session.sessionId}:${session.workspace}`}
-              session={session}
-              disabled={state.connection !== "connected"}
-              onLoadSession={onLoadSession}
-            />
-          ))}
-        </ol>
+        <SessionBrowser
+          sessions={recentSessions}
+          disabled={state.connection !== "connected"}
+          onLoadSession={onLoadSession}
+        />
       )}
     </section>
-  );
-}
-
-function SessionRow({
-  session,
-  disabled,
-  onLoadSession
-}: {
-  session: LocalStateSessionRecord;
-  disabled: boolean;
-  onLoadSession: (sessionId: string) => void;
-}) {
-  return (
-    <li>
-      <div className="session-row">
-        <div>
-          <strong>{session.sessionId}</strong>
-          <small>{session.model ? `${session.model} - ` : ""}{session.updatedAt}</small>
-          <small title={session.workspace}>{session.workspace}</small>
-        </div>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => onLoadSession(session.sessionId)}
-        >
-          Load
-        </button>
-      </div>
-    </li>
   );
 }
