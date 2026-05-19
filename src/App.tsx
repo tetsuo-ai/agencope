@@ -792,7 +792,11 @@ export function App() {
 
   const retryLastPrompt = () => {
     if (lastPromptText) {
-      connectionRef.current?.send({ type: "prompt", text: lastPromptText });
+      connectionRef.current?.send({
+        type: "prompt",
+        text: lastPromptText,
+        parts: [{ type: "text", text: lastPromptText }]
+      });
     }
   };
 

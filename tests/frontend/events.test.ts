@@ -183,6 +183,10 @@ describe("message and event schema contracts", () => {
       { ...connectedState(), session: { sessionId: "s1", workspace: "/repo", model: 1 } },
       { ...connectedState(), session: { sessionId: "s1", workspace: "/repo", loadedFromEnv: "false" } },
       { ...connectedState(), debugRaw: "false" },
+      { ...connectedState(), promptQueuePolicy: { mode: "queue", maxInFlight: 1, retry: "manual", reconnect: "restore-active-state" } },
+      { ...connectedState(), promptQueuePolicy: { mode: "reject-while-running", maxInFlight: 2, retry: "manual", reconnect: "restore-active-state" } },
+      { ...connectedState(), promptQueuePolicy: { mode: "reject-while-running", maxInFlight: 1, retry: "auto", reconnect: "restore-active-state" } },
+      { ...connectedState(), promptQueuePolicy: { mode: "reject-while-running", maxInFlight: 1, retry: "manual", reconnect: "replay" } },
       { ...connectedState(), localOnly: "true" },
       { ...connectedState(), yoloWarning: "false" },
       { ...connectedState(), errors: "none" },
@@ -369,6 +373,12 @@ function connectedState(): AgentScopeState {
       debugRaw: false,
       acpProtocolVersion: "1",
       grokVersion: "0.0.0"
+    },
+    promptQueuePolicy: {
+      mode: "reject-while-running",
+      maxInFlight: 1,
+      retry: "manual",
+      reconnect: "restore-active-state"
     },
     debugRaw: false,
     localOnly: true,

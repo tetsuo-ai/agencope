@@ -611,6 +611,7 @@
       "targetFiles": [
         "src/components/PromptComposer.tsx",
         "src/components/PromptDock.tsx",
+        "src/components/ConnectionRecoveryPanel.tsx",
         "src/components/CommandPalette.tsx",
         "src/lib/promptTemplates.ts",
         "src/lib/slashCommands.ts",
@@ -639,9 +640,9 @@
         "examples/prompts/repo-architecture.md"
       ],
       "manualVerification": [
-        "Submit read-only prompts, typed text parts, supported slash commands, unsupported slash commands, large pasted drafts, stop/cancel, retry, reconnect during an in-flight prompt, placeholder attachment rejection, and keyboard shortcuts; verify unsupported slash commands and placeholder attachments never reach Grok."
+        "Submit read-only prompts, typed text parts, supported slash commands, unsupported slash commands, large pasted drafts, duplicate prompt while running, stop/cancel, manual retry, reconnect during an in-flight prompt, placeholder attachment rejection, and keyboard shortcuts; verify unsupported slash commands and placeholder attachments never reach Grok."
       ],
-      "notes": "Prompt entry, typed text parts, final prompt_result events, stable reconnect client IDs, placeholder attachment fail-closed behavior, templates, slash-command suggestions, local slash routing, command palette, safety preview, duplicate-submit prevention, cancelPrompt stop semantics, and unsupported command behavior.",
+      "notes": "Prompt entry, typed text parts, explicit reject-while-running queue policy, one in-flight prompt, manual retry semantics, active-state reconnect restore, final prompt_result events, stable reconnect client IDs, placeholder attachment fail-closed behavior, templates, slash-command suggestions, local slash routing, command palette, safety preview, duplicate-submit prevention, cancelPrompt stop semantics, and unsupported command behavior.",
       "edgeCases": {
         "malformedInput": "Prompt, Slash Commands, And Command Palette rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Prompt, Slash Commands, And Command Palette covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

@@ -121,12 +121,15 @@ Prompts are sent to ACP as typed `session/prompt` text parts. The browser keeps
 the legacy text field for compatibility, but the WebSocket validator also
 normalizes text parts and placeholder file references. Placeholder attachments
 are rejected with a visible recoverable error until AgentScope has a safe
-upload/read contract. Runtime state changes to `running` immediately after a
+upload/read contract. AgentScope uses a conservative prompt queue policy:
+`reject-while-running`, one in-flight prompt, manual retry, and active-state
+restore after reconnect. Runtime state changes to `running` immediately after a
 prompt starts, then to `complete` or `error` after the final ACP result,
 cancellation, or failure. A `prompt_result` event records the final status and
 request ID; raw result payloads remain gated behind `AGENTSCOPE_DEBUG_RAW=1`.
 The browser includes a stable local client ID in the WebSocket URL so reconnects
-during an in-flight prompt keep receiving targeted prompt events.
+during an in-flight prompt keep receiving targeted prompt events without
+replaying the prompt.
 
 Configuration metadata is read-only. AgentScope inspects local Grok config
 precedence, effective settings, auth metadata, model catalog, project rules,
@@ -372,9 +375,10 @@ are in [Demo and screenshots](docs/demo.md).
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
   state and `/health` without exposing local credentials.
 - Prompt lifecycle: duplicate sends are rejected while a turn is running, the
-  prompt panel exposes a Stop action backed by `cancelPrompt`, and prompt
-  completion/cancel/error emits `prompt_result` for replay and the timeline.
-  Local slash
+  prompt panel exposes a Stop action backed by `cancelPrompt`, manual Retry
+  resubmits the last prompt as typed text parts, reconnect restores active
+  prompt state without replaying the turn, and prompt completion/cancel/error
+  emits `prompt_result` for replay and the timeline. Local slash
   commands are parsed before reaching Grok: `/new`, `/load <session-id>`,
   `/doctor`, `/copy-session`, and `/stop` route locally, while unsupported
   slash commands render visible fail-closed errors. Keyboard paths cover

@@ -25,6 +25,9 @@ export function PromptDock({ state, children }: PromptDockProps) {
           <RotateCcw size={14} aria-hidden="true" data-icon-role="retry" />
           stop/retry ready
         </span>
+        <span className="badge">
+          queue {state.promptQueuePolicy?.mode ?? "reject-while-running"}
+        </span>
       </div>
       {children}
     </section>

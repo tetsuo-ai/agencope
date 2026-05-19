@@ -39,6 +39,11 @@ export function ConnectionRecoveryPanel({
         <dl className="meta-list">
           <dt>Prompt</dt>
           <dd>{state.promptStatus}</dd>
+          <dt>Prompt queue</dt>
+          <dd>
+            {state.promptQueuePolicy?.mode ?? "reject-while-running"} /
+            {state.promptQueuePolicy?.reconnect ?? "restore-active-state"}
+          </dd>
           <dt>Session</dt>
           <dd>{state.session.sessionId ?? "none"}</dd>
           <dt>Reconnect attempts</dt>

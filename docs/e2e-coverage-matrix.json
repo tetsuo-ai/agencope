@@ -99,7 +99,7 @@
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/frontend/slashCommands.test.ts"],
-      "manualVerification": ["Verify prompt submit, typed text-part submission, duplicate-submit prevention, stop/cancel, retry, reconnect during an in-flight prompt, final prompt_result complete/error/cancel states, placeholder attachment fail-closed behavior, command palette, slash-command suggestions, supported local slash routing, unsupported fail-closed slash commands, and safety preview."]
+      "manualVerification": ["Verify prompt submit, typed text-part submission, visible reject-while-running queue policy, duplicate-submit prevention, stop/cancel, manual retry, reconnect during an in-flight prompt without replaying the prompt, final prompt_result complete/error/cancel states, placeholder attachment fail-closed behavior, command palette, slash-command suggestions, supported local slash routing, unsupported fail-closed slash commands, and safety preview."]
     },
     {
       "section": "Permissions, Safety, And Sandbox",

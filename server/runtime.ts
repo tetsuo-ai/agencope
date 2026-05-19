@@ -20,6 +20,13 @@ import { createReleaseMetadata } from "./release";
 
 type RuntimeListener = (event: AgentScopeEvent) => void;
 
+const PROMPT_QUEUE_POLICY: AgentScopeState["promptQueuePolicy"] = {
+  mode: "reject-while-running",
+  maxInFlight: 1,
+  retry: "manual",
+  reconnect: "restore-active-state"
+};
+
 export interface RuntimeActionContext {
   clientId?: string;
   correlationId?: string;
@@ -91,6 +98,7 @@ export class AgentScopeRuntime {
       session: this.session,
       acp,
       release: createReleaseMetadata(this.config, acp),
+      promptQueuePolicy: PROMPT_QUEUE_POLICY,
       debugRaw: this.config.debugRaw,
       localOnly: this.config.host === "127.0.0.1",
       yoloWarning: this.config.yoloWarning,

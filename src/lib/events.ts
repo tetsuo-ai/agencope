@@ -72,6 +72,13 @@ export interface AcpConnectionMetadata {
 
 export type AgentScopeBuildMode = "development" | "production" | "test";
 
+export interface PromptQueuePolicy {
+  mode: "reject-while-running";
+  maxInFlight: 1;
+  retry: "manual";
+  reconnect: "restore-active-state";
+}
+
 export interface AgentScopeReleaseMetadata {
   schemaVersion: typeof AGENTSCOPE_RELEASE_SCHEMA_VERSION;
   name: "AgentScope";
@@ -88,6 +95,7 @@ export interface AgentScopeState {
   session: SessionMetadata;
   acp?: AcpConnectionMetadata | null;
   release: AgentScopeReleaseMetadata;
+  promptQueuePolicy?: PromptQueuePolicy;
   debugRaw: boolean;
   localOnly: boolean;
   yoloWarning: boolean;
@@ -551,11 +559,24 @@ function isAgentScopeState(value: unknown): value is AgentScopeState {
     isSessionMetadata(value.session) &&
     isOptionalAcpConnectionMetadata(value.acp) &&
     isAgentScopeReleaseMetadata(value.release) &&
+    isOptionalPromptQueuePolicy(value.promptQueuePolicy) &&
     typeof value.debugRaw === "boolean" &&
     typeof value.localOnly === "boolean" &&
     typeof value.yoloWarning === "boolean" &&
     Array.isArray(value.errors) &&
     value.errors.every((entry) => typeof entry === "string");
+}
+
+function isOptionalPromptQueuePolicy(value: unknown): value is PromptQueuePolicy | undefined {
+  return value === undefined ||
+    (
+      isRecord(value) &&
+      hasOnlyKeys(value, ["mode", "maxInFlight", "retry", "reconnect"]) &&
+      value.mode === "reject-while-running" &&
+      value.maxInFlight === 1 &&
+      value.retry === "manual" &&
+      value.reconnect === "restore-active-state"
+    );
 }
 
 function isAgentScopeReleaseMetadata(value: unknown): value is AgentScopeReleaseMetadata {

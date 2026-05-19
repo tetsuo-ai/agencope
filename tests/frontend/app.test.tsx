@@ -67,7 +67,7 @@ describe("App", () => {
       parts: [{ type: "text", text: "Say hello.\nSecond line." }]
     });
     fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
-    expect(client.send).toHaveBeenCalledWith({
+    expect(client.send).toHaveBeenLastCalledWith({
       type: "prompt",
       text: "Say hello.\nSecond line.",
       parts: [{ type: "text", text: "Say hello.\nSecond line." }]

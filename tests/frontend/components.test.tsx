@@ -789,6 +789,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("local bridge")).toBeInTheDocument();
     expect(screen.getByText("raw off")).toBeInTheDocument();
     expect(screen.getByText("no yolo")).toBeInTheDocument();
+    expect(screen.getByText("queue reject-while-running")).toBeInTheDocument();
     expect(screen.getByText("Composer slot")).toBeInTheDocument();
 
     rerender(
@@ -797,7 +798,13 @@ describe("dashboard components", () => {
           ...initialServerState,
           localOnly: false,
           debugRaw: true,
-          yoloWarning: true
+          yoloWarning: true,
+          promptQueuePolicy: {
+            mode: "reject-while-running",
+            maxInFlight: 1,
+            retry: "manual",
+            reconnect: "restore-active-state"
+          }
         }}
       >
         <div>Composer slot</div>
@@ -806,6 +813,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("review bind")).toBeInTheDocument();
     expect(screen.getByText("raw on")).toBeInTheDocument();
     expect(screen.getByText("--yolo configured")).toBeInTheDocument();
+    expect(screen.getByText("queue reject-while-running")).toBeInTheDocument();
   });
 
   it("renders session persistence states and controls", () => {
@@ -1473,10 +1481,30 @@ describe("dashboard components", () => {
 
     expect(screen.getByText("Connection recovery")).toBeInTheDocument();
     const connectionPanel = screen.getByText("Connection recovery").closest("section") as HTMLElement;
+    expect(within(connectionPanel).getByText(/reject-while-running \/restore-active-state/i)).toBeInTheDocument();
     expect(within(connectionPanel).getByText("3")).toBeInTheDocument();
     expect(within(connectionPanel).getByText("socket failed")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
+
+    rerender(
+      <ConnectionRecoveryPanel
+        state={{
+          ...initialServerState,
+          promptQueuePolicy: {
+            mode: "reject-while-running",
+            maxInFlight: 1,
+            retry: "manual",
+            reconnect: "restore-active-state"
+          }
+        }}
+        diagnostics={diagnostics}
+        loading={false}
+        error=""
+        onRefresh={onRefresh}
+      />
+    );
+    expect(screen.getByText(/reject-while-running \/restore-active-state/i)).toBeInTheDocument();
 
     rerender(
       <ConnectionRecoveryPanel

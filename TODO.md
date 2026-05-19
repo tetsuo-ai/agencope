@@ -264,7 +264,7 @@ so new Grok docs cannot be ignored.
   failure states, and UI recovery.
 - [x] Implement `session/prompt` with text parts, future attachments, in-flight
   state, cancellation, final result, and reconnect behavior.
-- [ ] Add prompt queue policy, duplicate submit prevention, stop/cancel
+- [x] Add prompt queue policy, duplicate submit prevention, stop/cancel
   semantics, retry semantics, and idempotent recovery after reconnect.
 - [ ] Normalize every documented `session/update` type: agent message chunks,
   thought chunks, tool calls, plan entries, permission requests, errors,

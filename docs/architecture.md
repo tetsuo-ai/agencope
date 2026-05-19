@@ -102,9 +102,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   scoped to the matching WebSocket connection. Session state includes the
   configured workspace, session ID, created timestamp, loaded-from-env flag, and
   active model metadata. Prompt lifecycle policy rejects duplicate submissions
-  while running, exposes `cancelPrompt` for stop actions, records complete/error
-  prompt state, and emits `PromptResultEvent` for final ACP prompt results,
-  cancellations, and failures.
+  while running, allows one in-flight prompt, exposes `cancelPrompt` for stop
+  actions, records complete/error prompt state, emits `PromptResultEvent` for
+  final ACP prompt results, cancellations, and failures, and publishes the
+  queue policy in state so reconnect and retry behavior stay visible.
   `runtime.diagnostics()` exposes versioned process, WebSocket, HTTP, and
   local-state counters through `/api/diagnostics` and health output.
 - `server/localState.ts`: optional `.agentscope/state.json` persistence for
