@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -142,6 +143,107 @@ describe("completion contract checkers", () => {
       writeFileSync("src/surface.ts", "// TODO replace with real implementation\nexport {};\n");
       writeMatrix();
       expectTodoContractError("src/surface.ts:1 contains a TODO/FIXME comment");
+    } finally {
+      process.chdir(cwd);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects stale or placeholder Grok doc coverage", () => {
+    const cwd = process.cwd();
+    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-grok-doc-contract-"));
+    const localDoc = join(tempDir, "local-grok-doc.md");
+    const sourceName = "~/.grok/demo.md";
+    const writeGrokCoverage = (options: {
+      content?: string;
+      snapshotSha?: string | null;
+      uiSurface?: string;
+    } = {}) => {
+      const content = options.content ?? "# Demo\n## Child\n";
+      writeFileSync(localDoc, content);
+      const sha256 = options.snapshotSha === undefined
+        ? createHash("sha256").update(content).digest("hex")
+        : options.snapshotSha;
+      const headings = [
+        { id: "demo-root", level: 1, text: "Demo", line: 1 },
+        { id: "demo-child", level: 2, text: "Child", line: 2 }
+      ];
+      writeFileSync(
+        "docs/grok-docs-inventory.json",
+        JSON.stringify({
+          version: 1,
+          generatedFrom: "test",
+          generatedAt: "2026-01-01T00:00:00.000Z",
+          sources: [{
+            source: sourceName,
+            localPath: localDoc,
+            available: true,
+            lineCount: content.split(/\r?\n/).length,
+            sha256,
+            headings
+          }]
+        })
+      );
+      writeFileSync(
+        "docs/grok-feature-matrix.json",
+        JSON.stringify({
+          version: 1,
+          inventory: "docs/grok-docs-inventory.json",
+          rows: headings.map((heading) => ({
+            source: sourceName,
+            heading: heading.text,
+            headingId: heading.id,
+            requiredBehavior: `Render ${heading.text} guidance with fail-closed validation.`,
+            uiSurface: options.uiSurface ?? "McpExplorer renders demo metadata and error states.",
+            serverSurface: "server/routes/health.ts exposes bounded demo metadata.",
+            tests: ["tests/demo.test.ts"],
+            docs: ["docs/demo.md"],
+            status: "required",
+            notes: "Test fixture coverage row."
+          }))
+        })
+      );
+      writeFileSync("docs/grok-doc-coverage.md", `${sourceName}\ndemo-root\ndemo-child\n`);
+    };
+    const expectGrokCoverageError = (expected: string) => {
+      let message = "";
+      try {
+        checkGrokDocCoverage("docs/grok-feature-matrix.json", "docs/grok-doc-coverage.md", "TODO.md");
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain(expected);
+    };
+
+    try {
+      process.chdir(tempDir);
+      mkdirSync("docs", { recursive: true });
+      mkdirSync("tests", { recursive: true });
+      writeFileSync(
+        "TODO.md",
+        [
+          "### Required Local Grok Sources",
+          "",
+          `- [x] Cover \`${sourceName}\`.`,
+          "",
+          "## Product Architecture",
+          ""
+        ].join("\n")
+      );
+      writeFileSync("tests/demo.test.ts", "export {};\n");
+      writeFileSync("docs/demo.md", "Demo docs\n");
+
+      writeGrokCoverage({ uiSurface: "Mapped in TODO contract before completion." });
+      expectGrokCoverageError(`${sourceName}#Demo: uiSurface maps only to placeholder coverage`);
+
+      writeGrokCoverage({ snapshotSha: "stale" });
+      expectGrokCoverageError(`Local Grok doc changed since snapshot: ${sourceName}`);
+
+      writeGrokCoverage({ content: "# Demo\n## Child\n## New Child\n", snapshotSha: null });
+      expectGrokCoverageError(`Local Grok doc gained unmapped heading ${sourceName}#New Child`);
+
+      writeGrokCoverage({ content: "# Demo\n", snapshotSha: null });
+      expectGrokCoverageError(`Local Grok doc lost snapshot heading ${sourceName}#Child`);
     } finally {
       process.chdir(cwd);
       rmSync(tempDir, { recursive: true, force: true });

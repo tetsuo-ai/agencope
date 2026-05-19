@@ -107,12 +107,14 @@
       ],
       "docs": [
         "docs/grok-doc-coverage.md",
-        "docs/scope.md"
+        "docs/scope.md",
+        "README.md",
+        "AGENTS.md"
       ],
       "manualVerification": [
-        "Run npm run snapshot:grok-docs after local Grok docs change, then run npm run check:grok-docs."
+        "Run npm run snapshot:grok-docs after local Grok docs change, then run npm run check:grok-docs and npm run check:grok-docs:snapshot."
       ],
-      "notes": "Coverage system for mapping Grok documentation headings to AgentScope surfaces.",
+      "notes": "Coverage system for mapping Grok documentation headings to concrete AgentScope surfaces and failing closed on source drift.",
       "edgeCases": {
         "malformedInput": "Source Documentation Coverage rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Source Documentation Coverage covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

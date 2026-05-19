@@ -433,6 +433,12 @@ backend integration tests, accessibility smoke assertions, deterministic visual
 screenshot regression, performance and security contract checks, browser e2e
 tests, raw debug browser e2e tests, and production build.
 
+`npm run check:grok-docs` verifies the local Grok documentation inventory,
+heading snapshot, source hashes, coverage matrix, concrete AgentScope UI/server
+surface mappings, tests, and docs. `npm run check:grok-docs:snapshot` confirms
+the committed inventory, feature matrix, and generated coverage report match the
+current local Grok docs snapshot.
+
 `npm run check:todo` verifies each TODO section has mapped source, target,
 test, and docs evidence; documented edge cases for malformed and oversized
 input, missing local files, permission denial, disconnected Grok, reconnect,

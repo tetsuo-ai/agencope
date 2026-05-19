@@ -40,6 +40,14 @@ interface GrokDocsInventory {
   }>;
 }
 
+const PLACEHOLDER_SURFACE_PATTERNS = [
+  /\bmapped in TODO contract\b/i,
+  /\brelevant AgentScope\b/i,
+  /\bbefore completion\b/i,
+  /\bplaceholder\b/i,
+  /\btbd\b/i
+];
+
 export function checkGrokDocCoverage(
   matrixPath = "docs/grok-feature-matrix.json",
   coverageDocPath = "docs/grok-doc-coverage.md",
@@ -138,6 +146,8 @@ function validateRow(
   if (!row.headingId || !headingIds.includes(row.headingId)) {
     errors.push(`${row.source}: headingId is missing or not in inventory for "${row.heading}"`);
   }
+  validateConcreteSurface(row, "uiSurface", errors);
+  validateConcreteSurface(row, "serverSurface", errors);
   for (const field of ["tests", "docs"] as const) {
     try {
       assertNonEmptyArray(row[field], `${row.source}.${field}`);
@@ -147,6 +157,17 @@ function validateRow(
     for (const path of row[field] ?? []) {
       assertFileExists(path, `${row.source}.${field}`);
     }
+  }
+}
+
+function validateConcreteSurface(
+  row: GrokFeatureRow,
+  field: "uiSurface" | "serverSurface",
+  errors: string[]
+): void {
+  const value = row[field].trim();
+  if (PLACEHOLDER_SURFACE_PATTERNS.some((pattern) => pattern.test(value))) {
+    errors.push(`${row.source}#${row.heading}: ${field} maps only to placeholder coverage`);
   }
 }
 

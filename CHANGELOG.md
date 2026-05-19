@@ -21,6 +21,8 @@ All notable changes to AgentScope will be documented in this file.
   fixture-only evidence or TODO/FIXME comments in required implementation files.
 - Added heading-level Grok documentation inventory snapshots and feature matrix
   validation, plus a CI snapshot freshness check for vendored Grok docs.
+- Tightened Grok documentation coverage so local source hash drift, heading
+  additions/removals, and generic UI/server mappings fail the coverage gate.
 - Added versioned WebSocket message and AgentScope event envelopes with shared
   client/server boundary validators.
 - Added a typed frontend command registry and versioned extension API with

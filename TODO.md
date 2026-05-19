@@ -103,7 +103,7 @@ so new Grok docs cannot be ignored.
   and Grok version when available.
 - [x] Re-run the inventory in CI when docs are vendored or fixtures change.
 - [x] Document how maintainers update the matrix when Grok adds features.
-- [ ] Fail the coverage check when a source heading disappears, changes hash,
+- [x] Fail the coverage check when a source heading disappears, changes hash,
   gains unmapped child headings, or maps only to placeholder UI.
 - [x] Record source availability and fallback behavior when local Grok docs are
   missing, partially installed, or from an unsupported Grok version.

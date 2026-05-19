@@ -397,7 +397,8 @@ Current scripts:
 - `npm run check:validation`: verifies required scripts and fails on skipped or
   focused tests.
 - `npm run check:grok-docs`: verifies the Grok source documentation coverage
-  inventory and feature matrix.
+  inventory and feature matrix, including local source hash/heading drift and
+  concrete UI/server mappings for every source heading.
 - `npm run check:todo`: verifies every TODO row has section-level contract
   mapping, required edge-case coverage, manual verification coverage, and no
   completion evidence from fixture-only data, hidden registries, or TODO/FIXME
