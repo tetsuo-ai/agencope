@@ -906,7 +906,7 @@ These commands must pass before any section is called complete:
 - [x] Permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory,
   subagents, background tasks, terminal diagnostics, config, auth, rules,
   themes, and DAD are all real product surfaces.
-- [ ] Performance, reliability, privacy, security, data retention, release,
+- [x] Performance, reliability, privacy, security, data retention, release,
   dependency, and compatibility requirements are implemented and tested.
 - [x] Accessibility, responsive behavior, keyboard control, visual states, and
   error states are tested.

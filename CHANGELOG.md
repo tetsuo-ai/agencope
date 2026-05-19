@@ -165,6 +165,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added an executable product-surface completion contract for permissions,
   sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background
   tasks, terminal diagnostics, config, auth, rules, themes, and DAD.
+- Added an executable quality completion contract for performance, reliability,
+  privacy, security, data retention, release, dependency, and compatibility
+  evidence across implementation, tests, docs, matrices, and CI.
 - Added missing test-repair and docs-update prompt templates and reconciled
   completed prompt/slash-command TODO coverage for backend routing,
   unsupported commands, multiline prompts, `/btw` fail-closed behavior,

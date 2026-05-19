@@ -1611,12 +1611,21 @@
         "server/hooksPlugins.ts",
         "server/memory.ts",
         "server/headlessRun.ts",
+        "server/release.ts",
+        "server/setupDoctor.ts",
+        "src/lib/performance.ts",
+        "src/lib/security.ts",
+        "src/lib/redaction.ts",
         "src/lib/mcp.ts",
         "src/lib/memory.ts",
         "src/lib/hooksPlugins.ts",
         "src/lib/configOverview.ts",
         "src/lib/backgroundTasks.ts",
         "src/lib/featureFixtures.ts",
+        "scripts/validation-commands.ts",
+        ".github/workflows/ci.yml",
+        "package.json",
+        "package-lock.json",
         "src/components/PermissionPanel.tsx",
         "src/components/SandboxPanel.tsx",
         "src/components/HeadlessLab.tsx",
@@ -1638,7 +1647,8 @@
         "tests/contract/checkers.test.ts",
         "tests/server/ExtensionRouter.test.ts",
         "tests/contract/sessionLifecycleCompletion.test.ts",
-        "tests/contract/productSurfacesCompletion.test.ts"
+        "tests/contract/productSurfacesCompletion.test.ts",
+        "tests/contract/qualityRequirementsCompletion.test.ts"
       ],
       "docs": [
         "AGENTS.md",
@@ -1650,9 +1660,10 @@
       ],
       "manualVerification": [
         "Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion.",
-        "Verify permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD are visible product surfaces with implementation, tests, docs, and fail-closed behavior where mutation or execution is unsupported."
+        "Verify permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD are visible product surfaces with implementation, tests, docs, and fail-closed behavior where mutation or execution is unsupported.",
+        "Verify performance, reliability, privacy, security, data retention, release, dependency, and compatibility requirements have implementation, tests, docs, matrix evidence, and CI or validation coverage."
       ],
-      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement, fail-closed documented Grok extension method coverage, explicit session lifecycle completion evidence for create/load/inspect/replay/export/reconnect recovery, and product-surface evidence for permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD.",
+      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement, fail-closed documented Grok extension method coverage, explicit session lifecycle completion evidence for create/load/inspect/replay/export/reconnect recovery, product-surface evidence for permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD, and quality evidence for performance, reliability, privacy, security, data retention, release, dependency, and compatibility.",
       "edgeCases": {
         "malformedInput": "Definition Of Done rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Definition Of Done covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",
