@@ -27,7 +27,22 @@ describe("performance and reliability policy", () => {
         text: "Inspect",
         updatedAt: "2026-05-18T00:00:00.000Z"
       },
+      promptHistory: [{
+        templateId: "repo",
+        text: "Inspect",
+        submittedAt: "2026-05-18T00:00:01.000Z"
+      }],
+      commandHistory: [{
+        id: "new-session",
+        label: "New session",
+        runAt: "2026-05-18T00:00:02.000Z"
+      }],
       recentSessions: ["s1"],
+      recentWorkspaces: [{
+        path: "/repo",
+        lastSessionId: "s1",
+        updatedAt: "2026-05-18T00:00:03.000Z"
+      }],
       demoFixtures: true
     };
     const snapshot = createPerformanceSnapshot({
@@ -72,6 +87,9 @@ describe("performance and reliability policy", () => {
       },
       browserStorage: {
         recentSessions: 1,
+        recentWorkspaces: 1,
+        promptHistory: 1,
+        commandHistory: 1,
         promptDraftChars: 7,
         demoFixtures: true,
         storageWarning: "storage warning"

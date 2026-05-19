@@ -51,7 +51,10 @@ import { ToolCallTimeline } from "./components/ToolCallTimeline";
 import type { TimelineEntry } from "./components/TimelineItem";
 import { connectAgentScope, httpApiUrl, type AgentScopeConnection } from "./lib/client";
 import {
+  addCommandHistory,
+  addPromptHistory,
   addRecentSession,
+  addRecentWorkspace,
   defaultBrowserStorageState,
   deleteBrowserStorage,
   loadBrowserStorage,
@@ -69,7 +72,7 @@ import {
   createPanelCommandPaletteItems,
   createSkillCommandPaletteItems
 } from "./lib/commandRegistry";
-import type { PanelCommandTarget } from "./lib/commandRegistry";
+import type { CommandPaletteItem, PanelCommandTarget } from "./lib/commandRegistry";
 import { dadUnavailable } from "./lib/featureFixtures";
 import { fetchConfigOverviewSnapshot } from "./lib/configOverview";
 import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
@@ -701,6 +704,17 @@ export function App() {
   }, [state.server.session.sessionId]);
 
   useEffect(() => {
+    const workspace = state.server.session.workspace;
+    if (workspace && workspace !== "unknown") {
+      commitBrowserStorage(addRecentWorkspace(
+        browserStorageRef.current,
+        workspace,
+        state.server.session.sessionId
+      ));
+    }
+  }, [state.server.session.sessionId, state.server.session.workspace]);
+
+  useEffect(() => {
     if (
       state.server.connection !== "connected" ||
       state.server.session.sessionId ||
@@ -770,11 +784,28 @@ export function App() {
     focusPanelTarget(target);
   };
 
-  const submitPromptText = (text: string) => {
+  const rememberPromptHistory = (text: string, templateId: string = "custom") => {
+    commitBrowserStorage(addPromptHistory(browserStorageRef.current, {
+      templateId,
+      text
+    }));
+  };
+
+  const rememberCommandRun = (item: CommandPaletteItem) => {
+    commitBrowserStorage(addCommandHistory(browserStorageRef.current, {
+      id: item.id,
+      label: item.label,
+      ...(item.shortcut ? { shortcut: item.shortcut } : {}),
+      ...(item.source ? { source: item.source } : {})
+    }));
+  };
+
+  const submitPromptText = (text: string, metadata?: { templateId: string }) => {
     const parsed = parsePromptInput(text, slashCommands);
     switch (parsed.kind) {
       case "prompt":
         setLastPromptText(parsed.text);
+        rememberPromptHistory(parsed.text, metadata?.templateId);
         connectionRef.current?.send({
           type: "prompt",
           text: parsed.text,
@@ -960,14 +991,19 @@ export function App() {
             state={state.server}
             templates={templates}
             recentSessionCount={recentSessionCount}
+            recentWorkspaces={browserStorageState.recentWorkspaces}
             savedRunCount={savedRunCount}
             commandCount={commandItems.length}
             doctorStatus={doctorStatus}
             onNavigate={navigateLeftRail}
-            onRunTemplate={(template) => submitPromptText(template.body)}
+            onRunTemplate={(template) => submitPromptText(template.body, { templateId: template.id })}
           />
           <div data-panel-target="command-palette" tabIndex={-1}>
-            <CommandPalette items={commandItems} />
+            <CommandPalette
+              items={commandItems}
+              commandHistory={browserStorageState.commandHistory}
+              onCommandRun={rememberCommandRun}
+            />
           </div>
           <SafetyBanner state={state.server} />
           <div data-panel-target="setup-doctor" tabIndex={-1}>
@@ -1230,6 +1266,7 @@ export function App() {
               }}
               initialTemplateId={browserStorageState.promptDraft?.templateId}
               initialText={browserStorageState.promptDraft?.text}
+              promptHistory={browserStorageState.promptHistory}
               slashCommands={slashCommands}
               draftPersistenceWarning={storageWarning}
               lastPrompt={lastPromptText}

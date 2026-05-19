@@ -428,7 +428,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add stop current turn.
 - [x] Add retry prompt.
 - [x] Add reconnect and restore last session state.
-- [ ] Add prompt draft persistence, prompt history, command history, recent
+- [x] Add prompt draft persistence, prompt history, command history, recent
   sessions, recent workspaces, and user-reset controls without storing secrets.
 - [ ] Add undo/restore affordances where actions are reversible, and clear
   irreversible warnings where they are not.

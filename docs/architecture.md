@@ -157,13 +157,14 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   warnings, preview payloads, and action policies before React renders skill or
   subagent metadata.
 - `src/lib/browserStorage.ts`: schema-versioned browser storage for prompt
-  drafts, UI preferences, selected panel command targets, timeline controls,
-  demo fixture state, and recent session IDs. It migrates v1 browser state to
-  v2 timeline defaults, maps legacy `mcp` panel state to `mcps`, and rejects
-  unsupported versions, malformed payloads, secret-looking drafts, oversized
-  drafts, and unusable browser storage before values reach React state. The
-  prompt dock pairs that policy with autosave, clear, restore, and large-paste
-  truncation controls.
+  drafts, prompt history, command history, recent workspaces, UI preferences,
+  selected panel command targets, timeline controls, demo fixture state, and
+  recent session IDs. It migrates v1 browser state to timeline defaults, migrates
+  v2 state to v3 history/workspace defaults, maps legacy `mcp` panel state to
+  `mcps`, and rejects unsupported versions, malformed payloads, secret-looking
+  drafts/history, oversized drafts/history, and unusable browser storage before
+  values reach React state. The prompt dock pairs that policy with autosave,
+  prompt-history reload, clear, restore, and large-paste truncation controls.
 - `src/lib/commandRegistry.ts`: typed command registry for the command palette.
   It keeps core app commands reusable and lets forks register additional
   commands with duplicate-ID conflict handling rather than wiring command

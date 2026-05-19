@@ -545,9 +545,9 @@
         "docs/scope.md"
       ],
       "manualVerification": [
-        "Exercise keyboard and mouse command palette paths, timeline selection, inspector copy, reconnect, last-session restore when the server reconnects without an active session, prompt draft persistence, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, export, and destructive-confirmation flows."
+        "Exercise keyboard and mouse command palette paths, command-history reuse, timeline selection, inspector copy, reconnect, last-session restore when the server reconnects without an active session, prompt draft persistence, prompt-history reload, recent-workspace display, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, export, and destructive-confirmation flows."
       ],
-      "notes": "Expected behavior for user interactions, browser storage policy, reconnect last-session restore, timeline selection, persisted timeline controls, command palette, and safety-sensitive actions.",
+      "notes": "Expected behavior for user interactions, browser storage policy, reconnect last-session restore, prompt draft/history, command history, recent workspaces, timeline selection, persisted timeline controls, command palette, and safety-sensitive actions.",
       "edgeCases": {
         "malformedInput": "Interaction Model rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Interaction Model covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",
@@ -1199,7 +1199,7 @@
       "manualVerification": [
         "Exercise huge timelines, bursty streams, retention-limit warnings, diagnostics refresh, browser-state reset, reconnect storms, multi-tab diagnostics, local-state deletion, and crash recovery."
       ],
-      "notes": "Performance slice now defines shared dashboard budgets and retention limits, applies those limits to dashboard state, timeline, and Event Log rendering, validates /api/diagnostics before rendering, surfaces local/browser state and WebSocket reliability counters in the Performance panel, and resets only browser-owned AgentScope state.",
+      "notes": "Performance slice now defines shared dashboard budgets and retention limits, applies those limits to dashboard state, timeline, and Event Log rendering, validates /api/diagnostics before rendering, surfaces local/browser state including prompt history, command history, recent sessions, and recent workspaces plus WebSocket reliability counters in the Performance panel, and resets only browser-owned AgentScope state.",
       "edgeCases": {
         "malformedInput": "Performance, Reliability, And Local Data rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Performance, Reliability, And Local Data covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

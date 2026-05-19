@@ -9,13 +9,14 @@ import {
   Tags
 } from "lucide-react";
 import type { AgentScopeState } from "../lib/events";
-import type { BrowserSelectedPanel } from "../lib/browserStorage";
+import type { BrowserRecentWorkspace, BrowserSelectedPanel } from "../lib/browserStorage";
 import type { PromptTemplate } from "../lib/promptTemplates";
 
 interface LeftRailNavProps {
   state: AgentScopeState;
   templates: PromptTemplate[];
   recentSessionCount: number;
+  recentWorkspaces?: BrowserRecentWorkspace[];
   savedRunCount: number;
   commandCount: number;
   doctorStatus: "pending" | "loading" | "ready" | "attention";
@@ -35,6 +36,7 @@ export function LeftRailNav({
   state,
   templates,
   recentSessionCount,
+  recentWorkspaces = [],
   savedRunCount,
   commandCount,
   doctorStatus,
@@ -102,6 +104,21 @@ export function LeftRailNav({
         <dt>Session</dt>
         <dd>{state.session.sessionId ?? "none"}</dd>
       </dl>
+
+      {recentWorkspaces.length > 0 && (
+        <div className="recent-workspace-list" aria-label="Recent workspaces">
+          <div className="rail-section-title">
+            <span>Recent workspaces</span>
+            <span>{recentWorkspaces.length}</span>
+          </div>
+          {recentWorkspaces.slice(0, 3).map((workspace) => (
+            <div key={workspace.path} className="recent-workspace-item" title={workspace.path}>
+              <strong>{compactPath(workspace.path)}</strong>
+              <small>{workspace.lastSessionId ?? "no session"}</small>
+            </div>
+          ))}
+        </div>
+      )}
 
       <nav className="rail-nav" aria-label="Primary cockpit navigation">
         {navItems.map((item) => {

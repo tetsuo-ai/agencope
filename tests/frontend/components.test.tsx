@@ -50,7 +50,10 @@ import { ThoughtPanel } from "../../src/components/ThoughtPanel";
 import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineItem";
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
-import { PROMPT_DRAFT_MAX_CHARS } from "../../src/lib/browserStorage";
+import {
+  AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+  PROMPT_DRAFT_MAX_CHARS
+} from "../../src/lib/browserStorage";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
 import {
   AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
@@ -152,6 +155,11 @@ describe("dashboard components", () => {
         }}
         templates={promptTemplates}
         recentSessionCount={3}
+        recentWorkspaces={[{
+          path: "/home/tetsuo/git/agentscope",
+          lastSessionId: "session-1",
+          updatedAt: "2026-05-18T00:00:00.000Z"
+        }]}
         savedRunCount={12}
         commandCount={9}
         doctorStatus="attention"
@@ -161,7 +169,8 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByRole("navigation", { name: /primary cockpit navigation/i })).toBeInTheDocument();
-    expect(screen.getByText(".../tetsuo/git/agentscope")).toBeInTheDocument();
+    expect(screen.getAllByText(".../tetsuo/git/agentscope").length).toBeGreaterThan(1);
+    expect(screen.getByLabelText(/recent workspaces/i)).toHaveTextContent("session-1");
     fireEvent.click(screen.getByRole("button", { name: /Sessions/i }));
     fireEvent.click(screen.getByRole("button", { name: /Saved runs/i }));
     fireEvent.click(screen.getByRole("button", { name: /Repo architecture tour/i }));
@@ -786,6 +795,7 @@ describe("dashboard components", () => {
   it("runs command palette commands through click and keyboard paths", () => {
     const runNew = vi.fn();
     const runRefresh = vi.fn();
+    const onCommandRun = vi.fn();
     render(
       <CommandPalette
         items={[
@@ -803,11 +813,18 @@ describe("dashboard components", () => {
             onRun: runRefresh
           }
         ]}
+        commandHistory={[{
+          id: "refresh",
+          label: "Refresh setup",
+          runAt: "2026-05-18T00:00:00.000Z"
+        }]}
+        onCommandRun={onCommandRun}
       />
     );
 
     fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
     expect(screen.getByRole("dialog", { name: /command palette/i })).toBeInTheDocument();
+    expect(screen.getByText("Recent commands")).toBeInTheDocument();
     expect(screen.getByText("New session")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/command search/i), {
@@ -815,6 +832,7 @@ describe("dashboard components", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Refresh setup/i }));
     expect(runRefresh).toHaveBeenCalledOnce();
+    expect(onCommandRun).toHaveBeenLastCalledWith(expect.objectContaining({ id: "refresh" }));
     expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
@@ -832,6 +850,7 @@ describe("dashboard components", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /New session/i }));
     expect(runNew).toHaveBeenCalledOnce();
+    expect(onCommandRun).toHaveBeenLastCalledWith(expect.objectContaining({ id: "new" }));
   });
 
   it("renders prompt dock safety badges for guarded and risky states", () => {
@@ -1089,7 +1108,10 @@ describe("dashboard components", () => {
     expect(screen.getByRole("option", { name: /Docs update plan/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 
-    expect(onSubmit).toHaveBeenCalledWith(expect.stringContaining("Explore this repository"));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.stringContaining("Explore this repository"),
+      { templateId: promptTemplates[0].id }
+    );
     expect(screen.getByRole("button", { name: /^stop$/i })).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText(/prompt text/i), {
@@ -1121,7 +1143,7 @@ describe("dashboard components", () => {
 
     fireEvent.change(prompt, { target: { value: "Send from keyboard" } });
     fireEvent.keyDown(prompt, { key: "Enter", ctrlKey: true });
-    expect(onSubmit).toHaveBeenCalledWith("Send from keyboard");
+    expect(onSubmit).toHaveBeenCalledWith("Send from keyboard", { templateId: "blank" });
   });
 
   it("handles prompt template changes, empty templates, and disabled submits", () => {
@@ -1146,6 +1168,11 @@ describe("dashboard components", () => {
           yoloWarning: true
         }}
         initialText="Saved draft"
+        promptHistory={[{
+          templateId: "read",
+          text: "Historical prompt",
+          submittedAt: "2026-05-18T00:00:00.000Z"
+        }]}
         lastPrompt="Previous prompt"
         onDraftChange={onDraftChange}
         onDraftClear={onDraftClear}
@@ -1192,6 +1219,11 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /restore draft/i }));
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Changed draft");
     expect(onDraftChange).toHaveBeenLastCalledWith({ templateId: "read", text: "Changed draft" });
+    fireEvent.change(screen.getByLabelText(/prompt history/i), {
+      target: { value: "0" }
+    });
+    expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Historical prompt");
+    expect(onDraftChange).toHaveBeenLastCalledWith({ templateId: "read", text: "Historical prompt" });
     const largePaste = "x".repeat(PROMPT_DRAFT_MAX_CHARS + 12);
     fireEvent.change(screen.getByLabelText(/prompt text/i), { target: { value: "" } });
     fireEvent.paste(screen.getByLabelText(/prompt text/i), {
@@ -1212,7 +1244,10 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /load plan/i }));
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Plan migration");
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
-    expect(onSubmit).toHaveBeenLastCalledWith(expect.stringContaining("Plan first:"));
+    expect(onSubmit).toHaveBeenLastCalledWith(
+      expect.stringContaining("Plan first:"),
+      { templateId: "migration-plan" }
+    );
     fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
     expect(onRetry).toHaveBeenCalledOnce();
     expect(within(safetyPreview).getByText("Policy: read-only guidance, not enforced")).toBeInTheDocument();
@@ -1438,10 +1473,25 @@ describe("dashboard components", () => {
       events: allTimelineEvents(),
       localState: localStateSnapshot(),
       browserStorage: {
-        schemaVersion: 2,
+        schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
         promptDraft: { templateId: "repo", text: "draft", updatedAt: "now" },
+        promptHistory: [{
+          templateId: "repo",
+          text: "Prompt history",
+          submittedAt: "now"
+        }],
+        commandHistory: [{
+          id: "new-session",
+          label: "New session",
+          runAt: "now"
+        }],
         ui: defaultBrowserStorageUi(),
         recentSessions: ["s1", "s2"],
+        recentWorkspaces: [{
+          path: "/repo",
+          lastSessionId: "s1",
+          updatedAt: "now"
+        }],
         demoFixtures: true
       },
       diagnostics: {
@@ -1486,7 +1536,7 @@ describe("dashboard components", () => {
 
     expect(screen.getByText("Performance")).toBeInTheDocument();
     expect(screen.getByText(`${allTimelineEvents().length} retained / ${allTimelineEvents().length} observed`)).toBeInTheDocument();
-    expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 sessions \/ 1 workspaces \/ 1 prompts \/ 1 commands \/ 5 draft chars/i)).toBeInTheDocument();
     expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
     expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
     expect(screen.getByText("Diagnostics stale.")).toBeInTheDocument();

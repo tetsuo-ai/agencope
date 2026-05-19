@@ -3,9 +3,15 @@ import {
   AGENTSCOPE_BROWSER_STORAGE_KEY,
   AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS,
   AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+  COMMAND_HISTORY_LIMIT,
   PROMPT_DRAFT_MAX_CHARS,
+  PROMPT_HISTORY_LIMIT,
+  RECENT_WORKSPACES_LIMIT,
   RECENT_SESSIONS_LIMIT,
+  addCommandHistory,
+  addPromptHistory,
   addRecentSession,
+  addRecentWorkspace,
   defaultBrowserStorageState,
   deleteBrowserStorage,
   isSecretLikeText,
@@ -47,6 +53,52 @@ describe("browser storage policy", () => {
         text: "Summarize this repo.",
         updatedAt: "2026-05-18T00:00:00.000Z"
       },
+      promptHistory: [
+        {
+          templateId: "repo",
+          text: "Previous prompt.",
+          submittedAt: "2026-05-18T00:00:01.000Z"
+        },
+        {
+          templateId: "repo",
+          text: "Previous prompt.",
+          submittedAt: "2026-05-18T00:00:02.000Z"
+        },
+        {
+          templateId: "repo",
+          text: "Authorization: Bearer secret",
+          submittedAt: "2026-05-18T00:00:03.000Z"
+        },
+        ...Array.from({ length: 24 }, (_item, index) => ({
+          templateId: "repo",
+          text: `Prompt ${index}`,
+          submittedAt: `2026-05-18T00:00:${String(index + 4).padStart(2, "0")}.000Z`
+        }))
+      ],
+      commandHistory: [
+        {
+          id: "new-session",
+          label: "New session",
+          shortcut: "/new",
+          source: "core",
+          runAt: "2026-05-18T00:00:01.000Z"
+        },
+        {
+          id: "new-session",
+          label: "New session duplicate",
+          runAt: "2026-05-18T00:00:02.000Z"
+        },
+        {
+          id: "token=secret",
+          label: "Unsafe",
+          runAt: "2026-05-18T00:00:03.000Z"
+        },
+        ...Array.from({ length: 24 }, (_item, index) => ({
+          id: `command-${index}`,
+          label: `Command ${index}`,
+          runAt: `2026-05-18T00:00:${String(index + 4).padStart(2, "0")}.000Z`
+        }))
+      ],
       ui: {
         density: "compact" as const,
         selectedPanel: "events" as const,
@@ -70,6 +122,28 @@ describe("browser storage policy", () => {
         "x".repeat(201),
         ...Array.from({ length: 12 }, (_item, index) => `session-${index + 2}`)
       ],
+      recentWorkspaces: [
+        {
+          path: "/repo",
+          lastSessionId: "session-1",
+          updatedAt: "2026-05-18T00:00:00.000Z"
+        },
+        {
+          path: "/repo",
+          lastSessionId: "session-2",
+          updatedAt: "2026-05-18T00:00:01.000Z"
+        },
+        {
+          path: "/repo/token=secret",
+          lastSessionId: "session-3",
+          updatedAt: "2026-05-18T00:00:02.000Z"
+        },
+        ...Array.from({ length: 12 }, (_item, index) => ({
+          path: `/workspace-${index}`,
+          lastSessionId: `session-${index}`,
+          updatedAt: `2026-05-18T00:00:${String(index + 3).padStart(2, "0")}.000Z`
+        }))
+      ],
       demoFixtures: true
     };
 
@@ -79,6 +153,12 @@ describe("browser storage policy", () => {
     expect(saved.warnings).toEqual([]);
     expect(loaded.state).toEqual(saved.state);
     expect(loaded.state.promptDraft).toEqual(state.promptDraft);
+    expect(loaded.state.promptHistory).toHaveLength(PROMPT_HISTORY_LIMIT);
+    expect(loaded.state.promptHistory[0].text).toBe("Previous prompt.");
+    expect(loaded.state.promptHistory.map((entry) => entry.text)).not.toContain("Authorization: Bearer secret");
+    expect(loaded.state.commandHistory).toHaveLength(COMMAND_HISTORY_LIMIT);
+    expect(loaded.state.commandHistory[0]).toMatchObject({ id: "new-session", label: "New session" });
+    expect(loaded.state.commandHistory.map((entry) => entry.id)).not.toContain("token=secret");
     expect(loaded.state.ui).toEqual({
       density: "compact",
       selectedPanel: "events",
@@ -97,6 +177,9 @@ describe("browser storage policy", () => {
     expect(loaded.state.recentSessions).toHaveLength(RECENT_SESSIONS_LIMIT);
     expect(loaded.state.recentSessions[0]).toBe("session-1");
     expect(loaded.state.recentSessions).not.toContain("sk-secret");
+    expect(loaded.state.recentWorkspaces).toHaveLength(RECENT_WORKSPACES_LIMIT);
+    expect(loaded.state.recentWorkspaces[0]).toMatchObject({ path: "/repo", lastSessionId: "session-1" });
+    expect(loaded.state.recentWorkspaces.map((workspace) => workspace.path)).not.toContain("/repo/token=secret");
     expect(loaded.state.demoFixtures).toBe(true);
   });
 
@@ -264,8 +347,23 @@ describe("browser storage policy", () => {
         templateId: "repo",
         text: "safe"
       },
+      promptHistory: [
+        {
+          templateId: "repo",
+          text: "history",
+          submittedAt: "now"
+        }
+      ],
+      commandHistory: [
+        {
+          id: "copy-session",
+          label: "Copy session ID",
+          runAt: "now"
+        }
+      ],
       ui: undefined,
       recentSessions: undefined,
+      recentWorkspaces: ["/repo"],
       demoFixtures: undefined
     })).toMatchObject({
       state: {
@@ -273,11 +371,48 @@ describe("browser storage policy", () => {
           templateId: "repo",
           text: "safe",
           updatedAt: "1970-01-01T00:00:00.000Z"
-        }
+        },
+        promptHistory: [{
+          templateId: "repo",
+          text: "history",
+          submittedAt: "now"
+        }],
+        commandHistory: [{
+          id: "copy-session",
+          label: "Copy session ID",
+          runAt: "now"
+        }],
+        recentWorkspaces: [{
+          path: "/repo",
+          lastSessionId: null,
+          updatedAt: "1970-01-01T00:00:00.000Z"
+        }]
       }
     });
 
     expect(addRecentSession(defaultBrowserStorageState(), "session-1").recentSessions).toEqual(["session-1"]);
+    expect(addPromptHistory(defaultBrowserStorageState(), {
+      templateId: "repo",
+      text: "Inspect safely."
+    }).promptHistory[0]).toMatchObject({
+      templateId: "repo",
+      text: "Inspect safely."
+    });
+    expect(addPromptHistory(defaultBrowserStorageState(), {
+      templateId: "repo",
+      text: "password=secret"
+    }).promptHistory).toEqual([]);
+    expect(addCommandHistory(defaultBrowserStorageState(), {
+      id: "refresh-doctor",
+      label: "Refresh setup doctor"
+    }).commandHistory[0]).toMatchObject({
+      id: "refresh-doctor",
+      label: "Refresh setup doctor"
+    });
+    expect(addRecentWorkspace(defaultBrowserStorageState(), "/repo", "session-1").recentWorkspaces[0]).toMatchObject({
+      path: "/repo",
+      lastSessionId: "session-1"
+    });
 
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
     Object.defineProperty(globalThis, "localStorage", {

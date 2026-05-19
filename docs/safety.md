@@ -20,14 +20,15 @@ tool, not a hosted service.
 - Unsupported host permission/request messages fail closed.
 - `.agentscope/` runtime data is ignored by git.
 - Browser storage is schema-versioned and refuses secret-looking or oversized
-  prompt drafts.
+  prompt drafts and history/workspace convenience records.
 - Optional `.agentscope/` local state is schema-versioned, redacted, retained
   within fixed limits, backed up before corruption reset, and deletable through
   the local API.
 - Dashboard event, Event Log, timeline, permission, audit, process, and error
   histories use shared retention limits from `src/lib/performance.ts`.
 - Browser state can be reset from the Performance panel; the reset clears only
-  local browser prompt drafts, recent sessions, demo state, and UI preferences.
+  local browser prompt drafts, prompt history, command history, recent sessions,
+  recent workspaces, demo state, and UI preferences.
 - Safety-sensitive browser actions emit `safety_audit` events before or after
   permission decisions, session loads, exports, replay imports, fail-closed
   metadata actions, Headless Lab command copies and safe runs, browser-state
@@ -232,13 +233,14 @@ control characters, redacts binary-looking strings, and truncates extremely long
 lines before applying size limits. Oversized raw/debug values are exposed as
 truncation metadata with a bounded preview, not as the full payload.
 
-Browser-local prompt drafts are convenience state, not a secret store.
-AgentScope refuses drafts that look like tokens, API keys, bearer values,
-passwords, or authorization headers, and drops malformed or unsupported stored
-payloads during normalization. Prompt controls let users clear or restore the
-last draft, and large pasted text is truncated before draft autosave. `@file`
-references in the prompt dock are text-only; AgentScope does not read or upload
-the referenced file.
+Browser-local prompt drafts, prompt history, command history, and recent
+workspaces are convenience state, not a secret store. AgentScope refuses drafts
+and history entries that look like tokens, API keys, bearer values, passwords,
+or authorization headers, and drops malformed or unsupported stored payloads
+during normalization. Prompt controls let users reload recent safe prompts,
+clear or restore the last draft, and large pasted text is truncated before draft
+autosave. `@file` references in the prompt dock are text-only; AgentScope does
+not read or upload the referenced file.
 
 Workspace-local `.agentscope/state.json` is disabled by default. When enabled,
 it stores recent sessions and replay event metadata only after normalization and

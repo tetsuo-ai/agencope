@@ -165,11 +165,11 @@
       "id": "browser-storage",
       "versioned": true,
       "sources": ["src/lib/browserStorage.ts", "src/lib/timeline.ts"],
-      "consumers": ["src/App.tsx", "src/components/PromptComposer.tsx", "src/components/RunTimeline.tsx"],
-      "tests": ["tests/frontend/browserStorage.test.ts", "tests/frontend/timeline.test.ts", "tests/frontend/app.test.tsx"],
-      "migrations": "Browser storage carries AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION. Schema v2 persists timeline search, category filters, follow-stream state, selected event IDs, and scroll anchors; schema v1 migrates to v2 with default timeline controls. Prompt drafts, UI preferences, selected panel, recent sessions, and demo fixture state must reject unsupported versions, malformed payloads, secret-looking drafts, oversized drafts, and unusable browser storage before reaching React state.",
-      "validation": "Browser storage tests, app tests, docs drift checks, and check:schemas.",
-      "expectedExports": ["AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION", "AGENTSCOPE_BROWSER_STORAGE_KEY", "AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS", "BrowserStorageState", "loadBrowserStorage", "saveBrowserStorage", "deleteBrowserStorage", "addRecentSession", "normalizeBrowserStorage", "defaultTimelineControlsState", "normalizeTimelineControlsState", "timelineFilterKeyForType"]
+      "consumers": ["src/App.tsx", "src/components/PromptComposer.tsx", "src/components/CommandPalette.tsx", "src/components/LeftRailNav.tsx", "src/components/PerformanceDiagnosticsPanel.tsx", "src/components/RunTimeline.tsx"],
+      "tests": ["tests/frontend/browserStorage.test.ts", "tests/frontend/timeline.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/performance.test.ts", "tests/frontend/app.test.tsx"],
+      "migrations": "Browser storage carries AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION. Schema v2 persists timeline search, category filters, follow-stream state, selected event IDs, and scroll anchors; schema v1 migrates to timeline defaults, and schema v2 migrates to v3 with prompt history, command history, and recent workspace defaults. Prompt drafts, prompt history, command history, UI preferences, selected panel, recent sessions, recent workspaces, and demo fixture state must reject unsupported versions, malformed payloads, secret-looking drafts/history/workspaces, oversized drafts/history/workspaces, and unusable browser storage before reaching React state.",
+      "validation": "Browser storage, component, performance, app, docs drift, and schema contract checks.",
+      "expectedExports": ["AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION", "AGENTSCOPE_BROWSER_STORAGE_KEY", "AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS", "PROMPT_HISTORY_LIMIT", "COMMAND_HISTORY_LIMIT", "RECENT_WORKSPACES_LIMIT", "BrowserStorageState", "BrowserPromptHistoryEntry", "BrowserCommandHistoryEntry", "BrowserRecentWorkspace", "loadBrowserStorage", "saveBrowserStorage", "deleteBrowserStorage", "addRecentSession", "addPromptHistory", "addCommandHistory", "addRecentWorkspace", "normalizeBrowserStorage", "defaultTimelineControlsState", "normalizeTimelineControlsState", "timelineFilterKeyForType"]
     },
     {
       "id": "setup-doctor",

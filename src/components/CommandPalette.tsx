@@ -1,20 +1,39 @@
 import { Command, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import type { BrowserCommandHistoryEntry } from "../lib/browserStorage";
 import type { CommandPaletteItem } from "../lib/commandRegistry";
 
 export type { CommandPaletteItem } from "../lib/commandRegistry";
 
 interface CommandPaletteProps {
   items: CommandPaletteItem[];
+  commandHistory?: BrowserCommandHistoryEntry[];
+  onCommandRun?: (item: CommandPaletteItem) => void;
 }
 
-export function CommandPalette({ items }: CommandPaletteProps) {
+export function CommandPalette({
+  items,
+  commandHistory = [],
+  onCommandRun
+}: CommandPaletteProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const visibleItems = useMemo(
     () => items.filter((item) => matchesQuery(item, query)),
     [items, query]
   );
+  const recentItems = useMemo(
+    () => commandHistory
+      .map((entry) => items.find((item) => item.id === entry.id))
+      .filter((item): item is CommandPaletteItem => Boolean(item))
+      .slice(0, 5),
+    [commandHistory, items]
+  );
+  const runItem = (item: CommandPaletteItem) => {
+    onCommandRun?.(item);
+    item.onRun();
+    setOpen(false);
+  };
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -57,30 +76,47 @@ export function CommandPalette({ items }: CommandPaletteProps) {
           {visibleItems.length === 0 ? (
             <p className="empty-state">No matching commands.</p>
           ) : (
-            <ul className="command-list">
-              {visibleItems.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      item.onRun();
-                      setOpen(false);
-                    }}
-                  >
-                    <span>
-                      <strong>{item.label}</strong>
-                      <small>{item.description}</small>
-                      {item.source && <small className="muted">Source: {item.source}</small>}
-                    </span>
-                    {item.shortcut && <kbd>{item.shortcut}</kbd>}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              {query.trim().length === 0 && recentItems.length > 0 && (
+                <>
+                  <p className="command-history-title">Recent commands</p>
+                  <CommandList items={recentItems} onRun={runItem} />
+                </>
+              )}
+              <CommandList items={visibleItems} onRun={runItem} />
+            </>
           )}
         </div>
       )}
     </section>
+  );
+}
+
+function CommandList({
+  items,
+  onRun
+}: {
+  items: CommandPaletteItem[];
+  onRun: (item: CommandPaletteItem) => void;
+}) {
+  return (
+    <ul className="command-list">
+      {items.map((item) => (
+        <li key={item.id}>
+          <button
+            type="button"
+            onClick={() => onRun(item)}
+          >
+            <span>
+              <strong>{item.label}</strong>
+              <small>{item.description}</small>
+              {item.source && <small className="muted">Source: {item.source}</small>}
+            </span>
+            {item.shortcut && <kbd>{item.shortcut}</kbd>}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

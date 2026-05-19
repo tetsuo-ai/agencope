@@ -1,6 +1,6 @@
 import { CircleStop, Eraser, ListChecks, Paperclip, RotateCcw, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PROMPT_DRAFT_MAX_CHARS } from "../lib/browserStorage";
+import { PROMPT_DRAFT_MAX_CHARS, type BrowserPromptHistoryEntry } from "../lib/browserStorage";
 import type { PromptTemplate } from "../lib/promptTemplates";
 import { SLASH_COMMANDS, slashCommandHints, type SlashCommandDefinition } from "../lib/slashCommands";
 
@@ -11,12 +11,13 @@ interface PromptComposerProps {
   safetyContext?: PromptSafetyContext;
   initialTemplateId?: string;
   initialText?: string;
+  promptHistory?: BrowserPromptHistoryEntry[];
   slashCommands?: SlashCommandDefinition[];
   draftPersistenceWarning?: string;
   lastPrompt?: string;
   onDraftChange?: (draft: { templateId: string; text: string }) => void;
   onDraftClear?: () => void;
-  onSubmit: (text: string) => void;
+  onSubmit: (text: string, metadata?: { templateId: string }) => void;
   onCancel: () => void;
   onRetry?: () => void;
 }
@@ -40,6 +41,7 @@ export function PromptComposer({
   },
   initialTemplateId,
   initialText,
+  promptHistory = [],
   slashCommands = SLASH_COMMANDS,
   draftPersistenceWarning,
   lastPrompt,
@@ -72,7 +74,7 @@ export function PromptComposer({
   const canSubmit = !disabled && !running && text.trim().length > 0;
   const submitCurrentPrompt = () => {
     if (canSubmit) {
-      onSubmit(promptTextForSubmit(text, planFirst));
+      onSubmit(promptTextForSubmit(text, planFirst), { templateId });
     }
   };
   const clearDraft = () => {
@@ -248,6 +250,34 @@ export function PromptComposer({
           ))}
         </div>
       )}
+      {promptHistory.length > 0 && (
+        <div className="history-row">
+          <label>
+            <span className="sr-only">Prompt history</span>
+            <select
+              aria-label="Prompt history"
+              value=""
+              onChange={(event) => {
+                const entry = promptHistory[Number(event.target.value)];
+                if (!entry) {
+                  return;
+                }
+                setTemplateId(entry.templateId);
+                setText(entry.text);
+                updateDraft(entry.templateId, entry.text);
+                textareaRef.current?.focus();
+              }}
+            >
+              <option value="">Recent prompts</option>
+              {promptHistory.map((entry, index) => (
+                <option key={`${entry.submittedAt}-${index}`} value={index}>
+                  {formatPromptHistoryLabel(entry)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
       <div className="file-reference-row" aria-label="File reference controls">
         <label>
           <span className="sr-only">File reference path</span>
@@ -315,6 +345,23 @@ export function PromptComposer({
       </div>
     </section>
   );
+}
+
+function formatPromptHistoryLabel(entry: BrowserPromptHistoryEntry): string {
+  const firstLine = entry.text.trim().split(/\r?\n/, 1)[0] ?? "Prompt";
+  const label = firstLine.length > 72 ? `${firstLine.slice(0, 69)}...` : firstLine;
+  return `${label} - ${formatHistoryDate(entry.submittedAt)}`;
+}
+
+function formatHistoryDate(value: string): string {
+  const timestamp = Date.parse(value);
+  if (Number.isNaN(timestamp)) {
+    return "saved";
+  }
+  return new Date(timestamp).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric"
+  });
 }
 
 function promptTextForSubmit(text: string, planFirst: boolean): string {

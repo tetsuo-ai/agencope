@@ -6,11 +6,18 @@ import {
 import type { PanelCommandTarget } from "./commandRegistry";
 import { isSecretLikeText as containsSecretLikeText } from "./redaction";
 
-export const AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 2;
-export const AGENTSCOPE_BROWSER_STORAGE_KEY = "agentscope.browserState.v2";
-export const AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS = ["agentscope.browserState.v1"];
+export const AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 3;
+export const AGENTSCOPE_BROWSER_STORAGE_KEY = "agentscope.browserState.v3";
+export const AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS = [
+  "agentscope.browserState.v2",
+  "agentscope.browserState.v1"
+];
 export const PROMPT_DRAFT_MAX_CHARS = 4_000;
 export const RECENT_SESSIONS_LIMIT = 10;
+export const PROMPT_HISTORY_LIMIT = 20;
+export const COMMAND_HISTORY_LIMIT = 20;
+export const RECENT_WORKSPACES_LIMIT = 10;
+export const RECENT_WORKSPACE_MAX_CHARS = 500;
 
 export type BrowserDensity = "comfortable" | "compact";
 export type BrowserSelectedPanel =
@@ -25,6 +32,26 @@ export interface BrowserPromptDraft {
   updatedAt: string;
 }
 
+export interface BrowserPromptHistoryEntry {
+  templateId: string;
+  text: string;
+  submittedAt: string;
+}
+
+export interface BrowserCommandHistoryEntry {
+  id: string;
+  label: string;
+  shortcut?: string;
+  source?: string;
+  runAt: string;
+}
+
+export interface BrowserRecentWorkspace {
+  path: string;
+  lastSessionId: string | null;
+  updatedAt: string;
+}
+
 export interface BrowserUiPreferences {
   density: BrowserDensity;
   selectedPanel: BrowserSelectedPanel;
@@ -34,8 +61,11 @@ export interface BrowserUiPreferences {
 export interface BrowserStorageState {
   schemaVersion: number;
   promptDraft: BrowserPromptDraft | null;
+  promptHistory: BrowserPromptHistoryEntry[];
+  commandHistory: BrowserCommandHistoryEntry[];
   ui: BrowserUiPreferences;
   recentSessions: string[];
+  recentWorkspaces: BrowserRecentWorkspace[];
   demoFixtures: boolean;
 }
 
@@ -49,12 +79,15 @@ type BrowserStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const defaultState: BrowserStorageState = {
   schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
   promptDraft: null,
+  promptHistory: [],
+  commandHistory: [],
   ui: {
     density: "comfortable",
     selectedPanel: "timeline",
     timeline: defaultTimelineControlsState()
   },
   recentSessions: [],
+  recentWorkspaces: [],
   demoFixtures: false
 };
 
@@ -123,6 +156,56 @@ export function addRecentSession(
   };
 }
 
+export function addPromptHistory(
+  state: BrowserStorageState,
+  entry: Omit<BrowserPromptHistoryEntry, "submittedAt"> & { submittedAt?: string }
+): BrowserStorageState {
+  return {
+    ...state,
+    promptHistory: normalizePromptHistory([
+      {
+        ...entry,
+        submittedAt: entry.submittedAt ?? new Date().toISOString()
+      },
+      ...state.promptHistory
+    ])
+  };
+}
+
+export function addCommandHistory(
+  state: BrowserStorageState,
+  entry: Omit<BrowserCommandHistoryEntry, "runAt"> & { runAt?: string }
+): BrowserStorageState {
+  return {
+    ...state,
+    commandHistory: normalizeCommandHistory([
+      {
+        ...entry,
+        runAt: entry.runAt ?? new Date().toISOString()
+      },
+      ...state.commandHistory
+    ])
+  };
+}
+
+export function addRecentWorkspace(
+  state: BrowserStorageState,
+  workspace: string,
+  lastSessionId: string | null = null
+): BrowserStorageState {
+  return {
+    ...state,
+    recentWorkspaces: normalizeRecentWorkspaces([
+      {
+        path: workspace,
+        lastSessionId,
+        updatedAt: new Date().toISOString()
+      },
+      ...state.recentWorkspaces
+    ])
+  };
+}
+
 export function normalizeBrowserStorage(value: unknown): BrowserStorageResult {
   const warnings: string[] = [];
   if (!isRecord(value)) {
@@ -133,6 +216,9 @@ export function normalizeBrowserStorage(value: unknown): BrowserStorageResult {
   }
   if (value.schemaVersion === 1) {
     return migrateBrowserStorageV1(value, warnings);
+  }
+  if (value.schemaVersion === 2) {
+    return migrateBrowserStorageV2(value, warnings);
   }
   if (value.schemaVersion !== AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION) {
     return {
@@ -145,8 +231,11 @@ export function normalizeBrowserStorage(value: unknown): BrowserStorageResult {
     state: {
       schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: normalizePromptDraft(value.promptDraft, warnings),
+      promptHistory: normalizePromptHistory(value.promptHistory),
+      commandHistory: normalizeCommandHistory(value.commandHistory),
       ui: normalizeUiPreferences(value.ui),
       recentSessions: normalizeRecentSessions(value.recentSessions),
+      recentWorkspaces: normalizeRecentWorkspaces(value.recentWorkspaces),
       demoFixtures: value.demoFixtures === true
     },
     warnings
@@ -199,12 +288,34 @@ function migrateBrowserStorageV1(
     state: {
       schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: normalizePromptDraft(value.promptDraft, warnings),
+      promptHistory: [],
+      commandHistory: [],
       ui: {
         density: record.density === "compact" ? "compact" : "comfortable",
         selectedPanel: normalizeSelectedPanel(record.selectedPanel),
         timeline: defaultTimelineControlsState()
       },
       recentSessions: normalizeRecentSessions(value.recentSessions),
+      recentWorkspaces: [],
+      demoFixtures: value.demoFixtures === true
+    },
+    warnings
+  };
+}
+
+function migrateBrowserStorageV2(
+  value: Record<string, unknown>,
+  warnings: string[]
+): BrowserStorageResult {
+  return {
+    state: {
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      promptDraft: normalizePromptDraft(value.promptDraft, warnings),
+      promptHistory: normalizePromptHistory(value.promptHistory),
+      commandHistory: normalizeCommandHistory(value.commandHistory),
+      ui: normalizeUiPreferences(value.ui),
+      recentSessions: normalizeRecentSessions(value.recentSessions),
+      recentWorkspaces: normalizeRecentWorkspaces(value.recentWorkspaces),
       demoFixtures: value.demoFixtures === true
     },
     warnings
@@ -221,6 +332,137 @@ function normalizeRecentSessions(value: unknown): string[] {
       !isSecretLikeText(entry)
     )
   )).slice(0, RECENT_SESSIONS_LIMIT);
+}
+
+function normalizePromptHistory(value: unknown): BrowserPromptHistoryEntry[] {
+  const values = Array.isArray(value) ? value : [];
+  const entries: BrowserPromptHistoryEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of values) {
+    if (!isRecord(entry) || typeof entry.templateId !== "string" || typeof entry.text !== "string") {
+      continue;
+    }
+    if (entry.text.trim().length === 0) {
+      continue;
+    }
+    if (entry.text.length > PROMPT_DRAFT_MAX_CHARS) {
+      continue;
+    }
+    if (isSecretLikeText(entry.text)) {
+      continue;
+    }
+
+    const templateId = normalizeBoundedText(entry.templateId, 100);
+    if (!templateId) {
+      continue;
+    }
+    const key = `${templateId}\0${entry.text}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    entries.push({
+      templateId,
+      text: entry.text,
+      submittedAt: typeof entry.submittedAt === "string" ? entry.submittedAt : new Date(0).toISOString()
+    });
+    if (entries.length >= PROMPT_HISTORY_LIMIT) {
+      break;
+    }
+  }
+
+  return entries;
+}
+
+function normalizeCommandHistory(value: unknown): BrowserCommandHistoryEntry[] {
+  const values = Array.isArray(value) ? value : [];
+  const entries: BrowserCommandHistoryEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of values) {
+    if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.label !== "string") {
+      continue;
+    }
+    const id = normalizeBoundedText(entry.id, 160);
+    const label = normalizeBoundedText(entry.label, 160);
+    if (!id || !label || seen.has(id) || isSecretLikeText(id) || isSecretLikeText(label)) {
+      continue;
+    }
+    seen.add(id);
+    const shortcut = typeof entry.shortcut === "string" ? normalizeBoundedText(entry.shortcut, 80) : undefined;
+    const source = typeof entry.source === "string" ? normalizeBoundedText(entry.source, 120) : undefined;
+    entries.push({
+      id,
+      label,
+      ...(shortcut ? { shortcut } : {}),
+      ...(source ? { source } : {}),
+      runAt: typeof entry.runAt === "string" ? entry.runAt : new Date(0).toISOString()
+    });
+    if (entries.length >= COMMAND_HISTORY_LIMIT) {
+      break;
+    }
+  }
+
+  return entries;
+}
+
+function normalizeRecentWorkspaces(value: unknown): BrowserRecentWorkspace[] {
+  const values = Array.isArray(value) ? value : [];
+  const entries: BrowserRecentWorkspace[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of values) {
+    const path = typeof entry === "string"
+      ? normalizeWorkspacePath(entry)
+      : isRecord(entry) && typeof entry.path === "string"
+        ? normalizeWorkspacePath(entry.path)
+        : null;
+    if (!path || seen.has(path)) {
+      continue;
+    }
+    seen.add(path);
+    const lastSessionId = isRecord(entry) && typeof entry.lastSessionId === "string"
+      ? normalizeRecentSessions([entry.lastSessionId])[0] ?? null
+      : null;
+    entries.push({
+      path,
+      lastSessionId,
+      updatedAt: isRecord(entry) && typeof entry.updatedAt === "string"
+        ? entry.updatedAt
+        : new Date(0).toISOString()
+    });
+    if (entries.length >= RECENT_WORKSPACES_LIMIT) {
+      break;
+    }
+  }
+
+  return entries;
+}
+
+function normalizeWorkspacePath(value: string): string | null {
+  const normalized = value.trim();
+  if (
+    normalized.length === 0 ||
+    normalized.length > RECENT_WORKSPACE_MAX_CHARS ||
+    normalized.includes("\0") ||
+    isSecretLikeText(normalized)
+  ) {
+    return null;
+  }
+  return normalized;
+}
+
+function normalizeBoundedText(value: string, limit: number): string | null {
+  const normalized = value.trim();
+  if (
+    normalized.length === 0 ||
+    normalized.length > limit ||
+    normalized.includes("\0")
+  ) {
+    return null;
+  }
+  return normalized;
 }
 
 function normalizeSelectedPanel(value: unknown): BrowserSelectedPanel {

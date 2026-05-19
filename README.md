@@ -228,8 +228,9 @@ the dashboard.
 Performance diagnostics are visible in the cockpit. AgentScope defines shared
 dashboard retention limits and performance budgets, uses those limits for
 timeline/event-log state, validates `/api/diagnostics` before rendering, and
-offers a browser-state reset control for prompt drafts, recent sessions, demo
-state, and persisted timeline controls.
+offers a browser-state reset control for prompt drafts, prompt history, command
+history, recent sessions, recent workspaces, demo state, and persisted timeline
+controls.
 `ConnectionRecoveryPanel.tsx` also renders connection state, reconnect attempts,
 active clients, rejected/dropped WebSocket counters, and the last server error
 from the same validated diagnostics surface.
@@ -266,10 +267,11 @@ the browser only allow localhost origins. HTTP responses set a local
 isolation, and a restrictive permissions policy. HTTP JSON, WebSocket messages,
 WebSocket frames, and replay imports are bounded before parsing. Browser
 storage is schema-versioned and only keeps safe prompt drafts, UI preferences,
-selected panel command targets, demo fixture state, and recent session IDs;
-secret-looking or oversized drafts are refused. The prompt dock autosaves safe
-drafts, exposes clear and restore controls, and truncates oversized pasted text
-before it can enter browser draft storage.
+selected panel command targets, demo fixture state, prompt history, command
+history, recent workspaces, and recent session IDs; secret-looking or oversized
+drafts/history entries are refused. The prompt dock autosaves safe drafts,
+exposes recent-prompt reload plus clear and restore controls, and truncates
+oversized pasted text before it can enter browser draft storage.
 
 Workspace-local `.agentscope/state.json` persistence is disabled by default.
 When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope stores redacted replay

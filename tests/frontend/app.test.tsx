@@ -69,6 +69,15 @@ describe("App", () => {
       text: "Say hello.\nSecond line.",
       parts: [{ type: "text", text: "Say hello.\nSecond line." }]
     });
+    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}")).toMatchObject({
+      promptHistory: [{
+        text: "Say hello.\nSecond line."
+      }],
+      recentWorkspaces: [{
+        path: "/repo",
+        lastSessionId: "session-1"
+      }]
+    });
     fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
     expect(client.send).toHaveBeenLastCalledWith({
       type: "prompt",
@@ -394,7 +403,12 @@ describe("App", () => {
     });
     fireEvent.click(within(palette).getByRole("button", { name: /Open memory browser/i }));
     expect(document.activeElement).toHaveAttribute("data-panel-target", "memory");
-    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").ui.selectedPanel).toBe("memory");
+    const storedAfterCommand = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
+    expect(storedAfterCommand.ui.selectedPanel).toBe("memory");
+    expect(storedAfterCommand.commandHistory[0]).toMatchObject({
+      id: "open-panel:memory",
+      label: "Open memory browser"
+    });
 
     fireEvent.change(screen.getByLabelText(/prompt text/i), {
       target: { value: "/mcps" }
@@ -488,7 +502,7 @@ describe("App", () => {
     vi.useRealTimers();
   });
 
-  it("persists safe prompt drafts and recent sessions in browser storage", () => {
+  it("persists safe prompt drafts, recent sessions, and recent workspaces in browser storage", () => {
     const { unmount } = render(<App />);
     emitState(connectedState());
 
@@ -501,6 +515,10 @@ describe("App", () => {
       text: "Persist this draft."
     });
     expect(stored.recentSessions).toEqual(["session-1"]);
+    expect(stored.recentWorkspaces[0]).toMatchObject({
+      path: "/repo",
+      lastSessionId: "session-1"
+    });
 
     unmount();
     render(<App />);
@@ -526,6 +544,8 @@ describe("App", () => {
     const stored = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
     expect(stored.promptDraft).toBeNull();
     expect(screen.getAllByText(/looks sensitive/i).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
+    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptHistory).toEqual([]);
   });
 
   it("loads and refreshes setup doctor diagnostics", async () => {

@@ -48,6 +48,9 @@ export interface PerformanceSnapshot {
   };
   browserStorage: {
     recentSessions: number;
+    recentWorkspaces: number;
+    promptHistory: number;
+    commandHistory: number;
     promptDraftChars: number;
     demoFixtures: boolean;
     storageWarning: string | null;
@@ -109,6 +112,9 @@ export function createPerformanceSnapshot({
     },
     browserStorage: {
       recentSessions: browserStorage.recentSessions.length,
+      recentWorkspaces: browserStorage.recentWorkspaces.length,
+      promptHistory: browserStorage.promptHistory.length,
+      commandHistory: browserStorage.commandHistory.length,
       promptDraftChars: browserStorage.promptDraft?.text.length ?? 0,
       demoFixtures: browserStorage.demoFixtures,
       storageWarning: storageWarning || null

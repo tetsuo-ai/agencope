@@ -35,7 +35,11 @@ export function PerformanceDiagnosticsPanel({
         <dt>Local state</dt>
         <dd>{snapshot.localState.enabled ? "enabled" : "disabled"} / {snapshot.localState.replayEvents} replay events</dd>
         <dt>Browser state</dt>
-        <dd>{snapshot.browserStorage.recentSessions} sessions / {snapshot.browserStorage.promptDraftChars} draft chars</dd>
+        <dd>
+          {snapshot.browserStorage.recentSessions} sessions / {snapshot.browserStorage.recentWorkspaces} workspaces /{" "}
+          {snapshot.browserStorage.promptHistory} prompts / {snapshot.browserStorage.commandHistory} commands /{" "}
+          {snapshot.browserStorage.promptDraftChars} draft chars
+        </dd>
         <dt>WebSocket</dt>
         <dd>{snapshot.reliability.activeClients} clients / {snapshot.reliability.droppedMessages} dropped sends</dd>
         <dt>Rejected messages</dt>
