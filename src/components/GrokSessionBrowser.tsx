@@ -147,6 +147,7 @@ export function GrokSessionBrowser({
                       <button
                         type="button"
                         disabled={disabled}
+                        aria-label={`Load Grok session ${session.sessionId}`}
                         onClick={() => onLoadSession(session.sessionId)}
                       >
                         Load
@@ -154,6 +155,7 @@ export function GrokSessionBrowser({
                       <button
                         type="button"
                         disabled={replayLoadingKey === session.sessionKey}
+                        aria-label={`Replay Grok session ${session.sessionId}`}
                         onClick={() => onReplaySession(session)}
                       >
                         {replayLoadingKey === session.sessionKey ? "Replaying" : "Replay"}

@@ -1434,6 +1434,12 @@
       "targetFiles": [
         "src/App.tsx",
         "src/components/AppShell.tsx",
+        "src/components/CommandPalette.tsx",
+        "src/components/EventInspector.tsx",
+        "src/components/EventLog.tsx",
+        "src/components/GrokSessionBrowser.tsx",
+        "src/components/SessionBrowser.tsx",
+        "src/components/SessionControls.tsx",
         "src/components/StatusBar.tsx",
         "src/styles.css",
         "package.json"
@@ -1441,6 +1447,7 @@
       "testFiles": [
         "tests/frontend/app.test.tsx",
         "tests/frontend/components.test.tsx",
+        "tests/contract/keyboardPaths.test.ts",
         "tests/smoke/app.spec.ts"
       ],
       "docs": [
@@ -1450,9 +1457,9 @@
         "docs/scope.md"
       ],
       "manualVerification": [
-        "Run keyboard-only, screen reader naming, focus trap, 200% zoom, contrast, reduced motion, and touch smoke checks."
+        "Run keyboard-only, screen reader naming, command-palette modal focus loop, drawer focus, log/table navigation, inspector keyboard, unique session action names, 200% zoom, contrast, reduced motion, and touch smoke checks."
       ],
-      "notes": "WCAG, semantic landmarks, accessible names, keyboard activation, focus, polite live status, reduced motion, responsive accessibility, and manual smoke checks.",
+      "notes": "WCAG, semantic landmarks, accessible names, keyboard activation, command-palette modal focus looping, arrow-key command navigation, unique session load/replay action names, focusable/copyable Event Log rows, inspector copy keyboard flow, polite live status, reduced motion, responsive accessibility, and manual smoke checks.",
       "edgeCases": {
         "malformedInput": "Accessibility rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Accessibility covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

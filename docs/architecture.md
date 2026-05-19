@@ -283,8 +283,16 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   command palette or prompt parser without invoking Grok.
 - `src/components/CommandPalette.tsx`: exposes keyboard and mouse command
   paths for session, setup, copy, and discovered user-invocable skill actions;
-  skill invocation stays fail-closed and auditable until Grok exposes a safe
-  control surface.
+  the palette is a labelled modal dialog with a close button, arrow-key command
+  navigation, and a bounded tab loop. Skill invocation stays fail-closed and
+  auditable until Grok exposes a safe control surface.
+- `src/components/EventLog.tsx`: renders searchable normalized event metadata
+  as focusable rows with arrow-key navigation and row-level JSON copy alongside
+  transcript/replay export controls.
+- `src/components/SessionControls.tsx`, `src/components/SessionBrowser.tsx`,
+  and `src/components/GrokSessionBrowser.tsx`: keep session load/replay actions
+  keyboard-native and expose unique accessible names that include the target
+  session ID.
 - All source-level click handlers are kept on native buttons so mouse actions
   retain browser keyboard activation semantics; `tests/contract/keyboardPaths.test.ts`
   fails if a new non-native `onClick` surface appears.

@@ -270,6 +270,9 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Accessibility TODO coverage for responsive overflow
   prevention, zoom/mobile/touch/high-contrast/reduced-motion support, risk
   label accessibility, and automated accessibility smoke checks.
+- Added command-palette modal focus looping, arrow-key command navigation,
+  explicit close control, and focusable/copyable Event Log rows with arrow-key
+  row navigation, plus unique accessible names for session load/replay actions.
 - Reconciled completed Testing Contract TODO coverage for 100% coverage
   thresholds, unit and integration gates, responsive/artifact E2E checks,
   accessibility/visual/performance/security scripts, failure-mode tests, and

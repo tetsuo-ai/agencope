@@ -32,8 +32,8 @@ export function AppShell({
           {timeline}
         </main>
         <aside className="inspector-rail" aria-label="Selected event inspector">
-          <details className="inspector-drawer" open>
-            <summary className="inspector-drawer-summary">Inspector</summary>
+          <details className="inspector-drawer" open aria-label="Inspector drawer">
+            <summary className="inspector-drawer-summary" aria-label="Toggle inspector drawer">Inspector</summary>
             <div className="inspector-drawer-content">
               {inspector}
             </div>

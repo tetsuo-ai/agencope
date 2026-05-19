@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
 import {
   DOCTOR_CHECK_IDS,
   type DoctorCheck,
@@ -768,10 +769,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await page.getByRole("button", { name: /follow stream/i }).click();
   await expect(page.getByRole("button", { name: /follow stream/i })).toHaveAttribute("aria-pressed", "false");
   await expect
-    .poll(() => page.evaluate(() => {
-      const timeline = JSON.parse(localStorage.getItem("agentscope.browserState.v2") ?? "{}")?.ui?.timeline;
+    .poll(() => page.evaluate((storageKey) => {
+      const timeline = JSON.parse(localStorage.getItem(storageKey) ?? "{}")?.ui?.timeline;
       return `${timeline?.query}:${timeline?.followStream}`;
-    }))
+    }, AGENTSCOPE_BROWSER_STORAGE_KEY))
     .toBe("x.ai/fs/list:false");
   await page.getByLabel(/search timeline/i).fill("");
   await page.getByRole("button", { name: /follow stream/i }).click();
@@ -863,7 +864,7 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(page.getByText("/yolo is not supported by AgentScope.").first()).toBeVisible();
 
   await page.getByLabel(/load session id/i).fill("existing-session-123");
-  await page.getByRole("button", { name: /^load$/i }).click();
+  await page.getByRole("button", { name: /^load existing session id$/i }).click();
   await expect(page.getByText("existing-session-123").first()).toBeVisible();
 
   const accessibilityIssues = await page.evaluate(() => {

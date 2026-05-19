@@ -34,6 +34,7 @@ export function SessionBrowser({
               <button
                 type="button"
                 disabled={disabled}
+                aria-label={`Load session ${session.sessionId}`}
                 onClick={() => onLoadSession(session.sessionId)}
               >
                 Load

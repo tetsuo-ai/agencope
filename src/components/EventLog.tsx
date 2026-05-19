@@ -1,5 +1,5 @@
-import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Clipboard, Search } from "lucide-react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import type { AgentScopeEvent, AgentScopeState, ToolRisk } from "../lib/events";
 import {
   buildEventLogEntries,
@@ -91,9 +91,14 @@ export function EventLog({
       ) : visibleEntries.length === 0 ? (
         <p className="empty-state">No events match the current filters.</p>
       ) : (
-        <ol className="event-log">
+        <ol className="event-log" aria-label="Event log entries">
           {visibleEntries.slice(-PERFORMANCE_LIMITS.eventLogRows).map((entry) => (
-            <li key={entry.id}>
+            <li
+              key={entry.id}
+              tabIndex={0}
+              aria-label={`${entry.label} event log row`}
+              onKeyDown={navigateEventLogRows}
+            >
               <span>{entry.label}</span>
               <time>{new Date(entry.timestamp).toLocaleTimeString()}</time>
               <small>{entry.sequence === null ? "seq -" : `seq ${entry.sequence}`}</small>
@@ -110,12 +115,51 @@ export function EventLog({
                   )}</pre>
                 </details>
               ) : null}
+              {onCopyExport && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={`Copy event ${entry.label} JSON`}
+                  title={`Copy event ${entry.label} JSON`}
+                  onClick={() => onCopyExport(`event ${entry.id} JSON`, eventLogPayload(entry.payload, debugRaw))}
+                >
+                  <Clipboard size={14} />
+                </button>
+              )}
             </li>
           ))}
         </ol>
       )}
     </section>
   );
+}
+
+function eventLogPayload(event: AgentScopeEvent, debugRaw: boolean): string {
+  const payload = debugRaw ? event : { ...event, raw: undefined };
+  return truncatePreviewText(
+    JSON.stringify(payload, null, 2) ?? "null",
+    PERFORMANCE_LIMITS.rawJsonPreviewChars
+  );
+}
+
+function navigateEventLogRows(event: KeyboardEvent<HTMLLIElement>): void {
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+    return;
+  }
+  const rows = Array.from(event.currentTarget.parentElement?.querySelectorAll<HTMLLIElement>("li[tabindex='0']") ?? []);
+  const currentIndex = rows.indexOf(event.currentTarget);
+  if (currentIndex === -1 || rows.length === 0) {
+    return;
+  }
+  event.preventDefault();
+  const nextIndex = event.key === "Home"
+    ? 0
+    : event.key === "End"
+      ? rows.length - 1
+      : event.key === "ArrowDown"
+        ? Math.min(currentIndex + 1, rows.length - 1)
+        : Math.max(currentIndex - 1, 0);
+  rows[nextIndex]?.focus();
 }
 
 function visibleSeverities(severity: ObservabilitySeverity): ObservabilitySeverity[] {

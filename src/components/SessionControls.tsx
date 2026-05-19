@@ -50,7 +50,12 @@ export function SessionControls({
           onChange={(event) => setSessionId(event.target.value)}
           placeholder="existing-session-id"
         />
-        <button type="button" disabled={disabled} onClick={() => onLoadSession(sessionId)}>
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label="Load existing session ID"
+          onClick={() => onLoadSession(sessionId)}
+        >
           Load
         </button>
       </div>

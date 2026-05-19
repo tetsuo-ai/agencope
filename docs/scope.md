@@ -55,8 +55,9 @@ minimal label.
   read-risk `run-safe` execution, output parsing examples, session ID
   extraction, tool filters, permission rules, and yolo warnings.
 - Observability and export controls for searchable normalized event metadata,
-  raw-debug-gated details, redacted Markdown transcripts, schema-versioned JSON
-  replay bundles, local static replay HTML, and replay import validation.
+  navigable and copyable log rows, raw-debug-gated details, redacted Markdown
+  transcripts, schema-versioned JSON replay bundles, local static replay HTML,
+  and replay import validation.
 - Confirmed destructive controls for rewind, kill task, clear run, discard,
   worktree apply/remove, memory delete, plugin uninstall, and hook remove, with
   restore affordances for reversible browser-only drafts.

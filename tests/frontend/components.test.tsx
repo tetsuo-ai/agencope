@@ -103,6 +103,8 @@ describe("dashboard components", () => {
     expect(screen.getByRole("complementary", { name: "Selected event inspector" })).toHaveTextContent("Inspector slot");
     expect(container.querySelector(".inspector-drawer")).toHaveAttribute("open");
     expect(container.querySelector(".inspector-drawer-summary")).toHaveTextContent("Inspector");
+    (container.querySelector(".inspector-drawer-summary") as HTMLElement).focus();
+    expect(container.querySelector(".inspector-drawer-summary")).toHaveFocus();
     expect(screen.getByText("Prompt dock slot")).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Status slot");
   });
@@ -900,9 +902,21 @@ describe("dashboard components", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /search commands/i }));
-    expect(screen.getByRole("dialog", { name: /command palette/i })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: /command palette/i });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(dialog).toHaveAttribute("aria-describedby", "command-palette-description");
     expect(screen.getByText("Recent commands")).toBeInTheDocument();
     expect(screen.getByText("New session")).toBeInTheDocument();
+    const commandSearch = screen.getByLabelText(/command search/i);
+    fireEvent.keyDown(commandSearch, { key: "ArrowDown" });
+    expect(screen.getAllByRole("button", { name: /Refresh setup/i })[0]).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "End" });
+    expect(screen.getAllByRole("button", { name: /Refresh setup/i }).at(-1)).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Tab" });
+    expect(screen.getByRole("button", { name: /close command palette/i })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("button", { name: /close command palette/i }), { key: "Tab", shiftKey: true });
+    expect(screen.getAllByRole("button", { name: /Refresh setup/i }).at(-1)).toHaveFocus();
 
     fireEvent.change(screen.getByLabelText(/command search/i), {
       target: { value: "diagnostics" }
@@ -921,6 +935,12 @@ describe("dashboard components", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
 
+    fireEvent.keyDown(window, { key: "K", metaKey: true });
+    fireEvent.change(screen.getByLabelText(/command search/i), {
+      target: { value: "new" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /close command palette/i }));
+    expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
     fireEvent.keyDown(window, { key: "K", metaKey: true });
     fireEvent.change(screen.getByLabelText(/command search/i), {
       target: { value: "new" }
@@ -1035,8 +1055,8 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /^confirm clear history$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^delete state$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^confirm delete state$/i }));
-    fireEvent.click(screen.getAllByRole("button", { name: /^load$/i })[0]);
-    fireEvent.click(within(screen.getByLabelText("Grok session summaries")).getAllByRole("button", { name: /^replay$/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /^load session session-1$/i }));
+    fireEvent.click(within(screen.getByLabelText("Grok session summaries")).getByRole("button", { name: /^replay grok session session-1$/i }));
     fireEvent.click(within(screen.getByLabelText("Replay rewind points")).getByRole("button", { name: /^rewind$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
@@ -1126,7 +1146,7 @@ describe("dashboard components", () => {
 
     expect(screen.getByLabelText("Recent persisted sessions")).toBeInTheDocument();
     expect(screen.getByText("session-1")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: /^load$/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /^load session session-1$/i }));
     expect(onLoadSession).toHaveBeenCalledWith("session-1");
     fireEvent.click(screen.getAllByRole("button", { name: /^share$/i })[0]);
     fireEvent.click(screen.getAllByRole("button", { name: /^rename$/i })[0]);
@@ -1145,7 +1165,7 @@ describe("dashboard components", () => {
         onUnsupportedAction={onUnsupportedAction}
       />
     );
-    expect(screen.getAllByRole("button", { name: /^load$/i })[0]).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^load session session-1$/i })).toBeDisabled();
     expect(screen.getAllByRole("button", { name: /^share$/i })[0]).toBeDisabled();
     expect(screen.getAllByRole("button", { name: /^rename$/i })[0]).toBeDisabled();
     expect(screen.getAllByRole("button", { name: /^rewind$/i })[0]).toBeDisabled();
@@ -1229,8 +1249,8 @@ describe("dashboard components", () => {
     expect(within(list).getByText("missing plan.json")).toBeInTheDocument();
     expect(screen.getByText("Root warning.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /refresh grok sessions/i }));
-    fireEvent.click(within(list).getAllByRole("button", { name: /^load$/i })[0]);
-    fireEvent.click(within(list).getAllByRole("button", { name: /^replay$/i })[0]);
+    fireEvent.click(within(list).getByRole("button", { name: /^load grok session session-1$/i }));
+    fireEvent.click(within(list).getByRole("button", { name: /^replay grok session session-1$/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(onLoadSession).toHaveBeenCalledWith("session-1");
     expect(onReplaySession).toHaveBeenCalledWith(expect.objectContaining({ sessionId: "session-1" }));
@@ -1257,7 +1277,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("Prompt")).toBeInTheDocument();
     expect(screen.getByText("Plan from replay")).toBeInTheDocument();
     expect(screen.getByText(/2 file snapshots/i)).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^replaying$/i })[0]).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^replay grok session session-1$/i })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /^rewind$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
     expect(onRewindPoint).toHaveBeenCalledWith(
@@ -1318,7 +1338,7 @@ describe("dashboard components", () => {
     expect(screen.getByText(/Prompt unknown/i)).toBeInTheDocument();
     expect(screen.getAllByText("unknown").length).toBeGreaterThan(0);
     expect(screen.getByText("No visible text.")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: /^replay$/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /^replay grok session session-1$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^rewind$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
 
@@ -1394,7 +1414,7 @@ describe("dashboard components", () => {
         onLoadSession={onLoadSession}
       />
     );
-    expect(screen.getAllByRole("button", { name: /^load$/i })[0]).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^load grok session session-1$/i })).toBeDisabled();
   });
 
   it("contains render failures inside error boundaries", () => {
@@ -1689,6 +1709,15 @@ describe("dashboard components", () => {
     expect(screen.getByText("turn-1")).toBeInTheDocument();
     expect(screen.getByText("Raw")).toBeInTheDocument();
     expect(screen.getByText(/\[truncated\]/i)).toBeInTheDocument();
+    const eventLogRows = Array.from(screen.getByLabelText("Event log entries").querySelectorAll("li"));
+    expect(eventLogRows).toHaveLength(3);
+    (eventLogRows[0] as HTMLElement).focus();
+    fireEvent.keyDown(eventLogRows[0], { key: "ArrowDown" });
+    expect(eventLogRows[1]).toHaveFocus();
+    fireEvent.keyDown(eventLogRows[1], { key: "End" });
+    expect(eventLogRows[2]).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: /copy event process_lifecycle:stderr json/i }));
+    expect(onCopyExport).toHaveBeenCalledWith("event proc JSON", expect.stringContaining("process_lifecycle"));
 
     fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
     fireEvent.click(screen.getByRole("button", { name: /copy replay json/i }));
@@ -3623,7 +3652,7 @@ describe("dashboard components", () => {
     fireEvent.change(screen.getByLabelText(/load session id/i), {
       target: { value: "existing" }
     });
-    fireEvent.click(screen.getByRole("button", { name: /^load$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^load existing session id$/i }));
     expect(onLoad).toHaveBeenCalledWith("existing");
   });
 

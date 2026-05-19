@@ -790,14 +790,14 @@ side panels explain, steer, and audit the timeline.
 - [x] Meet WCAG AA contrast.
 - [x] Add landmarks for header, nav, main, aside, and footer.
 - [x] Give every icon button an accessible label and tooltip.
-- [ ] Support keyboard-only operation for every command.
+- [x] Support keyboard-only operation for every command.
 - [x] Add visible focus states.
 - [x] Use `aria-live` for high-level streaming status, not every token.
 - [x] Ensure color is never the only risk indicator.
-- [ ] Make tables/logs navigable and copyable.
+- [x] Make tables/logs navigable and copyable.
 - [x] Respect reduced motion.
 - [x] Prevent text overflow in buttons, cards, panes, and mobile layouts.
-- [ ] Test screen reader names, descriptions, live-region behavior, modal focus
+- [x] Test screen reader names, descriptions, live-region behavior, modal focus
   traps, drawer focus traps, table navigation, and inspector keyboard flow.
 - [x] Support 200% zoom, narrow mobile, coarse pointer/touch, high contrast,
   reduced motion, and colorblind-safe risk labels.

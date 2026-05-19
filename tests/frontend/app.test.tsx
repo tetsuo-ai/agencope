@@ -216,7 +216,7 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText(/load session id/i), {
       target: { value: "existing-session" }
     });
-    fireEvent.click(screen.getByRole("button", { name: /^load$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^load existing session id$/i }));
 
     expect(client.send).toHaveBeenCalledWith({
       type: "loadSession",
@@ -623,9 +623,9 @@ describe("App", () => {
     const grokSessionList = await screen.findByLabelText("Grok session summaries");
     const localStatePanel = sessionList.closest("section") as HTMLElement;
     expect(within(grokSessionList).getByText("Repo audit")).toBeInTheDocument();
-    fireEvent.click(within(grokSessionList).getAllByRole("button", { name: /^load$/i })[0]);
+    fireEvent.click(within(grokSessionList).getByRole("button", { name: /^load grok session grok-session-1$/i }));
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "grok-session-1" });
-    fireEvent.click(within(grokSessionList).getAllByRole("button", { name: /^replay$/i })[0]);
+    fireEvent.click(within(grokSessionList).getByRole("button", { name: /^replay grok session grok-session-1$/i }));
     expect((await screen.findAllByText("Replay from Grok session")).length).toBeGreaterThan(0);
     expect(window.fetch).toHaveBeenCalledWith("/api/grok-sessions/replay", {
       method: "POST",
@@ -636,7 +636,7 @@ describe("App", () => {
       body: JSON.stringify({ sessionKey: "11111111111111111111111111111111" })
     });
     expect(within(sessionList).getByText("session-2")).toBeInTheDocument();
-    fireEvent.click(within(sessionList).getAllByRole("button", { name: /^load$/i })[0]);
+    fireEvent.click(within(sessionList).getByRole("button", { name: /^load session session-1$/i }));
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "session-1" });
     fireEvent.click(within(sessionList).getAllByRole("button", { name: /^share$/i })[0]);
     fireEvent.click(within(sessionList).getAllByRole("button", { name: /^rename$/i })[0]);

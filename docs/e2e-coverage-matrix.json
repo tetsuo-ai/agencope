@@ -215,8 +215,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile", "zoom-200", "high-contrast"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Run keyboard-only, screen reader, contrast, focus, live-status, accessible-name, semantic-landmark, and reduced-motion checks."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/contract/keyboardPaths.test.ts"],
+      "manualVerification": ["Run keyboard-only, screen reader, contrast, modal focus-loop, drawer focus, table/log navigation, inspector keyboard, unique session action names, live-status, accessible-name, semantic-landmark, and reduced-motion checks."]
     },
     {
       "section": "Testing Contract",

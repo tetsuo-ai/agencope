@@ -29,7 +29,8 @@ npm run test:security
 `npm run test:a11y` also runs the Chromium smoke flow with accessibility
 assertions for semantic landmarks, accessible form/button names, icon-button
 tooltip labels, visible focus outlines, native keyboard activation for every
-click action, live status, and
+click action, command-palette modal focus looping, Event Log row navigation and
+copy actions, unique session action names, live status, and
 text risk labels that do not depend on color alone, plus reduced-motion mode
 with disabled spinner animations. It also checks WCAG AA contrast ratios for
 core text, muted text, buttons, badges, and risk labels in dark and light
@@ -87,7 +88,8 @@ redaction, MCP `search_tool` and `use_tool` timeline/inspector rendering,
 tool card modes, file/diff/git/apply-patch metadata, command output inspector
 tabs, background output polling, confirmed kill/scheduler controls,
 monitor/volume-stop/loop/scheduler runtime activity, replay-bundle import into
-the timeline, retention limits, local-data reset,
+the timeline, navigable/copyable Event Log rows, command-palette focus traps,
+unique session load/replay action names, retention limits, local-data reset,
 Headless Lab safe-run success and fail-closed unsafe run controls, then keep the
 full smoke suite mapped for desktop and mobile end-to-end coverage.
 

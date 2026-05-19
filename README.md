@@ -434,9 +434,13 @@ are in [Demo and screenshots](docs/demo.md).
   slash commands render visible fail-closed errors. Keyboard paths cover
   `Ctrl+K` for the command palette, `Ctrl+Enter` for prompt submit, `Esc` for
   closing the palette dialog, and `/` for focusing an empty prompt into
-  slash-command autocomplete. Click actions are implemented with native buttons
-  so mouse actions remain keyboard-activatable by default, and a contract test
-  fails if a new `onClick` handler is added to a non-native control. The command
+  slash-command autocomplete. The command palette is a labelled modal dialog
+  with a close button, arrow-key command navigation, and a bounded tab loop.
+  Session load/replay controls include the target session ID in their accessible
+  names so repeated session rows remain distinguishable to assistive tech.
+  Click actions are implemented with native buttons so mouse actions remain
+  keyboard-activatable by default, and a contract test fails if a new `onClick`
+  handler is added to a non-native control. The command
   palette merges built-in AgentScope
   actions with discovered user-invocable Grok skills and keeps skill invocation
   fail-closed until Grok exposes a safe control surface. Slash autocomplete
@@ -455,8 +459,8 @@ are in [Demo and screenshots](docs/demo.md).
 - Prompt workflows: `examples/prompts/*`.
 - Copy/export paths: the header copies session IDs, the inspector copies
   selected event JSON, the tool timeline copies tool args/results and redacted
-  raw payloads, and the Event Log copies Markdown transcripts and replay
-  bundles.
+  raw payloads, and the Event Log copies navigable row JSON, Markdown
+  transcripts, and replay bundles.
 
 ## Docs
 
