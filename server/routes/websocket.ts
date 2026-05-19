@@ -22,7 +22,8 @@ export function registerWebSocket(
   });
 
   server.on("upgrade", (request, socket, head) => {
-    if (request.url !== "/ws") {
+    const url = new URL(webSocketRequestUrl(request.url), "http://127.0.0.1");
+    if (url.pathname !== "/ws") {
       socket.destroy();
       return;
     }
@@ -38,9 +39,9 @@ export function registerWebSocket(
     });
   });
 
-  wss.on("connection", (ws) => {
-    const clientId = makeEventId("client");
-    runtime.clientConnected();
+  wss.on("connection", (ws, request) => {
+    const clientId = parseWebSocketClientId(request.url) ?? makeEventId("client");
+    runtime.clientConnected(clientId);
     const unsubscribe = runtime.onEvent((event) => {
       if (!event.targetClientId || event.targetClientId === clientId) {
         if (!send(ws, serverEventMessage(event))) {
@@ -63,7 +64,15 @@ export function registerWebSocket(
 
       switch (message.type) {
         case "prompt":
-          await runtime.prompt(message.text, { clientId });
+          {
+            const prompt = runtime.prompt({
+              text: message.text,
+              parts: message.parts,
+              attachments: message.attachments
+            }, { clientId });
+            send(ws, serverStateMessage(runtime.state()));
+            await prompt;
+          }
           break;
         case "resetSession":
           await runtime.resetSession({ clientId });
@@ -84,11 +93,22 @@ export function registerWebSocket(
 
     ws.on("close", () => {
       unsubscribe();
-      runtime.clientDisconnected();
+      runtime.clientDisconnected(clientId);
     });
   });
 
   return wss;
+}
+
+export function parseWebSocketClientId(value: string | undefined): string | null {
+  const clientId = new URL(value ?? "/", "http://127.0.0.1").searchParams.get("clientId");
+  return clientId && /^client-[a-zA-Z0-9._-]{6,120}$/.test(clientId)
+    ? clientId
+    : null;
+}
+
+export function webSocketRequestUrl(value: string | undefined): string {
+  return value ?? "/";
 }
 
 function send(ws: WebSocket, message: AgentScopeServerMessage): boolean {

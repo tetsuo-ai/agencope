@@ -419,6 +419,21 @@ describe("dashboard components", () => {
         session: { sessionId: null, workspace: "/repo" }
       }
     ])[0].summary).toBe("New session");
+    expect(timelineEntriesFromEvents([
+      {
+        id: "prompt-complete",
+        type: "prompt_result",
+        timestamp: new Date().toISOString(),
+        sessionId: "s1",
+        requestId: 1,
+        status: "complete",
+        summary: "Prompt completed."
+      }
+    ])[0]).toMatchObject({
+      title: "Prompt result",
+      summary: "Prompt completed.",
+      status: "complete"
+    });
 
     const circularPayload: { self?: unknown } = {};
     circularPayload.self = circularPayload;

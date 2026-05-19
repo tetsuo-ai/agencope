@@ -61,7 +61,22 @@ describe("message and event schema contracts", () => {
   it("accepts valid client messages and preserves legacy unversioned clients", () => {
     expect(parseClientMessageJson(JSON.stringify({ type: "prompt", text: "hello" }))).toEqual({
       ok: true,
-      message: { type: "prompt", text: "hello" }
+      message: { type: "prompt", text: "hello", parts: [{ type: "text", text: "hello" }] }
+    });
+    expect(validateClientMessage({
+      schemaVersion: 1,
+      type: "prompt",
+      parts: [{ type: "text", text: "hello" }],
+      attachments: [{ type: "file_reference", path: "src/App.tsx", status: "placeholder" }]
+    })).toEqual({
+      ok: true,
+      message: {
+        schemaVersion: 1,
+        type: "prompt",
+        text: "hello",
+        parts: [{ type: "text", text: "hello" }],
+        attachments: [{ type: "file_reference", path: "src/App.tsx", status: "placeholder" }]
+      }
     });
     expect(validateClientMessage({ schemaVersion: 1, type: "resetSession" })).toEqual({
       ok: true,
@@ -100,7 +115,12 @@ describe("message and event schema contracts", () => {
       [null, "Invalid WebSocket message shape."],
       [{ schemaVersion: 2, type: "prompt", text: "hello" }, "Unsupported WebSocket message schema version."],
       [{ type: "prompt", text: "hello", extra: true }, "Prompt message contains unsupported fields."],
-      [{ type: "prompt" }, "Prompt message requires a text field."],
+      [{ type: "prompt" }, "Prompt message requires text or text parts."],
+      [{ type: "prompt", text: 1 }, "Prompt message requires text or text parts."],
+      [{ type: "prompt", parts: [] }, "Prompt message parts must contain text parts."],
+      [{ type: "prompt", parts: [{ type: "file", path: "README.md" }] }, "Prompt message parts must contain text parts."],
+      [{ type: "prompt", text: "hello", attachments: "README.md" }, "Prompt attachments must be placeholder file references."],
+      [{ type: "prompt", text: "hello", attachments: [{ type: "file_reference", path: "../secret", status: "placeholder" }] }, "Prompt attachments must be placeholder file references."],
       [{ type: "resetSession", extra: true }, "Reset session message contains unsupported fields."],
       [{ type: "loadSession", sessionId: "s1", extra: true }, "Load session message contains unsupported fields."],
       [{ type: "loadSession", sessionId: 1 }, "Load session message requires a sessionId field."],
@@ -108,6 +128,7 @@ describe("message and event schema contracts", () => {
       [{ type: "permission", requestId: "req-1", decision: "approved", extra: true }, "Permission message contains unsupported fields."],
       [{ type: "permission", requestId: true, decision: "approved" }, "Permission message requires requestId and decision fields."],
       [{ type: "permission", requestId: "req-1", decision: "maybe" }, "Permission message requires requestId and decision fields."],
+      [{}, "Unknown WebSocket message type."],
       [{ type: "unknown" }, "Unknown WebSocket message type."]
     ];
 
@@ -313,6 +334,9 @@ describe("message and event schema contracts", () => {
       baseEvent("permission_audit", { requestId: "req-1", method: 1, status: "denied", summary: "Denied" }),
       baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "waiting", summary: "Denied" }),
       baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "denied", summary: 1 }),
+      baseEvent("prompt_result", { status: "done", summary: "Prompt done" }),
+      baseEvent("prompt_result", { status: "complete", summary: 1 }),
+      baseEvent("prompt_result", { requestId: true, status: "complete", summary: "Prompt done" }),
       baseEvent("safety_audit", { action: "unknown", target: "export", status: "copied", summary: "Copied", risk: "read" }),
       baseEvent("safety_audit", { action: "export", target: 1, status: "copied", summary: "Copied", risk: "read" }),
       baseEvent("safety_audit", { action: "export", target: "export", status: "waiting", summary: "Copied", risk: "read" }),
@@ -439,6 +463,13 @@ function validEvents(): AgentScopeEvent[] {
       method: "fs.write",
       status: "denied",
       summary: "Denied"
+    }),
+    baseEvent("prompt_result", {
+      sessionId: "s1",
+      requestId: 3,
+      status: "complete",
+      summary: "Prompt completed.",
+      result: { ok: true }
     }),
     baseEvent("safety_audit", {
       action: "export",

@@ -83,6 +83,10 @@ rl.on("line", (line) => {
         respondError(message.id, -32003, "prompt failed");
         return;
       }
+      if (mode === "hang-prompt") {
+        emitUpdate("agent_thought_chunk", { content: { text: "Waiting on a long prompt. " } });
+        return;
+      }
       if (mode === "known-permission-request") {
         write({
           jsonrpc: "2.0",

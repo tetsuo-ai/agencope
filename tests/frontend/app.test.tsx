@@ -61,9 +61,17 @@ describe("App", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 
-    expect(client.send).toHaveBeenCalledWith({ type: "prompt", text: "Say hello.\nSecond line." });
+    expect(client.send).toHaveBeenCalledWith({
+      type: "prompt",
+      text: "Say hello.\nSecond line.",
+      parts: [{ type: "text", text: "Say hello.\nSecond line." }]
+    });
     fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
-    expect(client.send).toHaveBeenCalledWith({ type: "prompt", text: "Say hello.\nSecond line." });
+    expect(client.send).toHaveBeenCalledWith({
+      type: "prompt",
+      text: "Say hello.\nSecond line.",
+      parts: [{ type: "text", text: "Say hello.\nSecond line." }]
+    });
 
     emitState(connectedState({ promptStatus: "running" }));
     fireEvent.click(screen.getByRole("button", { name: /^stop$/i }));
@@ -87,7 +95,8 @@ describe("App", () => {
 
     expect(client.send).toHaveBeenCalledWith({
       type: "prompt",
-      text: "Keyboard shortcut prompt."
+      text: "Keyboard shortcut prompt.",
+      parts: [{ type: "text", text: "Keyboard shortcut prompt." }]
     });
   });
 

@@ -102,6 +102,19 @@ export interface AcpSession {
   model: string;
 }
 
+export interface AcpPromptTextPart {
+  type: "text";
+  text: string;
+}
+
+export type AcpPromptPart = AcpPromptTextPart;
+
+export interface AcpPromptResult {
+  requestId: JsonRpcId;
+  summary: string;
+  result?: unknown;
+}
+
 export type AcpNegotiation = AcpConnectionMetadata;
 
 export interface CreateOrLoadSessionOptions {

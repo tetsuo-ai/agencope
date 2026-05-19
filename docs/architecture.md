@@ -89,7 +89,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   WebSocket state, including AgentScope package version, build mode, raw-debug
   state, ACP protocol version, and Grok ACP server version.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
-  messages and streamed events. It uses the shared validators in
+  messages and streamed events. It accepts a stable local `clientId` query
+  parameter so browser reconnects keep the same prompt event target, emits a
+  running state snapshot immediately after prompt submission, and uses the shared validators in
   `src/lib/events.ts` so unsupported message or event schema versions fail
   closed before reaching React panels, and it applies the shared WebSocket
   payload cap from `src/lib/security.ts`. It also updates bounded runtime
@@ -100,7 +102,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   scoped to the matching WebSocket connection. Session state includes the
   configured workspace, session ID, created timestamp, loaded-from-env flag, and
   active model metadata. Prompt lifecycle policy rejects duplicate submissions
-  while running and exposes `cancelPrompt` for stop actions.
+  while running, exposes `cancelPrompt` for stop actions, records complete/error
+  prompt state, and emits `PromptResultEvent` for final ACP prompt results,
+  cancellations, and failures.
   `runtime.diagnostics()` exposes versioned process, WebSocket, HTTP, and
   local-state counters through `/api/diagnostics` and health output.
 - `server/localState.ts`: optional `.agentscope/state.json` persistence for
@@ -219,7 +223,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   workspace, bind mode, raw-debug/yolo state, likely risk, and whether
   read-only mode is guidance rather than an enforced policy. Text-only `@file`
   reference insertion prepares the prompt surface for future ACP attachments
-  without adding a file read or upload API.
+  without adding a file read or upload API; placeholder attachment messages
+  fail closed until a safe upload/read contract exists.
 - `src/lib/slashCommands.ts`: versioned local slash-command contract for
   prompt-dock suggestions, command routing, argument validation, and
   fail-closed unsupported command errors before text is sent to Grok. Built-in

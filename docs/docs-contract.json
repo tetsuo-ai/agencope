@@ -78,6 +78,7 @@
     "process_lifecycle",
     "raw_acp_event",
     "permission_audit",
+    "prompt_result",
     "safety_audit"
   ],
   "claims": [

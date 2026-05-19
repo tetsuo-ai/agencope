@@ -751,7 +751,11 @@ export function App() {
     switch (parsed.kind) {
       case "prompt":
         setLastPromptText(parsed.text);
-        connectionRef.current?.send({ type: "prompt", text: parsed.text });
+        connectionRef.current?.send({
+          type: "prompt",
+          text: parsed.text,
+          parts: [{ type: "text", text: parsed.text }]
+        });
         return;
       case "newSession":
         connectionRef.current?.send({ type: "resetSession" });

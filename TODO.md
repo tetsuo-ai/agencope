@@ -262,7 +262,7 @@ so new Grok docs cannot be ignored.
   and initial state.
 - [x] Implement `session/load` with explicit session ID, workspace validation,
   failure states, and UI recovery.
-- [ ] Implement `session/prompt` with text parts, future attachments, in-flight
+- [x] Implement `session/prompt` with text parts, future attachments, in-flight
   state, cancellation, final result, and reconnect behavior.
 - [ ] Add prompt queue policy, duplicate submit prevention, stop/cancel
   semantics, retry semantics, and idempotent recovery after reconnect.

@@ -537,6 +537,7 @@ export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): Ag
     { id: "permission", type: "permission_requested", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "pending", summary: "Write", workspace: "/repo", risk: "write" },
     { id: "unsupported", type: "unsupported_request", timestamp: now, requestId: "bad", method: "x.ai/unknown", summary: "Blocked", workspace: "/repo", risk: "unknown" },
     { id: "audit", type: "permission_audit", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "denied", summary: "Denied" },
+    { id: "prompt-result", type: "prompt_result", timestamp: now, sessionId: "fixture", requestId: 1, status: "complete", summary: "Prompt completed.", result: { ok: true } },
     { id: "safety", type: "safety_audit", timestamp: now, action: "export", target: "JSON replay bundle", status: "copied", summary: "Copied replay export.", risk: "read" },
     { id: "process", type: "process_lifecycle", timestamp: now, phase: "ready", summary: "Ready" },
     { id: "raw", type: "raw_acp_event", timestamp: now, method: "session/update", label: "Raw", payload: { ok: true } },
@@ -594,6 +595,7 @@ function markdownBody(event: AgentScopeEvent): string {
     case "permission_requested":
     case "unsupported_request":
     case "permission_audit":
+    case "prompt_result":
     case "safety_audit":
       return safeText(event.summary);
     case "process_lifecycle":

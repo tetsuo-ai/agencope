@@ -22,6 +22,7 @@ type AgentScopeEvent =
   | ProcessLifecycleEvent
   | RawAcpEvent
   | PermissionAuditEvent
+  | PromptResultEvent
   | SafetyAuditEvent;
 ```
 
@@ -51,6 +52,7 @@ raw-debug details only when debug raw mode is enabled.
 | Unknown `session/update` | `RawAcpEvent` | Event log |
 | Host JSON-RPC request | `UnsupportedRequestEvent` and `PermissionRequestedEvent` | Permission panel |
 | Permission decision result | `PermissionAuditEvent` | Permission panel |
+| `session/prompt` final result, cancellation, or failure | `PromptResultEvent` | Timeline and Event Log |
 | Browser safety action | `SafetyAuditEvent` | Timeline and Event Log |
 | Grok process lifecycle | `ProcessLifecycleEvent` | Event log |
 
@@ -117,6 +119,12 @@ denied, and failed safety audits render as warnings.
 same Markdown transcript and JSON replay paths as other normalized events.
 Exported audit entries preserve correlation IDs and redact secret-looking
 summaries or raw payload fields.
+
+`PromptResultEvent` is emitted when a `session/prompt` turn completes, fails, or
+is cancelled. It carries the ACP request ID when available, keeps raw result
+payloads out of the UI unless raw debug mode is enabled, and uses the same
+target-client and correlation metadata as the prompt that started the turn so a
+browser reconnect with the same local client ID can receive the final result.
 
 ## Replay And Export
 

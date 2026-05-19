@@ -10,6 +10,8 @@ import { redactSecrets, sanitizeForDisplay, type AgentScopeConfig } from "../con
 import type {
   AcpSession,
   AcpNegotiation,
+  AcpPromptPart,
+  AcpPromptResult,
   AgentScopeEventCallback,
   CreateOrLoadSessionOptions,
   JsonRpcRequest,
@@ -151,23 +153,19 @@ export class AcpClient {
     return this.newSession(options.cwd, options.mcpServers);
   }
 
-  async prompt(sessionId: string, text: string): Promise<void> {
+  async prompt(sessionId: string, parts: AcpPromptPart[]): Promise<AcpPromptResult> {
     const handle = this.stream.requestHandle(
       "session/prompt",
       {
         sessionId,
-        prompt: [
-          {
-            type: "text",
-            text
-          }
-        ]
+        prompt: sanitizePromptParts(parts)
       },
       this.options.config.promptTimeoutMs
     );
     this.activePrompt = handle;
     try {
-      await handle.promise;
+      const result = await handle.promise;
+      return promptResultFromResult(result, handle.id);
     } finally {
       if (this.activePrompt?.id === handle.id) {
         this.activePrompt = null;
@@ -180,6 +178,10 @@ export class AcpClient {
     if (!active) {
       return false;
     }
+    this.stream.notify("$/cancelRequest", {
+      id: active.id,
+      reason: redactSecrets(reason)
+    });
     const cancelled = active.cancel(reason);
     if (cancelled) {
       this.activePrompt = null;
@@ -408,6 +410,25 @@ function sanitizeMcpServers(mcpServers: McpServerConfig[]): AcpMcpServerLaunchCo
         .map(([name, value]) => ({ name, value: String(value) }))
     }];
   });
+}
+
+function sanitizePromptParts(parts: AcpPromptPart[]): AcpPromptPart[] {
+  return parts.map((part) => ({
+    type: "text",
+    text: part.text
+  }));
+}
+
+function promptResultFromResult(result: unknown, requestId: AcpPromptResult["requestId"]): AcpPromptResult {
+  const record = asRecord(result);
+  const summary = stringOrUndefined(record.summary) ??
+    stringOrUndefined(record.message) ??
+    "Prompt completed.";
+  return {
+    requestId,
+    summary: redactSecrets(summary),
+    result: sanitizeForDisplay(result)
+  };
 }
 
 function isKnownPermissionRequest(method: string): boolean {

@@ -243,6 +243,17 @@ export interface PermissionAuditEvent extends BaseAgentScopeEvent {
   summary: string;
 }
 
+export type PromptResultStatus = "complete" | "cancelled" | "error";
+
+export interface PromptResultEvent extends BaseAgentScopeEvent {
+  type: "prompt_result";
+  sessionId?: string;
+  requestId?: string | number | null;
+  status: PromptResultStatus;
+  summary: string;
+  result?: unknown;
+}
+
 export interface SafetyAuditEvent extends BaseAgentScopeEvent {
   type: "safety_audit";
   action: SafetyAuditAction;
@@ -266,12 +277,28 @@ export type AgentScopeEvent =
   | ProcessLifecycleEvent
   | RawAcpEvent
   | PermissionAuditEvent
+  | PromptResultEvent
   | SafetyAuditEvent;
+
+export interface ClientPromptTextPart {
+  type: "text";
+  text: string;
+}
+
+export interface ClientPromptAttachmentReference {
+  type: "file_reference";
+  path: string;
+  status: "placeholder";
+}
+
+export type ClientPromptPart = ClientPromptTextPart;
 
 export interface ClientPromptMessage {
   schemaVersion?: number;
   type: "prompt";
   text: string;
+  parts?: ClientPromptPart[];
+  attachments?: ClientPromptAttachmentReference[];
 }
 
 export interface ClientResetSessionMessage {
@@ -409,12 +436,36 @@ export function validateClientMessage(value: unknown): MessageValidationResult<A
 
   switch (value.type) {
     case "prompt":
-      if (!hasOnlyKeys(value, ["schemaVersion", "type", "text"])) {
+      if (!hasOnlyKeys(value, ["schemaVersion", "type", "text", "parts", "attachments"])) {
         return { ok: false, error: "Prompt message contains unsupported fields." };
       }
-      return typeof value.text === "string"
-        ? { ok: true, message: { type: "prompt", text: value.text, schemaVersion: schemaVersion(value) } }
-        : { ok: false, error: "Prompt message requires a text field." };
+      if (value.text !== undefined && typeof value.text !== "string") {
+        return { ok: false, error: "Prompt message requires text or text parts." };
+      }
+      const parts = normalizeClientPromptParts(value.parts);
+      if (parts === null) {
+        return { ok: false, error: "Prompt message parts must contain text parts." };
+      }
+      const text = typeof value.text === "string"
+        ? value.text
+        : parts?.map((part) => part.text).join("\n");
+      if (typeof text !== "string") {
+        return { ok: false, error: "Prompt message requires text or text parts." };
+      }
+      const attachments = normalizeClientPromptAttachments(value.attachments);
+      if (attachments === null) {
+        return { ok: false, error: "Prompt attachments must be placeholder file references." };
+      }
+      return {
+        ok: true,
+        message: {
+          type: "prompt",
+          text,
+          parts: parts ?? [{ type: "text", text }],
+          attachments,
+          schemaVersion: schemaVersion(value)
+        }
+      };
     case "resetSession":
       return hasOnlyKeys(value, ["schemaVersion", "type"])
         ? { ok: true, message: { type: "resetSession", schemaVersion: schemaVersion(value) } }
@@ -456,9 +507,8 @@ export function validateClientMessage(value: unknown): MessageValidationResult<A
         };
       }
       return { ok: false, error: "Permission message requires requestId and decision fields." };
-    default:
-      return { ok: false, error: "Unknown WebSocket message type." };
   }
+  return { ok: false, error: "Unknown WebSocket message type." };
 }
 
 export function validateServerMessage(value: unknown): AgentScopeServerMessage | null {
@@ -622,6 +672,12 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         typeof value.method === "string" &&
         isPermissionStatus(value.status) &&
         typeof value.summary === "string";
+    case "prompt_result":
+      return hasOnlyEventKeys(value, ["sessionId", "requestId", "status", "summary", "result"]) &&
+        isOptionalString(value.sessionId) &&
+        (value.requestId === undefined || isRequestId(value.requestId)) &&
+        isPromptResultStatus(value.status) &&
+        typeof value.summary === "string";
     case "safety_audit":
       return hasOnlyEventKeys(value, ["action", "target", "status", "summary", "risk"]) &&
         isSafetyAuditAction(value.action) &&
@@ -729,6 +785,72 @@ function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase
 
 function isPermissionStatus(value: unknown): value is PermissionStatus {
   return ["pending", "blocked", "approved", "denied", "expired", "unsupported"].includes(String(value));
+}
+
+function isPromptResultStatus(value: unknown): value is PromptResultStatus {
+  return ["complete", "cancelled", "error"].includes(String(value));
+}
+
+function normalizeClientPromptParts(value: unknown): ClientPromptPart[] | undefined | null {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(value) || value.length === 0) {
+    return null;
+  }
+  const parts: ClientPromptPart[] = [];
+  for (const part of value) {
+    if (
+      !isRecord(part) ||
+      !hasOnlyKeys(part, ["type", "text"]) ||
+      part.type !== "text" ||
+      typeof part.text !== "string"
+    ) {
+      return null;
+    }
+    parts.push({ type: "text", text: part.text });
+  }
+  return parts;
+}
+
+function normalizeClientPromptAttachments(
+  value: unknown
+): ClientPromptAttachmentReference[] | undefined | null {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const attachments: ClientPromptAttachmentReference[] = [];
+  for (const attachment of value) {
+    if (
+      !isRecord(attachment) ||
+      !hasOnlyKeys(attachment, ["type", "path", "status"]) ||
+      attachment.type !== "file_reference" ||
+      typeof attachment.path !== "string" ||
+      attachment.status !== "placeholder" ||
+      !isSafePromptReferencePath(attachment.path)
+    ) {
+      return null;
+    }
+    attachments.push({
+      type: "file_reference",
+      path: attachment.path,
+      status: "placeholder"
+    });
+  }
+  return attachments;
+}
+
+function isSafePromptReferencePath(value: string): boolean {
+  return value.length > 0 &&
+    value.length <= 200 &&
+    !value.includes("\n") &&
+    !value.includes("\0") &&
+    !value.startsWith("/") &&
+    !value.startsWith("~") &&
+    !value.includes("..");
 }
 
 function isMemoryRuntimeEventKind(value: unknown): value is MemoryRuntimeEventKind {

@@ -125,6 +125,7 @@ describe("AgentScopeRuntime failure modes", () => {
 
     expect(runtime.state()).toMatchObject({
       connection: "connected",
+      promptStatus: "error",
       session: { sessionId: "mock-session-001" },
       errors: [expect.stringContaining("prompt failed")]
     });
@@ -154,14 +155,14 @@ describe("AgentScopeRuntime failure modes", () => {
     runtimes.push(runtime);
     (runtime as unknown as {
       acp: {
-        prompt: () => Promise<void>;
+        prompt: () => Promise<{ requestId: number; summary: string; result: { ok: boolean } }>;
         negotiation: () => null;
         dispose: () => void;
       };
       session: { sessionId: string; workspace: string };
     }).acp = {
-      prompt: () => new Promise<void>((resolve) => {
-        finishPrompt = resolve;
+      prompt: () => new Promise((resolve) => {
+        finishPrompt = () => resolve({ requestId: 1, summary: "Done.", result: { ok: true } });
       }),
       negotiation: () => null,
       dispose: () => undefined
@@ -175,7 +176,54 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(runtime.state().promptStatus).toBe("running");
     finishPrompt?.();
     await prompt;
-    expect(runtime.state().promptStatus).toBe("idle");
+    expect(runtime.state().promptStatus).toBe("complete");
+  });
+
+  it("normalizes prompt text parts and rejects empty prompt input", async () => {
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+    const events: Array<{ type: string; code?: string }> = [];
+    let capturedParts: unknown;
+    runtime.onEvent((event) => {
+      if (event.type === "error") {
+        events.push(event);
+      }
+    });
+    (runtime as unknown as {
+      acp: {
+        prompt: (_sessionId: string, parts: unknown) => Promise<{ requestId: number; summary: string; result: { ok: boolean } }>;
+        negotiation: () => null;
+        dispose: () => void;
+      };
+      session: { sessionId: string; workspace: string };
+    }).acp = {
+      prompt: async (_sessionId, parts) => {
+        capturedParts = parts;
+        return { requestId: 1, summary: "Done.", result: { ok: true } };
+      },
+      negotiation: () => null,
+      dispose: () => undefined
+    };
+    (runtime as unknown as { session: { sessionId: string; workspace: string } }).session = {
+      sessionId: "s1",
+      workspace: process.cwd()
+    };
+
+    await runtime.prompt({ text: "", parts: [{ type: "text", text: "from parts" }] });
+    expect(capturedParts).toEqual([{ type: "text", text: "from parts" }]);
+    await runtime.prompt({ text: "text only" });
+    expect(capturedParts).toEqual([{ type: "text", text: "text only" }]);
+
+    await runtime.prompt("");
+    await runtime.prompt({ text: "" });
+    await runtime.prompt({ text: "", parts: [{ type: "text", text: "" }] });
+
+    expect(events).toEqual([
+      expect.objectContaining({ code: "PROMPT_EMPTY" }),
+      expect.objectContaining({ code: "PROMPT_EMPTY" }),
+      expect.objectContaining({ code: "PROMPT_EMPTY" })
+    ]);
+    expect(runtime.state().promptStatus).toBe("error");
   });
 
   it("prevents duplicate prompts and cancels the active prompt", async () => {
@@ -190,14 +238,14 @@ describe("AgentScopeRuntime failure modes", () => {
     });
     (runtime as unknown as {
       acp: {
-        prompt: () => Promise<void>;
+        prompt: () => Promise<{ requestId: number; summary: string; result: { ok: boolean } }>;
         cancelPrompt: () => boolean;
         negotiation: () => null;
         dispose: () => void;
       };
       session: { sessionId: string; workspace: string };
     }).acp = {
-      prompt: () => new Promise<void>((_resolve, reject) => {
+      prompt: () => new Promise<{ requestId: number; summary: string; result: { ok: boolean } }>((_resolve, reject) => {
         rejectPrompt = reject;
       }),
       cancelPrompt: () => {
@@ -217,6 +265,7 @@ describe("AgentScopeRuntime failure modes", () => {
     await runtime.prompt("duplicate", { clientId: "client-1" });
     runtime.cancelPrompt({ clientId: "client-1" });
     await prompt;
+    expect(runtime.state().promptStatus).toBe("error");
     runtime.cancelPrompt({ clientId: "client-1" });
 
     expect(events).toEqual([
@@ -245,6 +294,10 @@ describe("AgentScopeRuntime failure modes", () => {
     runtime.clientDisconnected();
     runtime.clientDisconnected();
     runtime.clientDisconnected();
+    runtime.clientConnected("client-stable-1");
+    runtime.clientDisconnected("client-stable-1");
+    runtime.clientConnected("client-stable-1");
+    runtime.clientDisconnected("client-stable-1");
     runtime.recordRejectedClientMessage();
     runtime.recordDroppedMessage();
 
@@ -256,7 +309,7 @@ describe("AgentScopeRuntime failure modes", () => {
         sessionId: null,
         eventSequence: 0,
         errorCount: 0,
-        reconnectAttempts: 0
+        reconnectAttempts: 1
       },
       websocket: {
         activeClients: 0,
@@ -337,13 +390,20 @@ describe("AgentScopeRuntime failure modes", () => {
     const promptEvents = events.filter((event) => event.correlationId === "turn-1");
     expect(promptEvents.length).toBeGreaterThan(0);
     expect(promptEvents.every((event) => event.targetClientId === "client-1")).toBe(true);
-    expect(promptEvents.every((event) => event.source === "acp")).toBe(true);
+    expect(promptEvents.every((event) => event.source === "acp" || event.source === "runtime")).toBe(true);
     expect(promptEvents).toEqual(expect.arrayContaining([
       expect.objectContaining({
         type: "permission_requested",
         source: "acp",
         targetClientId: "client-1",
         correlationId: "turn-1"
+      }),
+      expect.objectContaining({
+        type: "prompt_result",
+        source: "runtime",
+        targetClientId: "client-1",
+        correlationId: "turn-1",
+        status: "complete"
       })
     ]));
     expect(events[events.length - 1]).toMatchObject({
@@ -367,7 +427,7 @@ describe("AgentScopeRuntime failure modes", () => {
     runtime.onEvent((event) => events.push(event));
     (runtime as unknown as {
       acp: {
-        prompt: () => Promise<void>;
+        prompt: () => Promise<{ requestId: number; summary: string; result: { ok: boolean } }>;
         negotiation: () => null;
         dispose: () => void;
       };
@@ -401,6 +461,7 @@ describe("AgentScopeRuntime failure modes", () => {
           targetClientId: "source-client",
           correlationId: "source-turn"
         });
+        return { requestId: 1, summary: "Done.", result: { ok: true } };
       },
       negotiation: () => null,
       dispose: () => undefined

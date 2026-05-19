@@ -374,7 +374,9 @@ describe("AcpClient", () => {
     });
     let rejected: Error | undefined;
 
-    const promptPromise = client.prompt("session-1", "Summarize the repo.").catch((error) => {
+    const promptPromise = client.prompt("session-1", [
+      { type: "text", text: "Summarize the repo." }
+    ]).catch((error) => {
       rejected = error;
     });
 
@@ -392,9 +394,13 @@ describe("AcpClient", () => {
     });
 
     child.stdout.write(
-      JSON.stringify({ jsonrpc: "2.0", id: promptRequest.id, result: { ok: true } }) + "\n"
+      JSON.stringify({ jsonrpc: "2.0", id: promptRequest.id, result: { ok: true, summary: "Done." } }) + "\n"
     );
-    await expect(promptPromise).resolves.toBeUndefined();
+    await expect(promptPromise).resolves.toMatchObject({
+      requestId: promptRequest.id,
+      summary: "Done.",
+      result: { ok: true, summary: "Done." }
+    });
     vi.useRealTimers();
   });
 
@@ -407,11 +413,21 @@ describe("AcpClient", () => {
       }
     });
 
-    const promptPromise = client.prompt("session-1", "Stop me").catch((error) => error);
+    const promptPromise = client.prompt("session-1", [
+      { type: "text", text: "Stop me" }
+    ]).catch((error) => error);
     const request = JSON.parse(child.writes[0]);
 
     expect(client.cancelPrompt()).toBe(true);
     expect(client.cancelPrompt()).toBe(false);
+    expect(JSON.parse(child.writes[1])).toEqual({
+      jsonrpc: "2.0",
+      method: "$/cancelRequest",
+      params: {
+        id: request.id,
+        reason: "Prompt cancelled by user."
+      }
+    });
     child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: request.id, result: { late: true } }) + "\n");
 
     await expect(promptPromise).resolves.toMatchObject({

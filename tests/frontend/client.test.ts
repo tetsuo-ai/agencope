@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { connectAgentScope, httpApiUrl, websocketUrl } from "../../src/lib/client";
+import {
+  AGENTSCOPE_CLIENT_ID_STORAGE_KEY,
+  connectAgentScope,
+  httpApiUrl,
+  stableAgentScopeClientId,
+  websocketUrl,
+  withClientId
+} from "../../src/lib/client";
 import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeState } from "../../src/lib/events";
 
 describe("client websocketUrl", () => {
@@ -42,6 +49,71 @@ describe("client httpApiUrl", () => {
     expect(httpApiUrl("/health", "wss://agent.example.test/ws?debug=1")).toBe(
       "https://agent.example.test/health"
     );
+  });
+});
+
+describe("client reconnect identity", () => {
+  let storedClientId: string | null;
+
+  beforeEach(() => {
+    storedClientId = null;
+    vi.stubGlobal("localStorage", {
+      getItem: vi.fn((key: string) =>
+        key === AGENTSCOPE_CLIENT_ID_STORAGE_KEY ? storedClientId : null
+      ),
+      setItem: vi.fn((key: string, value: string) => {
+        if (key === AGENTSCOPE_CLIENT_ID_STORAGE_KEY) {
+          storedClientId = value;
+        }
+      })
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("adds a stable client id to WebSocket URLs", () => {
+    expect(withClientId("ws://127.0.0.1:5179/ws", "client-test-123")).toBe(
+      "ws://127.0.0.1:5179/ws?clientId=client-test-123"
+    );
+    expect(withClientId("wss://example.test/ws?debug=1", "client-test-123")).toBe(
+      "wss://example.test/ws?debug=1&clientId=client-test-123"
+    );
+  });
+
+  it("generates and reuses stable client IDs when browser storage is empty", () => {
+    storedClientId = "not-a-valid-id";
+    const first = stableAgentScopeClientId();
+    expect(first).toMatch(/^client-/);
+    expect(first).not.toBe("not-a-valid-id");
+    expect(storedClientId).toBe(first);
+
+    storedClientId = null;
+    expect(stableAgentScopeClientId()).toBe(first);
+  });
+
+  it("persists stable client IDs for reconnect continuity", () => {
+    storedClientId = "client-existing-123";
+
+    expect(stableAgentScopeClientId()).toBe("client-existing-123");
+  });
+
+  it("falls back to memory when browser storage is unavailable", async () => {
+    vi.resetModules();
+    vi.stubGlobal("localStorage", {
+      getItem: vi.fn(() => null),
+      setItem: vi.fn(() => {
+        throw new Error("storage disabled");
+      })
+    });
+    vi.stubGlobal("crypto", {});
+    const { stableAgentScopeClientId: freshStableAgentScopeClientId } =
+      await import("../../src/lib/client");
+
+    const first = freshStableAgentScopeClientId();
+    expect(first).toMatch(/^client-/);
+    expect(freshStableAgentScopeClientId()).toBe(first);
   });
 });
 
@@ -90,7 +162,7 @@ describe("connectAgentScope", () => {
     socket.emit("error");
     socket.emit("close");
 
-    expect(socket.url).toBe("ws://127.0.0.1:5179/ws");
+    expect(socket.url).toMatch(/^ws:\/\/127\.0\.0\.1:5179\/ws\?clientId=client-/);
     expect(onOpen).toHaveBeenCalledOnce();
     expect(onState).toHaveBeenCalledWith(state);
     expect(onEvent).toHaveBeenCalledWith(expect.objectContaining({ text: "hello" }));

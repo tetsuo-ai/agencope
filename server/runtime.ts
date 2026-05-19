@@ -2,6 +2,7 @@ import type {
   AgentScopeEvent,
   AgentScopeEventSource,
   AgentScopeState,
+  ClientPromptAttachmentReference,
   ErrorEvent,
   SessionMetadata
 } from "../src/lib/events";
@@ -11,7 +12,7 @@ import {
   type AgentScopeDiagnosticsSnapshot
 } from "../src/lib/observability";
 import { AcpClient } from "./acp/AcpClient";
-import type { McpServerConfig } from "./acp/AcpTypes";
+import type { AcpPromptPart, AcpPromptResult, McpServerConfig } from "./acp/AcpTypes";
 import type { AgentScopeConfig } from "./config";
 import { redactSecrets } from "./config";
 import { LocalStateStore, type LocalStateResult } from "./localState";
@@ -25,18 +26,31 @@ export interface RuntimeActionContext {
   parentId?: string;
 }
 
+export interface RuntimePromptInput {
+  text: string;
+  parts?: AcpPromptPart[];
+  attachments?: ClientPromptAttachmentReference[];
+}
+
+interface NormalizedRuntimePromptInput {
+  text: string;
+  parts: AcpPromptPart[];
+  attachments?: ClientPromptAttachmentReference[];
+}
+
 export class AgentScopeRuntime {
   private acp: AcpClient | null = null;
   private listeners = new Set<RuntimeListener>();
   private errors: string[] = [];
   private session: SessionMetadata;
-  private promptRunning = false;
+  private promptStatus: AgentScopeState["promptStatus"] = "idle";
   private connection: AgentScopeState["connection"] = "idle";
   private eventSequence = 0;
   private activeActionContext: RuntimeActionContext | null = null;
   private readonly localState: LocalStateStore;
   private readonly startedAt = new Date().toISOString();
   private activeClients = 0;
+  private seenClientIds = new Set<string>();
   private rejectedMessages = 0;
   private droppedMessages = 0;
   private reconnectAttempts = 0;
@@ -73,7 +87,7 @@ export class AgentScopeRuntime {
     const acp = this.acp?.negotiation() ?? null;
     return {
       connection: this.connection,
-      promptStatus: this.promptRunning ? "running" : "idle",
+      promptStatus: this.promptStatus,
       session: this.session,
       acp,
       release: createReleaseMetadata(this.config, acp),
@@ -117,14 +131,14 @@ export class AgentScopeRuntime {
     return () => this.listeners.delete(listener);
   }
 
-  async prompt(text: string, context: RuntimeActionContext = {}): Promise<void> {
+  async prompt(prompt: string | RuntimePromptInput, context: RuntimeActionContext = {}): Promise<void> {
     const acp = this.acp;
     const sessionId = this.session.sessionId;
     if (!acp || !sessionId) {
       this.recordError("Grok is not connected yet.", "GROK_NOT_CONNECTED", true, context);
       return;
     }
-    if (this.promptRunning) {
+    if (this.promptStatus === "running") {
       this.recordError(
         "A prompt is already running. Stop it before sending another prompt.",
         "PROMPT_ALREADY_RUNNING",
@@ -133,31 +147,57 @@ export class AgentScopeRuntime {
       );
       return;
     }
-
-    this.promptRunning = true;
-    try {
-      await this.withActionContext(contextWithCorrelation(context, "prompt"), () =>
-        acp.prompt(sessionId, text)
-      );
-    } catch (error) {
-      const message = (error as Error).message;
+    const input = normalizeRuntimePromptInput(prompt);
+    if (!input) {
+      this.promptStatus = "error";
+      this.recordError("Prompt text is required.", "PROMPT_EMPTY", true, context);
+      return;
+    }
+    if ((input.attachments?.length ?? 0) > 0) {
+      this.promptStatus = "error";
       this.recordError(
-        message,
-        message === "Prompt cancelled by user." ? "PROMPT_CANCELLED" : "PROMPT_FAILED",
+        "Prompt attachments are not uploaded by AgentScope yet. Add @file references as prompt text instead.",
+        "PROMPT_ATTACHMENTS_UNSUPPORTED",
         true,
         context
       );
-    } finally {
-      this.promptRunning = false;
+      return;
+    }
+
+    const promptContext = contextWithCorrelation(context, "prompt");
+    this.promptStatus = "running";
+    try {
+      const result = await this.withActionContext(promptContext, () =>
+        acp.prompt(sessionId, input.parts)
+      );
+      this.promptStatus = "complete";
+      this.emitPromptResult(sessionId, "complete", result.summary, result, promptContext);
+    } catch (error) {
+      const message = (error as Error).message;
+      const cancelled = message === "Prompt cancelled by user.";
+      this.promptStatus = "error";
+      this.recordError(
+        message,
+        cancelled ? "PROMPT_CANCELLED" : "PROMPT_FAILED",
+        true,
+        promptContext
+      );
+      this.emitPromptResult(
+        sessionId,
+        cancelled ? "cancelled" : "error",
+        cancelled ? "Prompt cancelled by user." : message,
+        undefined,
+        promptContext
+      );
     }
   }
 
   cancelPrompt(context: RuntimeActionContext = {}): void {
-    if (!this.promptRunning || !this.acp?.cancelPrompt()) {
+    if (this.promptStatus !== "running" || !this.acp?.cancelPrompt()) {
       this.recordError("No prompt is currently running.", "PROMPT_NOT_RUNNING", true, context);
       return;
     }
-    this.promptRunning = false;
+    this.promptStatus = "error";
   }
 
   async resetSession(context: RuntimeActionContext = {}): Promise<void> {
@@ -259,11 +299,18 @@ export class AgentScopeRuntime {
     };
   }
 
-  clientConnected(): void {
+  clientConnected(clientId?: string): void {
     this.activeClients += 1;
+    if (!clientId) {
+      return;
+    }
+    if (this.seenClientIds.has(clientId)) {
+      this.reconnectAttempts += 1;
+    }
+    this.seenClientIds.add(clientId);
   }
 
-  clientDisconnected(): void {
+  clientDisconnected(_clientId?: string): void {
     this.activeClients = Math.max(0, this.activeClients - 1);
   }
 
@@ -322,6 +369,25 @@ export class AgentScopeRuntime {
       recoverable
     };
     this.emit(this.enrichEvent(event, "runtime", context));
+  }
+
+  private emitPromptResult(
+    sessionId: string,
+    status: "complete" | "cancelled" | "error",
+    summary: string,
+    result: AcpPromptResult | undefined,
+    context: RuntimeActionContext
+  ): void {
+    this.emit(this.enrichEvent({
+      id: makeEventId("prompt-result"),
+      type: "prompt_result",
+      timestamp: new Date().toISOString(),
+      sessionId,
+      requestId: result?.requestId,
+      status,
+      summary: redactSecrets(summary),
+      result: this.config.debugRaw ? result?.result : undefined
+    }, "runtime", context));
   }
 
   private emit(event: AgentScopeEvent): void {
@@ -388,6 +454,29 @@ function contextWithCorrelation(
   return {
     ...context,
     correlationId: context.correlationId ?? makeEventId(prefix)
+  };
+}
+
+function normalizeRuntimePromptInput(prompt: string | RuntimePromptInput): NormalizedRuntimePromptInput | null {
+  if (typeof prompt === "string") {
+    const text = prompt;
+    return text.length > 0
+      ? { text, parts: [{ type: "text", text }] }
+      : null;
+  }
+
+  const parts = prompt.parts?.filter((part) => part.type === "text" && part.text.length > 0);
+  const text = prompt.text.length > 0
+    ? prompt.text
+    : parts?.map((part) => part.text).join("\n") ?? "";
+  if (text.length === 0 && (!parts || parts.length === 0)) {
+    return null;
+  }
+
+  return {
+    text,
+    parts: parts && parts.length > 0 ? parts : [{ type: "text", text }],
+    attachments: prompt.attachments
   };
 }
 

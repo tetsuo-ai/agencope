@@ -18,11 +18,14 @@ export interface AgentScopeConnection {
   close: () => void;
 }
 
+export const AGENTSCOPE_CLIENT_ID_STORAGE_KEY = "agentscope.clientId";
+let inMemoryClientId: string | null = null;
+
 export function connectAgentScope(
   handlers: AgentScopeClientHandlers,
   url = websocketUrl()
 ): AgentScopeConnection {
-  const ws = new WebSocket(url);
+  const ws = new WebSocket(withClientId(url, stableAgentScopeClientId()));
 
   ws.addEventListener("open", () => handlers.onOpen?.());
   ws.addEventListener("close", () => handlers.onClose?.());
@@ -50,6 +53,32 @@ export function connectAgentScope(
       ws.close();
     }
   };
+}
+
+export function stableAgentScopeClientId(): string {
+  const existing = readStoredClientId();
+  if (existing) {
+    inMemoryClientId = existing;
+    return existing;
+  }
+  if (inMemoryClientId) {
+    return inMemoryClientId;
+  }
+
+  const next = createClientId();
+  inMemoryClientId = next;
+  try {
+    globalThis.localStorage?.setItem(AGENTSCOPE_CLIENT_ID_STORAGE_KEY, next);
+  } catch {
+    // Private browsing or disabled storage still gets a stable ID for this connection.
+  }
+  return next;
+}
+
+export function withClientId(url: string, clientId: string): string {
+  const parsed = new URL(url, window.location.href);
+  parsed.searchParams.set("clientId", clientId);
+  return parsed.toString();
 }
 
 interface BrowserLocationParts {
@@ -91,4 +120,22 @@ export function httpApiUrl(
   url.search = "";
   url.hash = "";
   return url.toString();
+}
+
+function readStoredClientId(): string | null {
+  try {
+    const existing = globalThis.localStorage?.getItem(AGENTSCOPE_CLIENT_ID_STORAGE_KEY) ?? null;
+    return existing && /^client-[a-zA-Z0-9._-]{6,120}$/.test(existing)
+      ? existing
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function createClientId(): string {
+  const raw = typeof globalThis.crypto?.randomUUID === "function"
+    ? globalThis.crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+  return `client-${raw.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 100)}`;
 }

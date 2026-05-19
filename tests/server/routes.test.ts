@@ -6,11 +6,20 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createApp, handleServerError, shutdownServer, startServer, app, runtime } from "../../server/index";
 import { loadConfig } from "../../server/config";
+import { parseWebSocketClientId, webSocketRequestUrl } from "../../server/routes/websocket";
 import { AGENTSCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
 import packageJson from "../../package.json";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
 
 describe("routes", () => {
+  it("parses stable WebSocket client IDs fail-closed", () => {
+    expect(parseWebSocketClientId("/ws?clientId=client-valid_123")).toBe("client-valid_123");
+    expect(parseWebSocketClientId("/ws?clientId=bad")).toBeNull();
+    expect(parseWebSocketClientId(undefined)).toBeNull();
+    expect(webSocketRequestUrl("/ws")).toBe("/ws");
+    expect(webSocketRequestUrl(undefined)).toBe("/");
+  });
+
   it("returns health without starting Grok in tests", async () => {
     const response = await fetchFromApp("/health");
     const body = await response.json();

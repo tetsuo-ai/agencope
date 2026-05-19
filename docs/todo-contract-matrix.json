@@ -615,14 +615,17 @@
         "src/lib/promptTemplates.ts",
         "src/lib/slashCommands.ts",
         "src/lib/events.ts",
+        "src/lib/client.ts",
         "server/runtime.ts",
         "server/acp/AcpClient.ts",
+        "server/acp/AcpTypes.ts",
         "server/routes/websocket.ts"
       ],
       "testFiles": [
         "tests/frontend/components.test.tsx",
         "tests/frontend/app.test.tsx",
         "tests/frontend/slashCommands.test.ts",
+        "tests/frontend/client.test.ts",
         "tests/frontend/events.test.ts",
         "tests/server/runtime.test.ts",
         "tests/server/AcpClient.test.ts",
@@ -630,12 +633,15 @@
       ],
       "docs": [
         "README.md",
+        "docs/architecture.md",
+        "docs/acp-event-map.md",
+        "docs/schema-contracts.json",
         "examples/prompts/repo-architecture.md"
       ],
       "manualVerification": [
-        "Submit read-only prompts, supported slash commands, unsupported slash commands, large pasted drafts, and keyboard shortcuts; verify unsupported slash commands never reach Grok."
+        "Submit read-only prompts, typed text parts, supported slash commands, unsupported slash commands, large pasted drafts, stop/cancel, retry, reconnect during an in-flight prompt, placeholder attachment rejection, and keyboard shortcuts; verify unsupported slash commands and placeholder attachments never reach Grok."
       ],
-      "notes": "Prompt entry, templates, slash-command suggestions, local slash routing, command palette, safety preview, duplicate-submit prevention, cancelPrompt stop semantics, and unsupported command behavior.",
+      "notes": "Prompt entry, typed text parts, final prompt_result events, stable reconnect client IDs, placeholder attachment fail-closed behavior, templates, slash-command suggestions, local slash routing, command palette, safety preview, duplicate-submit prevention, cancelPrompt stop semantics, and unsupported command behavior.",
       "edgeCases": {
         "malformedInput": "Prompt, Slash Commands, And Command Palette rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Prompt, Slash Commands, And Command Palette covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

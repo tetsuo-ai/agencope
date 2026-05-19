@@ -65,16 +65,45 @@ describe("backend integration", () => {
       state: { connection: "connected" }
     });
 
+    const running = waitForMessage(
+      ws,
+      (entry) => entry.type === "state" && entry.state.promptStatus === "running"
+    );
     const thought = waitForEvent(ws, "agent_thought_chunk");
     const tool = waitForEvent(ws, "tool_call");
     const plan = waitForEvent(ws, "plan_updated");
     const message = waitForEvent(ws, "agent_message_chunk");
-    ws.send(JSON.stringify({ type: "prompt", text: "Summarize the repo." }));
+    const result = waitForEvent(ws, "prompt_result");
+    const completeState = waitForMessage(
+      ws,
+      (entry) => entry.type === "state" && entry.state.promptStatus === "complete"
+    );
+    ws.send(JSON.stringify({
+      type: "prompt",
+      text: "Summarize the repo.",
+      parts: [{ type: "text", text: "Summarize the repo." }]
+    }));
 
+    await expect(running).resolves.toMatchObject({
+      type: "state",
+      state: { promptStatus: "running" }
+    });
     const thoughtEvent = await thought;
     const toolEvent = await tool;
     const planEvent = await plan;
     const messageEvent = await message;
+    await expect(result).resolves.toMatchObject({
+      event: {
+        type: "prompt_result",
+        status: "complete",
+        summary: "Prompt completed.",
+        requestId: expect.any(Number)
+      }
+    });
+    await expect(completeState).resolves.toMatchObject({
+      type: "state",
+      state: { promptStatus: "complete" }
+    });
 
     expect(thoughtEvent).toMatchObject({
       type: "event",
@@ -186,7 +215,7 @@ describe("backend integration", () => {
 
     for (const [payload, expectedMessage] of [
       [null, "Invalid WebSocket message shape."],
-      [{ type: "prompt" }, "Prompt message requires a text field."],
+      [{ type: "prompt" }, "Prompt message requires text or text parts."],
       [{ type: "loadSession" }, "Load session message requires a sessionId field."],
       [
         { type: "permission", requestId: null, decision: "approved" },
@@ -247,6 +276,26 @@ describe("backend integration", () => {
       }
     });
 
+    const unsupportedAttachment = waitForMessage(
+      ws,
+      (message) =>
+        message.type === "event" &&
+        message.event.type === "error" &&
+        message.event.code === "PROMPT_ATTACHMENTS_UNSUPPORTED"
+    );
+    ws.send(JSON.stringify({
+      type: "prompt",
+      text: "Inspect this file.",
+      attachments: [{ type: "file_reference", path: "src/App.tsx", status: "placeholder" }]
+    }));
+    await expect(unsupportedAttachment).resolves.toMatchObject({
+      event: {
+        type: "error",
+        code: "PROMPT_ATTACHMENTS_UNSUPPORTED",
+        message: "Prompt attachments are not uploaded by AgentScope yet. Add @file references as prompt text instead."
+      }
+    });
+
     const permission = waitForEvent(ws, "permission_requested");
     const audit = waitForEvent(ws, "permission_audit");
     ws.send(JSON.stringify({ type: "prompt", text: "Trigger known permission." }));
@@ -256,6 +305,98 @@ describe("backend integration", () => {
     ws.send(JSON.stringify({ type: "permission", requestId: "known-request-1", decision: "denied" }));
     await expect(audit).resolves.toMatchObject({
       event: { type: "permission_audit", status: "denied" }
+    });
+  });
+
+  it("restores in-flight prompt state across reconnect and cancels by stable client ID", async () => {
+    const app = await startTestApp({ fakeMode: "hang-prompt" });
+    apps.push(app);
+    const stableUrl = `${app.wsUrl}?clientId=client-reconnect-test`;
+    const ws = await connectWebSocket(stableUrl);
+    app.sockets.push(ws);
+    await waitForMessage(ws, (message) => message.type === "state");
+
+    const runningState = waitForMessage(
+      ws,
+      (message) => message.type === "state" && message.state.promptStatus === "running"
+    );
+    ws.send(JSON.stringify({ type: "prompt", text: "Keep running." }));
+    await expect(runningState).resolves.toMatchObject({
+      state: { promptStatus: "running" }
+    });
+
+    ws.close();
+    const reconnected = await connectWebSocket(stableUrl);
+    app.sockets.push(reconnected);
+    await expect(
+      waitForMessage(
+        reconnected,
+        (message) => message.type === "state" && message.state.promptStatus === "running"
+      )
+    ).resolves.toMatchObject({
+      state: { promptStatus: "running" }
+    });
+
+    const duplicate = waitForMessage(
+      reconnected,
+      (message) =>
+        message.type === "event" &&
+        message.event.type === "error" &&
+        message.event.code === "PROMPT_ALREADY_RUNNING"
+    );
+    reconnected.send(JSON.stringify({ type: "prompt", text: "Duplicate while running." }));
+    await expect(duplicate).resolves.toMatchObject({
+      event: { type: "error", code: "PROMPT_ALREADY_RUNNING" }
+    });
+
+    const cancelled = waitForMessage(
+      reconnected,
+      (message) =>
+        message.type === "event" &&
+        message.event.type === "error" &&
+        message.event.code === "PROMPT_CANCELLED"
+    );
+    const result = waitForEvent(reconnected, "prompt_result");
+    const finalState = waitForMessage(
+      reconnected,
+      (message) => message.type === "state" && message.state.promptStatus === "error"
+    );
+    reconnected.send(JSON.stringify({ type: "cancelPrompt" }));
+    await expect(cancelled).resolves.toMatchObject({
+      event: { type: "error", code: "PROMPT_CANCELLED" }
+    });
+    await expect(result).resolves.toMatchObject({
+      event: { type: "prompt_result", status: "cancelled" }
+    });
+    await expect(finalState).resolves.toMatchObject({
+      state: { promptStatus: "error" }
+    });
+    expect(app.runtime.diagnostics().process.reconnectAttempts).toBeGreaterThanOrEqual(1);
+  });
+
+  it("surfaces prompt failures as final result state", async () => {
+    const app = await startTestApp({ fakeMode: "prompt-error" });
+    apps.push(app);
+    const ws = await connectWebSocket(app.wsUrl);
+    app.sockets.push(ws);
+    await waitForMessage(ws, (message) => message.type === "state");
+
+    const error = waitForEvent(ws, "error");
+    const result = waitForEvent(ws, "prompt_result");
+    const finalState = waitForMessage(
+      ws,
+      (message) => message.type === "state" && message.state.promptStatus === "error"
+    );
+    ws.send(JSON.stringify({ type: "prompt", text: "Fail." }));
+
+    await expect(error).resolves.toMatchObject({
+      event: { type: "error", code: "PROMPT_FAILED" }
+    });
+    await expect(result).resolves.toMatchObject({
+      event: { type: "prompt_result", status: "error", summary: expect.stringContaining("prompt failed") }
+    });
+    await expect(finalState).resolves.toMatchObject({
+      state: { promptStatus: "error" }
     });
   });
 
@@ -270,6 +411,12 @@ describe("backend integration", () => {
     const ws = await connectWebSocket(app.wsUrl, "http://localhost:5173");
     app.sockets.push(ws);
     await expect(waitForMessage(ws, (message) => message.type === "state")).resolves.toMatchObject({
+      type: "state"
+    });
+
+    const invalidClientId = await connectWebSocket(`${app.wsUrl}?clientId=not-valid`, "http://localhost:5173");
+    app.sockets.push(invalidClientId);
+    await expect(waitForMessage(invalidClientId, (message) => message.type === "state")).resolves.toMatchObject({
       type: "state"
     });
   });

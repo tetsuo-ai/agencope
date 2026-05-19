@@ -75,6 +75,9 @@ export function timelineFilterKeyForType(type: string): TimelineFilterKey {
   if (type === "agent_message_chunk") {
     return "messages";
   }
+  if (type === "prompt_result") {
+    return "messages";
+  }
   if (type === "agent_thought_chunk") {
     return "thoughts";
   }
