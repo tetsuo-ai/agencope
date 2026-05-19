@@ -14,6 +14,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added runtime failure-mode coverage, validation contract checks, desktop and
   mobile browser e2e coverage, raw-debug browser coverage, and port-conflict
   regression tests.
+- Added deterministic mock Grok all-event/error fixture coverage and an
+  exhaustive replay fixture check for every normalized AgentScope event type.
 - Added executable TODO, Grok-doc, E2E coverage, schema, docs, and setup doctor
   contract gates for the completion system.
 - Tightened the TODO completion contract so each section must document required

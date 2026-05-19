@@ -112,3 +112,7 @@ headers, payload limits, replay import validation, raw-debug redaction, and
 events, raw payloads, tool arguments/results, command output, MCP config, auth
 state, memory metadata, exports, screenshots, logs, errors, and deterministic
 fixtures for secret-looking values.
+
+The deterministic mock Grok fixture contract keeps the replay fixture
+exhaustive for every normalized event type and keeps every fake Grok behavior
+and error mode mapped to tests before a testing row can be checked off.

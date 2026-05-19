@@ -536,6 +536,11 @@ stale data, redaction, and unsupported extension methods; category-specific
 manual verification notes; and no completion evidence from fixture-only data,
 hidden registries, or TODO/FIXME comments in required implementation files.
 
+The deterministic mock Grok fixture contract covers every normalized
+`AgentScopeEvent` type in replay fixtures and every fake Grok behavior/error
+mode used by the runtime tests, including the all-event stream and startup,
+session, prompt, timeout, cancellation, malformed JSON, and process-exit paths.
+
 `npm run check:surface-states` verifies every component in `src/components` has
 contracted loading, empty, success, error, disconnected, permission-denied,
 unsupported, and raw-debug-off behavior with mapped tests and docs.

@@ -450,6 +450,8 @@ describe("observability and replay exports", () => {
       "agent_message_chunk",
       "agent_thought_chunk",
       "tool_call",
+      "hook_failure",
+      "memory_runtime",
       "plan_updated",
       "permission_requested",
       "unsupported_request",

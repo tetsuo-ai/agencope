@@ -1490,6 +1490,8 @@
         "playwright.config.ts",
         "src/components/LeftRailNav.tsx",
         "src/styles.css",
+        "src/lib/observability.ts",
+        "tests/fixtures/mock-grok-agent.mjs",
         "playwright.visual.config.ts",
         "docs/e2e-coverage-matrix.json",
         "scripts/check-e2e-coverage.ts",
@@ -1501,6 +1503,9 @@
       "testFiles": [
         "tests/foundation.test.ts",
         "tests/contract/checkers.test.ts",
+        "tests/contract/mockGrokFixtures.test.ts",
+        "tests/frontend/observability.test.ts",
+        "tests/server/runtime.test.ts",
         "tests/smoke/app.spec.ts",
         "tests/smoke-raw/raw-debug.spec.ts",
         "tests/visual/app.visual.spec.ts"
@@ -1512,9 +1517,9 @@
         "docs/release.md"
       ],
       "manualVerification": [
-        "Run targeted tests, coverage, e2e desktop/tablet/mobile, raw e2e, contract gates, real Grok smoke when available, and inspect artifacts."
+        "Run targeted tests, coverage, e2e desktop/tablet/mobile, raw e2e, deterministic mock-Grok all-event/error fixture checks, contract gates, real Grok smoke when available, and inspect artifacts."
       ],
-      "notes": "Coverage, integration, named E2E workflow/state evidence, e2e desktop/tablet/mobile, accessibility, visual, performance, security, fixture, TODO-sourced validation command, and skipped/focused-test policy requirements.",
+      "notes": "Coverage, integration, named E2E workflow/state evidence, e2e desktop/tablet/mobile, accessibility, visual, performance, security, deterministic all-event/error mock-Grok fixture, TODO-sourced validation command, and skipped/focused-test policy requirements.",
       "edgeCases": {
         "malformedInput": "Testing Contract rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Testing Contract covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

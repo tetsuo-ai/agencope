@@ -840,7 +840,7 @@ side panels explain, steer, and audit the timeline.
 - [ ] Add real-Grok smoke tests for setup, prompt, permission request handling,
   session load, reconnect, MCP status, memory disabled/enabled state, and
   unsupported request fail-closed behavior.
-- [ ] Add deterministic mock-Grok fixtures for every normalized event type and
+- [x] Add deterministic mock-Grok fixtures for every normalized event type and
   every error path.
 - [x] Add tests for malformed JSON-RPC, unknown methods, unknown notifications,
   partial lines, process crash, port conflict, timeout, backpressure, and

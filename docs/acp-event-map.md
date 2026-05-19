@@ -196,3 +196,8 @@ migrates supported AgentScope event rows, assigns deterministic replay IDs,
 redacts secrets, omits raw payloads, quarantines malformed or unsupported rows,
 and reports progress for huge or partial files. Replayed `compaction_checkpoint`
 rows become `RuntimeActivityEvent` entries with `kind: "compaction"`.
+
+The mock Grok test fixture also has an `all-events` mode that streams the
+Grok-derived event families through the same normalization path. Replay fixture
+coverage supplies the browser-only `SafetyAuditEvent` row, so the deterministic
+fixture contract remains exhaustive for every normalized event type.

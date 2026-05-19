@@ -142,6 +142,11 @@ rl.on("line", (line) => {
           }
         });
       }
+      if (mode === "all-events") {
+        emitAllEventFixtures();
+        respond(message.id, { ok: true });
+        return;
+      }
       emitUpdate("agent_thought_chunk", { content: { text: "Inspecting repository context. " } });
       emitUpdate("tool_call", {
         tool: "x.ai/fs/list",
@@ -176,6 +181,89 @@ function emitUpdate(type, update) {
         sessionUpdate: type,
         ...update
       }
+    }
+  });
+}
+
+function emitAllEventFixtures() {
+  write({
+    jsonrpc: "2.0",
+    id: "known-all-events-1",
+    method: "permission/request",
+    params: { toolName: "x.ai/fs/read_file" }
+  });
+  write({
+    jsonrpc: "2.0",
+    id: "host-all-events-1",
+    method: "x.ai/terminal/create",
+    params: { command: "npm test" }
+  });
+  write({
+    jsonrpc: "2.0",
+    method: "telemetry/update",
+    params: { status: "offline" }
+  });
+  emitUpdate("agent_thought_chunk", { content: { text: "Thinking through the fixture. " } });
+  emitUpdate("tool_call", {
+    tool: "x.ai/fs/list",
+    arguments: { path: "." },
+    status: "completed"
+  });
+  emitUpdate("hook_error", {
+    hookName: "safe-shell",
+    hookEvent: "PreToolUse",
+    message: "hook stderr token=secret",
+    output: { stderr: "token=secret" }
+  });
+  emitUpdate("memory_status", {
+    enabled: true,
+    message: "Memory fixture enabled."
+  });
+  emitUpdate("permission_request", {
+    requestId: "update-permission-all-events",
+    toolName: "x.ai/fs/write_file",
+    reason: "needs deterministic approval"
+  });
+  emitUpdate("tool_call_update", {
+    tool: "x.ai/terminal/run",
+    status: "completed",
+    output: "ok"
+  });
+  emitUpdate("git_diff", {
+    target: "src/App.tsx",
+    status: "completed",
+    diff: "diff --git a/src/App.tsx b/src/App.tsx"
+  });
+  emitUpdate("plan", {
+    entries: [
+      { id: "1", text: "Emit all normalized fixtures", status: "done" }
+    ]
+  });
+  emitUpdate("error", {
+    code: "FIXTURE_WARNING",
+    message: "recoverable fixture warning",
+    recoverable: true
+  });
+  emitUpdate("available_commands_update", {
+    availableCommands: [
+      { name: "flush", description: "Flush memory" },
+      { name: "dream", description: "Consolidate memory" }
+    ]
+  });
+  write({
+    jsonrpc: "2.0",
+    method: "x.ai/session_notification",
+    params: {
+      sessionId,
+      notification: {
+        type: "turn_complete",
+        message: "Fixture turn complete"
+      }
+    }
+  });
+  emitUpdate("agent_message_chunk", {
+    content: {
+      text: "All deterministic mock Grok event fixtures streamed."
     }
   });
 }

@@ -534,6 +534,8 @@ export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): Ag
     { id: "message", type: "agent_message_chunk", timestamp: now, text: "Hello" },
     { id: "thought", type: "agent_thought_chunk", timestamp: now, text: "Thinking" },
     { id: "tool", type: "tool_call", timestamp: now, name: "x.ai/fs/read_file", status: "done", risk: "read", category: "filesystem" },
+    { id: "hook-failure", type: "hook_failure", timestamp: now, sessionId: "fixture", hookName: "safe-shell", hookEvent: "PreToolUse", status: "fail-open", summary: "safe-shell failed open.", failOpen: true, output: { stderr: "sanitized" } },
+    { id: "memory", type: "memory_runtime", timestamp: now, sessionId: "fixture", kind: "status", status: "enabled", summary: "Memory runtime is enabled.", resultCount: 1 },
     { id: "plan", type: "plan_updated", timestamp: now, entries: [{ id: "p1", text: "Inspect", status: "done" }] },
     { id: "permission", type: "permission_requested", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "pending", summary: "Write", workspace: "/repo", risk: "write" },
     { id: "unsupported", type: "unsupported_request", timestamp: now, requestId: "bad", method: "x.ai/unknown", summary: "Blocked", workspace: "/repo", risk: "unknown" },

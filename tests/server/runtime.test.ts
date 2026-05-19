@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { AgentScopeRuntime, setupErrorMessage } from "../../server/runtime";
 import { loadConfig } from "../../server/config";
+import type { AgentScopeEvent } from "../../src/lib/events";
 
 let previousMode: string | undefined;
 let capturedMode = false;
@@ -87,6 +88,18 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(runtime.state()).toMatchObject({
       connection: "error",
       errors: [expect.stringContaining("Grok authentication failed")]
+    });
+  });
+
+  it("reports generic initialize failures from the mock Grok fixture", async () => {
+    const runtime = runtimeWithFakeMode("initialize-error");
+    runtimes.push(runtime);
+
+    await runtime.start();
+
+    expect(runtime.state()).toMatchObject({
+      connection: "error",
+      errors: [expect.stringContaining("initialize failed")]
     });
   });
 
@@ -692,7 +705,56 @@ describe("AgentScopeRuntime failure modes", () => {
       expect.arrayContaining([expect.stringContaining("Malformed JSON-RPC line")])
     );
   });
+
+  it("streams the deterministic all-event mock Grok fixture through runtime normalization", async () => {
+    const runtime = runtimeWithFakeMode("all-events");
+    runtimes.push(runtime);
+    const events: AgentScopeEvent[] = [];
+    runtime.onEvent((event) => events.push(event));
+
+    await runtime.start();
+    await runtime.prompt("Stream every deterministic event fixture.");
+    await runtime.permissionDecision("known-all-events-1", "denied");
+    await waitForRuntimeEvent(events, (event) => event.type === "permission_audit");
+
+    const eventTypes = new Set(events.map((event) => event.type));
+    expect(eventTypes).toEqual(new Set([
+      "process_lifecycle",
+      "session_ready",
+      "user_prompt",
+      "permission_requested",
+      "extension_audit",
+      "unsupported_request",
+      "raw_acp_event",
+      "agent_thought_chunk",
+      "tool_call",
+      "hook_failure",
+      "memory_runtime",
+      "runtime_activity",
+      "plan_updated",
+      "error",
+      "session_notification",
+      "agent_message_chunk",
+      "prompt_result",
+      "permission_audit"
+    ]));
+    expect(JSON.stringify(events)).not.toContain("token=secret");
+  });
 });
+
+async function waitForRuntimeEvent(
+  events: AgentScopeEvent[],
+  predicate: (event: AgentScopeEvent) => boolean,
+  timeoutMs = 1_000
+): Promise<void> {
+  const started = Date.now();
+  while (!predicate(events[events.length - 1]) && !events.some(predicate)) {
+    if (Date.now() - started > timeoutMs) {
+      throw new Error("Timed out waiting for runtime fixture event");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
 
 function runtimeWithFakeMode(
   mode: string,
