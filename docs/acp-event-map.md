@@ -151,6 +151,30 @@ still blocks these host requests by default, but `ExtensionAuditEvent`,
 inspector, exports, and forks can reason about the request without executing
 it.
 
+### Extension Fail-Closed Contract
+
+AgentScope does not execute documented Grok host extension methods directly.
+Every method below is classified, surfaced with schema/risk metadata, audited,
+and blocked fail-closed unless a future version adds an explicit safe backend
+contract with tests and docs.
+
+| Category | Methods |
+| --- | --- |
+| Git worktree | `x.ai/git/worktree/list`, `x.ai/git/worktree/create`, `x.ai/git/worktree/remove` |
+| Filesystem | `x.ai/fs/read_file`, `x.ai/fs/write_file`, `x.ai/fs/edit_file`, `x.ai/fs/delete_file`, `x.ai/fs/list` |
+| Git | `x.ai/git/status`, `x.ai/git/diff`, `x.ai/git/log`, `x.ai/git/stage`, `x.ai/git/commit` |
+| Search | `x.ai/search/grep`, `x.ai/search/rg`, `x.ai/search/files` |
+| Terminal | `x.ai/terminal/create`, `x.ai/terminal/write`, `x.ai/terminal/output`, `x.ai/terminal/kill` |
+| Code navigation | `x.ai/code/symbols`, `x.ai/code/definition`, `x.ai/code/references` |
+| Conversation/history | `x.ai/history/list`, `x.ai/history/read`, `x.ai/conversation/load` |
+| Share session | `x.ai/session/share`, `x.ai/share/create` |
+| Rewind | `x.ai/session/rewind`, `x.ai/rewind/to_point` |
+| Compaction | `x.ai/session/compact`, `x.ai/compaction/checkpoint` |
+| Session | `x.ai/session/list`, `x.ai/session/load`, `x.ai/session/info` |
+| Auth | `x.ai/auth/status`, `x.ai/auth/oauth_url`, `x.ai/oauth/get_url` |
+| Feedback | `x.ai/feedback/send` |
+| Telemetry | `x.ai/telemetry/status`, `x.ai/status/report` |
+
 `SafetyAuditEvent` is emitted by browser-side AgentScope actions that affect
 local trust or artifacts outside the live ACP stream. Initial actions cover
 permission decisions, session loads, replay imports, exports, fail-closed MCP,

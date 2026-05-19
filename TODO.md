@@ -890,7 +890,7 @@ These commands must pass before any section is called complete:
   `docs/grok-feature-matrix.json`.
 - [x] Every mapped source row has an AgentScope UI surface, backend surface,
   tests, and docs.
-- [ ] Every ACP and documented Grok extension behavior is either implemented or
+- [x] Every ACP and documented Grok extension behavior is either implemented or
   fails closed with visible UI and tests.
 - [x] Every TODO row is mapped in the section-level contract matrix with
   implementation, tests, docs, manual verification, and current status.

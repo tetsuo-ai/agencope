@@ -21,6 +21,9 @@ All notable changes to AgentScope will be documented in this file.
   probes, and fail-closed unsupported browser requests.
 - Tightened permission-decision handling so unknown request IDs are audited
   locally without writing stray JSON-RPC responses to Grok.
+- Added an executable documented Grok extension method contract so every
+  `x.ai/*` host extension remains classified, schema-labelled, documented, and
+  fail-closed until AgentScope owns a safe implementation.
 - Added executable TODO, Grok-doc, E2E coverage, schema, docs, and setup doctor
   contract gates for the completion system.
 - Tightened the TODO completion contract so each section must document required

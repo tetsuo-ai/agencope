@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   GROK_EXTENSION_CATEGORIES,
+  documentedGrokExtensionRoutes,
   discoverGrokExtensionCapabilities,
   isDocumentedGrokExtensionCategory,
   routeGrokExtensionMethod
 } from "../../server/acp/ExtensionRouter";
+import { readFileSync } from "node:fs";
 
 describe("Grok extension router", () => {
   it("routes documented x.ai extension categories with conservative risk", () => {
@@ -106,5 +108,27 @@ describe("Grok extension router", () => {
       expect.objectContaining({ category: "telemetry", supported: true }),
       expect.objectContaining({ category: "auth", supported: false })
     ]));
+  });
+
+  it("keeps every documented Grok extension method fail-closed and documented", () => {
+    const routes = documentedGrokExtensionRoutes();
+    const docs = readFileSync("docs/acp-event-map.md", "utf8");
+
+    expect(new Set(routes.map((route) => route.category))).toEqual(
+      new Set(GROK_EXTENSION_CATEGORIES.filter((category) => category !== "unknown"))
+    );
+    for (const route of routes) {
+      expect(route).toMatchObject({
+        namespace: "x.ai",
+        supported: false,
+        knownMethod: true,
+        requestSchema: expect.stringContaining("ExtensionRequest"),
+        responseSchema: expect.stringContaining("ExtensionResponse"),
+        errorSchema: "GrokExtensionError"
+      });
+      expect(route.allowedMethods).toContain(route.method);
+      expect(docs).toContain(route.method);
+    }
+    expect(docs.toLowerCase()).toContain("fail-closed");
   });
 });

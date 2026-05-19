@@ -235,6 +235,10 @@ export function isDocumentedGrokExtensionCategory(value: unknown): value is Grok
   return GROK_EXTENSION_CATEGORIES.includes(String(value) as GrokExtensionCategory);
 }
 
+export function documentedGrokExtensionRoutes(): GrokExtensionRoute[] {
+  return ROUTES.flatMap((route) => route.methods.map((method) => routeGrokExtensionMethod(method)));
+}
+
 export function discoverGrokExtensionCapabilities(
   capabilities: Record<string, unknown>
 ): GrokExtensionCapability[] {

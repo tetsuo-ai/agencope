@@ -1596,20 +1596,23 @@
         "TODO.md",
         "docs/todo-contract-matrix.json",
         "docs/e2e-coverage-matrix.json",
-        "scripts/check-e2e-coverage.ts"
+        "scripts/check-e2e-coverage.ts",
+        "server/acp/ExtensionRouter.ts"
       ],
       "testFiles": [
         "tests/foundation.test.ts",
-        "tests/contract/checkers.test.ts"
+        "tests/contract/checkers.test.ts",
+        "tests/server/ExtensionRouter.test.ts"
       ],
       "docs": [
         "AGENTS.md",
-        "docs/release.md"
+        "docs/release.md",
+        "docs/acp-event-map.md"
       ],
       "manualVerification": [
         "Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion."
       ],
-      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement.",
+      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement and fail-closed documented Grok extension method coverage.",
       "edgeCases": {
         "malformedInput": "Definition Of Done rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Definition Of Done covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",
