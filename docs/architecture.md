@@ -149,10 +149,15 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/lib/backgroundTasks.ts`: groups normalized terminal, background,
   scheduler, and task tool events into queue summaries without reading raw ACP
   payloads.
-- `src/lib/headlessLab.ts`: versioned browser-side command-builder and output
-  parser for documented `grok -p` automation. It produces structured args,
-  shell previews, yolo/confirmation warnings, CI/session examples, and parsers
-  for plain, JSON, and streaming-JSON output without adding shell execution.
+- `src/lib/headlessLab.ts`: versioned browser-side command-builder, run
+  response validator, and output parser for documented `grok -p` automation. It
+  produces structured args, shell previews, yolo/confirmation warnings,
+  CI/session examples, and parsers for plain, JSON, and streaming-JSON output
+  without accepting arbitrary shell text.
+- `server/headlessRun.ts`: validates structured Headless Lab run requests,
+  limits browser-started execution to read-risk `run-safe` commands in the
+  configured workspace, blocks write/execute/yolo/cross-workspace requests
+  before spawn, and summarizes redacted output, nonzero exits, and timeouts.
 - `src/lib/observability.ts`: versioned event-log, diagnostics, transcript,
   replay-bundle, import/replay, static replay, deterministic fixture, and
   redaction helpers. It omits raw payloads from exports by default, redacts
@@ -285,9 +290,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   compact, density, reduced-motion, and syntax-style metadata from the
   browser-validated config overview, with fail-closed theme switch controls.
 - `src/components/HeadlessLab.tsx`: renders a structured `grok -p` command
-  builder with copy-only/dry-run modes, output-format previews, session ID
-  extraction, CI/pre-commit examples, tool filters, allow/deny rules, yolo
-  warnings, and fail-closed browser-started execution.
+  builder with copy-only, dry-run, and read-risk `run-safe` modes,
+  output-format previews, session ID extraction, CI/pre-commit examples, tool
+  filters, allow/deny rules, yolo warnings, safe run results, and fail-closed
+  unsafe browser-started execution.
 - `server/acp/AcpClient.ts`: strips UI-only MCP metadata before `session/new`
   and sends only Grok-compatible stdio launch descriptors so source paths,
   status labels, transport summaries, and fail-closed action state do not leak

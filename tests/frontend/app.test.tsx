@@ -4,6 +4,7 @@ import { App, copySessionToClipboard } from "../../src/App";
 import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
 import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
 import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
+import { buildHeadlessCommand, defaultHeadlessOptions, summarizeHeadlessExit } from "../../src/lib/headlessLab";
 import { createReplayBundle } from "../../src/lib/observability";
 import type { DoctorReport } from "../../src/lib/setupDoctor";
 
@@ -743,6 +744,10 @@ describe("App", () => {
       if (String(input) === "/api/skills-agents") {
         return Promise.resolve(jsonResponse(skillsAgentsApiResponse()));
       }
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes("/api/headless/run")) {
+        return Promise.resolve(jsonResponse(headlessRunApiResponse()));
+      }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
 
@@ -754,6 +759,11 @@ describe("App", () => {
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("grok -p"));
     fireEvent.click(within(headlessPanel).getByRole("button", { name: /^run command$/i }));
     expect(await screen.findAllByText(/Headless run command is unsupported for copy-only/i)).not.toHaveLength(0);
+    fireEvent.change(within(headlessPanel).getByLabelText(/run mode/i), {
+      target: { value: "run-safe" }
+    });
+    fireEvent.click(within(headlessPanel).getByRole("button", { name: /^run command$/i }));
+    expect(await within(headlessPanel).findByLabelText("Headless run result")).toHaveTextContent("safe run");
   });
 
   it("renders performance diagnostics and resets browser state", async () => {
@@ -1585,6 +1595,19 @@ function memoryPreviewApiResponse() {
     truncated: false,
     originalBytes: 24,
     maxBytes: 12288
+  };
+}
+
+function headlessRunApiResponse() {
+  return {
+    schemaVersion: 1,
+    ok: true,
+    preview: buildHeadlessCommand({ ...defaultHeadlessOptions(), executionMode: "run-safe" }),
+    exitCode: 0,
+    stdoutBytes: 27,
+    stderrBytes: 0,
+    timedOut: false,
+    summary: summarizeHeadlessExit(0, JSON.stringify({ text: "safe run", sessionId: "s1" }), "", "json")
   };
 }
 

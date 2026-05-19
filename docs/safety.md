@@ -30,8 +30,8 @@ tool, not a hosted service.
   local browser prompt drafts, recent sessions, demo state, and UI preferences.
 - Safety-sensitive browser actions emit `safety_audit` events before or after
   permission decisions, session loads, exports, replay imports, fail-closed
-  metadata actions, Headless Lab command copies, browser-state reset, and
-  local-state deletion.
+  metadata actions, Headless Lab command copies and safe runs, browser-state
+  reset, and local-state deletion.
 - Skill content previews require explicit user action, are redacted and
   size-limited, and are never loaded automatically during skills/subagents
   metadata discovery.
@@ -115,15 +115,19 @@ schema validation, tests, confirmation/audit behavior, and docs.
 Headless mode can run tools, write files, and execute commands through
 `grok -p`. AgentScope keeps the Headless Lab command-builder driven: users edit
 structured fields for prompt, output format, session/resume mode, tool filters,
-max turns, effort, permission mode, allow/deny rules, and yolo. The browser
-shows copy-only and dry-run previews, session ID extraction, CI/pre-commit
-examples, and output parsing for plain, JSON, and streaming-JSON responses.
+max turns, effort, permission mode, allow/deny rules, yolo, and run mode. The
+browser shows copy-only and dry-run previews, session ID extraction,
+CI/pre-commit examples, and output parsing for plain, JSON, and streaming-JSON
+responses.
 
 AgentScope does not expose an arbitrary shell endpoint for headless commands.
-Browser-started runs remain fail-closed until a versioned backend contract,
-explicit confirmation for write/execute/yolo commands, output redaction,
-nonzero-exit handling, tests, and docs exist. `--yolo` is always flagged as
-high risk because it auto-approves file writes and command execution.
+`/api/headless/run` accepts only structured read-risk `run-safe` requests in
+the configured workspace. Malformed, non-run-safe, write-capable,
+execute-capable, yolo, and cross-workspace requests fail closed before Grok is
+spawned. Run output is parsed and redacted through the same Headless Lab schema,
+and nonzero exits or timeouts are surfaced in the UI. `--yolo` is always
+flagged as high risk because it auto-approves file writes and command
+execution.
 
 ## Observability And Exports
 

@@ -106,8 +106,8 @@ forks.
 local trust or artifacts outside the live ACP stream. Initial actions cover
 permission decisions, session loads, replay imports, exports, fail-closed MCP,
 memory, hook/plugin, config, skill/subagent controls, Headless Lab command
-copies, browser-state reset, and local-state deletion. Blocked, denied, and
-failed safety audits render as warnings.
+copies and safe runs, browser-state reset, and local-state deletion. Blocked,
+denied, and failed safety audits render as warnings.
 
 `PermissionAuditEvent` and `PermissionRequestedEvent` are exported through the
 same Markdown transcript and JSON replay paths as other normalized events.

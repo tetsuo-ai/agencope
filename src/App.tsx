@@ -81,7 +81,7 @@ import {
   type ToolRisk
 } from "./lib/events";
 import type { ConfigOverviewSnapshot, ModelMetadata, ThemeMetadata } from "../server/configOverview";
-import type { HeadlessCommandPreview } from "./lib/headlessLab";
+import { runSafeHeadlessCommand, type HeadlessCommandOptions, type HeadlessCommandPreview, type HeadlessRunApiResponse } from "./lib/headlessLab";
 import type { HookMetadata, HookPluginApiSnapshot, PluginMetadata } from "../server/hooksPlugins";
 import {
   createPerformanceSnapshot,
@@ -226,6 +226,9 @@ export function App() {
   const [memoryPreviews, setMemoryPreviews] = useState<Record<string, MemoryPreviewApiResponse>>({});
   const [memoryPreviewErrors, setMemoryPreviewErrors] = useState<Record<string, string>>({});
   const [memoryPreviewLoadingId, setMemoryPreviewLoadingId] = useState<string | null>(null);
+  const [headlessRunLoading, setHeadlessRunLoading] = useState(false);
+  const [headlessRunError, setHeadlessRunError] = useState("");
+  const [headlessRunResult, setHeadlessRunResult] = useState<HeadlessRunApiResponse | null>(null);
   const [hookPluginSnapshot, setHookPluginSnapshot] = useState<HookPluginApiSnapshot | null>(null);
   const [hookPluginLoading, setHookPluginLoading] = useState(false);
   const [hookPluginError, setHookPluginError] = useState("");
@@ -710,6 +713,30 @@ export function App() {
     emitSafetyAudit("headless_command", "grok -p command", "copied", "Copied headless command preview.");
   };
 
+  const runHeadlessCommand = async (options: HeadlessCommandOptions) => {
+    setHeadlessRunLoading(true);
+    setHeadlessRunError("");
+    setHeadlessRunResult(null);
+    emitSafetyAudit("headless_command", options.executionMode, "requested", "Requested structured read-safe headless run.", "read");
+    try {
+      const result = await runSafeHeadlessCommand(options);
+      setHeadlessRunResult(result);
+      emitSafetyAudit(
+        "headless_command",
+        options.executionMode,
+        result.summary.ok ? "validated" : "failed",
+        result.summary.message,
+        "read"
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Headless run failed.";
+      setHeadlessRunError(message);
+      emitSafetyAudit("headless_command", options.executionMode, "failed", message, "read");
+    } finally {
+      setHeadlessRunLoading(false);
+    }
+  };
+
   const copyEventExport = (_label: string, value: string) => {
     void navigator.clipboard?.writeText(value);
   };
@@ -1027,7 +1054,11 @@ export function App() {
             <PanelBoundary label="Headless lab panel">
               <HeadlessLab
                 onCopyCommand={copyHeadlessCommand}
+                onRunCommand={(options) => void runHeadlessCommand(options)}
                 onUnsupportedAction={blockUnsupportedHeadlessAction}
+                runLoading={headlessRunLoading}
+                runError={headlessRunError}
+                runResult={headlessRunResult}
               />
             </PanelBoundary>
             <PanelBoundary label="Performance diagnostics panel">

@@ -29,7 +29,7 @@ TODO row complete and before release candidates.
   enabled.
 - Confirm `safety_audit` events are emitted for permission decisions, session
   loads, exports, replay imports, fail-closed metadata actions, Headless Lab
-  copies, browser-state reset, and local-state deletion.
+  copies and safe runs, browser-state reset, and local-state deletion.
 - Confirm exported Markdown, replay JSON, static replay HTML, local state, and
   diagnostics remain schema-versioned, bounded, redacted, and deletable.
 - Confirm docs and matrices mention any new event, API, env var, data shape,

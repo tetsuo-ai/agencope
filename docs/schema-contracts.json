@@ -64,12 +64,12 @@
     {
       "id": "headless-lab-command",
       "versioned": true,
-      "sources": ["src/lib/headlessLab.ts", "src/components/HeadlessLab.tsx"],
-      "consumers": ["src/App.tsx", "README.md", "docs/safety.md", "docs/extending.md"],
-      "tests": ["tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
-      "migrations": "Headless Lab commands carry AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION. Future browser-started run support must preserve structured command args instead of arbitrary shell text, keep copy-only/dry-run defaults, require confirmation for write/execute/yolo commands, parse plain/json/streaming-json output, surface nonzero exits, and update docs/tests together.",
-      "validation": "Headless Lab command-builder tests, component/app tests, docs drift checks, and check:schemas.",
-      "expectedExports": ["AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION", "HeadlessCommandOptions", "HeadlessCommandPreview", "buildHeadlessCommand", "defaultHeadlessOptions", "parseHeadlessJsonOutput", "parseStreamingHeadlessOutput", "summarizeHeadlessExit", "HeadlessLab"]
+      "sources": ["src/lib/headlessLab.ts", "server/headlessRun.ts", "src/components/HeadlessLab.tsx"],
+      "consumers": ["server/routes/health.ts", "src/App.tsx", "README.md", "docs/safety.md", "docs/extending.md"],
+      "tests": ["tests/server/headlessRun.test.ts", "tests/server/routes.test.ts", "tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "migrations": "Headless Lab commands and run responses carry AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION. Browser-started execution must preserve structured command args instead of arbitrary shell text, keep copy-only/dry-run defaults, restrict /api/headless/run to read-risk run-safe commands in the configured workspace, block write/execute/yolo/cross-workspace requests before spawning Grok, parse plain/json/streaming-json output, surface nonzero exits and timeouts, and update docs/tests together.",
+      "validation": "Headless Lab command-builder tests, safe-run server tests, route tests, component/app tests, docs drift checks, and check:schemas.",
+      "expectedExports": ["AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION", "HeadlessCommandOptions", "HeadlessCommandPreview", "HeadlessRunApiResponse", "buildHeadlessCommand", "defaultHeadlessOptions", "isHeadlessRunApiResponse", "parseHeadlessJsonOutput", "parseStreamingHeadlessOutput", "runSafeHeadlessCommand", "summarizeHeadlessExit", "validateHeadlessRunRequest", "runHeadlessCommand", "HeadlessLab"]
     },
     {
       "id": "memory-api",

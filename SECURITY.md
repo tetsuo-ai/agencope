@@ -41,7 +41,8 @@ not share debug screenshots or logs publicly.
 
 Browser-side safety decisions emit `safety_audit` events for permission
 decisions, session loads, exports, replay imports, fail-closed metadata actions,
-Headless Lab command copies, browser-state reset, and local-state deletion.
+Headless Lab command copies and safe runs, browser-state reset, and local-state
+deletion.
 Review `docs/threat-model.md` and `docs/security-review.md` before release
 candidates.
 

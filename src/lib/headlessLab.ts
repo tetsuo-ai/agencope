@@ -1,11 +1,12 @@
 import { redactSecretText } from "./redaction";
+import { httpApiUrl } from "./client";
 
 export const AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION = 1;
 
 export type HeadlessOutputFormat = "plain" | "json" | "streaming-json";
 export type HeadlessEffort = "low" | "medium" | "high";
 export type HeadlessSessionMode = "new" | "session-id" | "resume" | "continue";
-export type HeadlessExecutionMode = "copy-only" | "dry-run";
+export type HeadlessExecutionMode = "copy-only" | "dry-run" | "run-safe";
 
 export interface HeadlessCommandOptions {
   prompt: string;
@@ -60,6 +61,17 @@ export interface HeadlessExitSummary {
   ok: boolean;
   message: string;
   output: ParsedHeadlessJsonOutput | ParsedStreamingHeadlessOutput | { text: string };
+}
+
+export interface HeadlessRunApiResponse {
+  schemaVersion: typeof AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION;
+  ok: true;
+  preview: HeadlessCommandPreview;
+  exitCode: number;
+  stdoutBytes: number;
+  stderrBytes: number;
+  timedOut: boolean;
+  summary: HeadlessExitSummary;
 }
 
 const WRITE_OR_EXECUTE_RULE = /^(bash|edit|write|mcptool)\b/i;
@@ -230,6 +242,51 @@ export function summarizeHeadlessExit(
   };
 }
 
+export async function runSafeHeadlessCommand(
+  options: HeadlessCommandOptions,
+  fetchImpl: typeof fetch = globalThis.fetch,
+  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+): Promise<HeadlessRunApiResponse> {
+  const response = await fetchImpl(httpApiUrl("/api/headless/run", configuredWebSocketUrl), {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify(options)
+  });
+  if (!response.ok) {
+    throw new Error(`Headless run request failed with HTTP ${response.status}.`);
+  }
+  const value = await response.json() as unknown;
+  if (!isHeadlessRunApiResponse(value)) {
+    throw new Error("Headless run response has an unsupported shape.");
+  }
+  return value;
+}
+
+export function isHeadlessRunApiResponse(value: unknown): value is HeadlessRunApiResponse {
+  return isRecord(value) &&
+    hasOnlyKeys(value, [
+      "schemaVersion",
+      "ok",
+      "preview",
+      "exitCode",
+      "stdoutBytes",
+      "stderrBytes",
+      "timedOut",
+      "summary"
+    ]) &&
+    value.schemaVersion === AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION &&
+    value.ok === true &&
+    isHeadlessCommandPreview(value.preview) &&
+    safeNumber(value.exitCode) &&
+    safeNumber(value.stdoutBytes) &&
+    safeNumber(value.stderrBytes) &&
+    typeof value.timedOut === "boolean" &&
+    isHeadlessExitSummary(value.summary);
+}
+
 function hasParsedStatus(
   output: HeadlessExitSummary["output"]
 ): output is ParsedHeadlessJsonOutput | ParsedStreamingHeadlessOutput {
@@ -259,7 +316,9 @@ function requiresConfirmation(options: HeadlessCommandOptions): boolean {
 
 function headlessWarnings(options: HeadlessCommandOptions, confirmationRequired: boolean): string[] {
   return [
-    "AgentScope does not execute headless commands from the browser; copy or dry-run only.",
+    options.executionMode === "run-safe"
+      ? "AgentScope only runs structured read-risk headless commands from the browser."
+      : "AgentScope does not execute this headless command from the browser; copy or dry-run only.",
     ...(options.yolo ? ["--yolo auto-approves file writes and command execution. Use disposable workspaces only."] : []),
     ...(confirmationRequired ? ["This command requires explicit confirmation before any future run workflow can execute it."] : [])
   ];
@@ -290,4 +349,98 @@ function shellQuote(value: string): string {
     return value;
   }
   return `'${value.replaceAll("'", "'\\''")}'`;
+}
+
+function isHeadlessCommandPreview(value: unknown): value is HeadlessCommandPreview {
+  return isRecord(value) &&
+    hasOnlyKeys(value, [
+      "schemaVersion",
+      "args",
+      "shellCommand",
+      "confirmationRequired",
+      "executionMode",
+      "riskLevel",
+      "warnings",
+      "sessionExample",
+      "ciExample",
+      "outputExample"
+    ]) &&
+    value.schemaVersion === AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION &&
+    stringArray(value.args) &&
+    typeof value.shellCommand === "string" &&
+    typeof value.confirmationRequired === "boolean" &&
+    ["copy-only", "dry-run", "run-safe"].includes(String(value.executionMode)) &&
+    ["read", "write", "execute", "yolo"].includes(String(value.riskLevel)) &&
+    stringArray(value.warnings) &&
+    typeof value.sessionExample === "string" &&
+    typeof value.ciExample === "string" &&
+    typeof value.outputExample === "string";
+}
+
+function isHeadlessExitSummary(value: unknown): value is HeadlessExitSummary {
+  return isRecord(value) &&
+    hasOnlyKeys(value, ["ok", "message", "output"]) &&
+    typeof value.ok === "boolean" &&
+    typeof value.message === "string" &&
+    (
+      isPlainHeadlessOutput(value.output) ||
+      isParsedHeadlessJsonOutput(value.output) ||
+      isParsedStreamingHeadlessOutput(value.output)
+    );
+}
+
+function isPlainHeadlessOutput(value: unknown): value is { text: string } {
+  return isRecord(value) &&
+    hasOnlyKeys(value, ["text"]) &&
+    typeof value.text === "string";
+}
+
+function isParsedHeadlessJsonOutput(value: unknown): value is ParsedHeadlessJsonOutput {
+  return isRecord(value) &&
+    hasOnlyKeys(value, ["ok", "text", "sessionId", "requestId", "stopReason", "error"]) &&
+    typeof value.ok === "boolean" &&
+    typeof value.text === "string" &&
+    nullableString(value.sessionId) &&
+    nullableString(value.requestId) &&
+    nullableString(value.stopReason) &&
+    nullableString(value.error);
+}
+
+function isParsedStreamingHeadlessOutput(value: unknown): value is ParsedStreamingHeadlessOutput {
+  return isRecord(value) &&
+    hasOnlyKeys(value, ["ok", "events", "text", "thoughts", "sessionId", "malformedLines"]) &&
+    typeof value.ok === "boolean" &&
+    Array.isArray(value.events) &&
+    value.events.every((event) =>
+      isRecord(event) &&
+      hasOnlyKeys(event, ["type", "data", "sessionId"]) &&
+      typeof event.type === "string" &&
+      typeof event.data === "string" &&
+      nullableString(event.sessionId)
+    ) &&
+    typeof value.text === "string" &&
+    stringArray(value.thoughts) &&
+    nullableString(value.sessionId) &&
+    stringArray(value.malformedLines);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {
+  return Object.keys(value).every((key) => keys.includes(key)) &&
+    keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
+function stringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === "string");
+}
+
+function nullableString(value: unknown): value is string | null {
+  return value === null || typeof value === "string";
+}
+
+function safeNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }

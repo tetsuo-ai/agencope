@@ -1,5 +1,5 @@
 import http from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,6 +8,7 @@ import { createApp, handleServerError, shutdownServer, startServer, app, runtime
 import { loadConfig } from "../../server/config";
 import { AGENTSCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
 import packageJson from "../../package.json";
+import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
 
 describe("routes", () => {
   it("returns health without starting Grok in tests", async () => {
@@ -128,6 +129,12 @@ describe("routes", () => {
           switchTheme: "fail-closed"
         }
       });
+      const blockedHeadlessRun = await fetch(`${baseUrl}/api/headless/run`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prompt: "unsafe" })
+      });
+      expect(blockedHeadlessRun.status).toBe(400);
       await expect(fetchJson(`${baseUrl}/api/skills-agents`)).resolves.toMatchObject({
         schemaVersion: 1,
         actions: {
@@ -222,6 +229,66 @@ describe("routes", () => {
         error: {
           code: "HTTP_BODY_TOO_LARGE",
           message: "HTTP request body is too large."
+        }
+      });
+    } finally {
+      created.runtime.dispose();
+      created.server.closeAllConnections();
+      await new Promise<void>((resolve) => created.server.close(() => resolve()));
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("runs only safe structured headless requests through the HTTP route", async () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-routes-headless-"));
+    const fakeGrok = join(root, "fake-grok.mjs");
+    writeFileSync(fakeGrok, [
+      "#!/usr/bin/env node",
+      "console.log(JSON.stringify({ text: 'route safe', sessionId: 'route-session' }));"
+    ].join("\n"));
+    chmodSync(fakeGrok, 0o755);
+    const created = createApp(loadConfig({
+      AGENTSCOPE_WORKSPACE: root,
+      AGENTSCOPE_GROK_BIN: fakeGrok
+    }, root));
+    await new Promise<void>((resolve) => created.server.listen(0, "127.0.0.1", resolve));
+    const address = created.server.address() as AddressInfo;
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    try {
+      const safe = await fetch(`${baseUrl}/api/headless/run`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...defaultHeadlessOptions(), executionMode: "run-safe" })
+      });
+      expect(safe.ok).toBe(true);
+      await expect(safe.json()).resolves.toMatchObject({
+        schemaVersion: 1,
+        ok: true,
+        summary: {
+          ok: true,
+          output: {
+            text: "route safe",
+            sessionId: "route-session"
+          }
+        }
+      });
+
+      const blocked = await fetch(`${baseUrl}/api/headless/run`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ...defaultHeadlessOptions(),
+          executionMode: "run-safe",
+          allowRules: "Bash(npm*)"
+        })
+      });
+      expect(blocked.status).toBe(403);
+      await expect(blocked.json()).resolves.toMatchObject({
+        schemaVersion: 1,
+        error: {
+          code: "HTTP_REQUEST_INVALID",
+          message: "Only read-risk headless commands can run from the browser."
         }
       });
     } finally {

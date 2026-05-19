@@ -45,8 +45,8 @@ minimal label.
 - Config overview for read-only Grok config, auth, model, rules, theme,
   notification, terminal, and browser-support metadata.
 - Headless Lab for structured `grok -p` copy/dry-run automation previews,
-  output parsing examples, session ID extraction, tool filters, permission
-  rules, and yolo warnings.
+  read-risk `run-safe` execution, output parsing examples, session ID
+  extraction, tool filters, permission rules, and yolo warnings.
 - Observability and export controls for searchable normalized event metadata,
   raw-debug-gated details, redacted Markdown transcripts, schema-versioned JSON
   replay bundles, local static replay HTML, and replay import validation.

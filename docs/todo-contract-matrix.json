@@ -206,11 +206,11 @@
       "section": "Headless Lab And Automation",
       "status": "required",
       "sourceDocs": ["TODO.md", "docs/grok-doc-coverage.md"],
-      "targetFiles": ["src/lib/headlessLab.ts", "src/components/HeadlessLab.tsx", "src/App.tsx", "src/styles.css", "examples/prompts/repo-architecture.md", "docs/safety.md"],
-      "testFiles": ["tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/foundation.test.ts"],
+      "targetFiles": ["server/headlessRun.ts", "server/routes/health.ts", "src/lib/headlessLab.ts", "src/components/HeadlessLab.tsx", "src/App.tsx", "src/styles.css", "examples/prompts/repo-architecture.md", "docs/safety.md"],
+      "testFiles": ["tests/server/headlessRun.test.ts", "tests/server/routes.test.ts", "tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/foundation.test.ts"],
       "docs": ["README.md", "docs/architecture.md", "docs/extending.md", "docs/safety.md", "docs/scope.md", "docs/schema-contracts.json", "docs/e2e-coverage.md"],
-      "manualVerification": ["Verify structured grok -p command building for plain, json, and streaming-json output modes.", "Verify session-id, resume, continue, session ID extraction, and CI/pre-commit examples.", "Verify tool allowlist, disallowed tools, max turns, effort, permission mode, allow rules, and deny rules render and update the command preview.", "Verify yolo warning, copy-only mode, dry-run mode, explicit confirmation state, output parsing, malformed streaming JSON coverage, nonzero-exit coverage, and fail-closed browser-started run controls."],
-      "notes": "Headless Lab now builds documented grok -p commands from structured fields, shows copy-only/dry-run previews, parses plain/json/streaming-json output examples, displays session and CI/pre-commit commands, warns on yolo/write/execute risk, and keeps browser-started execution fail-closed until a safe backend run contract exists."
+      "manualVerification": ["Verify structured grok -p command building for plain, json, and streaming-json output modes.", "Verify session-id, resume, continue, session ID extraction, and CI/pre-commit examples.", "Verify tool allowlist, disallowed tools, max turns, effort, permission mode, allow rules, and deny rules render and update the command preview.", "Verify yolo warning, copy-only mode, dry-run mode, explicit confirmation state, output parsing, malformed streaming JSON coverage, nonzero-exit coverage, and safe run-safe execution through /api/headless/run.", "Verify non-run-safe, yolo, write/execute-capable, malformed, and cross-workspace headless run requests fail closed before spawning Grok."],
+      "notes": "Headless Lab now builds documented grok -p commands from structured fields, shows copy-only/dry-run previews, parses plain/json/streaming-json output examples, displays session and CI/pre-commit commands, warns on yolo/write/execute risk, and only runs structured read-risk run-safe requests through /api/headless/run in the configured workspace."
     },
     {
       "section": "Observability, Debugging, And Export",

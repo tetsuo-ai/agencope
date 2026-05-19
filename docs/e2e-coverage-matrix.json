@@ -170,8 +170,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
-      "manualVerification": ["Verify command-builder, copy-only and dry-run modes, plain/json/streaming-json output previews, malformed streaming JSON parser coverage, nonzero-exit parser coverage, session ID extraction/resume examples, CI/pre-commit examples, tool allowlist, disallowed tools, max turns, effort, permission mode, allow/deny rules, yolo warning, explicit confirmation state, responsive rendering, and fail-closed browser-started run controls."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/headlessRun.test.ts", "tests/server/routes.test.ts", "tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "manualVerification": ["Verify command-builder, copy-only, dry-run, and read-risk run-safe modes, plain/json/streaming-json output previews, malformed streaming JSON parser coverage, nonzero-exit parser coverage, session ID extraction/resume examples, CI/pre-commit examples, tool allowlist, disallowed tools, max turns, effort, permission mode, allow/deny rules, yolo warning, explicit confirmation state, responsive rendering, successful safe run result rendering, and fail-closed unsafe browser-started run controls."]
     },
     {
       "section": "Observability, Debugging, And Export",

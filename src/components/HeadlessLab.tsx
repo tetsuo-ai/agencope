@@ -8,6 +8,7 @@ import {
   type HeadlessCommandPreview,
   type HeadlessEffort,
   type HeadlessExecutionMode,
+  type HeadlessRunApiResponse,
   type HeadlessOutputFormat,
   type HeadlessSessionMode
 } from "../lib/headlessLab";
@@ -17,13 +18,21 @@ export type HeadlessLabUnsupportedAction = "run-command";
 interface HeadlessLabProps {
   initialOptions?: HeadlessCommandOptions;
   onCopyCommand?: (command: string) => void;
+  onRunCommand?: (options: HeadlessCommandOptions) => void;
   onUnsupportedAction?: (action: HeadlessLabUnsupportedAction, preview: HeadlessCommandPreview) => void;
+  runLoading?: boolean;
+  runResult?: HeadlessRunApiResponse | null;
+  runError?: string;
 }
 
 export function HeadlessLab({
   initialOptions = defaultHeadlessOptions(),
   onCopyCommand,
-  onUnsupportedAction
+  onRunCommand,
+  onUnsupportedAction,
+  runLoading = false,
+  runResult = null,
+  runError = ""
 }: HeadlessLabProps) {
   const [options, setOptions] = useState(initialOptions);
   const [dryRunMessage, setDryRunMessage] = useState("");
@@ -125,6 +134,7 @@ export function HeadlessLab({
           >
             <option value="copy-only">copy-only</option>
             <option value="dry-run">dry-run</option>
+            <option value="run-safe">run-safe</option>
           </select>
         </label>
         <label className="checkbox-row">
@@ -166,12 +176,32 @@ export function HeadlessLab({
           <Terminal size={15} />
           Dry run
         </button>
-        <button type="button" onClick={() => onUnsupportedAction?.("run-command", preview)}>
+        <button
+          type="button"
+          disabled={runLoading}
+          onClick={() => {
+            if (options.executionMode === "run-safe" && preview.riskLevel === "read" && !preview.confirmationRequired) {
+              onRunCommand?.(options);
+            } else {
+              onUnsupportedAction?.("run-command", preview);
+            }
+          }}
+        >
           <PlayCircle size={15} />
-          Run command
+          {runLoading ? "Running..." : "Run command"}
         </button>
       </div>
       {dryRunMessage && <p className="muted">{dryRunMessage}</p>}
+      {runError && <p className="inline-error">{runError}</p>}
+      {runResult && (
+        <div className="transcript-export" aria-label="Headless run result">
+          <p className={runResult.summary.ok ? "muted" : "inline-error"}>
+            {runResult.summary.message} exit {runResult.exitCode}
+            {runResult.timedOut ? " / timed out" : ""}
+          </p>
+          <pre>{formatRunOutput(runResult.summary.output)}</pre>
+        </div>
+      )}
       <ul className="compact-list" aria-label="Headless warnings">
         {preview.warnings.map((warning) => (
           <li key={warning}>
@@ -186,7 +216,7 @@ export function HeadlessLab({
         <dt>CI/pre-commit example</dt>
         <dd>{preview.ciExample}</dd>
         <dt>Confirmation</dt>
-        <dd>{preview.confirmationRequired ? "required" : "not required for copy/dry-run"}</dd>
+        <dd>{preview.confirmationRequired ? "required" : "not required for read-risk mode"}</dd>
       </dl>
       <div className="code-block" role="region" aria-label="Headless output preview">
         {preview.outputExample}
@@ -194,6 +224,13 @@ export function HeadlessLab({
       <p className="muted">{formatOutputSummary(outputSummary.output)}</p>
     </section>
   );
+}
+
+function formatRunOutput(output: ReturnType<typeof summarizeHeadlessExit>["output"]): string {
+  if ("events" in output) {
+    return output.text || output.events.map((event) => `${event.type}: ${event.data}`).join("\n");
+  }
+  return output.text;
 }
 
 function formatOutputSummary(output: ReturnType<typeof summarizeHeadlessExit>["output"]): string {

@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import type { AgentScopeConfig } from "../config";
 import { inspectConfigOverview } from "../configOverview";
+import { runHeadlessCommand, validateHeadlessRunRequest } from "../headlessRun";
 import { inspectHooksPlugins } from "../hooksPlugins";
 import { inspectMemory, previewMemoryContent } from "../memory";
 import type { AgentScopeRuntime } from "../runtime";
@@ -81,6 +82,21 @@ export function registerHealthRoutes(
 
   app.get("/api/config-overview", (_request, response) => {
     response.json(inspectConfigOverview(config));
+  });
+
+  app.post("/api/headless/run", async (request, response) => {
+    const parsed = validateHeadlessRunRequest(request.body);
+    if (!parsed.ok) {
+      response.status(400).json(httpError("HTTP_REQUEST_INVALID", parsed.error));
+      return;
+    }
+
+    const result = await runHeadlessCommand(config, parsed.options);
+    if (!result.ok) {
+      response.status(result.status).json(httpError("HTTP_REQUEST_INVALID", result.error));
+      return;
+    }
+    response.json(result.response);
   });
 
   app.get("/api/skills-agents", (_request, response) => {

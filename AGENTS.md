@@ -90,6 +90,7 @@ server/
   runtime.ts                # connection/session/prompt state and event fanout
   config.ts                 # env/local defaults, MCP JSON/TOML discovery, redaction
   configOverview.ts         # read-only Grok config/auth/model/rules/theme metadata
+  headlessRun.ts            # safe structured grok -p run gate
   memory.ts                 # read-only Grok memory metadata inspection
   hooksPlugins.ts           # read-only hook/plugin metadata inspection
   skillsAgents.ts           # read-only skill/agent/persona metadata inspection
@@ -99,7 +100,7 @@ server/
     JsonRpcStream.ts        # child process stdio JSON-RPC transport
     normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
   routes/
-    health.ts               # /health, /api/session, /api/diagnostics, /api/mcp, /api/config-overview, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
+    health.ts               # /health, /api/session, /api/diagnostics, /api/mcp, /api/config-overview, /api/headless/run, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
     websocket.ts            # /ws browser bridge
 src/
   main.tsx
@@ -230,8 +231,8 @@ Current mapping:
   `-32601`.
 - Permission decisions -> `PermissionAuditEvent`.
 - Browser-side safety decisions for session load, replay import, export,
-  fail-closed actions, Headless Lab command copies, browser-state reset, and
-  local-state deletion -> `SafetyAuditEvent`.
+  fail-closed actions, Headless Lab command copies and safe runs,
+  browser-state reset, and local-state deletion -> `SafetyAuditEvent`.
 - Grok process start, ready, stderr, error, exit, and shutdown transitions ->
   `ProcessLifecycleEvent`.
 
@@ -335,9 +336,9 @@ errors; update tests before changing those caps.
   estimates, and browser/local-state diagnostics. Do not add new hardcoded
   dashboard retention limits in components.
 - Headless Lab must stay command-builder driven. Do not add arbitrary shell
-  execution; future run support needs structured args, explicit confirmation
-  for write/execute/yolo commands, output redaction, nonzero-exit handling,
-  tests, and docs in the same change.
+  execution; browser-started runs must go through structured read-risk
+  `run-safe` requests for the configured workspace, and write/execute/yolo or
+  cross-workspace requests must fail closed before Grok is spawned.
 - Event Log/export/replay work must use `src/lib/observability.ts`. Keep
   replay bundles schema-versioned, validate imports before rendering, omit raw
   payloads by default, redact secret-looking values, bound exported event

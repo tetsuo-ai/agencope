@@ -51,7 +51,11 @@ import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
 import { PROMPT_DRAFT_MAX_CHARS } from "../../src/lib/browserStorage";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
-import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
+import {
+  AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+  buildHeadlessCommand,
+  defaultHeadlessOptions
+} from "../../src/lib/headlessLab";
 import {
   clearExtensionRegistryForTests,
   registerPanel,
@@ -1913,6 +1917,7 @@ describe("dashboard components", () => {
 
     const onHeadlessCopy = vi.fn();
     const onHeadlessAction = vi.fn();
+    const onHeadlessRun = vi.fn();
     const headlessRender = render(
       <HeadlessLab
         onCopyCommand={onHeadlessCopy}
@@ -1974,17 +1979,46 @@ describe("dashboard components", () => {
     expect(within(headlessPanel).getByText(/Dry run:/i)).toBeInTheDocument();
     fireEvent.click(within(headlessPanel).getByRole("button", { name: /^run command$/i }));
     expect(onHeadlessAction).toHaveBeenCalledWith("run-command", expect.objectContaining({ riskLevel: "yolo" }));
-    render(
+    const runSafeRender = render(
       <HeadlessLab
         initialOptions={{
           ...defaultHeadlessOptions(),
           outputFormat: "plain",
           sessionMode: "continue",
-          executionMode: "dry-run"
+          executionMode: "run-safe"
+        }}
+        onRunCommand={onHeadlessRun}
+        runError="Run blocked"
+        runResult={{
+          schemaVersion: AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+          ok: true,
+          preview: buildHeadlessCommand({ ...defaultHeadlessOptions(), executionMode: "run-safe" }),
+          exitCode: 0,
+          stdoutBytes: 36,
+          stderrBytes: 0,
+          timedOut: true,
+          summary: {
+            ok: false,
+            message: "Headless output could not be parsed.",
+            output: {
+              ok: true,
+              events: [{ type: "text", data: "stream chunk", sessionId: "s1" }],
+              text: "",
+              thoughts: [],
+              sessionId: "s1",
+              malformedLines: []
+            }
+          }
         }}
       />
     );
-    expect(screen.getByText(/plain 21 chars/i)).toBeInTheDocument();
+    const runSafePanel = runSafeRender.container.querySelector("section") as HTMLElement;
+    expect(within(runSafePanel).getByText(/plain 21 chars/i)).toBeInTheDocument();
+    expect(within(runSafePanel).getByText("Run blocked")).toBeInTheDocument();
+    expect(within(runSafePanel).getByLabelText("Headless run result")).toHaveTextContent("text: stream chunk");
+    expect(within(runSafePanel).getByLabelText("Headless run result")).toHaveTextContent("timed out");
+    fireEvent.click(within(runSafePanel).getByRole("button", { name: /^run command$/i }));
+    expect(onHeadlessRun).toHaveBeenCalledWith(expect.objectContaining({ executionMode: "run-safe" }));
 
     const onMemoryAction = vi.fn();
     const onMemoryPreview = vi.fn();

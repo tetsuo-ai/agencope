@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
   buildHeadlessCommand,
   defaultHeadlessOptions,
+  isHeadlessRunApiResponse,
   parseHeadlessJsonOutput,
   parseStreamingHeadlessOutput,
+  runSafeHeadlessCommand,
   summarizeHeadlessExit
 } from "../../src/lib/headlessLab";
 
@@ -96,6 +98,8 @@ describe("headless lab command builder", () => {
     expect(continued.args).not.toContain("--permission-mode");
     expect(continued.executionMode).toBe("dry-run");
     expect(continued.outputExample).toContain('"type":"text"');
+    expect(buildHeadlessCommand({ ...defaultHeadlessOptions(), executionMode: "run-safe" }).warnings.join(" "))
+      .toMatch(/structured read-risk/i);
     expect(buildHeadlessCommand({ ...defaultHeadlessOptions(), prompt: "   " }).args[2]).toBe(defaultHeadlessOptions().prompt);
   });
 
@@ -179,4 +183,83 @@ describe("headless lab command builder", () => {
       output: { text: "[redacted]" }
     });
   });
+
+  it("fetches and validates safe headless run responses", async () => {
+    const preview = buildHeadlessCommand({ ...defaultHeadlessOptions(), executionMode: "run-safe" });
+    const response = {
+      schemaVersion: AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+      ok: true,
+      preview,
+      exitCode: 0,
+      stdoutBytes: 18,
+      stderrBytes: 0,
+      timedOut: false,
+      summary: summarizeHeadlessExit(0, JSON.stringify({ text: "safe", sessionId: "s1" }), "", "json")
+    };
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(response));
+
+    await expect(runSafeHeadlessCommand(
+      { ...defaultHeadlessOptions(), executionMode: "run-safe" },
+      fetchImpl,
+      "ws://127.0.0.1:5179/ws"
+    )).resolves.toEqual(response);
+    expect(fetchImpl).toHaveBeenCalledWith("http://127.0.0.1:5179/api/headless/run", expect.objectContaining({
+      method: "POST"
+    }));
+    expect(isHeadlessRunApiResponse(response)).toBe(true);
+    expect(isHeadlessRunApiResponse({ ...response, preview: { ...preview, riskLevel: "root" } })).toBe(false);
+    expect(isHeadlessRunApiResponse({
+      ...response,
+      summary: {
+        ok: true,
+        message: "Headless output parsed.",
+        output: { text: "plain safe" }
+      }
+    })).toBe(true);
+    expect(isHeadlessRunApiResponse({
+      ...response,
+      summary: {
+        ok: true,
+        message: "Headless output parsed.",
+        output: {
+          ok: true,
+          events: [{ type: "text", data: "stream safe", sessionId: null }],
+          text: "stream safe",
+          thoughts: [],
+          sessionId: null,
+          malformedLines: []
+        }
+      }
+    })).toBe(true);
+    expect(isHeadlessRunApiResponse({
+      ...response,
+      summary: {
+        ok: true,
+        message: "Headless output parsed.",
+        output: {
+          ok: true,
+          events: [{ type: "text", data: 1, sessionId: null }],
+          text: "stream safe",
+          thoughts: [],
+          sessionId: null,
+          malformedLines: []
+        }
+      }
+    })).toBe(false);
+    await expect(runSafeHeadlessCommand(
+      { ...defaultHeadlessOptions(), executionMode: "run-safe" },
+      vi.fn().mockResolvedValue(new Response("blocked", { status: 403 }))
+    )).rejects.toThrow("HTTP 403");
+    await expect(runSafeHeadlessCommand(
+      { ...defaultHeadlessOptions(), executionMode: "run-safe" },
+      vi.fn().mockResolvedValue(jsonResponse({ ...response, exitCode: -1 }))
+    )).rejects.toThrow("unsupported shape");
+  });
 });
+
+function jsonResponse(value: unknown): Response {
+  return new Response(JSON.stringify(value), {
+    status: 200,
+    headers: { "content-type": "application/json" }
+  });
+}

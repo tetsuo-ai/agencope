@@ -155,6 +155,10 @@ All notable changes to AgentScope will be documented in this file.
 - Added explicit Memory Browser open/edit/delete action states: open uses the
   redacted preview path, and edit/delete require confirmation before blocked
   safety-audited failures.
+- Added Headless Lab `run-safe` execution through `/api/headless/run` for
+  structured read-risk `grok -p` commands in the configured workspace, with
+  fail-closed validation for malformed, write/execute-capable, yolo, and
+  cross-workspace requests.
 - Reconciled completed Configuration, Auth, Models, Rules, And Themes TODO
   coverage for read-only precedence, redaction, auth metadata, model catalog,
   project rules, dedicated rules inspection, `.grok/` features, themes,
@@ -163,7 +167,8 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Headless Lab And Automation TODO coverage for the
   structured command builder, plain/JSON/streaming output display, session and
   CI examples, tool/permission controls, yolo warnings, copy/dry-run modes,
-  confirmation state, and parser/component tests.
+  safe read-risk `run-safe` execution, confirmation state, and
+  parser/component/server tests.
 - Reconciled completed Observability, Debugging, And Export TODO coverage for
   searchable normalized logs, raw-debug gating, redaction tests, diagnostics,
   bounded retention, Markdown and JSON exports, versioned import validation,
@@ -246,7 +251,7 @@ All notable changes to AgentScope will be documented in this file.
   model/theme controls.
 - Added Headless Lab with structured `grok -p` command previews, copy-only and
   dry-run modes, output-format parsing examples, session extraction, permission
-  rule display, yolo warnings, and fail-closed browser-started execution.
+  rule display, yolo warnings, and safe read-risk browser-started execution.
 - Added versioned observability/export support with searchable Event Log
   metadata, raw-debug-gated details, runtime diagnostics, redacted Markdown
   transcripts, JSON replay bundles, static replay HTML, replay import

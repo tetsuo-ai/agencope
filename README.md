@@ -172,10 +172,12 @@ exist.
 Headless Lab is command-builder driven. AgentScope builds documented `grok -p`
 commands with structured fields for output format, session/resume mode, tool
 allowlist, disallowed tools, max turns, effort, permission mode, allow/deny
-rules, yolo, and copy-only or dry-run mode. It shows plain, JSON, and
-streaming-JSON output examples with session ID extraction and CI/pre-commit
-commands. The browser does not execute arbitrary shell commands; Run remains
-fail-closed until a safe backend run contract exists.
+rules, yolo, copy-only, dry-run, and read-risk `run-safe` mode. It shows plain,
+JSON, and streaming-JSON output examples with session ID extraction and
+CI/pre-commit commands. The browser does not execute arbitrary shell commands:
+`/api/headless/run` accepts only structured read-risk `run-safe` requests for
+the configured workspace, and write/execute/yolo/cross-workspace requests fail
+closed before Grok is spawned.
 
 Observability is versioned and redacted. The Event Log renders searchable
 normalized entries with timestamps, durations, sequence numbers, source labels,
@@ -187,7 +189,8 @@ payloads are omitted by default, and `/api/diagnostics` exposes bounded process,
 WebSocket, HTTP, and local-state diagnostics.
 Browser-side safety decisions emit `safety_audit` events for permission
 decisions, session loads, exports, replay imports, fail-closed metadata actions,
-Headless Lab copies, browser-state reset, and local-state deletion.
+Headless Lab copies and safe runs, browser-state reset, and local-state
+deletion.
 Permission request and decision audit events are included in Markdown and JSON
 exports with correlation IDs preserved and secret-looking text redacted.
 The permission panel also shows redacted CLI `--allow` and `--deny` rules from
@@ -319,10 +322,10 @@ are in [Demo and screenshots](docs/demo.md).
   `src/lib/configOverview.ts`, and `src/components/ConfigPanel.tsx` expose
   validated read-only Grok config/auth/model/rules/theme metadata with
   fail-closed mutation controls.
-- Headless Lab: `src/lib/headlessLab.ts` and
-  `src/components/HeadlessLab.tsx` expose a versioned command-builder contract
-  for safe `grok -p` copy/dry-run workflows, output parsing, session ID
-  extraction, and fail-closed browser-started execution.
+- Headless Lab: `src/lib/headlessLab.ts`, `server/headlessRun.ts`,
+  `/api/headless/run`, and `src/components/HeadlessLab.tsx` expose a versioned
+  command-builder contract for safe `grok -p` copy/dry-run workflows, output
+  parsing, session ID extraction, and structured read-risk run-safe execution.
 - Observability and export: `src/lib/observability.ts`,
   `src/components/EventLog.tsx`, and `/api/diagnostics` expose searchable event
   metadata, redacted Markdown/JSON/static replay exports, replay-bundle import

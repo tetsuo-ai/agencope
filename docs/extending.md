@@ -145,10 +145,12 @@ confirmation/audit behavior, and tests.
 
 Use `src/lib/headlessLab.ts` and `HeadlessLab.tsx` to offer safe `grok -p`
 automation previews. Keep the workflow command-builder driven and pass
-structured args, not arbitrary shell text, into any future backend runner.
-Preserve copy-only/dry-run defaults, yolo warnings, explicit confirmation for
-write or execute-capable commands, nonzero-exit display, and parsers for plain,
-JSON, and streaming-JSON output.
+structured args, not arbitrary shell text, into backend runners. Preserve
+copy-only/dry-run defaults, restrict browser-started runs to read-risk
+`run-safe` requests in the configured workspace, keep yolo warnings and
+explicit confirmation for write or execute-capable commands, surface nonzero
+exits/timeouts, and preserve parsers for plain, JSON, and streaming-JSON
+output.
 
 ## Add Skill, Subagent, Or Plugin Workflows
 

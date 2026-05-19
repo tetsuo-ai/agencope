@@ -661,7 +661,7 @@ side panels explain, steer, and audit the timeline.
 
 ## Headless Lab And Automation
 
-- [ ] Add a Headless Lab that documents and optionally runs safe `grok -p`
+- [x] Add a Headless Lab that documents and optionally runs safe `grok -p`
   commands from the UI.
 - [x] Headless Lab must be command-builder driven; do not add arbitrary shell
   execution.
