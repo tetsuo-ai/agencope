@@ -1037,6 +1037,51 @@ pre {
   padding: 8px;
 }
 
+.tool-output-inspector {
+  display: grid;
+  gap: 7px;
+}
+
+.tool-output-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tool-output-tabs button {
+  padding: 5px 8px;
+}
+
+.tool-output-tabs button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tool-card {
+  border-left: 3px solid var(--border);
+}
+
+.tool-card-read,
+.tool-card-grep,
+.tool-card-memory {
+  border-left-color: var(--success);
+}
+
+.tool-card-edit,
+.tool-card-write,
+.tool-card-todo {
+  border-left-color: var(--warning);
+}
+
+.tool-card-terminal,
+.tool-card-task {
+  border-left-color: var(--danger);
+}
+
+.tool-card-web {
+  border-left-color: var(--accent);
+}
+
 .task-queue .timeline-tags {
   align-items: center;
 }

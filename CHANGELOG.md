@@ -166,6 +166,11 @@ All notable changes to AgentScope will be documented in this file.
   background/scheduler queue pane, and dedicated terminal diagnostics for
   truecolor, tmux, SSH, clipboard, OSC 52, alternate screen, Zellij, Byobu, and
   known terminal brands.
+- Added distinct tool cards, file/diff/git/apply-patch detail rendering,
+  command output preview/expanded/inspector tabs, foreground command lifecycle
+  tags, background output-poll history, confirmed kill controls, monitor and
+  volume-stop runtime events, `/loop` tasks, and fail-closed scheduler
+  list/delete controls.
 - Reconciled completed MCP Explorer TODO coverage for config discovery,
   source priority, redaction, transports, OAuth, tool/resource/prompt/schema
   display, safe validation, fail-closed live controls, and malformed-config

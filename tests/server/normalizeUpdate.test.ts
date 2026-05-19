@@ -794,6 +794,71 @@ describe("normalizeUpdate", () => {
     expect(JSON.stringify(events)).not.toContain("password=secret");
   });
 
+  it("normalizes monitor, volume-stop, loop, and scheduler runtime activity", () => {
+    const updates: Array<[string, Record<string, unknown>]> = [
+      ["monitor_event", { monitorId: "mon-1", status: "running", message: "Monitor active" }],
+      ["volume_warning", { status: "blocked", summary: "Volume-stop warning" }],
+      ["loop_task", { loopId: "loop-1", status: "created", command: "/loop npm test" }],
+      ["scheduler_create", { schedulerId: "sched-1", status: "scheduled", nextFireAt: "2026-05-18T02:00:00.000Z" }],
+      ["scheduler_list", { schedulerId: "sched-list", status: "completed" }],
+      ["scheduler_delete", { schedulerId: "sched-delete", status: "cancelled" }]
+    ];
+
+    const events = updates.map(([sessionUpdate, payload]) => normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          update: {
+            sessionUpdate,
+            ...payload
+          }
+        }
+      },
+      options
+    )[0]);
+
+    expect(events).toMatchObject([
+      { type: "runtime_activity", kind: "monitor", status: "running", taskId: "mon-1", target: "mon-1" },
+      { type: "runtime_activity", kind: "volume_stop", status: "blocked", label: "Volume-stop warning" },
+      { type: "runtime_activity", kind: "loop", status: "pending", taskId: "loop-1", target: "/loop npm test" },
+      { type: "runtime_activity", kind: "scheduler", status: "pending", taskId: "sched-1", target: "sched-1" },
+      { type: "runtime_activity", kind: "scheduler", status: "completed", taskId: "sched-list" },
+      { type: "runtime_activity", kind: "scheduler", status: "cancelled", taskId: "sched-delete" }
+    ]);
+    expect(events.map((event) => event.type === "runtime_activity" ? event.risk : null)).toEqual([
+      "execute",
+      "execute",
+      "execute",
+      "execute",
+      "read",
+      "write"
+    ]);
+  });
+
+  it("normalizes runtime failure, timeout, cancellation, and background completion statuses", () => {
+    const updates: Array<[string, Record<string, unknown>]> = [
+      ["terminal_task_update", { terminalId: "term-fail", status: "failed" }],
+      ["terminal_task_update", { terminalId: "term-timeout", status: "timed_out" }],
+      ["background_task_update", { backgroundTaskId: "bg-cancel", status: "cancelled" }],
+      ["background_task_update", { backgroundTaskId: "bg-done", status: "done" }]
+    ];
+
+    expect(updates.map(([sessionUpdate, payload]) => normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: { update: { sessionUpdate, ...payload } }
+      },
+      options
+    )[0])).toMatchObject([
+      { type: "runtime_activity", kind: "terminal_task", status: "failed", taskId: "term-fail" },
+      { type: "runtime_activity", kind: "terminal_task", status: "failed", taskId: "term-timeout" },
+      { type: "runtime_activity", kind: "background_task", status: "cancelled", taskId: "bg-cancel" },
+      { type: "runtime_activity", kind: "background_task", status: "completed", taskId: "bg-done" }
+    ]);
+  });
+
   it("preserves ACP metadata when the source provides routing and causality fields", () => {
     const [event] = normalizeUpdate(
       {

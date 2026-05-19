@@ -141,6 +141,18 @@ export function normalizeUpdate(
     case "background_task":
     case "background_task_update":
     case "background_output":
+    case "monitor":
+    case "monitor_event":
+    case "monitor_update":
+    case "volume_stop":
+    case "volume_warning":
+    case "loop":
+    case "loop_task":
+    case "scheduler_task":
+    case "scheduler_create":
+    case "scheduler_list":
+    case "scheduler_delete":
+    case "scheduled_task":
     case "mcp_tool":
     case "mcp_tool_call":
     case "mcp_tool_result":
@@ -772,6 +784,24 @@ function runtimeActivityKind(
     update.toolName
   ].map((entry) => String(entry ?? "").toLowerCase()).join(" ");
 
+  if (
+    value.includes("volume_stop") ||
+    value.includes("volume stop") ||
+    value.includes("volume_warning") ||
+    value.includes("volume-warning") ||
+    value.includes("volume warning")
+  ) {
+    return "volume_stop";
+  }
+  if (value.includes("monitor")) {
+    return "monitor";
+  }
+  if (value.includes("loop")) {
+    return "loop";
+  }
+  if (value.includes("scheduler") || value.includes("scheduled")) {
+    return "scheduler";
+  }
   if (value.includes("file") || value.includes("rename") || value.includes("create") || value.includes("delete")) {
     return "file_change";
   }
@@ -781,7 +811,7 @@ function runtimeActivityKind(
   if (value.includes("terminal") || value.includes("shell") || value.includes("command")) {
     return "terminal_task";
   }
-  if (value.includes("background") || value.includes("monitor") || value.includes("scheduler")) {
+  if (value.includes("background")) {
     return "background_task";
   }
   if (value.includes("mcp")) {
@@ -813,7 +843,7 @@ function runtimeActivityKind(
 
 function runtimeActivityStatus(update: Record<string, unknown>): RuntimeActivityStatus {
   const value = String(update.status ?? update.state ?? update.phase ?? update.outcome ?? "").toLowerCase();
-  if (["pending", "queued", "created", "requested", "waiting"].includes(value)) {
+  if (["pending", "queued", "created", "requested", "waiting", "scheduled"].includes(value)) {
     return "pending";
   }
   if (["running", "started", "in_progress", "active", "streaming"].includes(value)) {
@@ -822,7 +852,7 @@ function runtimeActivityStatus(update: Record<string, unknown>): RuntimeActivity
   if (["completed", "complete", "done", "success", "succeeded", "ready"].includes(value)) {
     return "completed";
   }
-  if (["failed", "error", "errored", "crashed", "fatal"].includes(value)) {
+  if (["failed", "error", "errored", "crashed", "fatal", "timeout", "timed_out"].includes(value)) {
     return "failed";
   }
   if (["cancelled", "canceled", "aborted", "stopped"].includes(value)) {
@@ -857,6 +887,14 @@ function runtimeActivityDefaultLabel(kind: RuntimeActivityKind): string {
       return "Terminal task";
     case "background_task":
       return "Background task";
+    case "monitor":
+      return "Monitor event";
+    case "volume_stop":
+      return "Volume-stop warning";
+    case "loop":
+      return "/loop task";
+    case "scheduler":
+      return "Scheduler task";
     case "mcp_tool":
       return "MCP tool";
     case "hook":
@@ -888,6 +926,15 @@ function runtimeActivityTarget(update: Record<string, unknown>): string | undefi
       update.model ??
       update.modelId ??
       update.model_id ??
+      update.command ??
+      update.taskId ??
+      update.task_id ??
+      update.monitorId ??
+      update.monitor_id ??
+      update.schedulerId ??
+      update.scheduler_id ??
+      update.loopId ??
+      update.loop_id ??
       update.sessionId ??
       update.url
   );
@@ -901,6 +948,12 @@ function runtimeActivityTaskId(update: Record<string, unknown>): string | undefi
       update.job_id ??
       update.backgroundTaskId ??
       update.background_task_id ??
+      update.monitorId ??
+      update.monitor_id ??
+      update.schedulerId ??
+      update.scheduler_id ??
+      update.loopId ??
+      update.loop_id ??
       update.terminalId ??
       update.terminal_id ??
       update.subagentId ??
@@ -951,6 +1004,10 @@ function runtimeActivityRisk(
       return "write";
     case "terminal_task":
     case "background_task":
+    case "monitor":
+    case "volume_stop":
+    case "loop":
+    case "scheduler":
     case "hook":
     case "plugin":
     case "subagent":

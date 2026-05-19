@@ -101,7 +101,19 @@ available. Initial categories are
 `filesystem`, `git`, `search`, `terminal`, `web`, `todo`, `task`, `memory`,
 `mcp`, `background`, `scheduler`, and `unknown`. Terminal, background,
 scheduler, and task events include `taskId` when Grok exposes one. Tool output
-is optional and always sanitized before display.
+is optional and always sanitized before display. The tools panel maps those
+categories into distinct read, edit, write, grep, web, todo, task, memory,
+terminal, and unknown cards, renders file/diff/git/apply-patch metadata through
+the diff viewer, and exposes preview, expanded, and inspector tabs for command
+output with copy actions.
+
+`RuntimeActivityEvent` covers file changes, diffs, terminal tasks, background
+tasks, monitor events, volume-stop warnings, `/loop` work, scheduler-created
+tasks, MCP tools, hooks, plugins, subagents, model changes, compaction, rewind,
+sharing, and telemetry/status updates. Monitor, loop, scheduler, terminal, and
+background events preserve task IDs when Grok provides them so the timeline,
+inspector, and task queue can correlate foreground and background lifecycle
+updates.
 
 MCP `x.ai/mcp/search_tool` and `x.ai/mcp/use_tool` updates normalize to
 `ToolCallEvent` with `category: "mcp"`. They appear in the MCP-filtered run

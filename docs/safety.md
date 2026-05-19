@@ -97,6 +97,23 @@ workspace-scoped approvals, and time-bounded approvals render as blocked unless
 the underlying Grok permission request advertises safe support; the current ACP
 bridge only sends one-time approve or deny decisions.
 
+## Tools, Terminal, Background Tasks, And Scheduler
+
+Tool calls render from normalized categories, not raw ACP payloads. Read, edit,
+write, grep, web, todo, task, memory, terminal, and unknown cards keep risk
+labels visible and render file changes, diffs, git status, git diff, and
+apply-patch-like metadata through the diff viewer. Command output uses redacted
+preview, expanded, and inspector views, with truncation state shown before any
+copy action.
+
+Foreground terminal calls are labeled as foreground commands. Terminal,
+background, monitor, `/loop`, and scheduler-created task updates preserve task
+IDs when Grok provides them, and the task queue shows event counts, output-poll
+history, latest sanitized output, next fire time, and lifecycle state. Kill
+task and scheduler delete controls require confirmation and remain fail-closed;
+scheduler list/delete actions emit blocked errors until Grok exposes a safe
+host control surface with schema validation and audit coverage.
+
 ## MCP
 
 MCP servers can expose external tools and credentials. AgentScope starts with no

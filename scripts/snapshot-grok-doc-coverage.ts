@@ -136,7 +136,7 @@ const SURFACES: Record<string, SurfaceMapping> = {
     name: "tools and terminal",
     uiSurface: "ToolCallTimeline, BackgroundTasksPanel, TerminalDiagnosticsPanel, DiffViewer, RunTimeline, and InspectorRail render tool, task, scheduler, terminal, output, and diff diagnostics.",
     serverSurface: "server/acp/normalizeUpdate.ts, server/runtime.ts, and server/routes/websocket.ts normalize bounded tool output, lifecycle, background task, terminal, and process events.",
-    tests: ["tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/frontend/backgroundTasks.test.ts", "tests/frontend/components.test.tsx", "tests/integration/backend.test.ts"],
+    tests: ["tests/server/normalizeUpdate.test.ts", "tests/server/runtime.test.ts", "tests/frontend/toolPresentation.test.ts", "tests/frontend/backgroundTasks.test.ts", "tests/frontend/components.test.tsx", "tests/integration/backend.test.ts"],
     docs: ["docs/acp-event-map.md", "docs/architecture.md", "docs/safety.md", "docs/grok-doc-coverage.md"]
   },
   dashboard: {

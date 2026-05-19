@@ -279,6 +279,10 @@ function timelineFilterKeyForEntry(entry: TimelineEntry): TimelineFilterKey {
       case "mcp_tool":
         return "mcp";
       case "background_task":
+      case "monitor":
+      case "volume_stop":
+      case "loop":
+      case "scheduler":
       case "subagent":
         return "background";
       case "hook":

@@ -560,6 +560,56 @@ describe("dashboard components", () => {
         status: "running",
         risk: "execute",
         category: "background"
+      },
+      {
+        id: "scheduler-runtime",
+        type: "runtime_activity",
+        timestamp,
+        kind: "scheduler",
+        status: "running",
+        label: "Scheduler",
+        summary: "Scheduler running",
+        risk: "execute"
+      },
+      {
+        id: "monitor-runtime",
+        type: "runtime_activity",
+        timestamp,
+        kind: "monitor",
+        status: "running",
+        label: "Monitor",
+        summary: "Monitor running",
+        risk: "execute"
+      },
+      {
+        id: "volume-runtime",
+        type: "runtime_activity",
+        timestamp,
+        kind: "volume_stop",
+        status: "blocked",
+        label: "Volume stop",
+        summary: "Volume stop",
+        risk: "execute"
+      },
+      {
+        id: "loop-runtime",
+        type: "runtime_activity",
+        timestamp,
+        kind: "loop",
+        status: "running",
+        label: "/loop",
+        summary: "/loop running",
+        risk: "execute"
+      },
+      {
+        id: "compaction-runtime",
+        type: "runtime_activity",
+        timestamp,
+        kind: "compaction",
+        status: "completed",
+        label: "Compaction",
+        summary: "Compaction completed",
+        risk: "write"
       }
     ]);
     expect(filterTimelineEntries(
@@ -577,6 +627,16 @@ describe("dashboard components", () => {
       "",
       { ...defaultTimelineControlsState().filters, mcp: false, memory: false, background: false }
     ).map((entry) => entry.id)).toEqual(["terminal-tool"]);
+    expect(filterTimelineEntries(
+      categoryTools,
+      "",
+      { ...defaultTimelineControlsState().filters, background: false }
+    ).map((entry) => entry.id)).not.toContain("scheduler-runtime");
+    expect(filterTimelineEntries(
+      categoryTools,
+      "",
+      { ...defaultTimelineControlsState().filters, memory: false }
+    ).map((entry) => entry.id)).not.toContain("compaction-runtime");
   });
 
   it("renders timeline item icon branches and selection state", () => {
@@ -1969,7 +2029,7 @@ describe("dashboard components", () => {
   it("renders tool timeline and plan entries", () => {
     render(<ToolCallTimeline tools={[tool("x.ai/fs/read_file")]} debugRaw={false} />);
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
-    expect(screen.getByText("read")).toBeInTheDocument();
+    expect(screen.getAllByText("read").length).toBeGreaterThan(0);
     expect(screen.getByLabelText("read risk label")).toHaveClass("read");
     expect(document.querySelector("[data-icon-role='risk-read']")).toBeTruthy();
     expect(screen.getByText("filesystem")).toBeInTheDocument();
@@ -1998,7 +2058,7 @@ describe("dashboard components", () => {
             ...tool("x.ai/unknown"),
             status: "pending",
             risk: "unknown",
-            arguments: undefined,
+            arguments: ["safe", "Bearer secret-token"],
             raw: undefined
           }
         ]}
@@ -2009,16 +2069,24 @@ describe("dashboard components", () => {
     expect(screen.getByLabelText("write risk label")).toHaveTextContent("write");
     expect(document.querySelector("[data-icon-role='risk-write']")).toBeTruthy();
     expect(screen.getAllByText(/TODO.md/).length).toBeGreaterThan(0);
-    expect(screen.getByText("wrote TODO.md")).toBeInTheDocument();
+    expect(screen.getAllByText("wrote TODO.md").length).toBeGreaterThan(0);
+    expect(screen.getByRole("tab", { name: "preview" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: "inspector" }));
+    expect(screen.getByText(/"truncated": true/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "expanded" }));
+    expect(screen.getByText("Expand command output")).toBeInTheDocument();
     expect(screen.getByText("Raw")).toBeInTheDocument();
     expect(screen.getByText("x.ai/unknown")).toBeInTheDocument();
     expect(screen.getByLabelText("unknown risk label")).toHaveTextContent("unknown");
 
-    fireEvent.click(screen.getByRole("button", { name: /copy tool args/i }));
+    const copyArgButtons = screen.getAllByRole("button", { name: /copy tool args/i });
+    fireEvent.click(copyArgButtons[0]);
+    fireEvent.click(copyArgButtons[1]);
     fireEvent.click(screen.getByRole("button", { name: /copy tool result/i }));
     fireEvent.click(screen.getByRole("button", { name: /copy redacted raw payload/i }));
 
     expect(onCopyToolValue).toHaveBeenCalledWith("tool arguments", expect.stringContaining("TODO.md"));
+    expect(onCopyToolValue).toHaveBeenCalledWith("tool arguments", expect.stringContaining("[redacted]"));
     expect(onCopyToolValue).toHaveBeenCalledWith("tool result", "wrote TODO.md");
     expect(onCopyToolValue).toHaveBeenCalledWith(
       "redacted raw payload",
@@ -2052,8 +2120,8 @@ describe("dashboard components", () => {
 
     expect(screen.getAllByText("terminal").length).toBeGreaterThan(0);
     expect(screen.getByText("task task-1")).toBeInTheDocument();
-    expect(screen.getByText("npm test passed")).toBeInTheDocument();
-    expect(container.querySelectorAll(".tool-output")[1]?.textContent).toBe("");
+    expect(screen.getAllByText("npm test passed").length).toBeGreaterThan(0);
+    expect(Array.from(container.querySelectorAll(".tool-output")).map((entry) => entry.textContent)).toContain("");
   });
 
   it("renders background task queue summaries", () => {
@@ -2074,6 +2142,14 @@ describe("dashboard components", () => {
             output: "watching tests"
           },
           {
+            ...tool("x.ai/background/output"),
+            id: "task-output",
+            category: "background",
+            status: "running",
+            taskId: "bg-1",
+            output: "watching tests again"
+          },
+          {
             ...tool("x.ai/scheduler/create"),
             id: "task-schedule",
             category: "scheduler",
@@ -2092,12 +2168,20 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("x.ai/background/run")).toBeInTheDocument();
-    expect(screen.getByText("watching tests")).toBeInTheDocument();
+    expect(screen.getByText("x.ai/background/output")).toBeInTheDocument();
+    expect(screen.getAllByText("watching tests again").length).toBeGreaterThan(0);
+    expect(screen.getByText("2 output polls")).toBeInTheDocument();
+    expect(screen.getByText("Polled background output")).toBeInTheDocument();
     expect(screen.getByText("task bg-1")).toBeInTheDocument();
     expect(screen.getByText("next 2026-05-18T02:00:00.000Z")).toBeInTheDocument();
     expect(screen.getByText("completed")).toBeInTheDocument();
-    const backgroundTask = screen.getByText("x.ai/background/run").closest("li") as HTMLElement;
+    fireEvent.click(screen.getByRole("button", { name: /^list schedules$/i }));
+    expect(onTaskAction).toHaveBeenCalledWith("scheduler-list", expect.objectContaining({ taskId: "schedule-1" }));
+    fireEvent.click(screen.getByRole("button", { name: /^delete schedule$/i }));
+    expect(screen.getByText(/Deleting a schedule can stop future Grok-created work/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^confirm delete schedule$/i }));
+    expect(onTaskAction).toHaveBeenCalledWith("scheduler-delete", expect.objectContaining({ taskId: "schedule-1" }));
+    const backgroundTask = screen.getByText("x.ai/background/output").closest("li") as HTMLElement;
     fireEvent.click(within(backgroundTask).getByRole("button", { name: /^kill task$/i }));
     expect(screen.getByText(/Killing a task can interrupt command output/i)).toBeInTheDocument();
     fireEvent.click(within(backgroundTask).getByRole("button", { name: /^confirm kill task$/i }));

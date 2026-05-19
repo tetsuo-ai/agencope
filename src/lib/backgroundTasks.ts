@@ -10,6 +10,8 @@ export interface BackgroundTaskSummary {
   eventCount: number;
   active: boolean;
   latestTimestamp: string;
+  outputPollState: "no-output" | "polling" | "complete";
+  outputHistory: string[];
   nextFireAt?: string;
   outputPreview?: string;
 }
@@ -37,6 +39,11 @@ export function isTaskToolEvent(tool: ToolCallEvent): boolean {
 
 function summarizeTaskGroup(id: string, events: ToolCallEvent[]): BackgroundTaskSummary {
   const latest = events.at(-1) as ToolCallEvent;
+  const outputHistory = events
+    .map((event) => event.output)
+    .filter((output): output is Exclude<ToolCallEvent["output"], undefined> => output !== undefined)
+    .map(formatTaskDisplayValue);
+  const active = isActiveTaskStatus(latest.status);
   return {
     id,
     taskId: latest.taskId ?? null,
@@ -45,10 +52,12 @@ function summarizeTaskGroup(id: string, events: ToolCallEvent[]): BackgroundTask
     status: latest.status,
     risk: latest.risk,
     eventCount: events.length,
-    active: isActiveTaskStatus(latest.status),
+    active,
     latestTimestamp: latest.timestamp,
+    outputPollState: outputHistory.length === 0 ? "no-output" : active ? "polling" : "complete",
+    outputHistory,
     nextFireAt: readStringField(latest.arguments, "nextFireAt") ?? readStringField(latest.output, "nextFireAt"),
-    outputPreview: latest.output === undefined ? undefined : formatTaskDisplayValue(latest.output)
+    outputPreview: outputHistory.at(-1)
   };
 }
 

@@ -2,7 +2,7 @@ import { summarizeBackgroundTasks, type BackgroundTaskSummary } from "../lib/bac
 import type { ToolCallEvent } from "../lib/events";
 import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
-export type BackgroundTaskUnsupportedAction = "kill-task";
+export type BackgroundTaskUnsupportedAction = "kill-task" | "scheduler-list" | "scheduler-delete";
 
 export function BackgroundTasksPanel({
   tools,
@@ -32,11 +32,40 @@ export function BackgroundTasksPanel({
               <div className="timeline-tags">
                 <span>{task.category}</span>
                 <span>{task.eventCount} events</span>
+                <span>{task.outputPollState}</span>
+                {task.outputHistory.length > 0 && <span>{task.outputHistory.length} output polls</span>}
                 {task.taskId && <span>task {task.taskId}</span>}
                 {task.nextFireAt && <span>next {task.nextFireAt}</span>}
               </div>
               {task.outputPreview !== undefined && (
                 <pre className="tool-output">{task.outputPreview}</pre>
+              )}
+              {task.outputHistory.length > 1 && (
+                <details>
+                  <summary>Polled background output</summary>
+                  <ol className="stack-list compact-list">
+                    {task.outputHistory.map((output, index) => (
+                      <li key={`${task.id}-output-${index}`}>
+                        <pre className="tool-output">{output}</pre>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+              {task.category === "scheduler" && onUnsupportedAction && (
+                <div className="button-row">
+                  <button
+                    type="button"
+                    onClick={() => onUnsupportedAction("scheduler-list", task)}
+                  >
+                    List schedules
+                  </button>
+                  <ConfirmedActionButton
+                    label="Delete schedule"
+                    warning="Deleting a schedule can stop future Grok-created work; AgentScope keeps this fail-closed until Grok exposes a safe scheduler control surface."
+                    onConfirm={() => onUnsupportedAction("scheduler-delete", task)}
+                  />
+                </div>
               )}
               {task.active && onUnsupportedAction && (
                 <div className="button-row">

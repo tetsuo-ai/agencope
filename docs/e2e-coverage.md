@@ -84,7 +84,10 @@ hooks/plugins, skills/subagents, config overview, Headless Lab, Event Log
 export/replay controls, and Performance diagnostics, add focused non-Playwright
 tests for browser schema rejection, loading/error/empty/success states,
 redaction, MCP `search_tool` and `use_tool` timeline/inspector rendering,
-replay-bundle import into the timeline, retention limits, local-data reset,
+tool card modes, file/diff/git/apply-patch metadata, command output inspector
+tabs, background output polling, confirmed kill/scheduler controls,
+monitor/volume-stop/loop/scheduler runtime activity, replay-bundle import into
+the timeline, retention limits, local-data reset,
 Headless Lab safe-run success and fail-closed unsafe run controls, then keep the
 full smoke suite mapped for desktop and mobile end-to-end coverage.
 

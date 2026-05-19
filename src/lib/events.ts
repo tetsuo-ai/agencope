@@ -263,6 +263,10 @@ export type RuntimeActivityKind =
   | "diff"
   | "terminal_task"
   | "background_task"
+  | "monitor"
+  | "volume_stop"
+  | "loop"
+  | "scheduler"
   | "mcp_tool"
   | "hook"
   | "plugin"
@@ -1216,6 +1220,10 @@ function isRuntimeActivityKind(value: unknown): value is RuntimeActivityKind {
     "diff",
     "terminal_task",
     "background_task",
+    "monitor",
+    "volume_stop",
+    "loop",
+    "scheduler",
     "mcp_tool",
     "hook",
     "plugin",

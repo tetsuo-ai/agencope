@@ -336,8 +336,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   WebSocket counters, last errors, and diagnostics refresh controls.
 - `src/components/BackgroundTasksPanel.tsx`: renders active and completed
   terminal/background/scheduler task summaries from normalized tool events,
-  including event counts, task IDs, next fire times, and sanitized output
-  previews.
+  including event counts, task IDs, foreground/background lifecycle state,
+  output-poll history, next fire times, scheduler list/delete fail-closed
+  controls, kill confirmations, and sanitized output previews.
 - `src/components/McpExplorer.tsx`: renders the browser-validated MCP snapshot
   with loading, empty, refresh, error, source, transport, status, redacted
   env/header counts, env-expansion status, timeout, OAuth, tool schema,

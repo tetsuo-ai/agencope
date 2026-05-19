@@ -1,4 +1,5 @@
 import { Clipboard, PanelRight } from "lucide-react";
+import { extractPayloadFileChanges } from "../lib/toolPresentation";
 import { DiffViewer, type DiffFileChange } from "./DiffViewer";
 import type { TimelineEntry } from "./TimelineItem";
 
@@ -85,60 +86,7 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
 }
 
 function diffFilesFromPayload(payload: unknown): DiffFileChange[] {
-  if (!isRecord(payload)) {
-    return [];
-  }
-  const files = Array.isArray(payload.files)
-    ? payload.files.flatMap(diffFileFromUnknown)
-    : [];
-  const inline = typeof payload.diff === "string"
-    ? [diffFile({
-      path: stringFromUnknown(payload.path) ?? stringFromUnknown(payload.file) ?? "inline diff",
-      status: statusFromUnknown(payload.status),
-      additions: numberFromUnknown(payload.additions),
-      deletions: numberFromUnknown(payload.deletions),
-      diff: payload.diff
-    })]
-    : [];
-  return [...files, ...inline];
-}
-
-function diffFileFromUnknown(value: unknown): DiffFileChange[] {
-  if (!isRecord(value)) {
-    return [];
-  }
-  const path = stringFromUnknown(value.path) ?? stringFromUnknown(value.file) ?? stringFromUnknown(value.name);
-  if (!path) {
-    return [];
-  }
-  return [diffFile({
-    path,
-    status: statusFromUnknown(value.status),
-    additions: numberFromUnknown(value.additions),
-    deletions: numberFromUnknown(value.deletions),
-    diff: typeof value.diff === "string" ? value.diff : null
-  })];
-}
-
-function diffFile(file: DiffFileChange): DiffFileChange {
-  return file;
-}
-
-function statusFromUnknown(value: unknown): DiffFileChange["status"] {
-  return value === "modified" ||
-    value === "added" ||
-    value === "deleted" ||
-    value === "renamed"
-    ? value
-    : "unknown";
-}
-
-function stringFromUnknown(value: unknown): string | null {
-  return typeof value === "string" && value.length > 0 ? value : null;
-}
-
-function numberFromUnknown(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
+  return extractPayloadFileChanges(payload);
 }
 
 function inspectorPayload(payload: unknown, includeRaw: boolean): string {

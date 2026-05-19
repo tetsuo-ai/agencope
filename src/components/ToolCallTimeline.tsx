@@ -1,5 +1,15 @@
 import { Clipboard, Wrench } from "lucide-react";
+import { useState } from "react";
 import type { ToolCallEvent } from "../lib/events";
+import {
+  extractToolFileChanges,
+  formatToolDisplayValue,
+  inspectToolOutput,
+  toolDisplayMode,
+  toolLifecycleTags,
+  type ToolOutputInspection
+} from "../lib/toolPresentation";
+import { DiffViewer } from "./DiffViewer";
 import { RiskLabel } from "./RiskLabel";
 
 export function ToolCallTimeline({
@@ -22,70 +32,125 @@ export function ToolCallTimeline({
         <p className="empty-state">Tool calls appear here as Grok Build works.</p>
       ) : (
         <ol className="timeline">
-          {tools.map((tool) => (
-            <li key={tool.id}>
-              <div className="timeline-head">
-                <strong>{tool.name}</strong>
-                <RiskLabel risk={tool.risk} />
-              </div>
-              <div className="timeline-tags">
-                <span>{tool.category}</span>
-                <span>{tool.status}</span>
-                {tool.taskId && <span>task {tool.taskId}</span>}
-              </div>
-              {tool.arguments !== undefined && (
-                <>
-                  <code>{formatToolValue(tool.arguments)}</code>
-                  <button
-                    type="button"
-                    onClick={() => onCopyToolValue?.("tool arguments", formatCopyValue(tool.arguments))}
-                  >
-                    <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
-                    Copy tool args
-                  </button>
-                </>
-              )}
-              {tool.output !== undefined && (
-                <>
-                  <pre className="tool-output">{formatToolValue(tool.output)}</pre>
-                  <button
-                    type="button"
-                    onClick={() => onCopyToolValue?.("tool result", formatCopyValue(tool.output))}
-                  >
-                    <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
-                    Copy tool result
-                  </button>
-                </>
-              )}
-              {debugRaw && tool.raw !== undefined && (
-                <details>
-                  <summary>Raw</summary>
-                  <pre>{JSON.stringify(tool.raw, null, 2)}</pre>
-                  <button
-                    type="button"
-                    onClick={() => onCopyToolValue?.("redacted raw payload", formatCopyValue(tool.raw))}
-                  >
-                    <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
-                    Copy redacted raw payload
-                  </button>
-                </details>
-              )}
-            </li>
-          ))}
+          {tools.map((tool) => {
+            const mode = toolDisplayMode(tool);
+            const fileChanges = extractToolFileChanges(tool);
+            return (
+              <li key={tool.id} className={`tool-card tool-card-${mode}`}>
+                <div className="timeline-head">
+                  <strong>{tool.name}</strong>
+                  <RiskLabel risk={tool.risk} />
+                </div>
+                <div className="timeline-tags">
+                  <span>{mode}</span>
+                  <span>{tool.category}</span>
+                  {toolLifecycleTags(tool).map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                {tool.arguments !== undefined && (
+                  <>
+                    <code>{formatToolValue(tool.arguments)}</code>
+                    <CopyToolButton
+                      label="Copy tool args"
+                      onCopy={() => onCopyToolValue?.("tool arguments", formatCopyValue(tool.arguments))}
+                    />
+                  </>
+                )}
+                {fileChanges.length > 0 && <DiffViewer files={fileChanges} />}
+                {tool.output !== undefined && (
+                  <OutputInspector
+                    toolName={tool.name}
+                    output={tool.output}
+                    onCopy={() => onCopyToolValue?.("tool result", formatCopyValue(tool.output))}
+                  />
+                )}
+                {debugRaw && tool.raw !== undefined && (
+                  <details>
+                    <summary>Raw</summary>
+                    <pre>{JSON.stringify(tool.raw, null, 2)}</pre>
+                    <CopyToolButton
+                      label="Copy redacted raw payload"
+                      onCopy={() => onCopyToolValue?.("redacted raw payload", formatCopyValue(tool.raw))}
+                    />
+                  </details>
+                )}
+              </li>
+            );
+          })}
         </ol>
       )}
     </section>
   );
 }
 
+function OutputInspector({
+  toolName,
+  output,
+  onCopy
+}: {
+  toolName: string;
+  output: unknown;
+  onCopy: () => void;
+}) {
+  const inspection = inspectToolOutput(output);
+  const [activeTab, setActiveTab] = useState<"preview" | "expanded" | "inspector">("preview");
+  const tabValue = outputTabValue(inspection, activeTab);
+
+  return (
+    <div className="tool-output-inspector">
+      <div className="tool-output-tabs" role="tablist" aria-label={`Output inspector for ${toolName}`}>
+        {(["preview", "expanded", "inspector"] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            className={activeTab === tab ? "active" : ""}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+      <div className="timeline-tags">
+        {inspection.truncated && <span className="badge warn">truncated output</span>}
+        {inspection.empty && <span className="badge">empty output</span>}
+      </div>
+      <pre className="tool-output">{tabValue}</pre>
+      <details>
+        <summary>Expand command output</summary>
+        <pre className="tool-output">{inspection.expanded}</pre>
+      </details>
+      <CopyToolButton label="Copy tool result" onCopy={onCopy} />
+    </div>
+  );
+}
+
+function outputTabValue(
+  inspection: ToolOutputInspection,
+  tab: "preview" | "expanded" | "inspector"
+): string {
+  if (tab === "expanded") {
+    return inspection.expanded;
+  }
+  if (tab === "inspector") {
+    return inspection.inspector;
+  }
+  return inspection.preview;
+}
+
+function CopyToolButton({ label, onCopy }: { label: string; onCopy: () => void }) {
+  return (
+    <button type="button" onClick={onCopy}>
+      <Clipboard size={15} aria-hidden="true" data-icon-role="copy" />
+      {label}
+    </button>
+  );
+}
+
 function formatToolValue(value: unknown): string {
-  if (isTruncatedDisplayValue(value)) {
-    return value.preview;
-  }
-  if (typeof value === "string") {
-    return value;
-  }
-  return JSON.stringify(value, null, 2) ?? "";
+  return formatToolDisplayValue(value);
 }
 
 function formatCopyValue(value: unknown): string {
@@ -111,13 +176,6 @@ function redactCopyValue(value: unknown, key: string): unknown {
     );
   }
   return value;
-}
-
-function isTruncatedDisplayValue(value: unknown): value is { truncated: true; preview: string } {
-  return Boolean(value) &&
-    typeof value === "object" &&
-    (value as { truncated?: unknown }).truncated === true &&
-    typeof (value as { preview?: unknown }).preview === "string";
 }
 
 function secretKey(key: string): boolean {

@@ -760,12 +760,14 @@
         "server/acp/normalizeUpdate.ts",
         "src/lib/events.ts",
         "src/lib/backgroundTasks.ts",
+        "src/lib/toolPresentation.ts",
         "src/components/ToolCallTimeline.tsx",
         "src/components/BackgroundTasksPanel.tsx"
       ],
       "testFiles": [
         "tests/server/normalizeUpdate.test.ts",
         "tests/frontend/events.test.ts",
+        "tests/frontend/toolPresentation.test.ts",
         "tests/frontend/backgroundTasks.test.ts",
         "tests/frontend/components.test.tsx",
         "tests/integration/backend.test.ts"
@@ -776,9 +778,9 @@
         "docs/safety.md"
       ],
       "manualVerification": [
-        "Inspect tool cards, category/risk labels, task IDs, command output truncation, ANSI/control/binary output sanitization, background lifecycle, and terminal diagnostics in timeline and inspector."
+        "Inspect distinct tool cards, file/diff/git/apply-patch metadata, command output preview/expanded/inspector tabs, foreground command lifecycle, background output-poll history, kill confirmations, monitor and volume-stop runtime events, /loop tasks, scheduler-created tasks, and scheduler list/delete fail-closed controls in the timeline, inspector, and task queue."
       ],
-      "notes": "Tool events now carry display categories, task IDs, sanitized output, and a queue panel derived from normalized terminal/background/scheduler/task events; remaining row scope still includes richer file diff cards, scheduler actions, kill confirmations, terminal diagnostics, and background polling.",
+      "notes": "Tool events now carry display categories, task IDs, sanitized output, file/diff/git/apply-patch metadata, command output preview/expanded/inspector tabs, foreground/background lifecycle tags, output-poll history, monitor/volume-stop/loop/scheduler runtime kinds, confirmed kill controls, and fail-closed scheduler list/delete controls.",
       "edgeCases": {
         "malformedInput": "Tools, Terminal, Background Tasks, And Scheduler rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Tools, Terminal, Background Tasks, And Scheduler covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

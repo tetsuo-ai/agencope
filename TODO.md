@@ -516,26 +516,26 @@ side panels explain, steer, and audit the timeline.
 ## Tools, Terminal, Background Tasks, And Scheduler
 
 - [x] Normalize tool calls for built-in tools and MCP tools.
-- [ ] Render read, edit, write, grep, web, todo, task, memory, terminal, and
+- [x] Render read, edit, write, grep, web, todo, task, memory, terminal, and
   unknown tool calls with distinct timeline cards.
-- [ ] Render file changes, diffs, created/deleted/renamed files, git status,
+- [x] Render file changes, diffs, created/deleted/renamed files, git status,
   git diff, and apply-patch-like operations with risk labels and inspector
   detail.
-- [ ] Render command output with truncation, copy, expand, and inspector tabs.
+- [x] Render command output with truncation, copy, expand, and inspector tabs.
 - [x] Sanitize ANSI, control characters, binary-looking output, secret-looking
   output, and extremely long lines before display or export.
-- [ ] Track foreground command lifecycle.
+- [x] Track foreground command lifecycle.
 - [x] Track background command lifecycle and task IDs.
-- [ ] Poll and display background task output.
-- [ ] Implement kill task with confirmation.
-- [ ] Render monitor events and volume-stop warnings.
-- [ ] Render `/loop` and scheduler-created tasks.
-- [ ] Support scheduler list/delete where available.
+- [x] Poll and display background task output.
+- [x] Implement kill task with confirmation.
+- [x] Render monitor events and volume-stop warnings.
+- [x] Render `/loop` and scheduler-created tasks.
+- [x] Support scheduler list/delete where available.
 - [x] Build queue pane parity for active background tasks, monitors, scheduled
   tasks, next fire time, and event count.
 - [x] Build terminal diagnostics for truecolor, tmux, SSH, clipboard, OSC 52,
   alternate screen, Zellij, Byobu, and known terminal brands.
-- [ ] Add tests for long output, binary-looking output, ANSI output, failures,
+- [x] Add tests for long output, binary-looking output, ANSI output, failures,
   timeout, cancellation, and background completion.
 
 ## MCP Explorer

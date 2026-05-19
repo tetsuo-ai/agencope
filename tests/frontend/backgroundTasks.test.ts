@@ -32,6 +32,11 @@ describe("background task summaries", () => {
         eventCount: 2,
         active: false,
         latestTimestamp: "2026-05-18T00:00:02.000Z",
+        outputPollState: "complete",
+        outputHistory: [
+          "started",
+          "{\n  \"lines\": 7\n}"
+        ],
         outputPreview: "{\n  \"lines\": 7\n}"
       }
     ]);
@@ -69,6 +74,7 @@ describe("background task summaries", () => {
         id: "loop",
         taskId: null,
         active: true,
+        outputPollState: "polling",
         nextFireAt: "2026-05-18T02:00:00.000Z",
         outputPreview: "{\n  \"nextFireAt\": \"2026-05-18T02:00:00.000Z\"\n}"
       },

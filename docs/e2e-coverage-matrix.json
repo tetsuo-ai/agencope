@@ -116,8 +116,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts", "tests/server/normalizeUpdate.test.ts", "tests/frontend/events.test.ts", "tests/frontend/backgroundTasks.test.ts", "tests/frontend/components.test.tsx"],
-      "manualVerification": ["Verify tool cards, category/risk labels, terminal output, task IDs, task queue grouping, background tasks, scheduler next-fire metadata, output sanitization, and truncation states."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/normalizeUpdate.test.ts", "tests/frontend/events.test.ts", "tests/frontend/toolPresentation.test.ts", "tests/frontend/backgroundTasks.test.ts", "tests/frontend/components.test.tsx"],
+      "manualVerification": ["Verify distinct tool cards, category/risk labels, file/diff/git/apply-patch metadata, terminal output preview/expanded/inspector tabs, task IDs, foreground command lifecycle, task queue grouping, background output-poll history, kill confirmations, monitor events, volume-stop warnings, /loop tasks, scheduler next-fire metadata, scheduler list/delete fail-closed controls, output sanitization, and truncation states."]
     },
     {
       "section": "MCP Explorer",

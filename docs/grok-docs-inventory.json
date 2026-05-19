@@ -1,14 +1,14 @@
 {
   "version": 1,
   "generatedFrom": "local ~/.grok docs",
-  "generatedAt": "2026-05-19T00:27:44.067Z",
+  "generatedAt": "2026-05-19T05:37:45.855Z",
   "sources": [
     {
       "source": "~/.grok/README.md",
       "localPath": "/home/tetsuo/.grok/README.md",
       "available": true,
       "lineCount": 2581,
-      "sha256": "6c22a0f9ee21138f13d895ed08b46134abc46a717267c46a818ff5f229c74759",
+      "sha256": "24eb44ee6f08bb6001ccecfaaff32f4735b30f4b23de69b3dac62219dd1737cc",
       "headings": [
         {
           "id": "6ca5f9f4a91b",
@@ -1462,20 +1462,26 @@
       "source": "~/.grok/CHANGELOG.md",
       "localPath": "/home/tetsuo/.grok/CHANGELOG.md",
       "available": true,
-      "lineCount": 10,
-      "sha256": "d94b863512b62b6d137190f86da63fffc6be5dfa503dffe96151f12b323f085c",
+      "lineCount": 11,
+      "sha256": "b77a7e0944fb79e2aa2b9f5c1663f4d8385c0d3c0a934c2f69d370367a5f6b89",
       "headings": [
         {
-          "id": "6eac58319cd4",
+          "id": "aeb3865ff90d",
           "level": 1,
-          "text": "0.1.211-alpha.2",
+          "text": "0.1.212-alpha.4",
           "line": 1
         },
         {
-          "id": "f60709118695",
+          "id": "47211430a221",
           "level": 2,
-          "text": "Bug Fixes",
+          "text": "Breaking Changes",
           "line": 3
+        },
+        {
+          "id": "38a7b7a376e3",
+          "level": 2,
+          "text": "Features",
+          "line": 7
         }
       ]
     },
@@ -1484,7 +1490,7 @@
       "localPath": "/home/tetsuo/.grok/docs/user-guide/01-getting-started.md",
       "available": true,
       "lineCount": 232,
-      "sha256": "76c144c936ddb5a10188b94f05b81a000730e09eb6fcc1fd8e0bb307e62db1ae",
+      "sha256": "a23f6f0914c236298c9aaaf8518ae313beaf1c843b5471bd66694df5d8daacbc",
       "headings": [
         {
           "id": "252ddae19bda",
@@ -1631,7 +1637,7 @@
       "localPath": "/home/tetsuo/.grok/docs/user-guide/02-authentication.md",
       "available": true,
       "lineCount": 279,
-      "sha256": "a6742eacdd128e0539d28403ab18cd6645555d1d112bfb9c0e193bc10632a22f",
+      "sha256": "271d93a7a860edcab14ca2f5691a9aafb4d1af807134f55c9d9cc5e6b7cea075",
       "headings": [
         {
           "id": "f5f743cf56f3",
@@ -2150,7 +2156,7 @@
       "localPath": "/home/tetsuo/.grok/docs/user-guide/05-configuration.md",
       "available": true,
       "lineCount": 589,
-      "sha256": "c06484213663ff56ae79bf94b01c032d7e814cc097112e3b84bbeb74458cbd17",
+      "sha256": "66c9b18b80fea1687020f81cae5aa0207c1152310cd4c5c48988b064b4f2c250",
       "headings": [
         {
           "id": "1c0f59b18075",
@@ -2983,8 +2989,8 @@
       "source": "~/.grok/docs/user-guide/09-plugins.md",
       "localPath": "/home/tetsuo/.grok/docs/user-guide/09-plugins.md",
       "available": true,
-      "lineCount": 193,
-      "sha256": "1adc376cafece4866a485c9c878e01c7923879d4b84103a3bf11862f650fd21f",
+      "lineCount": 204,
+      "sha256": "c9d27143eba27337e6709375297b74ccbb855c49ec65a0d97ced7ec39aa43de6",
       "headings": [
         {
           "id": "ff2c8e36798d",
@@ -2999,88 +3005,94 @@
           "line": 7
         },
         {
-          "id": "4cfb35a12c44",
+          "id": "c4639e2dd953",
+          "level": 2,
+          "text": "Environment Variables in Plugin Hooks",
+          "line": 19
+        },
+        {
+          "id": "8ab2c52cbf00",
           "level": 2,
           "text": "Plugin Locations",
-          "line": 21
+          "line": 32
         },
         {
-          "id": "1127d5d46583",
+          "id": "1dd9be3949af",
           "level": 2,
           "text": "Managing Plugins in the TUI",
-          "line": 33
-        },
-        {
-          "id": "c26f0ed2bb5c",
-          "level": 3,
-          "text": "Opening the Plugins Modal",
-          "line": 35
-        },
-        {
-          "id": "a77a3c53f8c7",
-          "level": 3,
-          "text": "Plugins Tab",
           "line": 44
         },
         {
-          "id": "64756b8975ba",
+          "id": "b8ae19575948",
+          "level": 3,
+          "text": "Opening the Plugins Modal",
+          "line": 46
+        },
+        {
+          "id": "7243ee095d70",
+          "level": 3,
+          "text": "Plugins Tab",
+          "line": 55
+        },
+        {
+          "id": "300596ed3199",
           "level": 3,
           "text": "Marketplace Tab",
-          "line": 67
+          "line": 78
         },
         {
-          "id": "6958bb82dd7b",
+          "id": "2330a690b16a",
           "level": 2,
           "text": "Slash Commands",
-          "line": 84
+          "line": 95
         },
         {
-          "id": "75c169f77687",
+          "id": "31fdd7bacfd2",
           "level": 2,
           "text": "Configuration",
-          "line": 96
+          "line": 107
         },
         {
-          "id": "39bc35eb6074",
+          "id": "6402963ddecb",
           "level": 3,
           "text": "Disabling Plugins UI",
-          "line": 106
+          "line": 117
         },
         {
-          "id": "42f62ab9fbbf",
+          "id": "97bdd393c3b0",
           "level": 2,
           "text": "Marketplace Sources",
-          "line": 116
+          "line": 127
         },
         {
-          "id": "ca10642b2c9d",
+          "id": "7922c5b15d91",
           "level": 3,
           "text": "In config.toml",
-          "line": 120
+          "line": 131
         },
         {
-          "id": "c620b7c3931e",
+          "id": "11180d136b4b",
           "level": 3,
           "text": "In settings.json",
-          "line": 132
+          "line": 143
         },
         {
-          "id": "c89b069d5445",
+          "id": "3fb0250a4508",
           "level": 2,
           "text": "Trust Model",
-          "line": 149
+          "line": 160
         },
         {
-          "id": "e6a25f99b700",
+          "id": "17f59a1f93de",
           "level": 2,
           "text": "Inspecting Plugins",
-          "line": 163
+          "line": 174
         },
         {
-          "id": "43292bc6529a",
+          "id": "cf792d4010fa",
           "level": 2,
           "text": "General Keyboard Shortcuts",
-          "line": 176
+          "line": 187
         }
       ]
     },
@@ -3088,8 +3100,8 @@
       "source": "~/.grok/docs/user-guide/10-hooks.md",
       "localPath": "/home/tetsuo/.grok/docs/user-guide/10-hooks.md",
       "available": true,
-      "lineCount": 302,
-      "sha256": "61e83b04a1d11383b5418d255a372b92354fcb0eb7f2368472a68c8be36604e4",
+      "lineCount": 343,
+      "sha256": "fb3d67caa100e8686237991f701cf768e27066570d178a57d68737bc56d0f726",
       "headings": [
         {
           "id": "2118d417c130",
@@ -3182,76 +3194,100 @@
           "line": 171
         },
         {
-          "id": "08bd949c84bb",
+          "id": "56dca984d5c2",
+          "level": 4,
+          "text": "Runner-injected variables (always available)",
+          "line": 175
+        },
+        {
+          "id": "894b941a168b",
+          "level": 4,
+          "text": "Plugin hook variables",
+          "line": 188
+        },
+        {
+          "id": "ac77895aea83",
+          "level": 4,
+          "text": "User-defined environment variables",
+          "line": 199
+        },
+        {
+          "id": "7c55c5c36fee",
+          "level": 4,
+          "text": "Using variables in `command` and `url` fields",
+          "line": 216
+        },
+        {
+          "id": "93f2f73f05a8",
           "level": 2,
           "text": "HTTP Hooks",
-          "line": 181
+          "line": 222
         },
         {
-          "id": "d338bf7d37b4",
+          "id": "ce56979aa59b",
           "level": 2,
           "text": "Managing Hooks in the TUI",
-          "line": 193
+          "line": 234
         },
         {
-          "id": "f894932af808",
+          "id": "958d8a9bad51",
           "level": 3,
           "text": "The Hooks Modal",
-          "line": 195
+          "line": 236
         },
         {
-          "id": "b8c06c3144b0",
+          "id": "84e49cdbde27",
           "level": 3,
           "text": "Slash Commands",
-          "line": 215
+          "line": 256
         },
         {
-          "id": "b1c0131bf871",
+          "id": "abcad2e5c7a2",
           "level": 3,
           "text": "Per-Hook Enable/Disable",
-          "line": 225
+          "line": 266
         },
         {
-          "id": "2128b8833f02",
+          "id": "2a3eee8698d8",
           "level": 3,
           "text": "Mid-Session Reload",
-          "line": 229
+          "line": 270
         },
         {
-          "id": "91b11201c5b5",
+          "id": "6f1fe6aafb06",
           "level": 2,
           "text": "Hook Annotations in Scrollback",
-          "line": 235
+          "line": 276
         },
         {
-          "id": "7e7591c1527f",
+          "id": "ccfefd43187e",
           "level": 2,
           "text": "Example: Safe Shell Guard",
-          "line": 241
+          "line": 282
         },
         {
-          "id": "b7258951ddbf",
+          "id": "5345a2624b8e",
           "level": 1,
           "text": "Block destructive patterns",
-          "line": 267
+          "line": 308
         },
         {
-          "id": "5cb1f5ea280f",
+          "id": "4e1c1dc67f4e",
           "level": 2,
           "text": "Security Notes",
-          "line": 278
+          "line": 319
         },
         {
-          "id": "71e2467b61d8",
+          "id": "27421a730689",
           "level": 2,
           "text": "Best Practices",
-          "line": 286
+          "line": 327
         },
         {
-          "id": "fc440b409be9",
+          "id": "a5dedd40f7b8",
           "level": 2,
           "text": "Troubleshooting",
-          "line": 296
+          "line": 337
         }
       ]
     },
@@ -3764,7 +3800,7 @@
       "localPath": "/home/tetsuo/.grok/docs/user-guide/13-headless-mode.md",
       "available": true,
       "lineCount": 408,
-      "sha256": "7fde121996c25b6dab008778feab510da94f1d8771c8387b9349b6f8cf872126",
+      "sha256": "928096764872700aefedd7fa023c44c295b57d8d222490d5b857ea0ab83b0dff",
       "headings": [
         {
           "id": "8557505ad477",
@@ -4159,8 +4195,8 @@
       "source": "~/.grok/docs/user-guide/15-subagents.md",
       "localPath": "/home/tetsuo/.grok/docs/user-guide/15-subagents.md",
       "available": true,
-      "lineCount": 216,
-      "sha256": "c7f17d8ac8146e42407bb0b71a0214fad652c843fddc9011b21331c0209f5eee",
+      "lineCount": 209,
+      "sha256": "3944dec452431e795941f8c8d1ee85ea7679685d03817d4beaad516d33d30722",
       "headings": [
         {
           "id": "6f05030203ae",
@@ -4187,106 +4223,100 @@
           "line": 25
         },
         {
-          "id": "83e1e286cbe9",
+          "id": "707d6df08b07",
           "level": 2,
           "text": "Built-in Agent Types",
-          "line": 38
+          "line": 37
         },
         {
-          "id": "1bf9f9200d4c",
+          "id": "0c1a2b645d9a",
           "level": 2,
           "text": "Built-in Personas",
-          "line": 50
+          "line": 49
         },
         {
-          "id": "4d8361d3690d",
+          "id": "c4926ab11889",
           "level": 3,
           "text": "Persona IO Contracts",
-          "line": 64
+          "line": 63
         },
         {
-          "id": "0484d57031f9",
+          "id": "79bf0a868127",
           "level": 2,
           "text": "Spawning Subagents",
-          "line": 76
+          "line": 75
         },
         {
-          "id": "20d92165bb84",
+          "id": "f757b5c38552",
           "level": 2,
           "text": "Capability Modes",
-          "line": 89
+          "line": 88
         },
         {
-          "id": "2d98a09b5846",
+          "id": "a1b1d70e7a8e",
           "level": 2,
           "text": "Context Inheritance",
-          "line": 104
+          "line": 103
         },
         {
-          "id": "96a985a007a8",
-          "level": 3,
-          "text": "fork_context",
-          "line": 106
-        },
-        {
-          "id": "d0d4e2b5c4aa",
+          "id": "26f27ec0c650",
           "level": 3,
           "text": "resume_from",
-          "line": 112
+          "line": 105
         },
         {
-          "id": "3d51ef8cf9d0",
+          "id": "e1c76218af07",
           "level": 2,
           "text": "Isolation: Worktree Mode",
-          "line": 121
+          "line": 114
         },
         {
-          "id": "e7832a14515f",
+          "id": "4c9aa5d274e1",
           "level": 2,
           "text": "Configuration",
-          "line": 131
+          "line": 124
         },
         {
-          "id": "f2c8b94b2fe1",
+          "id": "e9a8309c11ad",
           "level": 3,
           "text": "Global Default Model",
-          "line": 133
+          "line": 126
         },
         {
-          "id": "e8996aab3c69",
+          "id": "b15c91448e8f",
           "level": 3,
           "text": "Per-Type Toggle and Model Overrides",
-          "line": 145
+          "line": 138
         },
         {
-          "id": "0b518e6b3657",
+          "id": "e8c0820f2708",
           "level": 3,
           "text": "Custom Roles and Personas",
-          "line": 160
+          "line": 153
         },
         {
-          "id": "c698c618a7dc",
+          "id": "c8ed4cecd226",
           "level": 1,
           "text": "instructions_file = \".grok/personas/concise.md\"  # or load from file",
+          "line": 170
+        },
+        {
+          "id": "3ded6fda8820",
+          "level": 2,
+          "text": "The Tasks Pane (TUI)",
           "line": 177
         },
         {
-          "id": "cb13084ddcb0",
-          "level": 2,
-          "text": "The Tasks Pane (TUI)",
-          "line": 184
-        },
-        {
-          "id": "d7b9d94a2c0e",
+          "id": "d0f7247815af",
           "level": 2,
           "text": "Depth Limits",
-          "line": 196
+          "line": 189
         },
         {
-          "id": "3bea5bb60551",
+          "id": "8403fbe6c505",
           "level": 2,
           "text": "When to Use Subagents",
-          "line": 202
+          "line": 195
         }
       ]
     },
