@@ -93,8 +93,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   subagents.
 - `server/setupDoctor.ts`: shared setup diagnostics for CLI, `/api/doctor`, and
   the React Setup Doctor panel. Reports are versioned, include remediation
-  metadata, check Grok auth presence/freshness without reading credentials, and
-  keep direct Grok process probes scoped to the CLI doctor.
+  metadata, check Grok version, ACP protocol/capabilities, extension method
+  mismatches, and auth presence/freshness without reading credentials, and keep
+  direct Grok process probes scoped to the CLI doctor.
 - `server/routes/httpSchemas.ts`: versioned HTTP request/response envelopes,
   request validators, and JSON body parser error handling.
 - `server/release.ts`: release and compatibility metadata for health output and
@@ -368,9 +369,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - Missing local auth: surfaced as an authentication/setup error.
 - Unsafe local setup: surfaced in `npm run doctor`, `/api/doctor`, and the
   persistent Setup Doctor panel with remediation text. The CLI doctor checks
-  `grok --version`, `grok agent stdio` startup, ACP protocol/capabilities, Vite
-  and bridge ports, package/lockfile integrity, browser/Playwright readiness,
-  sandbox status, stale auth, and unsafe env values. `/api/doctor` reuses
+  `grok --version`, `grok agent stdio` startup, ACP protocol/capabilities,
+  extension method mismatches, Vite and bridge ports, package/lockfile
+  integrity, browser/Playwright readiness, sandbox status, stale auth, and
+  unsafe env values. `/api/doctor` reuses
   runtime ACP metadata and does not spawn an additional Grok process.
 - Malformed, split, oversized, or non-UTF-looking JSON-RPC stdout: emitted as a
   stream error or buffered until complete without crashing the process.

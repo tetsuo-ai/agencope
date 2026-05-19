@@ -166,9 +166,10 @@ with real backend/store data when implementing those features.
 - `setupDoctor.ts` owns local prerequisite and unsafe-configuration diagnostics
   for the CLI, `/api/doctor`, and the persistent React Setup Doctor panel. It
   must not read private Grok credential contents; report only presence,
-  timestamps, health, and remediation. The CLI doctor may probe `grok
-  --version` and `grok agent stdio`; `/api/doctor` must reuse runtime ACP
-  metadata instead of spawning another Grok process.
+  timestamps, health, Grok version, ACP protocol/capabilities, extension method
+  mismatches, and remediation. The CLI doctor may probe `grok --version` and
+  `grok agent stdio`; `/api/doctor` must reuse runtime ACP metadata instead of
+  spawning another Grok process.
 - Routes must call runtime methods; they should not talk to `AcpClient` or
   `JsonRpcStream` directly.
 - Current HTTP surface is `/health`, `/api/session`, `/api/mcp`,

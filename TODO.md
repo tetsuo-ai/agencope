@@ -310,7 +310,7 @@ so new Grok docs cannot be ignored.
 - [x] Detect missing or expired auth without exposing tokens.
 - [x] Detect port conflicts for Vite and the WebSocket server with clear
   remediation.
-- [ ] Detect stale or incompatible Grok versions, unsupported ACP protocol
+- [x] Detect stale or incompatible Grok versions, unsupported ACP protocol
   versions, missing required capabilities, and extension-method mismatches.
 - [x] Detect unsafe public bind addresses.
 - [x] Detect unsupported OS/platform sandbox status.

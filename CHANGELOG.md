@@ -77,6 +77,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added graceful SIGINT/SIGTERM shutdown for HTTP, WebSockets, runtime prompt
   cancellation, pending JSON-RPC rejection, background poller cleanup, and Grok
   child process disposal.
+- Added Setup Doctor compatibility checks for stale Grok versions, ACP protocol
+  and required capability gaps, and Grok extension method mismatches.
 - Reconciled completed ACP runtime TODO coverage for initialize negotiation,
   session load recovery, raw-debug gating, redaction/truncation, fail-closed
   unsupported host requests, multi-client routing, and real-Grok lifecycle

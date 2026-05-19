@@ -21,6 +21,7 @@ import {
   type DoctorReport
 } from "../src/lib/setupDoctor";
 import type { AcpConnectionMetadata } from "../src/lib/events";
+import { discoverGrokExtensionCapabilities } from "./acp/ExtensionRouter";
 
 interface PackageJson {
   name?: string;
@@ -104,6 +105,7 @@ export async function runDoctor(
     checkGrokVersion(processProbe),
     checkGrokStdioStartup(processProbe, acpMetadata),
     checkAcpCompatibility(acpMetadata, processProbe),
+    checkGrokExtensionMethods(acpMetadata, processProbe),
     checkGrokAuth(home),
     checkGrokAuthFreshness(home, options.nowMs ?? Date.now()),
     checkRawDebug(config),
@@ -442,6 +444,29 @@ function checkAcpCompatibility(
       label: "Update Grok Build or keep unsupported extension methods fail-closed.",
       command: "grok update",
       docs: "docs/architecture.md#acp-lifecycle"
+    }
+  });
+}
+
+function checkGrokExtensionMethods(
+  metadata: AcpConnectionMetadata | null,
+  probe: ProcessProbeResult | null
+): DoctorCheck {
+  const mismatches = extensionMethodMismatches(metadata);
+  const ok = Boolean(metadata) && mismatches.length === 0;
+  return doctorCheck({
+    id: "grok-extension-methods",
+    ok,
+    severity: "warning",
+    message: metadata
+      ? mismatches.length > 0
+        ? `Grok extension method mismatches: ${mismatches.join("; ")}.`
+        : "Grok extension method inventory matches AgentScope's fail-closed router allowlists or was not reported."
+      : `Grok extension methods could not be verified${probe?.acpError ? `: ${probe.acpError}` : "."}`,
+    remediation: {
+      label: "Update Grok Build or keep mismatched extension methods fail-closed.",
+      command: "grok update",
+      docs: "docs/acp-event-map.md#xai-extension-router"
     }
   });
 }
@@ -1085,6 +1110,7 @@ function parseAcpMetadata(result: unknown): AcpConnectionMetadata {
           : undefined
     },
     capabilities,
+    extensions: discoverGrokExtensionCapabilities(capabilities),
     warnings
   };
 }
@@ -1093,20 +1119,102 @@ function buildAcpCapabilities(
   record: Record<string, unknown>,
   agentCapabilities: Record<string, unknown>
 ): Record<string, unknown> {
+  const rootExtensions = asObjectRecord(record.extensions);
   const capabilities =
     record.capabilities && typeof record.capabilities === "object"
       ? record.capabilities as Record<string, unknown>
       : {};
+  const capabilityExtensions = asObjectRecord(capabilities.extensions);
+  const mergedCapabilities = Object.keys(rootExtensions).length > 0
+    ? {
+        ...capabilities,
+        extensions: {
+          ...capabilityExtensions,
+          ...rootExtensions
+        }
+      }
+    : capabilities;
   if (Object.keys(agentCapabilities).length === 0) {
-    return capabilities;
+    return mergedCapabilities;
   }
   return {
-    ...capabilities,
+    ...mergedCapabilities,
     agentCapabilities,
     loadSession: agentCapabilities.loadSession,
     promptCapabilities: agentCapabilities.promptCapabilities,
     mcpCapabilities: agentCapabilities.mcpCapabilities
   };
+}
+
+function extensionMethodMismatches(metadata: AcpConnectionMetadata | null): string[] {
+  if (!metadata) {
+    return ["extension metadata unavailable"];
+  }
+
+  const extensions = metadata.extensions ?? discoverGrokExtensionCapabilities(metadata.capabilities);
+  return extensions.flatMap((extension) => {
+    const reported = reportedExtensionMethods(metadata.capabilities, extension.capabilityKey, extension.category);
+    if (!reported) {
+      return [];
+    }
+    const allowed = new Set(extension.methods);
+    const unknown = reported.filter((method) => !allowed.has(method));
+    return unknown.length > 0
+      ? [`${extension.capabilityKey} reported unsupported methods ${unknown.join(", ")}`]
+      : [];
+  });
+}
+
+function reportedExtensionMethods(
+  capabilities: Record<string, unknown>,
+  capabilityKey: string,
+  category: string
+): string[] | null {
+  const extensions = asObjectRecord(capabilities.extensions);
+  const xai = asObjectRecord(capabilities.xai ?? capabilities["x.ai"]);
+  const candidates = [
+    capabilities[capabilityKey],
+    capabilities[category],
+    extensions[capabilityKey],
+    extensions[category],
+    xai[capabilityKey],
+    xai[category]
+  ];
+
+  for (const candidate of candidates) {
+    const methods = methodList(candidate);
+    if (methods) {
+      return methods;
+    }
+  }
+  return null;
+}
+
+function methodList(value: unknown): string[] | null {
+  if (Array.isArray(value) && value.every((entry) => typeof entry === "string")) {
+    return normalizeMethods(value);
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return null;
+  }
+  const record = value as Record<string, unknown>;
+  for (const key of ["methods", "allowedMethods", "supportedMethods"]) {
+    const methods = record[key];
+    if (Array.isArray(methods) && methods.every((entry) => typeof entry === "string")) {
+      return normalizeMethods(methods);
+    }
+  }
+  return null;
+}
+
+function normalizeMethods(methods: string[]): string[] {
+  return [...new Set(methods.map((method) => method.toLowerCase()))];
+}
+
+function asObjectRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
 }
 
 function formatJsonRpcError(error: unknown): string {

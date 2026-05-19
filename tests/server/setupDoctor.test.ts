@@ -270,12 +270,21 @@ describe("setup doctor", () => {
       ok: true,
       message: expect.stringContaining("missing capabilities: none")
     });
+    expect(check(report, "grok-extension-methods")).toMatchObject({ ok: true });
     expect(JSON.stringify(report)).not.toContain("xai-secret-token");
 
     writeFakeGrok(join(binDir, "grok"), {
       version: "0.0.1",
       protocolVersion: "0",
-      capabilities: { session: true }
+      capabilities: {
+        session: true,
+        extensions: {
+          filesystem: {
+            supported: true,
+            methods: ["x.ai/fs/read_file", "x.ai/fs/unknown_future"]
+          }
+        }
+      }
     });
     const stale = new Date("2026-04-01T00:00:00.000Z");
     utimesSync(authPath, stale, stale);
@@ -301,6 +310,10 @@ describe("setup doctor", () => {
     expect(check(staleReport, "acp-compatibility")).toMatchObject({
       ok: false,
       message: expect.stringContaining("streaming")
+    });
+    expect(check(staleReport, "grok-extension-methods")).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("x.ai/fs/unknown_future")
     });
     expect(check(staleReport, "grok-auth-freshness")).toMatchObject({ ok: false });
   });
@@ -804,7 +817,7 @@ function writeFakeGrok(path: string, options: {
   versionExitCode?: number;
   versionStderr?: string;
   protocolVersion: string | number;
-  capabilities?: Record<string, boolean>;
+  capabilities?: Record<string, unknown>;
   agentCapabilities?: Record<string, unknown>;
   serverInfo?: boolean;
   meta?: Record<string, unknown>;

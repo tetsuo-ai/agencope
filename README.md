@@ -84,11 +84,12 @@ VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:5179/ws
 shows the same diagnostics in the Setup Doctor panel, including Node/npm,
 package install and lockfile integrity, workspace and filesystem permissions,
 disk space, Grok binary, `grok --version`, `grok agent stdio` startup, ACP
-protocol/capabilities, Grok auth presence/freshness, local bind, public browser
-URLs, env var parsing, raw-debug, `--yolo`, MCP JSON, `.envrc`, local-state
-writability, platform/sandbox status, browser/Playwright readiness, Vite and
-bridge port conflicts, and validation-script checks. The CLI doctor performs
-the direct Grok process probe; `/api/doctor` reuses the running bridge
+protocol/capabilities, Grok extension method mismatches, Grok auth
+presence/freshness, local bind, public browser URLs, env var parsing, raw-debug,
+`--yolo`, MCP JSON, `.envrc`, local-state writability, platform/sandbox status,
+browser/Playwright readiness, Vite and bridge port conflicts, and
+validation-script checks. The CLI doctor performs the direct Grok process probe;
+`/api/doctor` reuses the running bridge
 configuration and ACP metadata so refreshing the UI panel does not spawn a
 second Grok process. The doctor never reads private Grok credential contents;
 it only checks presence/timestamps and renders remediation commands or local
@@ -277,10 +278,11 @@ schema migration, JSON export support, and a local delete route.
 
 The Setup Doctor flags unsafe local configuration before a prompt is sent. It
 warns about missing Grok install/auth presence or stale auth, incompatible Grok
-or ACP capabilities, invalid MCP JSON, public bind/browser URLs, invalid or
-secret-looking AgentScope env values, raw debug mode, `--yolo`, workspace
-readability, local-state writability, platform/sandbox support, Playwright
-browser availability, and occupied bridge/Vite ports when run from the CLI.
+versions, ACP protocol/capabilities, Grok extension method mismatches, invalid
+MCP JSON, public bind/browser URLs, invalid or secret-looking AgentScope env
+values, raw debug mode, `--yolo`, workspace readability, local-state
+writability, platform/sandbox support, Playwright browser availability, and
+occupied bridge/Vite ports when run from the CLI.
 `SandboxPanel.tsx` surfaces the configured sandbox profile, redacted
 `.grok/sandbox.toml` profile fields, sensitive path and network summaries,
 platform support, sandbox availability, and aggregate sandbox event-log status

@@ -177,7 +177,7 @@
       "sources": ["src/lib/setupDoctor.ts", "server/setupDoctor.ts", "server/routes/health.ts", "scripts/doctor.ts", "src/components/SetupDoctor.tsx"],
       "consumers": ["src/App.tsx", "README.md", "docs/safety.md", "docs/architecture.md"],
       "tests": ["tests/server/setupDoctor.test.ts", "tests/server/routes.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/contract/checkers.test.ts"],
-      "migrations": "Setup doctor reports carry AGENTSCOPE_DOCTOR_SCHEMA_VERSION. Future doctor checks must preserve the versioned report envelope, add remediation metadata, avoid credential contents, and update CLI, HTTP, React, docs, and coverage tests together.",
+      "migrations": "Setup doctor reports carry AGENTSCOPE_DOCTOR_SCHEMA_VERSION. Doctor checks cover local prerequisites, Grok version, ACP protocol/capabilities, Grok extension method mismatches, auth presence/freshness without credential reads, unsafe config, ports, workspace/local-state, sandbox, browser, and validation readiness. Future doctor checks must preserve the versioned report envelope, add remediation metadata, avoid credential contents, and update CLI, HTTP, React, docs, and coverage tests together.",
       "validation": "Setup doctor unit tests, route tests, component/app tests, contract checker tests, docs drift checks, schema contract checks, and npm run doctor.",
       "expectedExports": ["AGENTSCOPE_DOCTOR_SCHEMA_VERSION", "DoctorSeverity", "DoctorRemediation", "DoctorCheck", "DoctorReport", "DoctorOptions", "runDoctor", "SetupDoctor"]
     },
