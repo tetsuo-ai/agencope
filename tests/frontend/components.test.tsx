@@ -151,7 +151,7 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
-    expect(screen.getByText("13 of 13")).toBeInTheDocument();
+    expect(screen.getByText("14 of 14")).toBeInTheDocument();
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
@@ -162,6 +162,8 @@ describe("dashboard components", () => {
     expect(screen.getByText("Permission request")).toBeInTheDocument();
     expect(screen.getByText("Unsupported request")).toBeInTheDocument();
     expect(screen.getByText("Permission audit")).toBeInTheDocument();
+    expect(screen.getByText("Session notification")).toBeInTheDocument();
+    expect(screen.getByText("Turn completed")).toBeInTheDocument();
     expect(screen.getByText("Process lifecycle")).toBeInTheDocument();
     expect(screen.getByText("Session ready")).toBeInTheDocument();
     expect(screen.getByText("raw/method")).toBeInTheDocument();
@@ -291,7 +293,7 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("1 of 13")).toBeInTheDocument();
+    expect(screen.getByText("1 of 14")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "permission" }
     });
@@ -1430,7 +1432,7 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("Performance")).toBeInTheDocument();
-    expect(screen.getByText(/13 retained \/ 13 observed/i)).toBeInTheDocument();
+    expect(screen.getByText(/14 retained \/ 14 observed/i)).toBeInTheDocument();
     expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
     expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
     expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
@@ -4023,6 +4025,15 @@ function allTimelineEvents(): AgentScopeEvent[] {
       method: "x.ai/terminal/create",
       status: "denied",
       summary: "Denied terminal request"
+    },
+    {
+      id: "session-notification",
+      type: "session_notification",
+      timestamp,
+      sessionId: "session-1",
+      kind: "turn_complete",
+      severity: "info",
+      summary: "Turn completed"
     },
     {
       id: "safety-audit",

@@ -537,6 +537,7 @@ export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): Ag
     { id: "permission", type: "permission_requested", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "pending", summary: "Write", workspace: "/repo", risk: "write" },
     { id: "unsupported", type: "unsupported_request", timestamp: now, requestId: "bad", method: "x.ai/unknown", summary: "Blocked", workspace: "/repo", risk: "unknown" },
     { id: "audit", type: "permission_audit", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "denied", summary: "Denied" },
+    { id: "session-notification", type: "session_notification", timestamp: now, sessionId: "fixture", kind: "turn_complete", severity: "info", summary: "Turn completed." },
     { id: "prompt-result", type: "prompt_result", timestamp: now, sessionId: "fixture", requestId: 1, status: "complete", summary: "Prompt completed.", result: { ok: true } },
     { id: "safety", type: "safety_audit", timestamp: now, action: "export", target: "JSON replay bundle", status: "copied", summary: "Copied replay export.", risk: "read" },
     { id: "process", type: "process_lifecycle", timestamp: now, phase: "ready", summary: "Ready" },
@@ -556,10 +557,14 @@ function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
   if (
     event.type === "unsupported_request" ||
     event.type === "permission_requested" ||
+    (event.type === "session_notification" && event.severity === "warning") ||
     (event.type === "safety_audit" && ["blocked", "denied", "failed"].includes(event.status)) ||
     (event.type === "process_lifecycle" && ["stderr", "exit", "error"].includes(event.phase))
   ) {
     return "warning";
+  }
+  if (event.type === "session_notification" && event.severity === "error") {
+    return "error";
   }
   return "info";
 }
@@ -576,6 +581,9 @@ function eventLabel(event: AgentScopeEvent): string {
   }
   if (event.type === "safety_audit") {
     return `${event.type}:${event.action}`;
+  }
+  if (event.type === "session_notification") {
+    return `${event.type}:${event.kind}`;
   }
   return event.type;
 }
@@ -595,6 +603,7 @@ function markdownBody(event: AgentScopeEvent): string {
     case "permission_requested":
     case "unsupported_request":
     case "permission_audit":
+    case "session_notification":
     case "prompt_result":
     case "safety_audit":
       return safeText(event.summary);

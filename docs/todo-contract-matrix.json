@@ -259,6 +259,7 @@
         "src/lib/events.ts",
         "src/lib/dashboardState.ts",
         "src/components/EventLog.tsx",
+        "src/components/RunTimeline.tsx",
         "server/config.ts",
         "server/acp/AcpTypes.ts",
         "src/components/SessionHeader.tsx",
@@ -272,6 +273,8 @@
         "tests/integration/backend.test.ts",
         "tests/frontend/events.test.ts",
         "tests/frontend/dashboardState.test.ts",
+        "tests/frontend/observability.test.ts",
+        "tests/frontend/timeline.test.ts",
         "tests/frontend/components.test.tsx",
         "tests/server/config.test.ts"
       ],
@@ -282,9 +285,9 @@
         "docs/schema-contracts.json"
       ],
       "manualVerification": [
-        "Run mock Grok and real Grok runtime checks, then inspect session/new workspace, sanitized MCP descriptors, active model metadata, initial session state, and fail-closed unsupported request behavior."
+        "Run mock Grok and real Grok runtime checks, then inspect session/new workspace, sanitized MCP descriptors, active model metadata, initial session state, normalized session/update variants, session notifications, and fail-closed unsupported request behavior."
       ],
-      "notes": "ACP lifecycle, initialize negotiation metadata, JSON-RPC transport cancellation/backpressure/line limits, session/new workspace plus sanitized MCP setup, active model metadata in initial session state, event normalization, sanitized process lifecycle/stderr events, and extension routing.",
+      "notes": "ACP lifecycle, initialize negotiation metadata, JSON-RPC transport cancellation/backpressure/line limits, session/new workspace plus sanitized MCP setup, active model metadata in initial session state, documented session/update normalization for messages, thoughts, tool calls, tool call updates, plans, permission requests, errors, session notifications, and unknown updates, sanitized process lifecycle/stderr events, and extension routing.",
       "edgeCases": {
         "malformedInput": "ACP And Grok Runtime rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "ACP And Grok Runtime covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

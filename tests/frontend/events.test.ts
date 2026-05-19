@@ -334,6 +334,11 @@ describe("message and event schema contracts", () => {
       baseEvent("process_lifecycle", { phase: "ready", summary: "Ready", extra: true }),
       baseEvent("raw_acp_event", { method: 1, label: "payload" }),
       baseEvent("raw_acp_event", { label: 1 }),
+      baseEvent("session_notification", { kind: "unknown", severity: "info", summary: "notice", sessionId: 1 }),
+      baseEvent("session_notification", { kind: "future", severity: "info", summary: "notice" }),
+      baseEvent("session_notification", { kind: "notification", severity: "critical", summary: "notice" }),
+      baseEvent("session_notification", { kind: "notification", severity: "info", summary: 1 }),
+      baseEvent("session_notification", { kind: "notification", severity: "info", summary: "notice", extra: true }),
       baseEvent("permission_audit", { requestId: true, method: "fs.write", status: "denied", summary: "Denied" }),
       baseEvent("permission_audit", { requestId: "req-1", method: 1, status: "denied", summary: "Denied" }),
       baseEvent("permission_audit", { requestId: "req-1", method: "fs.write", status: "waiting", summary: "Denied" }),
@@ -468,6 +473,13 @@ function validEvents(): AgentScopeEvent[] {
       details: { truncated: true, maxBytes: 32768 }
     }),
     baseEvent("raw_acp_event", { method: "session/update", label: "Raw event", payload: { redacted: true } }),
+    baseEvent("session_notification", {
+      sessionId: "s1",
+      kind: "turn_complete",
+      severity: "info",
+      summary: "Turn completed.",
+      details: { durationMs: 25 }
+    }),
     baseEvent("permission_audit", {
       requestId: "req-1",
       method: "fs.write",

@@ -67,6 +67,7 @@ describe("timeline control policy", () => {
     expect(timelineFilterKeyForType("process_lifecycle")).toBe("terminal");
     expect(timelineFilterKeyForType("terminal_output")).toBe("terminal");
     expect(timelineFilterKeyForType("session_ready")).toBe("sessions");
+    expect(timelineFilterKeyForType("session_notification")).toBe("sessions");
     expect(timelineFilterKeyForType("session_loaded")).toBe("sessions");
     expect(timelineFilterKeyForType("plan_updated")).toBe("plans");
     expect(timelineFilterKeyForType("plan_step")).toBe("plans");

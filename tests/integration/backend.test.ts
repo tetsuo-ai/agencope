@@ -139,6 +139,77 @@ describe("backend integration", () => {
     expect(sequences).toEqual([...sequences].sort((left, right) => Number(left) - Number(right)));
   });
 
+  it("streams normalized session update variants over WebSocket", async () => {
+    const app = await startTestApp({ fakeMode: "session-update-variants" });
+    apps.push(app);
+    const ws = await connectWebSocket(app.wsUrl);
+    app.sockets.push(ws);
+    await waitForMessage(ws, (message) => message.type === "state");
+
+    const permission = waitForEvent(ws, "permission_requested");
+    const toolUpdate = waitForEvent(ws, "tool_call");
+    const error = waitForEvent(ws, "error");
+    const commands = waitForMessage(
+      ws,
+      (message) => message.type === "event" &&
+        message.event.type === "session_notification" &&
+        message.event.kind === "available_commands"
+    );
+    const notification = waitForMessage(
+      ws,
+      (message) => message.type === "event" &&
+        message.event.type === "session_notification" &&
+        message.event.kind === "turn_complete"
+    );
+
+    ws.send(JSON.stringify({ type: "prompt", text: "stream variants" }));
+
+    await expect(permission).resolves.toMatchObject({
+      event: {
+        type: "permission_requested",
+        sessionId: "mock-session-001",
+        method: "x.ai/fs/write_file",
+        status: "pending",
+        risk: "write"
+      }
+    });
+    await expect(toolUpdate).resolves.toMatchObject({
+      event: {
+        type: "tool_call",
+        sessionId: "mock-session-001",
+        name: "x.ai/terminal/run",
+        status: "completed",
+        category: "terminal",
+        output: "ok"
+      }
+    });
+    await expect(error).resolves.toMatchObject({
+      event: {
+        type: "error",
+        sessionId: "mock-session-001",
+        code: "SESSION_WARNING",
+        message: "recoverable warning",
+        recoverable: true
+      }
+    });
+    await expect(commands).resolves.toMatchObject({
+      event: {
+        type: "session_notification",
+        sessionId: "mock-session-001",
+        kind: "available_commands",
+        summary: "2 available commands updated."
+      }
+    });
+    await expect(notification).resolves.toMatchObject({
+      event: {
+        type: "session_notification",
+        sessionId: "mock-session-001",
+        kind: "turn_complete",
+        summary: "Turn complete"
+      }
+    });
+  });
+
   it("broadcasts untargeted updates and isolates targeted prompt updates", async () => {
     const app = await startTestApp();
     apps.push(app);

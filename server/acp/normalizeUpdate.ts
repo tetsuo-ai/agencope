@@ -4,13 +4,19 @@ import type {
   AgentScopeEvent,
   AgentThoughtChunkEvent,
   BaseAgentScopeEvent,
+  ErrorEvent,
   HookFailureEvent,
   MemoryRuntimeEvent,
   MemoryRuntimeEventKind,
   MemoryRuntimeEventStatus,
+  PermissionRequestedEvent,
+  PermissionStatus,
   PlanEntry,
   PlanUpdatedEvent,
   RawAcpEvent,
+  SessionNotificationEvent,
+  SessionNotificationKind,
+  SessionNotificationSeverity,
   ToolCallAnnotation,
   ToolCallEvent,
   ToolCategory,
@@ -37,6 +43,14 @@ export function normalizeUpdate(
   message: JsonRpcNotification,
   options: NormalizeOptions
 ): AgentScopeEvent[] {
+  if (isSessionNotification(message.method)) {
+    const params = asRecord(message.params);
+    const notification = asRecord(params.notification ?? params.update ?? params);
+    const sessionId = stringOrUndefined(params.sessionId ?? notification.sessionId);
+    const metadata = eventMetadata(params, notification, sessionId, "acp");
+    return [sessionNotification(notification, "session_notification", metadata, options)];
+  }
+
   if (!isSessionUpdate(message.method)) {
     return [
       rawEvent(
@@ -63,7 +77,28 @@ export function normalizeUpdate(
     case "agent_thought_chunk":
       return [thoughtChunk(update, metadata, options)];
     case "tool_call":
+    case "tool_call_update":
       return [toolCall(update, metadata, options)];
+    case "permission_request":
+    case "permission_requested":
+    case "request_permission":
+    case "session_request_permission":
+      return [permissionRequested(update, metadata, options)];
+    case "error":
+    case "agent_error":
+    case "session_error":
+      return [errorUpdate(update, updateType, metadata, options)];
+    case "session_notification":
+    case "notification":
+    case "available_commands_update":
+    case "session_ready":
+    case "turn_complete":
+    case "approval_required":
+    case "task_complete":
+    case "diff_review":
+    case "retry_state":
+    case "auto_compact":
+      return [sessionNotification(update, updateType, metadata, options)];
     case "hook_error":
     case "hook_failure":
     case "hook_failed":
@@ -230,6 +265,123 @@ function toolCall(
     taskId: extractTaskId(update, args, category),
     output: output === undefined ? undefined : sanitizeForDisplay(sanitizeToolOutput(output)),
     annotations: annotations.length > 0 ? annotations : undefined,
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
+  };
+}
+
+function permissionRequested(
+  update: Record<string, unknown>,
+  metadata: AcpEventMetadata,
+  options: NormalizeOptions
+): PermissionRequestedEvent {
+  const request = asRecord(update.request);
+  const permission = asRecord(update.permission);
+  const method = redactEventText(String(
+    update.method ??
+      update.toolName ??
+      update.tool ??
+      request.method ??
+      request.toolName ??
+      request.tool ??
+      permission.method ??
+      permission.toolName ??
+      permission.tool ??
+      "unknown"
+  ));
+  const reason = redactEventTextOrUndefined(
+    update.reason ??
+      request.reason ??
+      permission.reason
+  );
+  const explicitSummary = stringOrUndefined(
+    update.summary ??
+      update.message ??
+      update.text ??
+      request.summary ??
+      request.message ??
+      permission.summary ??
+      permission.message
+  );
+
+  return {
+    id: makeEventId("permission"),
+    type: "permission_requested",
+    timestamp: new Date().toISOString(),
+    ...metadata,
+    requestId: requestIdOrNull(
+      update.requestId ??
+        update.request_id ??
+        update.id ??
+        request.requestId ??
+        request.id ??
+        permission.requestId ??
+        permission.id
+    ),
+    method,
+    status: permissionStatus(update.status ?? update.state ?? request.status ?? permission.status),
+    summary: redactEventText(
+      explicitSummary ?? `Grok requested permission for ${method}. Review before choosing approve or deny.`
+    ),
+    workspace: options.workspace,
+    risk: classifyToolRisk(method),
+    reason,
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
+  };
+}
+
+function errorUpdate(
+  update: Record<string, unknown>,
+  updateType: string,
+  metadata: AcpEventMetadata,
+  options: NormalizeOptions
+): ErrorEvent {
+  const error = asRecord(update.error);
+  const message = stringOrUndefined(
+    update.message ??
+      update.summary ??
+      update.text ??
+      error.message ??
+      error.summary
+  ) ?? "Grok reported an ACP session error.";
+  const code = stringOrUndefined(
+    update.code ??
+      update.errorCode ??
+      update.error_code ??
+      error.code
+  ) ?? updateType.toUpperCase();
+
+  return {
+    id: makeEventId("error"),
+    type: "error",
+    timestamp: new Date().toISOString(),
+    ...metadata,
+    message: redactEventText(message),
+    code: redactEventText(code),
+    recoverable: isRecoverableError(update, error),
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
+  };
+}
+
+function sessionNotification(
+  update: Record<string, unknown>,
+  updateType: string,
+  metadata: AcpEventMetadata,
+  options: NormalizeOptions
+): SessionNotificationEvent {
+  const kind = sessionNotificationKind(updateType, update);
+  const severity = sessionNotificationSeverity(update, kind);
+  const summary = sessionNotificationSummary(kind, update);
+  const details = sessionNotificationDetails(kind, update);
+
+  return {
+    id: makeEventId("session-notification"),
+    type: "session_notification",
+    timestamp: new Date().toISOString(),
+    ...metadata,
+    kind,
+    severity,
+    summary,
+    details,
     raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
   };
 }
@@ -501,6 +653,172 @@ function memoryRuntimeSummary(
   }
 }
 
+function permissionStatus(value: unknown): PermissionStatus {
+  const normalized = stringOrUndefined(value)?.toLowerCase();
+  if (
+    normalized === "pending" ||
+    normalized === "blocked" ||
+    normalized === "approved" ||
+    normalized === "denied" ||
+    normalized === "expired" ||
+    normalized === "unsupported"
+  ) {
+    return normalized;
+  }
+  return "pending";
+}
+
+function requestIdOrNull(value: unknown): string | number | null {
+  return typeof value === "string" || typeof value === "number" ? value : null;
+}
+
+function isRecoverableError(
+  update: Record<string, unknown>,
+  error: Record<string, unknown>
+): boolean {
+  const recoverable = booleanOrUndefined(update.recoverable ?? error.recoverable);
+  if (recoverable !== undefined) {
+    return recoverable;
+  }
+  const fatal = booleanOrUndefined(update.fatal ?? error.fatal);
+  if (fatal !== undefined) {
+    return !fatal;
+  }
+  const severity = String(update.severity ?? update.level ?? error.severity ?? error.level ?? "").toLowerCase();
+  return !["fatal", "panic", "crash", "crashed"].includes(severity);
+}
+
+function sessionNotificationKind(
+  updateType: string,
+  update: Record<string, unknown>
+): SessionNotificationKind {
+  const value = [
+    updateType,
+    update.kind,
+    update.type,
+    update.event,
+    update.eventType,
+    update.notificationType,
+    update.category
+  ].map((entry) => String(entry ?? "").toLowerCase()).join(" ");
+
+  if (value.includes("available_commands")) {
+    return "available_commands";
+  }
+  if (value.includes("approval_required") || value.includes("approval required")) {
+    return "approval_required";
+  }
+  if (value.includes("turn_complete") || value.includes("turn complete")) {
+    return "turn_complete";
+  }
+  if (value.includes("task_complete") || value.includes("task complete")) {
+    return "task_complete";
+  }
+  if (value.includes("agent_error") || value.includes("agent error")) {
+    return "agent_error";
+  }
+  if (value.includes("diff")) {
+    return "diff_review";
+  }
+  if (value.includes("retry")) {
+    return "retry_state";
+  }
+  if (value.includes("compact")) {
+    return "auto_compact";
+  }
+  if (value.includes("session_ready") || value.includes("session ready")) {
+    return "session_ready";
+  }
+  if (value.includes("notification")) {
+    return "notification";
+  }
+  return "unknown";
+}
+
+function sessionNotificationSeverity(
+  update: Record<string, unknown>,
+  kind: SessionNotificationKind
+): SessionNotificationSeverity {
+  const value = String(update.severity ?? update.level ?? update.status ?? update.state ?? kind).toLowerCase();
+  if (value.includes("error") || value.includes("fatal") || value.includes("failed")) {
+    return "error";
+  }
+  if (value.includes("warn") || value.includes("approval") || value.includes("required")) {
+    return "warning";
+  }
+  if (kind === "approval_required") {
+    return "warning";
+  }
+  if (kind === "agent_error") {
+    return "error";
+  }
+  return "info";
+}
+
+function sessionNotificationSummary(
+  kind: SessionNotificationKind,
+  update: Record<string, unknown>
+): string {
+  const title = stringOrUndefined(update.title ?? update.name ?? update.heading);
+  const message = stringOrUndefined(update.summary ?? update.message ?? update.text ?? update.content);
+  if (title && message && title !== message) {
+    return redactEventText(`${title}: ${message}`);
+  }
+  if (message) {
+    return redactEventText(message);
+  }
+  if (title) {
+    return redactEventText(title);
+  }
+  if (kind === "available_commands") {
+    const count = availableCommandCount(update);
+    return count === 1
+      ? "1 available command updated."
+      : `${count} available commands updated.`;
+  }
+  switch (kind) {
+    case "session_ready":
+      return "Session is ready.";
+    case "turn_complete":
+      return "Turn completed.";
+    case "approval_required":
+      return "Approval is required.";
+    case "task_complete":
+      return "Task completed.";
+    case "agent_error":
+      return "Agent reported an error.";
+    case "diff_review":
+      return "Diff review state changed.";
+    case "retry_state":
+      return "Retry state changed.";
+    case "auto_compact":
+      return "Auto-compaction state changed.";
+    case "notification":
+      return "Session notification received.";
+    case "unknown":
+      return "Session notification received.";
+  }
+}
+
+function sessionNotificationDetails(
+  kind: SessionNotificationKind,
+  update: Record<string, unknown>
+): unknown {
+  const explicitDetails = update.details ?? update.data ?? update.payload;
+  if (explicitDetails !== undefined) {
+    return sanitizeForDisplay(explicitDetails);
+  }
+  if (kind === "available_commands") {
+    return sanitizeForDisplay({ commandCount: availableCommandCount(update) });
+  }
+  return undefined;
+}
+
+function availableCommandCount(update: Record<string, unknown>): number {
+  const commands = update.availableCommands ?? update.available_commands ?? update.commands;
+  return Array.isArray(commands) ? commands.length : 0;
+}
+
 function sanitizeToolOutput(value: unknown): unknown {
   if (typeof value === "string") {
     return sanitizeToolOutputText(value);
@@ -599,13 +917,14 @@ function rawEvent(
   metadata: Pick<
     BaseAgentScopeEvent,
     "sequence" | "correlationId" | "parentId" | "targetClientId" | "source"
-  > = { source: "acp" }
+  > & { sessionId?: string } = { source: "acp" }
 ): RawAcpEvent {
-  const { sequence, correlationId, parentId, targetClientId, source } = metadata;
+  const { sequence, correlationId, parentId, targetClientId, source, sessionId } = metadata;
   return {
     id: makeEventId("raw"),
     type: "raw_acp_event",
     timestamp: new Date().toISOString(),
+    sessionId,
     method,
     label,
     sequence,
@@ -646,6 +965,10 @@ function redactEventTextOrUndefined(value: unknown): string | undefined {
 
 function isSessionUpdate(method: string): boolean {
   return method === "session/update" || method === "x.ai/session/update";
+}
+
+function isSessionNotification(method: string): boolean {
+  return method === "x.ai/session_notification";
 }
 
 function eventMetadata(

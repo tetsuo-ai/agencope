@@ -212,20 +212,29 @@ Current event types include:
 - `UnsupportedRequestEvent`
 - `PermissionAuditEvent`
 - `SafetyAuditEvent`
+- `PromptResultEvent`
 - `ErrorEvent`
 - `ProcessLifecycleEvent`
 - `RawAcpEvent`
+- `SessionNotificationEvent`
 
 Current mapping:
 
 - Raw `session/update` + `agent_message_chunk` -> `AgentMessageChunkEvent`.
 - Raw `session/update` + `agent_thought_chunk` -> `AgentThoughtChunkEvent`.
-- Raw `session/update` + `tool_call` -> `ToolCallEvent`.
+- Raw `session/update` + `tool_call` or `tool_call_update` ->
+  `ToolCallEvent`.
 - `ToolCallEvent` includes conservative `risk`, stable `category`, optional
   `taskId`, and sanitized optional `output`; do not render raw tool output
   directly.
 - Raw `session/update` + `plan` -> `PlanUpdatedEvent`.
-- Unknown updates -> `RawAcpEvent` without payload unless debug raw mode is on.
+- Raw `session/update` permission request variants ->
+  `PermissionRequestedEvent` with session metadata.
+- Raw `session/update` error variants -> `ErrorEvent` with session metadata.
+- Raw `session/update` session notification variants and
+  `x.ai/session_notification` -> `SessionNotificationEvent`.
+- Unknown updates -> `RawAcpEvent` with session metadata and without payload
+  unless debug raw mode is on.
 - Unsupported host JSON-RPC requests -> `UnsupportedRequestEvent`,
   `PermissionRequestedEvent` with `status: "unsupported"`, and JSON-RPC
   `-32601`.

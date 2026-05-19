@@ -53,6 +53,9 @@ All notable changes to AgentScope will be documented in this file.
   WebSocket client IDs for reconnecting to in-flight prompt streams.
 - Added explicit prompt queue policy state for reject-while-running behavior,
   one in-flight prompt, manual retry, and active-state restore after reconnect.
+- Added normalization for session/update tool-call updates, permission request
+  updates, error updates, session notifications, x.ai/session_notification, and
+  unknown update session metadata.
 - Added prompt duplicate-submit prevention and `cancelPrompt` stop handling
   across the browser, WebSocket route, runtime, and ACP request layer.
 - Added versioned local slash-command parsing with prompt-dock suggestions,

@@ -103,6 +103,40 @@ rl.on("line", (line) => {
           params: { command: "npm test" }
         });
       }
+      if (mode === "session-update-variants") {
+        emitUpdate("permission_request", {
+          requestId: "update-permission-1",
+          toolName: "x.ai/fs/write_file",
+          reason: "needs approval"
+        });
+        emitUpdate("tool_call_update", {
+          tool: "x.ai/terminal/run",
+          status: "completed",
+          output: "ok"
+        });
+        emitUpdate("error", {
+          code: "SESSION_WARNING",
+          message: "recoverable warning",
+          recoverable: true
+        });
+        emitUpdate("available_commands_update", {
+          availableCommands: [
+            { name: "flush", description: "Flush memory" },
+            { name: "dream", description: "Consolidate memory" }
+          ]
+        });
+        write({
+          jsonrpc: "2.0",
+          method: "x.ai/session_notification",
+          params: {
+            sessionId,
+            notification: {
+              type: "turn_complete",
+              message: "Turn complete"
+            }
+          }
+        });
+      }
       emitUpdate("agent_thought_chunk", { content: { text: "Inspecting repository context. " } });
       emitUpdate("tool_call", {
         tool: "x.ai/fs/list",

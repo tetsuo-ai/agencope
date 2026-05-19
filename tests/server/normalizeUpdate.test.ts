@@ -539,6 +539,147 @@ describe("normalizeUpdate", () => {
     });
   });
 
+  it("normalizes tool call status updates as tool call events", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            sessionUpdate: "tool_call_update",
+            tool: "x.ai/terminal/run",
+            status: "completed",
+            output: "done"
+          }
+        }
+      },
+      options
+    );
+
+    expect(event).toMatchObject({
+      type: "tool_call",
+      sessionId: "s1",
+      name: "x.ai/terminal/run",
+      status: "completed",
+      category: "terminal",
+      output: "done"
+    });
+  });
+
+  it("normalizes session update permission requests, errors, and notifications", () => {
+    const [permission] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            sessionUpdate: "permission_request",
+            requestId: "perm-1",
+            toolName: "x.ai/fs/write_file",
+            reason: "token=secret",
+            status: "pending"
+          }
+        }
+      },
+      options
+    );
+    const [error] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            sessionUpdate: "error",
+            error: {
+              code: "SESSION_WARNING",
+              message: "Authorization: Bearer secret",
+              recoverable: true
+            }
+          }
+        }
+      },
+      options
+    );
+    const [commands] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            sessionUpdate: "available_commands_update",
+            availableCommands: [
+              { name: "flush", description: "writes memory" },
+              { name: "dream", description: "consolidates memory" }
+            ]
+          }
+        }
+      },
+      options
+    );
+
+    expect(permission).toMatchObject({
+      type: "permission_requested",
+      sessionId: "s1",
+      requestId: "perm-1",
+      method: "x.ai/fs/write_file",
+      status: "pending",
+      risk: "write",
+      reason: "[redacted]"
+    });
+    expect(error).toMatchObject({
+      type: "error",
+      sessionId: "s1",
+      code: "SESSION_WARNING",
+      message: "[redacted] secret",
+      recoverable: true
+    });
+    expect(commands).toMatchObject({
+      type: "session_notification",
+      sessionId: "s1",
+      kind: "available_commands",
+      severity: "info",
+      summary: "2 available commands updated.",
+      details: { commandCount: 2 }
+    });
+    expect(JSON.stringify([permission, error, commands])).not.toContain("Bearer secret");
+  });
+
+  it("normalizes x.ai session notifications with bounded redacted details", () => {
+    const [event] = normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "x.ai/session_notification",
+        params: {
+          sessionId: "s1",
+          notification: {
+            type: "approval_required",
+            title: "Approval required",
+            message: "Run command with api_key=secret",
+            details: { command: "npm test", token: "sk-secret" },
+            _meta: { correlationId: "turn-1" }
+          }
+        }
+      },
+      { ...options, debugRaw: true }
+    );
+
+    expect(event).toMatchObject({
+      type: "session_notification",
+      sessionId: "s1",
+      kind: "approval_required",
+      severity: "warning",
+      summary: "Approval required: Run command with [redacted]",
+      correlationId: "turn-1",
+      details: { command: "npm test", token: "[redacted]" },
+      raw: expect.any(Object)
+    });
+    expect(JSON.stringify(event)).not.toContain("sk-secret");
+  });
+
   it("preserves ACP metadata when the source provides routing and causality fields", () => {
     const [event] = normalizeUpdate(
       {
@@ -652,6 +793,7 @@ describe("normalizeUpdate", () => {
     const [event] = normalizeUpdate(notification("new_kind", "payload"), options);
 
     expect(event.type).toBe("raw_acp_event");
+    expect(event).toMatchObject({ sessionId: "s1" });
     expect(event.raw).toBeUndefined();
   });
 

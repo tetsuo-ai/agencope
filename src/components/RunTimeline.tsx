@@ -179,6 +179,8 @@ function eventTitle(event: AgentScopeEvent): string {
       return "Unsupported request";
     case "permission_audit":
       return "Permission audit";
+    case "session_notification":
+      return "Session notification";
     case "prompt_result":
       return "Prompt result";
     case "safety_audit":
@@ -210,6 +212,7 @@ function eventSummary(event: AgentScopeEvent): string {
     case "permission_requested":
     case "unsupported_request":
     case "permission_audit":
+    case "session_notification":
     case "prompt_result":
     case "safety_audit":
       return event.summary;
@@ -225,6 +228,9 @@ function eventSummary(event: AgentScopeEvent): string {
 }
 
 function eventStatus(event: AgentScopeEvent): string | undefined {
+  if (event.type === "session_notification") {
+    return event.severity;
+  }
   if ("status" in event && typeof event.status === "string") {
     return event.status;
   }

@@ -21,6 +21,7 @@ type AgentScopeEvent =
   | ErrorEvent
   | ProcessLifecycleEvent
   | RawAcpEvent
+  | SessionNotificationEvent
   | PermissionAuditEvent
   | PromptResultEvent
   | SafetyAuditEvent;
@@ -47,9 +48,13 @@ raw-debug details only when debug raw mode is enabled.
 | --- | --- | --- |
 | `session/update` + `agent_message_chunk` | `AgentMessageChunkEvent` | Message stream |
 | `session/update` + `agent_thought_chunk` | `AgentThoughtChunkEvent` | Thought stream |
-| `session/update` + `tool_call` | `ToolCallEvent` | Tool timeline |
+| `session/update` + `tool_call` or `tool_call_update` | `ToolCallEvent` | Tool timeline |
 | `session/update` + `plan` | `PlanUpdatedEvent` | Plan panel |
-| Unknown `session/update` | `RawAcpEvent` | Event log |
+| `session/update` + permission request variants | `PermissionRequestedEvent` | Permission panel |
+| `session/update` + error variants | `ErrorEvent` | Timeline and Event Log |
+| `session/update` + session notification variants | `SessionNotificationEvent` | Timeline and Event Log |
+| `x.ai/session_notification` | `SessionNotificationEvent` | Timeline and Event Log |
+| Unknown `session/update` | `RawAcpEvent` with session metadata | Event log |
 | Host JSON-RPC request | `UnsupportedRequestEvent` and `PermissionRequestedEvent` | Permission panel |
 | Permission decision result | `PermissionAuditEvent` | Permission panel |
 | `session/prompt` final result, cancellation, or failure | `PromptResultEvent` | Timeline and Event Log |
@@ -125,6 +130,13 @@ is cancelled. It carries the ACP request ID when available, keeps raw result
 payloads out of the UI unless raw debug mode is enabled, and uses the same
 target-client and correlation metadata as the prompt that started the turn so a
 browser reconnect with the same local client ID can receive the final result.
+
+`SessionNotificationEvent` is used for bounded, redacted session notices such
+as available command refreshes, turn completion, approval-required notices, task
+completion, retry state, diff review state, and auto-compaction notices. It
+stores `kind`, `severity`, `summary`, optional `sessionId`, and optional
+sanitized details. Raw notification payloads are still gated behind
+`AGENTSCOPE_DEBUG_RAW=1`.
 
 ## Replay And Export
 

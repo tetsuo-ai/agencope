@@ -426,6 +426,7 @@ describe("observability and replay exports", () => {
       "permission_requested",
       "unsupported_request",
       "permission_audit",
+      "session_notification",
       "prompt_result",
       "safety_audit",
       "process_lifecycle",

@@ -204,6 +204,7 @@ export interface PlanUpdatedEvent extends BaseAgentScopeEvent {
 
 export interface PermissionRequestedEvent extends BaseAgentScopeEvent {
   type: "permission_requested";
+  sessionId?: string;
   requestId: string | number | null;
   method: string;
   status: PermissionStatus;
@@ -224,6 +225,7 @@ export interface UnsupportedRequestEvent extends BaseAgentScopeEvent {
 
 export interface ErrorEvent extends BaseAgentScopeEvent {
   type: "error";
+  sessionId?: string;
   message: string;
   code?: string;
   recoverable: boolean;
@@ -238,9 +240,34 @@ export interface ProcessLifecycleEvent extends BaseAgentScopeEvent {
 
 export interface RawAcpEvent extends BaseAgentScopeEvent {
   type: "raw_acp_event";
+  sessionId?: string;
   method?: string;
   label: string;
   payload?: unknown;
+}
+
+export type SessionNotificationKind =
+  | "notification"
+  | "available_commands"
+  | "session_ready"
+  | "turn_complete"
+  | "approval_required"
+  | "task_complete"
+  | "agent_error"
+  | "diff_review"
+  | "retry_state"
+  | "auto_compact"
+  | "unknown";
+
+export type SessionNotificationSeverity = "info" | "warning" | "error";
+
+export interface SessionNotificationEvent extends BaseAgentScopeEvent {
+  type: "session_notification";
+  sessionId?: string;
+  kind: SessionNotificationKind;
+  severity: SessionNotificationSeverity;
+  summary: string;
+  details?: unknown;
 }
 
 export interface PermissionAuditEvent extends BaseAgentScopeEvent {
@@ -284,6 +311,7 @@ export type AgentScopeEvent =
   | ErrorEvent
   | ProcessLifecycleEvent
   | RawAcpEvent
+  | SessionNotificationEvent
   | PermissionAuditEvent
   | PromptResultEvent
   | SafetyAuditEvent;
@@ -659,7 +687,8 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         Array.isArray(value.entries) &&
         value.entries.every(isPlanEntry);
     case "permission_requested":
-      return hasOnlyEventKeys(value, ["requestId", "method", "status", "summary", "workspace", "risk", "reason"]) &&
+      return hasOnlyEventKeys(value, ["sessionId", "requestId", "method", "status", "summary", "workspace", "risk", "reason"]) &&
+        isOptionalString(value.sessionId) &&
         isRequestId(value.requestId) &&
         typeof value.method === "string" &&
         isPermissionStatus(value.status) &&
@@ -675,7 +704,8 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         typeof value.workspace === "string" &&
         isToolRisk(value.risk);
     case "error":
-      return hasOnlyEventKeys(value, ["message", "code", "recoverable"]) &&
+      return hasOnlyEventKeys(value, ["sessionId", "message", "code", "recoverable"]) &&
+        isOptionalString(value.sessionId) &&
         typeof value.message === "string" &&
         isOptionalString(value.code) &&
         typeof value.recoverable === "boolean";
@@ -684,9 +714,16 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         isProcessLifecyclePhase(value.phase) &&
         typeof value.summary === "string";
     case "raw_acp_event":
-      return hasOnlyEventKeys(value, ["method", "label", "payload"]) &&
+      return hasOnlyEventKeys(value, ["sessionId", "method", "label", "payload"]) &&
+        isOptionalString(value.sessionId) &&
         isOptionalString(value.method) &&
         typeof value.label === "string";
+    case "session_notification":
+      return hasOnlyEventKeys(value, ["sessionId", "kind", "severity", "summary", "details"]) &&
+        isOptionalString(value.sessionId) &&
+        isSessionNotificationKind(value.kind) &&
+        isSessionNotificationSeverity(value.severity) &&
+        typeof value.summary === "string";
     case "permission_audit":
       return hasOnlyEventKeys(value, ["requestId", "method", "status", "summary"]) &&
         isRequestId(value.requestId) &&
@@ -810,6 +847,26 @@ function isPermissionStatus(value: unknown): value is PermissionStatus {
 
 function isPromptResultStatus(value: unknown): value is PromptResultStatus {
   return ["complete", "cancelled", "error"].includes(String(value));
+}
+
+function isSessionNotificationKind(value: unknown): value is SessionNotificationKind {
+  return [
+    "notification",
+    "available_commands",
+    "session_ready",
+    "turn_complete",
+    "approval_required",
+    "task_complete",
+    "agent_error",
+    "diff_review",
+    "retry_state",
+    "auto_compact",
+    "unknown"
+  ].includes(String(value));
+}
+
+function isSessionNotificationSeverity(value: unknown): value is SessionNotificationSeverity {
+  return ["info", "warning", "error"].includes(String(value));
 }
 
 function normalizeClientPromptParts(value: unknown): ClientPromptPart[] | undefined | null {

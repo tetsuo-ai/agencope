@@ -266,7 +266,7 @@ so new Grok docs cannot be ignored.
   state, cancellation, final result, and reconnect behavior.
 - [x] Add prompt queue policy, duplicate submit prevention, stop/cancel
   semantics, retry semantics, and idempotent recovery after reconnect.
-- [ ] Normalize every documented `session/update` type: agent message chunks,
+- [x] Normalize every documented `session/update` type: agent message chunks,
   thought chunks, tool calls, plan entries, permission requests, errors,
   session notifications, and unknown updates.
 - [ ] Normalize file changes, diffs, terminal tasks, background tasks, MCP tool
