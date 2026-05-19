@@ -73,7 +73,8 @@ Release owners are responsible for:
   test:all`, `npm run test:real-grok` when available, and `npm audit
   --omit=dev`.
 - Confirming `TODO.md` checked rows still have implementation, tests, docs,
-  manual verification notes, and contract coverage.
+  documented edge cases, category-specific manual verification notes, and
+  contract coverage.
 - Confirming README, `docs/release.md`, `CHANGELOG.md`, issue templates,
   package scripts, CI, and compatibility notes describe the release accurately.
 - Reviewing deterministic screenshots, demo assets, replay fixtures, traces,

@@ -72,14 +72,14 @@ verification, and contract coverage exist together.
 - [x] Create `scripts/check-docs-contract.ts`, add `npm run check:docs`, and
   fail when README, docs, AGENTS, TODO, `.env.example`, package scripts, or CI
   reference stale paths, commands, event names, env vars, or safety claims.
-- [ ] Require each product surface to document edge cases separately from
+- [x] Require each product surface to document edge cases separately from
   happy-path behavior: malformed input, huge input, missing local files,
   permission denial, disconnected Grok, reconnect, stale data, redaction, and
   unsupported extension methods.
-- [ ] Require row-level manual verification notes for UI flows, local process
+- [x] Require row-level manual verification notes for UI flows, local process
   behavior, raw-debug behavior, real Grok behavior, and safety-sensitive
   actions.
-- [ ] Block completion when implementation uses placeholder fixtures, static
+- [x] Block completion when implementation uses placeholder fixtures, static
   fake data, unrendered registry entries, or TODO comments for a required
   product surface.
 - [x] Keep `AGENTS.md`, `TODO.md`, docs, package scripts, CI, and validation

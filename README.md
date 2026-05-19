@@ -433,6 +433,13 @@ backend integration tests, accessibility smoke assertions, deterministic visual
 screenshot regression, performance and security contract checks, browser e2e
 tests, raw debug browser e2e tests, and production build.
 
+`npm run check:todo` verifies each TODO section has mapped source, target,
+test, and docs evidence; documented edge cases for malformed and oversized
+input, missing local files, permission denial, disconnected Grok, reconnect,
+stale data, redaction, and unsupported extension methods; category-specific
+manual verification notes; and no completion evidence from fixture-only data,
+hidden registries, or TODO/FIXME comments in required implementation files.
+
 `npm run test:real-grok` starts AgentScope against the installed Grok Build CLI,
 opens a WebSocket client, sends a harmless sentinel prompt, verifies streamed
 output, and checks `/health` remains connected. It requires Grok Build on

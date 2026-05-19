@@ -16,6 +16,9 @@ All notable changes to AgentScope will be documented in this file.
   regression tests.
 - Added executable TODO, Grok-doc, E2E coverage, schema, docs, and setup doctor
   contract gates for the completion system.
+- Tightened the TODO completion contract so each section must document required
+  edge cases, category-specific manual verification, and fail completion on
+  fixture-only evidence or TODO/FIXME comments in required implementation files.
 - Added heading-level Grok documentation inventory snapshots and feature matrix
   validation, plus a CI snapshot freshness check for vendored Grok docs.
 - Added versioned WebSocket message and AgentScope event envelopes with shared

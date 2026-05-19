@@ -399,7 +399,9 @@ Current scripts:
 - `npm run check:grok-docs`: verifies the Grok source documentation coverage
   inventory and feature matrix.
 - `npm run check:todo`: verifies every TODO row has section-level contract
-  mapping.
+  mapping, required edge-case coverage, manual verification coverage, and no
+  completion evidence from fixture-only data, hidden registries, or TODO/FIXME
+  comments in required implementation files.
 - `npm run check:e2e-coverage`: verifies every TODO row has E2E or non-browser
   contract coverage.
 - `npm run check:schemas`: verifies event, WebSocket, config, config overview,

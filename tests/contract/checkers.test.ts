@@ -66,6 +66,88 @@ describe("completion contract checkers", () => {
     expect(checkCoverageArtifacts().staleArtifacts).toEqual([]);
   });
 
+  it("rejects incomplete TODO completion evidence", () => {
+    const cwd = process.cwd();
+    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-todo-contract-"));
+    const writeMatrix = (overrides: Record<string, unknown> = {}) => {
+      const section = {
+        section: "Demo Surface",
+        status: "required",
+        sourceDocs: ["TODO.md"],
+        targetFiles: ["src/surface.ts"],
+        testFiles: ["tests/surface.test.ts"],
+        docs: ["README.md"],
+        edgeCases: {
+          malformedInput: "Reject malformed request bodies with visible validation errors before rendering.",
+          hugeInput: "Bound very large input streams and keep the UI responsive under load.",
+          missingLocalFiles: "Show recovery guidance when required local workspace files are missing.",
+          permissionDenial: "Render denied safety-sensitive actions without exposing an execution path.",
+          disconnectedGrok: "Show a disconnected Grok state when the local subprocess is unavailable.",
+          reconnect: "Recover with an explicit reconnect or refresh path after connection loss.",
+          staleData: "Reject stale cached data before it can be rendered as current state.",
+          redaction: "Redact secrets and raw payloads in displayed, exported, and logged evidence.",
+          unsupportedExtensionMethods: "Fail unsupported extension methods closed with visible diagnostics."
+        },
+        manualVerification: ["Run the demo surface through browser and server validation."],
+        manualVerificationCoverage: {
+          uiFlows: "Exercise visible empty, loading, error, success, keyboard, and responsive paths.",
+          localProcessBehavior: "Verify the local route and file behavior stays inside the workspace.",
+          rawDebugBehavior: "Compare raw-debug disabled and enabled behavior for gated payloads.",
+          realGrokBehavior: "Run the surface against real Grok when the flow touches ACP runtime data.",
+          safetySensitiveActions: "Verify denied and unsupported actions stay disabled and audited."
+        },
+        notes: "Executable completion evidence for the demo surface.",
+        ...overrides
+      };
+      writeFileSync(
+        "docs/todo-contract-matrix.json",
+        JSON.stringify({ version: 1, source: "TODO.md", sections: [section] })
+      );
+    };
+    const expectTodoContractError = (expected: string) => {
+      let message = "";
+      try {
+        checkTodoContract("docs/todo-contract-matrix.json", "TODO.md");
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain(expected);
+    };
+
+    try {
+      process.chdir(tempDir);
+      mkdirSync("docs", { recursive: true });
+      mkdirSync("src", { recursive: true });
+      mkdirSync("tests", { recursive: true });
+      writeFileSync("TODO.md", "## Demo Surface\n\n- [x] Build the demo surface\n");
+      writeFileSync("README.md", "Demo docs\n");
+      writeFileSync("src/surface.ts", "export const surface = 'ready';\n");
+      writeFileSync("tests/surface.test.ts", "export {};\n");
+
+      writeMatrix({ edgeCases: undefined });
+      expectTodoContractError("Demo Surface.edgeCases must document required completion edge-case categories.");
+
+      writeMatrix({
+        manualVerificationCoverage: {
+          uiFlows: "Exercise visible empty, loading, error, success, keyboard, and responsive paths."
+        }
+      });
+      expectTodoContractError(
+        "Demo Surface.manualVerificationCoverage.localProcessBehavior must contain concrete verification evidence."
+      );
+
+      writeMatrix({ notes: "Completion uses placeholder fixtures for the browser panel." });
+      expectTodoContractError("completion evidence must not rely on fixture-only completion evidence");
+
+      writeFileSync("src/surface.ts", "// TODO replace with real implementation\nexport {};\n");
+      writeMatrix();
+      expectTodoContractError("src/surface.ts:1 contains a TODO/FIXME comment");
+    } finally {
+      process.chdir(cwd);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("rejects stale docs commands, paths, package script paths, and event names", () => {
     const cwd = process.cwd();
     const tempDir = mkdtempSync(join(tmpdir(), "agentscope-docs-contract-"));
