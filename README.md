@@ -408,6 +408,7 @@ npm run check:grok-docs
 npm run check:grok-docs:snapshot
 npm run check:todo
 npm run check:e2e-coverage
+npm run check:surface-states
 npm run check:schemas
 npm run check:docs
 npm run snapshot:grok-docs
@@ -445,6 +446,10 @@ input, missing local files, permission denial, disconnected Grok, reconnect,
 stale data, redaction, and unsupported extension methods; category-specific
 manual verification notes; and no completion evidence from fixture-only data,
 hidden registries, or TODO/FIXME comments in required implementation files.
+
+`npm run check:surface-states` verifies every component in `src/components` has
+contracted loading, empty, success, error, disconnected, permission-denied,
+unsupported, and raw-debug-off behavior with mapped tests and docs.
 
 `npm run test:real-grok` starts AgentScope against the installed Grok Build CLI,
 opens a WebSocket client, sends a harmless sentinel prompt, verifies streamed

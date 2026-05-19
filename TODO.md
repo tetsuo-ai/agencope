@@ -37,7 +37,7 @@ as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgentScope
   health, and redacted metadata.
 - [x] Do not silently defer any item in this TODO. If Grok changes or a behavior
   cannot be implemented, add a failing contract row with the reason and tests.
-- [ ] Every user-visible surface must define loading, empty, success, error,
+- [x] Every user-visible surface must define loading, empty, success, error,
   disconnected, permission-denied, unsupported, and raw-debug-off states.
 - [x] Every persisted, imported, exported, cached, or replayed data shape must
   be schema-versioned, redacted, validated, migratable, and deletable.
@@ -865,6 +865,7 @@ These commands must pass before any section is called complete:
 - [x] `npm run check:grok-docs`
 - [x] `npm run check:todo`
 - [x] `npm run check:e2e-coverage`
+- [x] `npm run check:surface-states`
 - [x] `npm run check:schemas`
 - [x] `npm run check:docs`
 - [x] `npm run doctor`

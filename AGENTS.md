@@ -405,6 +405,9 @@ Current scripts:
   comments in required implementation files.
 - `npm run check:e2e-coverage`: verifies every TODO row has E2E or non-browser
   contract coverage.
+- `npm run check:surface-states`: verifies every user-visible component surface
+  defines loading, empty, success, error, disconnected, permission-denied,
+  unsupported, and raw-debug-off states with tests and docs.
 - `npm run check:schemas`: verifies event, WebSocket, config, config overview,
   headless lab, export/replay, performance/reliability, local-state,
   setup-doctor, MCP, memory, hooks/plugins, skills/agents, and extension schema

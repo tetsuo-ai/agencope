@@ -42,6 +42,9 @@ jobs:
       - name: E2E coverage contract
         run: npm run check:e2e-coverage
 
+      - name: Surface state contract
+        run: npm run check:surface-states
+
       - name: Schema contract
         run: npm run check:schemas
 

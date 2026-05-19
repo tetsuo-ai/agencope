@@ -12,19 +12,25 @@
       "targetFiles": [
         "AGENTS.md",
         "package.json",
+        ".github/workflows/ci.yml",
+        "scripts/check-surface-states.ts",
+        "src/lib/surfaceStates.ts",
         "server/config.ts",
         "vite.config.ts"
       ],
       "testFiles": [
         "tests/server/config.test.ts",
+        "tests/frontend/surfaceStates.test.ts",
         "tests/foundation.test.ts"
       ],
       "docs": [
         "README.md",
+        "docs/surface-states.md",
+        "docs/release.md",
         "docs/safety.md"
       ],
       "manualVerification": [
-        "Review git status, package scripts, local binding, raw debug, yolo, redaction, and attribution before each completion commit."
+        "Review git status, package scripts, local binding, raw debug, yolo, redaction, surface states, and attribution before each completion commit."
       ],
       "notes": "Global invariants every implementation section must preserve.",
       "edgeCases": {
@@ -1416,7 +1422,8 @@
       ],
       "docs": [
         "README.md",
-        "AGENTS.md"
+        "AGENTS.md",
+        "docs/release.md"
       ],
       "manualVerification": [
         "Run targeted tests, coverage, e2e, raw e2e, contract gates, real Grok smoke when available, and inspect artifacts."
@@ -1459,7 +1466,8 @@
       ],
       "docs": [
         "README.md",
-        "AGENTS.md"
+        "AGENTS.md",
+        "docs/release.md"
       ],
       "manualVerification": [
         "Run every listed validation command before calling a section complete."

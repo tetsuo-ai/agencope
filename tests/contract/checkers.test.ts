@@ -339,6 +339,7 @@ describe("completion contract checkers", () => {
     expect(commands).toEqual(
       expect.arrayContaining([
         "npm run check:todo",
+        "npm run check:surface-states",
         "npm run test:coverage",
         "npm run test:all",
         "npm run test:real-grok",

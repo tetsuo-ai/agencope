@@ -19,6 +19,9 @@ All notable changes to AgentScope will be documented in this file.
 - Tightened the TODO completion contract so each section must document required
   edge cases, category-specific manual verification, and fail completion on
   fixture-only evidence or TODO/FIXME comments in required implementation files.
+- Added a surface-state contract for every user-visible component, covering
+  loading, empty, success, error, disconnected, denied, unsupported, and
+  raw-debug-off states.
 - Added heading-level Grok documentation inventory snapshots and feature matrix
   validation, plus a CI snapshot freshness check for vendored Grok docs.
 - Tightened Grok documentation coverage so local source hash drift, heading
