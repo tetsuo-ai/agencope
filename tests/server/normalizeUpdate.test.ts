@@ -1010,6 +1010,8 @@ describe("normalizeUpdate", () => {
       type: "unsupported_request",
       requestId: 7,
       risk: "execute",
+      extensionCategory: "terminal",
+      summary: "Agent requested Grok terminal extension method \"x.ai/terminal/create\". AgentScope blocks unsupported host requests by default.",
       source: "acp",
       correlationId: "turn-2",
       parentId: "parent-2",
@@ -1031,6 +1033,7 @@ describe("normalizeUpdate", () => {
       type: "unsupported_request",
       requestId: null,
       risk: "read",
+      extensionCategory: "filesystem",
       raw: { params: { Authorization: "[redacted]" } }
     });
   });

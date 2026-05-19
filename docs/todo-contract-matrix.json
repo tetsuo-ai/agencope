@@ -252,9 +252,10 @@
         "docs/architecture.md"
       ],
       "targetFiles": [
-        "server/acp/JsonRpcStream.ts",
-        "server/acp/AcpClient.ts",
-        "server/acp/normalizeUpdate.ts",
+    "server/acp/JsonRpcStream.ts",
+    "server/acp/AcpClient.ts",
+    "server/acp/ExtensionRouter.ts",
+    "server/acp/normalizeUpdate.ts",
         "server/runtime.ts",
         "src/lib/events.ts",
         "src/lib/dashboardState.ts",
@@ -266,9 +267,10 @@
         ".env.example"
       ],
       "testFiles": [
-        "tests/server/JsonRpcStream.test.ts",
-        "tests/server/AcpClient.test.ts",
-        "tests/server/normalizeUpdate.test.ts",
+    "tests/server/JsonRpcStream.test.ts",
+    "tests/server/AcpClient.test.ts",
+    "tests/server/ExtensionRouter.test.ts",
+    "tests/server/normalizeUpdate.test.ts",
         "tests/server/runtime.test.ts",
         "tests/integration/backend.test.ts",
         "tests/frontend/events.test.ts",
@@ -287,7 +289,7 @@
       "manualVerification": [
     "Run mock Grok and real Grok runtime checks, then inspect session/new workspace, sanitized MCP descriptors, active model metadata, initial session state, normalized session/update variants, runtime activity variants, session notifications, and fail-closed unsupported request behavior."
       ],
-  "notes": "ACP lifecycle, initialize negotiation metadata, JSON-RPC transport cancellation/backpressure/line limits, session/new workspace plus sanitized MCP setup, active model metadata in initial session state, documented session/update normalization for messages, thoughts, tool calls, tool call updates, runtime activities, plans, permission requests, errors, session notifications, and unknown updates, sanitized process lifecycle/stderr events, and extension routing.",
+  "notes": "ACP lifecycle, initialize negotiation metadata, JSON-RPC transport cancellation/backpressure/line limits, session/new workspace plus sanitized MCP setup, active model metadata in initial session state, documented session/update normalization for messages, thoughts, tool calls, tool call updates, runtime activities, plans, permission requests, errors, session notifications, and unknown updates, sanitized process lifecycle/stderr events, typed x.ai extension category routing, and extension routing.",
       "edgeCases": {
         "malformedInput": "ACP And Grok Runtime rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "ACP And Grok Runtime covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

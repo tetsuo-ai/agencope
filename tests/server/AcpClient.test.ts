@@ -264,7 +264,9 @@ describe("AcpClient", () => {
     expect(events[0]).toMatchObject({
       type: "permission_requested",
       targetClientId: "client-1",
-      correlationId: "turn-1"
+      correlationId: "turn-1",
+      extensionCategory: "filesystem",
+      risk: "write"
     });
     await client.sendPermissionDecision("perm-1", "denied");
     expect(events[1]).toMatchObject({
@@ -354,10 +356,12 @@ describe("AcpClient", () => {
 
     expect(events[0]).toMatchObject({
       type: "unsupported_request",
+      extensionCategory: "terminal",
       raw: { params: { API_KEY: "[redacted]" } }
     });
     expect(events[1]).toMatchObject({
       type: "permission_requested",
+      extensionCategory: "terminal",
       raw: { params: { API_KEY: "[redacted]" } }
     });
   });

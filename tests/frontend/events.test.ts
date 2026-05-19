@@ -303,6 +303,16 @@ describe("message and event schema contracts", () => {
         summary: "Write",
         workspace: "/repo",
         risk: "write",
+        extensionCategory: "danger",
+        reason: "requires approval"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write",
         reason: 1
       }),
       baseEvent("unsupported_request", {
@@ -332,6 +342,14 @@ describe("message and event schema contracts", () => {
         summary: "Unsupported",
         workspace: "/repo",
         risk: "danger"
+      }),
+      baseEvent("unsupported_request", {
+        requestId: "req-1",
+        method: "unknown",
+        summary: "Unsupported",
+        workspace: "/repo",
+        risk: "unknown",
+        extensionCategory: "danger"
       }),
       baseEvent("error", { message: 1, recoverable: true }),
       baseEvent("error", { message: "Boom", code: 1, recoverable: true }),
@@ -475,6 +493,7 @@ function validEvents(): AgentScopeEvent[] {
       summary: "Write file",
       workspace: "/repo",
       risk: "write",
+      extensionCategory: "filesystem",
       reason: "requires approval"
     }),
     baseEvent("unsupported_request", {
@@ -482,7 +501,8 @@ function validEvents(): AgentScopeEvent[] {
       method: "host.remote",
       summary: "Remote request",
       workspace: "/repo",
-      risk: "network"
+      risk: "network",
+      extensionCategory: "auth"
     }),
     baseEvent("error", { message: "Boom", code: "E_TEST", recoverable: false }),
     baseEvent("process_lifecycle", {

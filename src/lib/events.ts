@@ -15,6 +15,23 @@ export type PromptStatus = "idle" | "running" | "complete" | "error";
 
 export type ToolRisk = "unknown" | "read" | "write" | "execute" | "network";
 
+export type GrokExtensionCategory =
+  | "filesystem"
+  | "git"
+  | "git_worktree"
+  | "search"
+  | "terminal"
+  | "code_navigation"
+  | "session"
+  | "conversation_history"
+  | "rewind"
+  | "compaction"
+  | "auth"
+  | "feedback"
+  | "telemetry"
+  | "share_session"
+  | "unknown";
+
 export type ToolCategory =
   | "filesystem"
   | "git"
@@ -248,6 +265,7 @@ export interface PermissionRequestedEvent extends BaseAgentScopeEvent {
   summary: string;
   workspace: string;
   risk: ToolRisk;
+  extensionCategory?: GrokExtensionCategory;
   reason?: string;
 }
 
@@ -258,6 +276,7 @@ export interface UnsupportedRequestEvent extends BaseAgentScopeEvent {
   summary: string;
   workspace: string;
   risk: ToolRisk;
+  extensionCategory?: GrokExtensionCategory;
 }
 
 export interface ErrorEvent extends BaseAgentScopeEvent {
@@ -735,7 +754,7 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         Array.isArray(value.entries) &&
         value.entries.every(isPlanEntry);
     case "permission_requested":
-      return hasOnlyEventKeys(value, ["sessionId", "requestId", "method", "status", "summary", "workspace", "risk", "reason"]) &&
+      return hasOnlyEventKeys(value, ["sessionId", "requestId", "method", "status", "summary", "workspace", "risk", "extensionCategory", "reason"]) &&
         isOptionalString(value.sessionId) &&
         isRequestId(value.requestId) &&
         typeof value.method === "string" &&
@@ -743,14 +762,16 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         typeof value.summary === "string" &&
         typeof value.workspace === "string" &&
         isToolRisk(value.risk) &&
+        isOptionalGrokExtensionCategory(value.extensionCategory) &&
         isOptionalString(value.reason);
     case "unsupported_request":
-      return hasOnlyEventKeys(value, ["requestId", "method", "summary", "workspace", "risk"]) &&
+      return hasOnlyEventKeys(value, ["requestId", "method", "summary", "workspace", "risk", "extensionCategory"]) &&
         isRequestId(value.requestId) &&
         typeof value.method === "string" &&
         typeof value.summary === "string" &&
         typeof value.workspace === "string" &&
-        isToolRisk(value.risk);
+        isToolRisk(value.risk) &&
+        isOptionalGrokExtensionCategory(value.extensionCategory);
     case "error":
       return hasOnlyEventKeys(value, ["sessionId", "message", "code", "recoverable"]) &&
         isOptionalString(value.sessionId) &&
@@ -883,6 +904,27 @@ function isToolCategory(value: unknown): value is ToolCategory {
     "scheduler",
     "unknown"
   ].includes(String(value));
+}
+
+function isOptionalGrokExtensionCategory(value: unknown): value is GrokExtensionCategory | undefined {
+  return value === undefined ||
+    [
+      "filesystem",
+      "git",
+      "git_worktree",
+      "search",
+      "terminal",
+      "code_navigation",
+      "session",
+      "conversation_history",
+      "rewind",
+      "compaction",
+      "auth",
+      "feedback",
+      "telemetry",
+      "share_session",
+      "unknown"
+    ].includes(String(value));
 }
 
 function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase {

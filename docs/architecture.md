@@ -62,6 +62,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   tool-call updates, runtime activity, plans, permission requests, errors,
   session notifications, and unknown updates normalize into typed AgentScope
   events before reaching React.
+- `server/acp/ExtensionRouter.ts`: typed classifier for documented Grok
+  `x.ai/*` host extension methods. It categorizes filesystem, Git, worktree,
+  search, terminal, code navigation, session, conversation/history, rewind,
+  compaction, auth, feedback, telemetry, and share-session requests while the
+  bridge keeps unsupported host methods fail-closed.
 - `server/routes/health.ts`: health, session, local-state, setup-doctor, MCP,
   config overview, memory metadata, hooks/plugins metadata, and skills/agents
   metadata endpoints.

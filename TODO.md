@@ -276,7 +276,7 @@ so new Grok docs cannot be ignored.
 - [x] Preserve raw payloads only when `AGENTSCOPE_DEBUG_RAW=1`.
 - [x] Apply size limits, truncation metadata, redaction, and copy/export guards
   to raw payloads, normalized args, command output, stderr, and tool results.
-- [ ] Add a typed router for every documented Grok `x.ai/*` extension category:
+- [x] Add a typed router for every documented Grok `x.ai/*` extension category:
   filesystem, git, git worktree, search, terminal, code navigation, session,
   conversation/history, rewind, compaction, auth, feedback, telemetry, and
   share session.

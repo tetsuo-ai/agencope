@@ -122,6 +122,16 @@ Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by
 forks.
 
+Unsupported `x.ai/*` host requests are classified by
+`server/acp/ExtensionRouter.ts` before they reach the UI. The router covers the
+documented Grok extension categories for filesystem, Git, Git worktree, search,
+terminal, code navigation, session, conversation/history, rewind, compaction,
+auth, feedback, telemetry, and share-session methods. AgentScope still blocks
+these host requests by default, but `UnsupportedRequestEvent` and the companion
+fail-closed `PermissionRequestedEvent` carry `extensionCategory` so the
+timeline, inspector, exports, and forks can reason about the request without
+executing it.
+
 `SafetyAuditEvent` is emitted by browser-side AgentScope actions that affect
 local trust or artifacts outside the live ACP stream. Initial actions cover
 permission decisions, session loads, replay imports, exports, fail-closed MCP,

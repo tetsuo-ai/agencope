@@ -325,6 +325,9 @@ are in [Demo and screenshots](docs/demo.md).
   tool-update, runtime-activity, plan, permission, error,
   session-notification, and unknown variants into stable AgentScope events,
   with raw payloads gated behind `AGENTSCOPE_DEBUG_RAW=1`.
+- Grok extension routing: `server/acp/ExtensionRouter.ts` classifies documented
+  `x.ai/*` host method categories while keeping unsupported extension requests
+  fail-closed by default.
 - HTTP API: `server/routes/httpSchemas.ts` versions HTTP envelopes and fails
   closed for malformed, oversized, unknown-field, or unsupported-version input.
 - Setup diagnostics: `server/setupDoctor.ts`, `src/lib/setupDoctor.ts`,

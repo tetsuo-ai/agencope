@@ -36,7 +36,7 @@
       "section": "ACP And Grok Runtime",
       "userFacing": false,
       "nonBrowserContractTest": "tests/integration/backend.test.ts",
-      "manualVerification": ["Run mock and real Grok lifecycle checks, including normalized session/update message, thought, tool, tool update, runtime activity, plan, permission, error, session-notification, x.ai/session_notification, and unknown update paths."]
+      "manualVerification": ["Run mock and real Grok lifecycle checks, including normalized session/update message, thought, tool, tool update, runtime activity, plan, permission, error, session-notification, x.ai/session_notification, typed x.ai extension category routing, and unknown update paths."]
     },
     {
       "section": "Setup Doctor",

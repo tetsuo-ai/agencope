@@ -566,13 +566,19 @@ describe("backend integration", () => {
     ws.send(JSON.stringify({ type: "prompt", text: "Trigger permission request." }));
 
     await expect(unsupported).resolves.toMatchObject({
-      event: { type: "unsupported_request", method: "x.ai/terminal/create", risk: "execute" }
+      event: {
+        type: "unsupported_request",
+        method: "x.ai/terminal/create",
+        risk: "execute",
+        extensionCategory: "terminal"
+      }
     });
     await expect(permission).resolves.toMatchObject({
       event: {
         type: "permission_requested",
         method: "x.ai/terminal/create",
-        status: "unsupported"
+        status: "unsupported",
+        extensionCategory: "terminal"
       }
     });
   });

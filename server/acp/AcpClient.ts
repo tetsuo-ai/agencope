@@ -19,6 +19,7 @@ import type {
 } from "./AcpTypes";
 import { JsonRpcStream, type JsonRpcRequestHandle, type JsonRpcStreamOptions } from "./JsonRpcStream";
 import { classifyToolRisk, normalizeUnsupportedRequest, normalizeUpdate } from "./normalizeUpdate";
+import { routeGrokExtensionMethod } from "./ExtensionRouter";
 
 export interface AcpClientOptions {
   config: AgentScopeConfig;
@@ -255,7 +256,8 @@ export class AcpClient {
       status: "unsupported",
       summary: unsupported.summary,
       workspace: this.options.config.workspace,
-      risk: classifyToolRisk(request.method),
+      risk: unsupported.risk,
+      extensionCategory: unsupported.extensionCategory,
       reason: "Unsupported ACP host request. Blocked by AgentScope fail-closed policy.",
       source: "acp",
       targetClientId: unsupported.targetClientId,
@@ -275,6 +277,7 @@ export class AcpClient {
       ? (request.params as Record<string, unknown>)
       : {};
     const toolName = redactSecrets(String(params.toolName ?? params.tool ?? params.method ?? request.method));
+    const route = routeGrokExtensionMethod(toolName);
     return {
       id: makeEventId("permission"),
       type: "permission_requested",
@@ -284,7 +287,8 @@ export class AcpClient {
       status: "pending",
       summary: `Grok requested permission for ${toolName}. Review before choosing approve or deny.`,
       workspace: this.options.config.workspace,
-      risk: classifyToolRisk(toolName),
+      risk: route.risk === "unknown" ? classifyToolRisk(toolName) : route.risk,
+      extensionCategory: route.namespace === "x.ai" ? route.category : undefined,
       source: "acp",
       targetClientId: stringOrUndefined(asRecord(params._meta).targetClientId),
       correlationId: stringOrUndefined(asRecord(params._meta).correlationId),

@@ -29,6 +29,7 @@ import type {
 import { makeEventId } from "../../src/lib/events";
 import { redactSecrets, sanitizeForDisplay } from "../config";
 import type { JsonRpcNotification, JsonRpcRequest } from "./AcpTypes";
+import { routeGrokExtensionMethod } from "./ExtensionRouter";
 
 export interface NormalizeOptions {
   debugRaw: boolean;
@@ -172,7 +173,8 @@ export function normalizeUnsupportedRequest(
   request: JsonRpcRequest,
   options: NormalizeOptions
 ): UnsupportedRequestEvent {
-  const risk = classifyToolRisk(request.method);
+  const route = routeGrokExtensionMethod(request.method);
+  const risk = route.risk === "unknown" ? classifyToolRisk(request.method) : route.risk;
   const metadata = requestMetadata(request.params, "acp");
   return {
     id: makeEventId("unsupported"),
@@ -180,9 +182,12 @@ export function normalizeUnsupportedRequest(
     timestamp: new Date().toISOString(),
     requestId: request.id,
     method: request.method,
-    summary: `Agent requested host method "${request.method}". AgentScope blocks unsupported host requests by default.`,
+    summary: route.namespace === "x.ai"
+      ? `Agent requested Grok ${route.description} extension method "${request.method}". AgentScope blocks unsupported host requests by default.`
+      : `Agent requested host method "${request.method}". AgentScope blocks unsupported host requests by default.`,
     workspace: options.workspace,
     risk,
+    extensionCategory: route.namespace === "x.ai" ? route.category : undefined,
     ...metadata,
     raw: options.debugRaw ? sanitizeForDisplay(request) : undefined
   };

@@ -194,6 +194,7 @@ the UI.
 component-local event shapes for ACP data. For event changes, update:
 
 - `src/lib/events.ts`
+- `server/acp/ExtensionRouter.ts`
 - `server/acp/normalizeUpdate.ts`
 - `server/acp/AcpClient.ts` if host requests or permission flow change
 - `src/lib/dashboardState.ts`
@@ -243,6 +244,12 @@ Current mapping:
 - Unsupported host JSON-RPC requests -> `UnsupportedRequestEvent`,
   `PermissionRequestedEvent` with `status: "unsupported"`, and JSON-RPC
   `-32601`.
+- Documented Grok `x.ai/*` extension host methods are first classified by
+  `ExtensionRouter` into filesystem, Git, worktree, search, terminal, code
+  navigation, session, conversation/history, rewind, compaction, auth,
+  feedback, telemetry, share-session, or unknown categories. Unsupported
+  extension categories remain fail-closed and carry `extensionCategory` in the
+  visible events.
 - Permission decisions -> `PermissionAuditEvent`.
 - Browser-side safety decisions for session load, replay import, export,
   fail-closed actions, Headless Lab command copies and safe runs,
