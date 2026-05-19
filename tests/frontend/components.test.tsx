@@ -15,6 +15,7 @@ import { ExtensionPanelHost } from "../../src/components/ExtensionPanelHost";
 import { HeadlessLab } from "../../src/components/HeadlessLab";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { InspectorRail } from "../../src/components/InspectorRail";
+import { LeftRailNav } from "../../src/components/LeftRailNav";
 import { LocalStateManager } from "../../src/components/LocalStateManager";
 import { McpExplorer } from "../../src/components/McpExplorer";
 import { MemoryBrowser } from "../../src/components/MemoryBrowser";
@@ -130,6 +131,42 @@ describe("dashboard components", () => {
     );
 
     expect(container.querySelector(".app-frame")).toHaveClass("theme-light");
+  });
+
+  it("renders left rail navigation, workspace status, templates, and saved-run counts", () => {
+    const onNavigate = vi.fn();
+    const onRunTemplate = vi.fn();
+    render(
+      <LeftRailNav
+        state={{
+          ...initialServerState,
+          connection: "connected",
+          promptStatus: "idle",
+          localOnly: true,
+          session: {
+            sessionId: "session-1",
+            workspace: "/home/tetsuo/git/agentscope"
+          }
+        }}
+        templates={promptTemplates}
+        recentSessionCount={3}
+        savedRunCount={12}
+        commandCount={9}
+        doctorStatus="attention"
+        onNavigate={onNavigate}
+        onRunTemplate={onRunTemplate}
+      />
+    );
+
+    expect(screen.getByRole("navigation", { name: /primary cockpit navigation/i })).toBeInTheDocument();
+    expect(screen.getByText(".../tetsuo/git/agentscope")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Sessions/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Saved runs/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Repo architecture tour/i }));
+
+    expect(onNavigate).toHaveBeenNthCalledWith(1, "sessions");
+    expect(onNavigate).toHaveBeenNthCalledWith(2, "events");
+    expect(onRunTemplate).toHaveBeenCalledWith(promptTemplates[0]);
   });
 
   it("announces high-level status changes without streaming every token", () => {

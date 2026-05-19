@@ -100,6 +100,21 @@ describe("App", () => {
     });
   });
 
+  it("renders left rail primary navigation and launches prompt templates", () => {
+    render(<App />);
+    emitState(connectedState());
+
+    expect(screen.getByRole("navigation", { name: /primary cockpit navigation/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Templates/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Repo architecture tour/i }));
+
+    expect(client.send).toHaveBeenCalledWith({
+      type: "prompt",
+      text: expect.stringContaining("Explore this repository"),
+      parts: [{ type: "text", text: expect.stringContaining("Explore this repository") }]
+    });
+  });
+
   it("renders streamed messages, thoughts, tools, plans, permissions, and errors", () => {
     render(<App />);
     emitState(connectedState({ debugRaw: true }));

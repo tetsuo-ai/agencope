@@ -369,6 +369,7 @@
         "src/components/AppShell.tsx",
         "src/components/RunTimeline.tsx",
         "src/components/TimelineItem.tsx",
+        "src/components/LeftRailNav.tsx",
         "src/components/InspectorRail.tsx",
         "src/components/PromptDock.tsx",
         "src/components/CommandPalette.tsx",
@@ -387,9 +388,9 @@
         "README.md"
       ],
       "manualVerification": [
-        "Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming, selected timeline items, the inspector rail, command palette, and sticky prompt dock."
+        "Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming, selected timeline items, the left rail navigator, prompt templates, saved-run counts, setup doctor, command palette, inspector rail, and sticky prompt dock."
       ],
-      "notes": "Timeline-first cockpit shell with top system bar, left setup rail, center run timeline, right inspector, prompt dock, responsive layout, and contained shell errors.",
+      "notes": "Timeline-first cockpit shell with top system bar, left setup/navigation rail, center run timeline, right inspector, prompt dock, responsive layout, and contained shell errors.",
       "edgeCases": {
         "malformedInput": "UI Vision rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "UI Vision covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

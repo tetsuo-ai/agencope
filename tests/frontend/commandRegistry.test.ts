@@ -97,6 +97,12 @@ describe("command registry", () => {
     const memory = items.find((item) => item.id === "open-panel:memory");
 
     expect(items.map((item) => item.shortcut)).toEqual([
+      "/workspace",
+      "/sessions",
+      "/templates",
+      "/command-palette",
+      "/setup-doctor",
+      "/events",
       "/theme",
       "/mcps",
       "/hooks",
@@ -111,6 +117,9 @@ describe("command registry", () => {
     });
     memory?.onRun();
     expect(openPanel).toHaveBeenCalledWith("memory");
+    expect(items.find((item) => item.id === "open-panel:setup-doctor")).toMatchObject({
+      label: "Open setup doctor"
+    });
   });
 });
 

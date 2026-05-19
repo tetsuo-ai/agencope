@@ -207,6 +207,12 @@ describe("browser storage policy", () => {
         selectedPanel: "terminal-setup"
       }
     }).state.ui.selectedPanel).toBe("terminal-setup");
+    expect(normalizeBrowserStorage({
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      ui: {
+        selectedPanel: "setup-doctor"
+      }
+    }).state.ui.selectedPanel).toBe("setup-doctor");
 
     const normalized = normalizeBrowserStorage({
       schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,

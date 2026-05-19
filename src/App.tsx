@@ -20,6 +20,7 @@ import {
   type HeadlessLabUnsupportedAction
 } from "./components/HeadlessLab";
 import { InspectorRail } from "./components/InspectorRail";
+import { LeftRailNav } from "./components/LeftRailNav";
 import { McpExplorer, type McpUnsupportedAction } from "./components/McpExplorer";
 import { MemoryBrowser, type MemoryUnsupportedAction } from "./components/MemoryBrowser";
 import { PerformanceDiagnosticsPanel } from "./components/PerformanceDiagnosticsPanel";
@@ -901,6 +902,20 @@ export function App() {
       : "comfortable";
   const cockpitTheme = grokLightThemeEnabled(configOverviewSnapshot) ? "light" : "dark";
   const permissionRules = permissionRulesFromConfig(configOverviewSnapshot);
+  const recentSessionCount =
+    localStateSnapshot?.state.recentSessions.length ?? browserStorageState.recentSessions.length;
+  const savedRunCount = localStateSnapshot?.state.replayEvents.length ?? 0;
+  const doctorStatus = doctorLoading
+    ? "loading"
+    : doctorReport === null
+      ? "pending"
+      : doctorReport.ok
+        ? "ready"
+        : "attention";
+  const navigateLeftRail = (target: BrowserSelectedPanel) => {
+    rememberSelectedPanel(target);
+    focusPanelTarget(target);
+  };
 
   return (
     <ErrorBoundary label="App shell">
@@ -918,30 +933,46 @@ export function App() {
       }
       leftRail={
         <ErrorBoundary label="Left rail">
-          <CommandPalette items={commandItems} />
+          <LeftRailNav
+            state={state.server}
+            templates={templates}
+            recentSessionCount={recentSessionCount}
+            savedRunCount={savedRunCount}
+            commandCount={commandItems.length}
+            doctorStatus={doctorStatus}
+            onNavigate={navigateLeftRail}
+            onRunTemplate={(template) => submitPromptText(template.body)}
+          />
+          <div data-panel-target="command-palette" tabIndex={-1}>
+            <CommandPalette items={commandItems} />
+          </div>
           <SafetyBanner state={state.server} />
-          <SetupDoctor
-            report={doctorReport}
-            loading={doctorLoading}
-            error={doctorError}
-            onRefresh={() => void loadDoctor()}
-          />
-          <SessionControls
-            state={state.server}
-            onNewSession={() => connectionRef.current?.send({ type: "resetSession" })}
-            onLoadSession={loadSessionFromUi}
-            onCopySession={copySession}
-          />
-          <SessionsPanel
-            state={state.server}
-            localState={localStateSnapshot}
-            loading={localStateLoading}
-            error={localStateError}
-            onRefresh={() => void loadLocalState()}
-            onDelete={() => void clearLocalState()}
-            onLoadSession={loadSessionFromUi}
-            onUnsupportedSessionAction={blockUnsupportedSessionAction}
-          />
+          <div data-panel-target="setup-doctor" tabIndex={-1}>
+            <SetupDoctor
+              report={doctorReport}
+              loading={doctorLoading}
+              error={doctorError}
+              onRefresh={() => void loadDoctor()}
+            />
+          </div>
+          <div data-panel-target="sessions" tabIndex={-1}>
+            <SessionControls
+              state={state.server}
+              onNewSession={() => connectionRef.current?.send({ type: "resetSession" })}
+              onLoadSession={loadSessionFromUi}
+              onCopySession={copySession}
+            />
+            <SessionsPanel
+              state={state.server}
+              localState={localStateSnapshot}
+              loading={localStateLoading}
+              error={localStateError}
+              onRefresh={() => void loadLocalState()}
+              onDelete={() => void clearLocalState()}
+              onLoadSession={loadSessionFromUi}
+              onUnsupportedSessionAction={blockUnsupportedSessionAction}
+            />
+          </div>
         </ErrorBoundary>
       }
       timeline={

@@ -377,12 +377,15 @@ are in [Demo and screenshots](docs/demo.md).
 - Release compatibility: `server/release.ts`, `/health`, `src/lib/events.ts`,
   and `src/components/SessionHeader.tsx` expose AgentScope version, build mode,
   raw-debug state, ACP protocol, and Grok ACP server version.
-- React cockpit: `src/components/AppShell.tsx`, `RunTimeline.tsx`,
-  `TimelineItem.tsx`, `InspectorRail.tsx`, `EventInspector.tsx`,
-  `DiffViewer.tsx`, `PromptDock.tsx`, and `CommandPalette.tsx` compose the
-  working app shell while `EventLog.tsx` remains the advanced/debug event
-  table. `ErrorBoundary.tsx` contains shell, timeline, inspector, panel, and
-  extension-rendered failures. Timeline search, category filters,
+- React cockpit: `src/components/AppShell.tsx`, `LeftRailNav.tsx`,
+  `RunTimeline.tsx`, `TimelineItem.tsx`, `InspectorRail.tsx`,
+  `EventInspector.tsx`, `DiffViewer.tsx`, `PromptDock.tsx`, and
+  `CommandPalette.tsx` compose the working app shell while `EventLog.tsx`
+  remains the advanced/debug event table. The left rail exposes workspace and
+  session state, prompt templates, saved-run counts, setup doctor, command
+  palette, and primary panel navigation. `ErrorBoundary.tsx` contains shell,
+  timeline, inspector, panel, and extension-rendered failures. Timeline search,
+  category filters,
   follow-stream state, selected entries, and scroll anchors are persisted
   through schema-versioned browser storage.
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
@@ -405,9 +408,11 @@ are in [Demo and screenshots](docs/demo.md).
   dock safety preview shows workspace, local mode, raw-debug state, yolo state,
   likely tool risk, and whether read-only mode is guidance or enforced policy.
   The prompt dock can insert text-only `@file` references for future attachment
-  support without reading files or uploading content. `/theme`, `/mcps`,
-  `/hooks`, `/plugins`, `/memory`, `/plan`, and `/terminal-setup` focus the
-  matching cockpit panels from the command palette or prompt.
+  support without reading files or uploading content. `/workspace`,
+  `/sessions`, `/templates`, `/command-palette`, `/setup-doctor`, `/events`,
+  `/theme`, `/mcps`, `/hooks`, `/plugins`, `/memory`, `/plan`, and
+  `/terminal-setup` focus the matching cockpit panels from the command palette
+  or prompt.
 - React panels and shell: `src/components/*`.
 - Extension API: panel, event handler, and prompt template registration.
 - Prompt workflows: `examples/prompts/*`.

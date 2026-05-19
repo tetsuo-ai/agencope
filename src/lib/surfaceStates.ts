@@ -51,6 +51,7 @@ const SURFACE_DESCRIPTORS: SurfaceDescriptor[] = [
   ["Headless Lab", "HeadlessLab"],
   ["Hook Plugin Inspector", "HookPluginInspector"],
   ["Inspector Rail", "InspectorRail"],
+  ["Left Rail Nav", "LeftRailNav"],
   ["Local State Manager", "LocalStateManager"],
   ["MCP Explorer", "McpExplorer"],
   ["Memory Browser", "MemoryBrowser"],

@@ -16,6 +16,12 @@ export interface CoreCommandActions {
 }
 
 export type PanelCommandTarget =
+  | "workspace"
+  | "sessions"
+  | "templates"
+  | "command-palette"
+  | "setup-doctor"
+  | "events"
   | "theme"
   | "mcps"
   | "hooks"
@@ -137,6 +143,36 @@ const PANEL_COMMANDS: Array<{
   label: string;
   description: string;
 }> = [
+  {
+    target: "workspace",
+    label: "Open workspace summary",
+    description: "Focus the active workspace and session summary"
+  },
+  {
+    target: "sessions",
+    label: "Open sessions",
+    description: "Focus session controls and recent sessions"
+  },
+  {
+    target: "templates",
+    label: "Open prompt templates",
+    description: "Focus read-only prompt starters"
+  },
+  {
+    target: "command-palette",
+    label: "Open command palette",
+    description: "Focus the command launcher"
+  },
+  {
+    target: "setup-doctor",
+    label: "Open setup doctor",
+    description: "Focus local setup diagnostics"
+  },
+  {
+    target: "events",
+    label: "Open saved runs",
+    description: "Focus replay imports, exports, and event log"
+  },
   {
     target: "theme",
     label: "Open theme settings",

@@ -364,6 +364,73 @@ h3 {
   overflow: auto;
 }
 
+.left-nav-panel {
+  gap: 12px;
+}
+
+.compact-meta {
+  grid-template-columns: 62px minmax(0, 1fr);
+}
+
+.rail-nav,
+.template-quick-list {
+  display: grid;
+  gap: 7px;
+}
+
+.rail-nav-button,
+.template-quick-action {
+  width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 8px;
+  text-align: left;
+}
+
+.rail-nav-button span,
+.template-quick-action span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.rail-nav-button strong,
+.template-quick-action strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-nav-button small,
+.template-quick-action small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-nav-count {
+  margin-left: auto;
+  min-width: 24px;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 7px;
+  color: var(--accent);
+  font-size: 0.73rem;
+}
+
+.rail-section-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
 .remediation {
   display: grid;
   gap: 7px;

@@ -54,7 +54,7 @@
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/visual/app.visual.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
-      "manualVerification": ["Inspect timeline-first cockpit layout, rails, inspector, command palette, prompt dock, and error boundaries across breakpoints."]
+      "manualVerification": ["Inspect timeline-first cockpit layout, left rail navigation, workspace/session summary, prompt templates, saved-run counts, setup doctor, inspector, command palette, prompt dock, and error boundaries across breakpoints."]
     },
     {
       "section": "Visual Design System",

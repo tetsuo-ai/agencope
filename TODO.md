@@ -332,7 +332,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Replace the current two-column panel stack with a three-pane cockpit.
 - [x] Add a top system bar with identity, connection, model, workspace, session,
   sandbox, memory, raw debug, and yolo state.
-- [ ] Add a left rail for sessions, workspace, prompt templates, command
+- [x] Add a left rail for sessions, workspace, prompt templates, command
   palette, saved runs, setup doctor, and primary navigation.
 - [ ] Add a center run timeline for user prompts, assistant messages, thoughts,
   tool calls, plans, permissions, file changes, terminal tasks, background

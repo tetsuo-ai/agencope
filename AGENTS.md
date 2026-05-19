@@ -341,8 +341,8 @@ errors; update tests before changing those caps.
 - Use `lucide-react` icons for new icon UI when an icon is appropriate.
 - Major UI work should move toward the `TODO.md` cockpit direction: semantic
   color tokens, neutral dark surfaces, dense layout, accessible states,
-  8px-or-less panel/card radius, no decorative blobs/gradients, no overflow,
-  and no overlapping text.
+  left rail navigation, 8px-or-less panel/card radius, no decorative
+  blobs/gradients, no overflow, and no overlapping text.
 - Browser code should use `src/lib/client.ts` and typed
   `AgentScopeClientMessage` values rather than parsing ACP directly.
 - Prompt slash commands must route through `src/lib/slashCommands.ts`; do not
