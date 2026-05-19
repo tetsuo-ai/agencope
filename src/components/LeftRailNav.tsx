@@ -123,11 +123,17 @@ export function LeftRailNav({
       <nav className="rail-nav" aria-label="Primary cockpit navigation">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const accessibleName = [
+            item.label,
+            item.detail,
+            typeof item.count === "number" ? String(item.count) : ""
+          ].filter(Boolean).join(" ");
           return (
             <button
               key={item.id}
               type="button"
               className="rail-nav-button"
+              aria-label={accessibleName}
               onClick={() => onNavigate(item.id)}
             >
               <Icon size={15} aria-hidden="true" />

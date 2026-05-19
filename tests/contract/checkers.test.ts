@@ -4,7 +4,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkDocsContract } from "../../scripts/check-docs-contract";
-import { checkE2ECoverage } from "../../scripts/check-e2e-coverage";
+import {
+  checkE2ECoverage,
+  requiredE2EStateCoverage,
+  requiredE2EWorkflowCoverage
+} from "../../scripts/check-e2e-coverage";
 import { checkGrokDocCoverage } from "../../scripts/check-grok-doc-coverage";
 import { checkSchemaContract } from "../../scripts/check-schema-contract";
 import { checkCoverageArtifacts } from "../../scripts/snapshot-grok-doc-coverage";
@@ -20,6 +24,17 @@ import {
   requiredValidationCommands,
   unsupportedValidationCommands
 } from "../../scripts/validation-commands";
+
+function coverageEntry(name: string) {
+  return {
+    name,
+    coverage: "playwright",
+    tests: ["tests/smoke/app.spec.ts"],
+    projects: ["chromium"],
+    viewports: ["desktop"],
+    assertions: [`${name} is covered by browser smoke assertions.`]
+  };
+}
 
 describe("completion contract checkers", () => {
   it("parses TODO rows with stable ids and sections", () => {
@@ -143,6 +158,74 @@ describe("completion contract checkers", () => {
       writeFileSync("src/surface.ts", "// TODO replace with real implementation\nexport {};\n");
       writeMatrix();
       expectTodoContractError("src/surface.ts:1 contains a TODO/FIXME comment");
+    } finally {
+      process.chdir(cwd);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects incomplete E2E workflow and state evidence", () => {
+    const cwd = process.cwd();
+    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-e2e-contract-"));
+    const workflowEntries = requiredE2EWorkflowCoverage.map((name) => coverageEntry(name));
+    const stateEntries = requiredE2EStateCoverage.map((name) => coverageEntry(name));
+    const writeMatrix = (overrides: Record<string, unknown> = {}) => {
+      writeFileSync(
+        "docs/e2e-coverage-matrix.json",
+        JSON.stringify({
+          version: 1,
+          source: "TODO.md",
+          sections: [{
+            section: "Testing Contract",
+            userFacing: false,
+            nonBrowserContractTest: "tests/foundation.test.ts",
+            workflowCoverage: workflowEntries,
+            stateCoverage: stateEntries,
+            manualVerification: ["Run E2E coverage gates."],
+            ...overrides
+          }]
+        })
+      );
+    };
+    const expectE2EContractError = (expected: string) => {
+      let message = "";
+      try {
+        checkE2ECoverage("docs/e2e-coverage-matrix.json", "TODO.md");
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain(expected);
+    };
+
+    try {
+      process.chdir(tempDir);
+      mkdirSync("docs", { recursive: true });
+      mkdirSync("tests/smoke", { recursive: true });
+      writeFileSync("TODO.md", "## Testing Contract\n\n- [x] Maintain 100% E2E coverage.\n");
+      writeFileSync("tests/foundation.test.ts", "export {};\n");
+      writeFileSync("tests/smoke/app.spec.ts", "export {};\n");
+
+      writeMatrix({ workflowCoverage: workflowEntries.slice(1) });
+      expectE2EContractError('Testing Contract.workflowCoverage: missing required coverage for "first run"');
+
+      writeMatrix({ stateCoverage: stateEntries.slice(1) });
+      expectE2EContractError('Testing Contract.stateCoverage: missing required coverage for "loading"');
+
+      writeMatrix({
+        workflowCoverage: [
+          ...workflowEntries.slice(0, -1),
+          { ...coverageEntry("safe demo mode"), projects: ["Desktop Chrome"] }
+        ]
+      });
+      expectE2EContractError('Testing Contract.workflowCoverage.safe demo mode: unknown Playwright project "Desktop Chrome"');
+
+      writeMatrix({
+        workflowCoverage: [
+          ...workflowEntries.slice(0, -1),
+          { ...coverageEntry("safe demo mode"), tests: ["tests/foundation.test.ts"] }
+        ]
+      });
+      expectE2EContractError("Testing Contract.workflowCoverage.safe demo mode: Playwright coverage must include a smoke test path.");
     } finally {
       process.chdir(cwd);
       rmSync(tempDir, { recursive: true, force: true });

@@ -273,6 +273,11 @@ All notable changes to AgentScope will be documented in this file.
 - Added command-palette modal focus looping, arrow-key command navigation,
   explicit close control, and focusable/copyable Event Log rows with arrow-key
   row navigation, plus unique accessible names for session load/replay actions.
+- Added a tablet Chromium Playwright project and fail-closed E2E workflow/state
+  coverage evidence for every shipped browser workflow and required UI state,
+  including explicit accessible labels and visible command search in collapsed
+  tablet rail navigation, plus mobile rail overflow protection at
+  zoom-equivalent widths.
 - Reconciled completed Testing Contract TODO coverage for 100% coverage
   thresholds, unit and integration gates, responsive/artifact E2E checks,
   accessibility/visual/performance/security scripts, failure-mode tests, and

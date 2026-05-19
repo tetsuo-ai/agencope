@@ -51,6 +51,8 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const viewportWidth = page.viewportSize()?.width ?? await page.evaluate(() => window.innerWidth);
+  const isTabletLayout = viewportWidth <= 1180 && viewportWidth > 820;
 
   expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   const reducedMotionSpin = await page.evaluate(() => {
@@ -314,8 +316,11 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     const columns = getComputedStyle(cockpit).gridTemplateColumns
       .split(/\s+/)
       .filter(Boolean);
-    if (window.innerWidth > 820 && columns.length < 3) {
+    if (window.innerWidth > 1180 && columns.length < 3) {
       issues.push("desktop cockpit is not a three-pane layout");
+    }
+    if (window.innerWidth <= 1180 && window.innerWidth > 820 && columns.length !== 2) {
+      issues.push("tablet cockpit is not a collapsed-rail two-column layout");
     }
     if (window.innerWidth <= 820 && columns.length !== 1) {
       issues.push("mobile cockpit is not a single timeline-first column");
@@ -684,7 +689,22 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     const issues: string[] = [];
     const root = document.documentElement;
     if (root.scrollWidth - root.clientWidth > 4) {
-      issues.push("zoom-equivalent viewport has horizontal document overflow");
+      const offenders = Array.from(document.body.querySelectorAll<HTMLElement>("*"))
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: String(element.getAttribute("class") ?? ""),
+            id: element.id,
+            width: Math.round(rect.width),
+            right: Math.round(rect.right),
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth
+          };
+        })
+        .filter((entry) => entry.right - root.clientWidth > 4 || entry.scrollWidth - entry.clientWidth > 4)
+        .slice(0, 5);
+      issues.push(`zoom-equivalent viewport has horizontal document overflow: ${JSON.stringify(offenders)}`);
     }
     const cockpit = document.querySelector(".cockpit-grid");
     const columns = cockpit
@@ -747,7 +767,11 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(page.getByText("ACP 1").first()).toBeVisible();
   await expect(page.getByText("Grok 0.0.0").first()).toBeVisible();
   await expect(page.getByText("normalized", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Local history disabled/i)).toBeVisible();
+  if (isTabletLayout) {
+    await expect(page.getByRole("button", { name: /Sessions/i })).toBeVisible();
+  } else {
+    await expect(page.getByText(/Local history disabled/i)).toBeVisible();
+  }
   await expect
     .poll(() => page.evaluate(() => window.__agentScopeSockets?.length ?? 0))
     .toBeGreaterThan(0);
@@ -786,7 +810,9 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   expect(riskLabels).toContain("read");
   expect(riskLabels.every((label) => label.length > 0)).toBe(true);
   await expect(page.getByText("Read repository structure")).toBeVisible();
-  await page.getByText("Thought Stream").click();
+  const thoughtSummary = page.locator("summary").filter({ hasText: "Thought Stream" });
+  await thoughtSummary.focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByText(/Inspecting repository context/i).first()).toBeVisible();
 
   const commandSearchButton = page.getByRole("button", { name: /search commands/i });
@@ -863,9 +889,11 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await page.getByRole("button", { name: /send prompt/i }).click();
   await expect(page.getByText("/yolo is not supported by AgentScope.").first()).toBeVisible();
 
-  await page.getByLabel(/load session id/i).fill("existing-session-123");
-  await page.getByRole("button", { name: /^load existing session id$/i }).click();
-  await expect(page.getByText("existing-session-123").first()).toBeVisible();
+  if (!isTabletLayout) {
+    await page.getByLabel(/load session id/i).fill("existing-session-123");
+    await page.getByRole("button", { name: /^load existing session id$/i }).click();
+    await expect(page.getByText("existing-session-123").first()).toBeVisible();
+  }
 
   const accessibilityIssues = await page.evaluate(() => {
     const issues: string[] = [];
@@ -950,6 +978,11 @@ test("renders every setup doctor outcome in the browser", async ({ page }) => {
   });
 
   await page.goto("/");
+
+  if ((page.viewportSize()?.width ?? 0) <= 1180 && (page.viewportSize()?.width ?? 0) > 820) {
+    await expect(page.getByRole("button", { name: /Setup doctor attention/i })).toBeVisible();
+    return;
+  }
 
   await expect(page.getByRole("heading", { name: "Setup Doctor" })).toBeVisible();
   await expect(page.getByText("needs attention").first()).toBeVisible();

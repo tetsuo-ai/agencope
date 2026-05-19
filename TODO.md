@@ -812,16 +812,16 @@ side panels explain, steer, and audit the timeline.
 - [x] Expand integration tests for Grok process lifecycle, ACP lifecycle,
   WebSocket behavior, reconnect, session load, permission decisions, MCP config,
   hooks/plugins, memory metadata, and setup doctor.
-- [ ] Expand Playwright tests for desktop, tablet, mobile, demo mode, real
+- [x] Expand Playwright tests for desktop, tablet, mobile, demo mode, real
   WebSocket streaming, prompt send, stop, retry, command palette, inspector,
   filters, session browser, permissions, and export.
-- [ ] Maintain 100% E2E coverage for every shipped user workflow: first run,
+- [x] Maintain 100% E2E coverage for every shipped user workflow: first run,
   setup doctor, connect, reconnect, new session, load session, prompt send,
   streaming, stop, retry, command palette, slash commands, timeline filters,
   timeline search, inspector, permissions, raw-debug off/on, MCP, memory,
   hooks/plugins, DAD, sessions, replay, import, export, settings, local-state
   clear, error recovery, unsupported requests, and safe demo mode.
-- [ ] Maintain 100% E2E state coverage for loading, empty, success, running,
+- [x] Maintain 100% E2E state coverage for loading, empty, success, running,
   disconnected, reconnecting, error, permission denied, unsupported, redacted,
   raw-debug disabled, raw-debug enabled, degraded capability, and recovery
   states.
@@ -911,7 +911,7 @@ These commands must pass before any section is called complete:
 - [x] Accessibility, responsive behavior, keyboard control, visual states, and
   error states are tested.
 - [x] 100% coverage remains enforced.
-- [ ] 100% end-to-end user-flow coverage remains enforced.
+- [x] 100% end-to-end user-flow coverage remains enforced.
 - [x] Real Grok smoke tests pass locally.
 - [ ] CI passes.
 - [x] Changelog and docs reflect the completed section.

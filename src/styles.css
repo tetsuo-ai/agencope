@@ -1505,9 +1505,21 @@ summary {
     padding: 0;
   }
 
-  .left-rail .command-panel .panel-title,
-  .left-rail .command-panel .palette-trigger {
+  .left-rail .command-panel .panel-title {
     display: none;
+  }
+
+  .left-rail .command-panel .palette-trigger {
+    width: 46px;
+    min-height: 46px;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .left-rail .command-panel .palette-trigger svg {
+    flex: 0 0 auto;
   }
 
   .left-nav-panel {
@@ -1623,6 +1635,7 @@ summary {
 
   .cockpit-grid {
     grid-template-columns: 1fr;
+    overflow-x: hidden;
   }
 
   .run-stage {
@@ -1679,8 +1692,8 @@ summary {
 
   .left-nav-panel {
     justify-items: stretch;
-    width: max-content;
-    min-width: 100%;
+    width: 100%;
+    min-width: 0;
   }
 
   .left-nav-panel .panel-title,

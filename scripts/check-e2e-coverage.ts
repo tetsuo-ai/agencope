@@ -14,7 +14,18 @@ interface E2ESectionCoverage {
   coverageTypes?: string[];
   tests?: string[];
   nonBrowserContractTest?: string;
+  workflowCoverage?: E2ENamedCoverage[];
+  stateCoverage?: E2ENamedCoverage[];
   manualVerification: string[];
+}
+
+interface E2ENamedCoverage {
+  name: string;
+  coverage: "playwright" | "non-browser-contract";
+  tests: string[];
+  projects?: string[];
+  viewports?: string[];
+  assertions: string[];
 }
 
 interface E2ECoverageMatrix {
@@ -29,6 +40,68 @@ const categoryMap: Record<string, string> = {
   performance: "performance",
   security: "security"
 };
+
+export const requiredE2EWorkflowCoverage = [
+  "first run",
+  "setup doctor",
+  "connect",
+  "reconnect",
+  "new session",
+  "load session",
+  "prompt send",
+  "real WebSocket streaming",
+  "stop",
+  "retry",
+  "command palette",
+  "slash commands",
+  "timeline filters",
+  "timeline search",
+  "inspector",
+  "permissions",
+  "raw-debug off",
+  "raw-debug on",
+  "MCP",
+  "memory",
+  "hooks/plugins",
+  "DAD",
+  "sessions",
+  "session browser",
+  "replay",
+  "import",
+  "export",
+  "settings",
+  "local-state clear",
+  "error recovery",
+  "unsupported requests",
+  "safe demo mode"
+] as const;
+
+export const requiredE2EStateCoverage = [
+  "loading",
+  "empty",
+  "success",
+  "running",
+  "disconnected",
+  "reconnecting",
+  "error",
+  "permission denied",
+  "unsupported",
+  "redacted",
+  "raw-debug disabled",
+  "raw-debug enabled",
+  "degraded capability",
+  "recovery"
+] as const;
+
+const knownPlaywrightProjects = new Set([
+  "chromium",
+  "tablet-chromium",
+  "mobile-chromium",
+  "raw-debug-chromium",
+  "visual-desktop",
+  "visual-tablet",
+  "visual-mobile"
+]);
 
 export function checkE2ECoverage(
   matrixPath = "docs/e2e-coverage-matrix.json",
@@ -63,12 +136,37 @@ export function checkE2ECoverage(
     if (!todoSections.has(coverage.section)) {
       errors.push(`Stale E2E coverage mapping: "${coverage.section}" is not in TODO.md`);
     }
+    validateKnownProjects(coverage, errors);
+    if (coverage.section === "Testing Contract") {
+      validateNamedCoverage(
+        coverage.section,
+        "workflowCoverage",
+        coverage.workflowCoverage,
+        requiredE2EWorkflowCoverage,
+        errors
+      );
+      validateNamedCoverage(
+        coverage.section,
+        "stateCoverage",
+        coverage.stateCoverage,
+        requiredE2EStateCoverage,
+        errors
+      );
+    }
   }
 
   if (errors.length > 0) {
     throw new Error(`E2E coverage check failed:\n${errors.join("\n")}`);
   }
   return rows.map((row) => row.id);
+}
+
+function validateKnownProjects(coverage: E2ESectionCoverage, errors: string[]): void {
+  for (const project of coverage.playwrightProjects ?? []) {
+    if (!knownPlaywrightProjects.has(project)) {
+      errors.push(`${coverage.section}: unknown Playwright project "${project}"`);
+    }
+  }
 }
 
 function validateCoverage(
@@ -105,6 +203,81 @@ function validateCoverage(
   } else {
     assertFileExists(coverage.nonBrowserContractTest, `${section}.nonBrowserContractTest`);
   }
+}
+
+function validateNamedCoverage(
+  section: string,
+  field: "workflowCoverage" | "stateCoverage",
+  entries: E2ENamedCoverage[] | undefined,
+  required: readonly string[],
+  errors: string[]
+): void {
+  try {
+    assertNonEmptyArray(entries, `${section}.${field}`);
+  } catch (error) {
+    errors.push((error as Error).message);
+    return;
+  }
+
+  const expected = new Set(required.map(normalizeCoverageName));
+  const actual = new Map(entries.map((entry) => [normalizeCoverageName(entry.name), entry]));
+
+  for (const name of required) {
+    if (!actual.has(normalizeCoverageName(name))) {
+      errors.push(`${section}.${field}: missing required coverage for "${name}"`);
+    }
+  }
+  for (const entry of entries) {
+    if (!expected.has(normalizeCoverageName(entry.name))) {
+      errors.push(`${section}.${field}: stale coverage entry "${entry.name}"`);
+    }
+    validateNamedCoverageEntry(section, field, entry, errors);
+  }
+}
+
+function validateNamedCoverageEntry(
+  section: string,
+  field: "workflowCoverage" | "stateCoverage",
+  entry: E2ENamedCoverage,
+  errors: string[]
+): void {
+  const label = `${section}.${field}.${entry.name}`;
+  try {
+    assertNonEmptyArray(entry.tests, `${label}.tests`);
+    assertNonEmptyArray(entry.assertions, `${label}.assertions`);
+  } catch (error) {
+    errors.push((error as Error).message);
+  }
+
+  for (const path of entry.tests ?? []) {
+    assertFileExists(path, `${label}.tests`);
+  }
+
+  if (entry.coverage === "playwright") {
+    try {
+      assertNonEmptyArray(entry.projects, `${label}.projects`);
+      assertNonEmptyArray(entry.viewports, `${label}.viewports`);
+    } catch (error) {
+      errors.push((error as Error).message);
+    }
+    if (!(entry.tests ?? []).some((path) => path.startsWith("tests/smoke/") || path.startsWith("tests/smoke-raw/"))) {
+      errors.push(`${label}: Playwright coverage must include a smoke test path.`);
+    }
+    for (const project of entry.projects ?? []) {
+      if (!knownPlaywrightProjects.has(project)) {
+        errors.push(`${label}: unknown Playwright project "${project}"`);
+      }
+    }
+    return;
+  }
+
+  if (entry.coverage !== "non-browser-contract") {
+    errors.push(`${label}: coverage must be "playwright" or "non-browser-contract".`);
+  }
+}
+
+function normalizeCoverageName(name: string): string {
+  return name.trim().toLowerCase();
 }
 
 if (isMainModule(import.meta.url)) {

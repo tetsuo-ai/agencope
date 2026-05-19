@@ -41,7 +41,7 @@
     {
       "section": "Setup Doctor",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts"],
@@ -50,7 +50,7 @@
     {
       "section": "UI Vision",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome", "visual-desktop", "visual-tablet", "visual-mobile"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium", "visual-desktop", "visual-tablet", "visual-mobile"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/visual/app.visual.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
@@ -59,7 +59,7 @@
     {
       "section": "Visual Design System",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome", "visual-desktop", "visual-tablet", "visual-mobile"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium", "visual-desktop", "visual-tablet", "visual-mobile"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/visual/app.visual.spec.ts", "tests/frontend/components.test.tsx"],
@@ -68,7 +68,7 @@
     {
       "section": "Core UI Components",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
@@ -77,7 +77,7 @@
     {
       "section": "Interaction Model",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/frontend/timeline.test.ts", "tests/contract/keyboardPaths.test.ts"],
@@ -86,7 +86,7 @@
     {
       "section": "Sessions And Replay",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/grokSessions.test.ts", "tests/frontend/grokSessions.test.ts", "tests/frontend/localState.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
@@ -95,7 +95,7 @@
     {
       "section": "Prompt, Slash Commands, And Command Palette",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/frontend/slashCommands.test.ts"],
@@ -104,7 +104,7 @@
     {
       "section": "Permissions, Safety, And Sandbox",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome", "raw-debug-chromium"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium", "raw-debug-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts", "tests/frontend/permissionModel.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/events.test.ts", "tests/server/AcpClient.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/config.test.ts", "tests/server/configOverview.test.ts", "tests/server/setupDoctor.test.ts"],
@@ -113,7 +113,7 @@
     {
       "section": "Tools, Terminal, Background Tasks, And Scheduler",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/normalizeUpdate.test.ts", "tests/frontend/events.test.ts", "tests/frontend/toolPresentation.test.ts", "tests/frontend/backgroundTasks.test.ts", "tests/frontend/components.test.tsx"],
@@ -122,7 +122,7 @@
     {
       "section": "MCP Explorer",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/config.test.ts", "tests/server/routes.test.ts", "tests/frontend/mcp.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
@@ -131,7 +131,7 @@
     {
       "section": "Skills, Agents, Subagents, And Personas",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/skillsAgents.test.ts", "tests/server/routes.test.ts", "tests/frontend/skillsAgents.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
@@ -140,7 +140,7 @@
     {
       "section": "Hooks, Plugins, Marketplace, And DAD",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/hooksPlugins.test.ts", "tests/server/routes.test.ts", "tests/frontend/hooksPlugins.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
@@ -149,7 +149,7 @@
     {
       "section": "Memory Browser",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/memory.test.ts", "tests/server/routes.test.ts", "tests/frontend/memory.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
@@ -158,7 +158,7 @@
     {
       "section": "Configuration, Auth, Models, Rules, And Themes",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/configOverview.test.ts", "tests/server/routes.test.ts", "tests/frontend/configOverview.test.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx"],
@@ -167,7 +167,7 @@
     {
       "section": "Headless Lab And Automation",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/server/headlessRun.test.ts", "tests/server/routes.test.ts", "tests/frontend/headlessLab.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
@@ -176,7 +176,7 @@
     {
       "section": "Observability, Debugging, And Export",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome", "raw-debug-chromium"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium", "raw-debug-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts", "tests/frontend/observability.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/integration/backend.test.ts"],
@@ -185,7 +185,7 @@
     {
       "section": "Performance, Reliability, And Local Data",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/frontend/performance.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/frontend/dashboardState.test.ts", "tests/frontend/browserStorage.test.ts", "tests/frontend/timeline.test.ts", "tests/frontend/observability.test.ts", "tests/server/JsonRpcStream.test.ts", "tests/server/runtime.test.ts", "tests/server/routes.test.ts", "tests/server/localState.test.ts", "tests/integration/backend.test.ts"],
@@ -212,7 +212,7 @@
     {
       "section": "Accessibility",
       "userFacing": true,
-      "playwrightProjects": ["chromium", "Mobile Chrome"],
+      "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile", "zoom-200", "high-contrast"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx", "tests/contract/keyboardPaths.test.ts"],
@@ -222,7 +222,379 @@
       "section": "Testing Contract",
       "userFacing": false,
       "nonBrowserContractTest": "tests/foundation.test.ts",
-      "manualVerification": ["Verify coverage, E2E, raw debug, real Grok, accessibility, visual, performance, and security gates."]
+      "workflowCoverage": [
+        {
+          "name": "first run",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow loads the cockpit from an empty browser state and verifies setup, shell, prompt dock, status, and diagnostics surfaces render."]
+        },
+        {
+          "name": "setup doctor",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The setup-doctor browser test renders every DOCTOR_CHECK_IDS outcome plus remediation states."]
+        },
+        {
+          "name": "connect",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow waits for a connected state, visible session metadata, and a live WebSocket client."]
+        },
+        {
+          "name": "reconnect",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow closes the tracked socket and observes a replacement socket; integration coverage verifies stable-client reconnect state restoration."]
+        },
+        {
+          "name": "new session",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Session controls and app tests cover reset/new session commands and resulting state updates."]
+        },
+        {
+          "name": "load session",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow loads an explicit session ID; app tests cover local and Grok session-row load actions."]
+        },
+        {
+          "name": "prompt send",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow submits prompt text and verifies streamed dashboard activity; app tests assert WebSocket prompt payloads."]
+        },
+        {
+          "name": "real WebSocket streaming",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow uses the browser WebSocket against the Node bridge with the mock Grok stdio process; integration tests assert ordered state/event streaming."]
+        },
+        {
+          "name": "stop",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow verifies stop controls are present; integration coverage verifies cancelPrompt produces cancelled prompt_result and visible error state."]
+        },
+        {
+          "name": "retry",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow verifies retry controls are present; app tests cover retry prompt routing after prompt activity."]
+        },
+        {
+          "name": "command palette",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow opens, searches, and closes the command palette; component tests cover modal focus looping and arrow-key navigation."]
+        },
+        {
+          "name": "slash commands",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/slashCommands.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Slash command parsing and fail-closed unsupported command rendering are covered by browser smoke and focused parser tests."]
+        },
+        {
+          "name": "timeline filters",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow toggles tool filtering; component tests cover every filter category and persisted filter state."]
+        },
+        {
+          "name": "timeline search",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/timeline.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow searches for x.ai/fs/list and validates match count and persisted query state."]
+        },
+        {
+          "name": "inspector",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow selects a tool event and verifies inspector details; component tests cover inspector copy/export paths."]
+        },
+        {
+          "name": "permissions",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/permissionModel.test.ts", "tests/server/AcpClient.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow triggers unsupported host permission UI; focused tests cover supported decisions, denied decisions, scope support, and fail-closed requests."]
+        },
+        {
+          "name": "raw-debug off",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/contract/redaction-surfaces.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The default smoke flow verifies normalized/raw-off status and redacted export surfaces without raw payload exposure."]
+        },
+        {
+          "name": "raw-debug on",
+          "coverage": "playwright",
+          "tests": ["tests/smoke-raw/raw-debug.spec.ts", "tests/contract/redaction-surfaces.test.ts"],
+          "projects": ["raw-debug-chromium"],
+          "viewports": ["desktop"],
+          "assertions": ["The raw-debug smoke flow starts the bridge with AGENTSCOPE_DEBUG_RAW=1 and verifies gated raw ACP details."]
+        },
+        {
+          "name": "MCP",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/mcp.test.ts", "tests/server/config.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow verifies MCP surfaces exist; focused tests cover MCP config parsing, redaction, runtime states, and fail-closed controls."]
+        },
+        {
+          "name": "memory",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/memory.test.ts", "tests/server/memory.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow verifies memory surfaces exist; focused tests cover disabled/enabled metadata, redacted previews, and retention controls."]
+        },
+        {
+          "name": "hooks/plugins",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/hooksPlugins.test.ts", "tests/server/hooksPlugins.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow verifies hook/plugin surfaces exist; focused tests cover trust, loading/error/empty/search, and fail-closed mutation actions."]
+        },
+        {
+          "name": "DAD",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke flow verifies the DAD panel surface; component tests cover DAD unavailable/available states and blocked controls."]
+        },
+        {
+          "name": "sessions",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/grokSessions.test.ts", "tests/server/grokSessions.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Session surfaces are covered by browser smoke plus focused Grok/local session metadata tests."]
+        },
+        {
+          "name": "session browser",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Session browser row load/replay actions, disabled states, filtering, warnings, and unique accessible names are covered."]
+        },
+        {
+          "name": "replay",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/server/grokSessions.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Replay bundle import, Grok session replay details, quarantined entries, progress, and rewind confirmation are covered."]
+        },
+        {
+          "name": "import",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/observability.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Replay import validation, unsupported version warnings, draft restore/discard, and imported timeline rendering are covered."]
+        },
+        {
+          "name": "export",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx", "tests/frontend/observability.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Markdown transcript, JSON replay bundle, static replay HTML, selected-event JSON, and Event Log row JSON copy paths are covered."]
+        },
+        {
+          "name": "settings",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/configOverview.test.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Config, theme, density, browser raw-debug/reduced-motion/local reset, and fail-closed setting controls are covered."]
+        },
+        {
+          "name": "local-state clear",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/localState.test.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Local state refresh, clear-history confirmation, delete-state confirmation, retention summaries, and browser reset are covered."]
+        },
+        {
+          "name": "error recovery",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The smoke and integration tests cover recoverable WebSocket errors, prompt failures, reconnect, storage warnings, and setup remediation."]
+        },
+        {
+          "name": "unsupported requests",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts", "tests/server/normalizeUpdate.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Unsupported ACP/Grok extension requests are triggered through smoke/integration tests and verified as visible fail-closed events."]
+        },
+        {
+          "name": "safe demo mode",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/foundation.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["The deterministic mock Grok smoke flow uses the safe read-only demo prompt without mutating files."]
+        }
+      ],
+      "stateCoverage": [
+        {
+          "name": "loading",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Smoke and component tests verify loading text and spinner states across setup, sessions, panels, and diagnostics."]
+        },
+        {
+          "name": "empty",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/components.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Smoke and component tests verify empty timeline, empty panels, empty search results, and empty session states."]
+        },
+        {
+          "name": "success",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Successful connection, prompt, streaming, export, and setup-doctor success states are verified."]
+        },
+        {
+          "name": "running",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Prompt running state, duplicate-submit rejection, and in-flight reconnect restoration are covered."]
+        },
+        {
+          "name": "disconnected",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Socket close and disconnected/error UI states are covered in browser and app tests."]
+        },
+        {
+          "name": "reconnecting",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Socket replacement and runtime reconnect lifecycle events are covered."]
+        },
+        {
+          "name": "error",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/integration/backend.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Prompt failures, setup errors, invalid WebSocket messages, and panel error boundaries are covered."]
+        },
+        {
+          "name": "permission denied",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts", "tests/frontend/permissionModel.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Denied permission audit paths and visible blocked permission states are covered."]
+        },
+        {
+          "name": "unsupported",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/integration/backend.test.ts", "tests/server/normalizeUpdate.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Unsupported host requests, unsupported slash commands, unsupported policy controls, and blocked extension actions are covered."]
+        },
+        {
+          "name": "redacted",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/contract/redaction-surfaces.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Redacted secrets in events, exports, screenshots, fixture output, and memory/tool surfaces are covered."]
+        },
+        {
+          "name": "raw-debug disabled",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/contract/redaction-surfaces.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Default raw-off state hides raw ACP payloads while preserving normalized events."]
+        },
+        {
+          "name": "raw-debug enabled",
+          "coverage": "playwright",
+          "tests": ["tests/smoke-raw/raw-debug.spec.ts"],
+          "projects": ["raw-debug-chromium"],
+          "viewports": ["desktop"],
+          "assertions": ["Raw-debug smoke verifies explicitly gated raw ACP payload rendering."]
+        },
+        {
+          "name": "degraded capability",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/server/setupDoctor.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Capability warnings, unsupported extension support, sandbox limitations, and setup-doctor degraded states are covered."]
+        },
+        {
+          "name": "recovery",
+          "coverage": "playwright",
+          "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/integration/backend.test.ts"],
+          "projects": ["chromium", "tablet-chromium", "mobile-chromium"],
+          "viewports": ["desktop", "tablet", "mobile"],
+          "assertions": ["Reconnect, restored browser state, local-state backup/corruption recovery, and import draft restore paths are covered."]
+        }
+      ],
+      "manualVerification": ["Verify coverage, named E2E workflow/state evidence, desktop/tablet/mobile E2E projects, raw debug, real Grok, accessibility, visual, performance, and security gates."]
     },
     {
       "section": "Required Validation Commands",

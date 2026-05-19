@@ -438,6 +438,9 @@ are in [Demo and screenshots](docs/demo.md).
   with a close button, arrow-key command navigation, and a bounded tab loop.
   Session load/replay controls include the target session ID in their accessible
   names so repeated session rows remain distinguishable to assistive tech.
+  Collapsed tablet rail buttons keep explicit accessible names even when their
+  visible text is hidden, and the command search trigger remains visible as an
+  icon-sized control.
   Click actions are implemented with native buttons so mouse actions remain
   keyboard-activatable by default, and a contract test fails if a new `onClick`
   handler is added to a non-native control. The command
@@ -517,7 +520,8 @@ npm audit --omit=dev
 contract checks, TODO/E2E/schema/docs contract checks, setup doctor, coverage,
 backend integration tests, accessibility smoke assertions, deterministic visual
 screenshot regression, performance and security contract checks, browser e2e
-tests, raw debug browser e2e tests, and production build.
+tests across desktop/tablet/mobile projects, raw debug browser e2e tests, and
+production build.
 
 `npm run check:grok-docs` verifies the local Grok documentation inventory,
 heading snapshot, source hashes, coverage matrix, concrete AgentScope UI/server

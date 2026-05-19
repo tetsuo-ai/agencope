@@ -1487,7 +1487,12 @@
       ],
       "targetFiles": [
         "vite.config.ts",
+        "playwright.config.ts",
+        "src/components/LeftRailNav.tsx",
+        "src/styles.css",
         "playwright.visual.config.ts",
+        "docs/e2e-coverage-matrix.json",
+        "scripts/check-e2e-coverage.ts",
         "scripts/check-validation-contract.ts",
         "scripts/test-file-policy.ts",
         "scripts/validation-commands.ts",
@@ -1503,12 +1508,13 @@
       "docs": [
         "README.md",
         "AGENTS.md",
+        "docs/e2e-coverage.md",
         "docs/release.md"
       ],
       "manualVerification": [
-        "Run targeted tests, coverage, e2e, raw e2e, contract gates, real Grok smoke when available, and inspect artifacts."
+        "Run targeted tests, coverage, e2e desktop/tablet/mobile, raw e2e, contract gates, real Grok smoke when available, and inspect artifacts."
       ],
-      "notes": "Coverage, integration, e2e, accessibility, visual, performance, security, fixture, TODO-sourced validation command, and skipped/focused-test policy requirements.",
+      "notes": "Coverage, integration, named E2E workflow/state evidence, e2e desktop/tablet/mobile, accessibility, visual, performance, security, fixture, TODO-sourced validation command, and skipped/focused-test policy requirements.",
       "edgeCases": {
         "malformedInput": "Testing Contract rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Testing Contract covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",
@@ -1580,10 +1586,13 @@
       ],
       "targetFiles": [
         "TODO.md",
-        "docs/todo-contract-matrix.json"
+        "docs/todo-contract-matrix.json",
+        "docs/e2e-coverage-matrix.json",
+        "scripts/check-e2e-coverage.ts"
       ],
       "testFiles": [
-        "tests/foundation.test.ts"
+        "tests/foundation.test.ts",
+        "tests/contract/checkers.test.ts"
       ],
       "docs": [
         "AGENTS.md",
@@ -1592,7 +1601,7 @@
       "manualVerification": [
         "Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion."
       ],
-      "notes": "Final completion criteria for AgentScope core and full scope.",
+      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement.",
       "edgeCases": {
         "malformedInput": "Definition Of Done rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Definition Of Done covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

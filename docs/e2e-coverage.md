@@ -68,6 +68,17 @@ numbers, strings, comments, and distinct diff add/remove/context treatments.
 Interactive state coverage checks visible focus rings, hover border changes,
 selected timeline styling, disabled affordances, loading text/spinners, empty
 states, and error states.
+
+`npm run check:e2e-coverage` also enforces named workflow and state coverage for
+the Testing Contract section. The matrix must map first run, setup doctor,
+connect/reconnect, session create/load/replay/browser flows, prompt send,
+streaming, stop, retry, command palette, slash commands, filters/search,
+inspector, permissions, raw-debug off/on, MCP, memory, hooks/plugins, DAD,
+import/export, settings, local-state clear, error recovery, unsupported
+requests, and safe demo mode. It also requires coverage for loading, empty,
+success, running, disconnected, reconnecting, error, permission denied,
+unsupported, redacted, raw-debug disabled/enabled, degraded capability, and
+recovery states.
 Compact-density coverage verifies persisted browser density and Grok compact-mode
 metadata both map onto the cockpit shell, and the smoke flow asserts the compact
 shell reduces panel spacing and control height from the comfortable baseline.
@@ -91,7 +102,7 @@ monitor/volume-stop/loop/scheduler runtime activity, replay-bundle import into
 the timeline, navigable/copyable Event Log rows, command-palette focus traps,
 unique session load/replay action names, retention limits, local-data reset,
 Headless Lab safe-run success and fail-closed unsafe run controls, then keep the
-full smoke suite mapped for desktop and mobile end-to-end coverage.
+full smoke suite mapped for desktop, tablet, and mobile end-to-end coverage.
 
 Security/privacy rows are non-user-facing contract coverage until a dedicated
 browser security workflow exists. The current evidence is the integration
