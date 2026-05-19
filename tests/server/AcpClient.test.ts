@@ -339,6 +339,7 @@ describe("AcpClient", () => {
       method: "unknown",
       status: "approved"
     });
+    expect(child.writes).toEqual([]);
   });
 
   it("blocks unknown host requests", () => {

@@ -224,7 +224,9 @@ export class AcpClient {
   ): Promise<void> {
     const pending = this.pendingPermissionRequests.get(requestId);
     this.pendingPermissionRequests.delete(requestId);
-    this.stream.respond(requestId, { decision });
+    if (pending) {
+      this.stream.respond(requestId, { decision });
+    }
     this.emit({
       id: makeEventId("permission-audit"),
       type: "permission_audit",

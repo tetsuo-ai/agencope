@@ -16,6 +16,11 @@ All notable changes to AgentScope will be documented in this file.
   regression tests.
 - Added deterministic mock Grok all-event/error fixture coverage and an
   exhaustive replay fixture check for every normalized AgentScope event type.
+- Expanded the real Grok smoke gate to cover setup, prompt streaming,
+  permission decisions, session load, reconnect, MCP status, memory state
+  probes, and fail-closed unsupported browser requests.
+- Tightened permission-decision handling so unknown request IDs are audited
+  locally without writing stray JSON-RPC responses to Grok.
 - Added executable TODO, Grok-doc, E2E coverage, schema, docs, and setup doctor
   contract gates for the completion system.
 - Tightened the TODO completion contract so each section must document required

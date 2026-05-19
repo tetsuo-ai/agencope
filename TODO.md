@@ -837,7 +837,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add `npm run test:a11y`, `npm run test:visual`,
   `npm run test:performance`, and `npm run test:security`, and include them in
   `npm run test:all` once stable.
-- [ ] Add real-Grok smoke tests for setup, prompt, permission request handling,
+- [x] Add real-Grok smoke tests for setup, prompt, permission request handling,
   session load, reconnect, MCP status, memory disabled/enabled state, and
   unsupported request fail-closed behavior.
 - [x] Add deterministic mock-Grok fixtures for every normalized event type and

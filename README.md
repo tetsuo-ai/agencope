@@ -546,6 +546,8 @@ contracted loading, empty, success, error, disconnected, permission-denied,
 unsupported, and raw-debug-off behavior with mapped tests and docs.
 
 `npm run test:real-grok` starts AgentScope against the installed Grok Build CLI,
-opens a WebSocket client, sends a harmless sentinel prompt, verifies streamed
-output, and checks `/health` remains connected. It requires Grok Build on
-`PATH` and local Grok authentication.
+opens a WebSocket client, verifies setup doctor, session load, reconnect, MCP
+status, memory disabled/enabled metadata probes, permission-decision handling,
+fail-closed unsupported browser requests, sends a harmless sentinel prompt,
+verifies streamed output, and checks `/health` remains connected. It requires
+Grok Build on `PATH` and local Grok authentication.

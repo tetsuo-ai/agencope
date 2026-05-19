@@ -116,3 +116,7 @@ fixtures for secret-looking values.
 The deterministic mock Grok fixture contract keeps the replay fixture
 exhaustive for every normalized event type and keeps every fake Grok behavior
 and error mode mapped to tests before a testing row can be checked off.
+The real Grok smoke contract keeps the live `npm run test:real-grok` script
+mapped to setup, prompt, permission handling, session load, reconnect, MCP
+status, memory disabled/enabled probes, and unsupported-request fail-closed
+checks.
