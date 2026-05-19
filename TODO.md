@@ -899,7 +899,7 @@ These commands must pass before any section is called complete:
 - [x] The UI is a polished timeline-first cockpit, not a panel grid.
 - [x] Setup doctor gives clear local remediation for missing Grok, auth, ports,
   workspace, unsafe bind, and sandbox limitations.
-- [ ] Sessions can be created, loaded, replayed, inspected, exported, and
+- [x] Sessions can be created, loaded, replayed, inspected, exported, and
   recovered after reconnect.
 - [x] Event schemas, local state, exports, imports, replay bundles, and docs
   coverage are versioned, migratable, validated, and drift-checked.

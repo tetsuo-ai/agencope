@@ -607,6 +607,7 @@
         "tests/server/grokSessions.test.ts",
         "tests/server/routes.test.ts",
         "tests/integration/backend.test.ts",
+        "tests/contract/sessionLifecycleCompletion.test.ts",
         "tests/frontend/grokSessions.test.ts",
         "tests/frontend/localState.test.ts",
         "tests/frontend/components.test.tsx",
@@ -1597,22 +1598,34 @@
         "docs/todo-contract-matrix.json",
         "docs/e2e-coverage-matrix.json",
         "scripts/check-e2e-coverage.ts",
-        "server/acp/ExtensionRouter.ts"
+        "server/acp/ExtensionRouter.ts",
+        "server/runtime.ts",
+        "server/grokSessions.ts",
+        "server/routes/health.ts",
+        "src/lib/grokSessions.ts",
+        "src/lib/observability.ts",
+        "src/components/GrokSessionBrowser.tsx",
+        "src/components/ExportDialog.tsx",
+        "src/components/ConnectionRecoveryPanel.tsx"
       ],
       "testFiles": [
         "tests/foundation.test.ts",
         "tests/contract/checkers.test.ts",
-        "tests/server/ExtensionRouter.test.ts"
+        "tests/server/ExtensionRouter.test.ts",
+        "tests/contract/sessionLifecycleCompletion.test.ts"
       ],
       "docs": [
         "AGENTS.md",
         "docs/release.md",
-        "docs/acp-event-map.md"
+        "docs/acp-event-map.md",
+        "README.md",
+        "docs/architecture.md",
+        "docs/safety.md"
       ],
       "manualVerification": [
         "Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion."
       ],
-      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement and fail-closed documented Grok extension method coverage.",
+      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement, fail-closed documented Grok extension method coverage, and explicit session lifecycle completion evidence for create/load/inspect/replay/export/reconnect recovery.",
       "edgeCases": {
         "malformedInput": "Definition Of Done rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Definition Of Done covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

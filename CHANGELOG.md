@@ -159,6 +159,9 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Sessions And Replay TODO coverage for ACP session load
   by ID, browser load-session failure states, subagent child-session links, and
   fail-closed session share/rename controls.
+- Added an executable session lifecycle completion contract covering session
+  create, load, inspect, replay, export, and reconnect-recovery evidence across
+  runtime, routes, browser UI, docs, and tests.
 - Added missing test-repair and docs-update prompt templates and reconciled
   completed prompt/slash-command TODO coverage for backend routing,
   unsupported commands, multiline prompts, `/btw` fail-closed behavior,

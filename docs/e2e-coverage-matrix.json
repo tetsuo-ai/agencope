@@ -89,7 +89,7 @@
       "playwrightProjects": ["chromium", "tablet-chromium", "mobile-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts", "tests/server/grokSessions.test.ts", "tests/frontend/grokSessions.test.ts", "tests/frontend/localState.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/grokSessions.test.ts", "tests/contract/sessionLifecycleCompletion.test.ts", "tests/frontend/grokSessions.test.ts", "tests/frontend/localState.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
       "manualVerification": ["Verify session create/load/replay/export/recovery flows plus Grok session summary refresh, cross-workspace filters, metadata rendering, opaque sessionKey replay, deterministic timeline import, chat history, plan state, rewind confirmation, malformed-entry quarantine, partial/huge progress, compaction checkpoints, local-state refresh, session indexing, retention summaries, workspace-scoped privacy metadata, clear-history, safe delete, disabled state, warning display, and browser-side schema rejection."]
     },
     {
