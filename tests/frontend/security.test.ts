@@ -41,6 +41,7 @@ describe("security contract", () => {
       ["permission_decision", "execute"],
       ["headless_command", "execute"],
       ["local_state_delete", "write"],
+      ["local_state_clear_history", "write"],
       ["browser_state_reset", "write"],
       ["memory_action", "write"],
       ["hook_plugin_action", "write"],

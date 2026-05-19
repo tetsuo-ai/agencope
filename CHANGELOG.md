@@ -101,6 +101,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added a validated browser local-state client plus Sessions panel controls for
   local-state refresh, safe deletion, replay counts, warnings, and loading
   persisted recent sessions.
+- Added local-state session indexing, workspace-scoped privacy metadata, and a
+  confirm-only clear-history flow that removes recent sessions/replay metadata
+  without deleting `.agentscope/backups/`.
 - Added read-only Grok session summary discovery from `~/.grok/sessions/`,
   browser-validated `/api/grok-sessions` loading, cross-workspace filters, and
   Sessions panel metadata for titles, models, timestamps, parent sessions,

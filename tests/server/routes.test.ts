@@ -336,12 +336,43 @@ describe("routes", () => {
         schemaVersion: 1,
         enabled: true,
         state: {
-          schemaVersion: 1,
+          schemaVersion: 2,
           recentSessions: [{ sessionId: "mock-session-001", workspace }],
+          sessionIndex: {
+            totalSessions: 1,
+            workspaces: [
+              {
+                workspace,
+                sessionIds: ["mock-session-001"]
+              }
+            ]
+          },
+          privacy: {
+            scope: "workspace",
+            stateDirectory: ".agentscope",
+            rawPayloads: "disabled"
+          },
           replayEvents: expect.any(Array)
         },
         warnings: []
       });
+      const cleared = await fetch(`${baseUrl}/api/local-state/history`, { method: "DELETE" });
+      await expect(cleared.json()).resolves.toMatchObject({
+        schemaVersion: 1,
+        ok: true,
+        state: {
+          schemaVersion: 2,
+          recentSessions: [],
+          replayEvents: [],
+          sessionIndex: {
+            totalSessions: 0,
+            workspaces: []
+          }
+        },
+        warnings: []
+      });
+      expect(existsSync(join(workspace, ".agentscope"))).toBe(true);
+
       const deleted = await fetch(`${baseUrl}/api/local-state`, { method: "DELETE" });
       await expect(deleted.json()).resolves.toEqual({
         schemaVersion: 1,

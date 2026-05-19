@@ -29,6 +29,7 @@ interface SessionsPanelProps {
   onRefreshGrokSessions?: () => void;
   onReplayGrokSession?: (session: GrokSessionSummary) => void;
   onGrokRewindPoint?: (point: GrokSessionRewindPoint, replay: GrokSessionReplaySnapshot) => void;
+  onClearHistory: () => void;
   onDelete: () => void;
   onLoadSession: (sessionId: string) => void;
   onUnsupportedSessionAction?: (action: SessionUnsupportedAction, session: LocalStateSessionRecord) => void;
@@ -49,6 +50,7 @@ export function SessionsPanel({
   onRefreshGrokSessions = onRefresh,
   onReplayGrokSession = () => undefined,
   onGrokRewindPoint = () => undefined,
+  onClearHistory,
   onDelete,
   onLoadSession,
   onUnsupportedSessionAction
@@ -88,6 +90,7 @@ export function SessionsPanel({
         error={error}
         visibleRecentSessionCount={recentSessions.length}
         onRefresh={onRefresh}
+        onClearHistory={onClearHistory}
         onDelete={onDelete}
       />
       {recentSessions.length > 0 && (

@@ -1,7 +1,7 @@
 import { httpApiUrl } from "./client";
 
 export const AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION = 1;
-export const AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION = 1;
+export const AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION = 2;
 export const LOCAL_STATE_SESSION_RENDER_LIMIT = 5;
 
 export interface LocalStateRetentionPolicy {
@@ -15,6 +15,26 @@ export interface LocalStateSessionRecord {
   updatedAt: string;
   loadedFromEnv?: boolean;
   model?: string;
+}
+
+export interface LocalStateWorkspaceSessionIndex {
+  workspace: string;
+  sessionCount: number;
+  latestUpdatedAt: string;
+  sessionIds: string[];
+}
+
+export interface LocalStateSessionIndex {
+  updatedAt: string;
+  totalSessions: number;
+  workspaces: LocalStateWorkspaceSessionIndex[];
+}
+
+export interface LocalStatePrivacyControls {
+  scope: "workspace";
+  stateDirectory: string;
+  rawPayloads: "disabled";
+  clearHistory: "recent-sessions-and-replay-events";
 }
 
 export interface LocalStateReplayEvent {
@@ -33,6 +53,8 @@ export interface AgentScopeLocalStateSnapshot {
   schemaVersion: number;
   updatedAt: string;
   retention: LocalStateRetentionPolicy;
+  sessionIndex: LocalStateSessionIndex;
+  privacy: LocalStatePrivacyControls;
   recentSessions: LocalStateSessionRecord[];
   replayEvents: LocalStateReplayEvent[];
 }
@@ -44,12 +66,21 @@ export interface LocalStateApiSnapshot {
   warnings: string[];
 }
 
+export interface ClearLocalStateHistorySnapshot {
+  state: AgentScopeLocalStateSnapshot;
+  warnings: string[];
+}
+
 type LocalStateApiResult =
   | { ok: true; snapshot: LocalStateApiSnapshot }
   | { ok: false; error: string };
 
 type DeleteLocalStateResult =
   | { ok: true }
+  | { ok: false; error: string };
+
+type ClearLocalStateHistoryResult =
+  | { ok: true; snapshot: ClearLocalStateHistorySnapshot }
   | { ok: false; error: string };
 
 type LocalStateSnapshotResult =
@@ -92,6 +123,25 @@ export async function deleteLocalStateSnapshot(
   }
 }
 
+export async function clearLocalStateHistory(
+  fetchImpl: typeof fetch = fetch,
+  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+): Promise<ClearLocalStateHistorySnapshot> {
+  const response = await fetchImpl(httpApiUrl("/api/local-state/history", configuredWebSocketUrl), {
+    method: "DELETE",
+    headers: { accept: "application/json" }
+  });
+  if (!response.ok) {
+    throw new Error(`Local state history clear failed with HTTP ${response.status}.`);
+  }
+
+  const parsed = validateClearLocalStateHistoryResponse(await response.json() as unknown);
+  if (!parsed.ok) {
+    throw new Error(parsed.error);
+  }
+  return parsed.snapshot;
+}
+
 export function validateLocalStateApiResponse(value: unknown): LocalStateApiResult {
   if (!isRecord(value) || !hasOnlyKeys(value, ["schemaVersion", "enabled", "state", "warnings"])) {
     return { ok: false, error: "Local state response has an unsupported shape." };
@@ -131,11 +181,36 @@ export function validateDeleteLocalStateResponse(value: unknown): DeleteLocalSta
     : { ok: false, error: "Local state delete response was not successful." };
 }
 
+export function validateClearLocalStateHistoryResponse(value: unknown): ClearLocalStateHistoryResult {
+  if (!isRecord(value) || !hasOnlyKeys(value, ["schemaVersion", "ok", "state", "warnings"])) {
+    return { ok: false, error: "Local state history clear response has an unsupported shape." };
+  }
+  if (value.schemaVersion !== AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION) {
+    return { ok: false, error: "Local state history clear response schema is unsupported." };
+  }
+  if (value.ok !== true || !stringArray(value.warnings)) {
+    return { ok: false, error: "Local state history clear response fields are malformed." };
+  }
+  const state = validateLocalStateSnapshot(value.state);
+  if (!state.ok) {
+    return state;
+  }
+  return {
+    ok: true,
+    snapshot: {
+      state: state.state,
+      warnings: value.warnings
+    }
+  };
+}
+
 function validateLocalStateSnapshot(value: unknown): LocalStateSnapshotResult {
   if (!isRecord(value) || !hasOnlyKeys(value, [
     "schemaVersion",
     "updatedAt",
     "retention",
+    "sessionIndex",
+    "privacy",
     "recentSessions",
     "replayEvents"
   ])) {
@@ -152,6 +227,14 @@ function validateLocalStateSnapshot(value: unknown): LocalStateSnapshotResult {
   if (!retention) {
     return { ok: false, error: "Local state retention policy is malformed." };
   }
+  const index = sessionIndex(value.sessionIndex);
+  if (!index) {
+    return { ok: false, error: "Local state session index is malformed." };
+  }
+  const privacy = privacyControls(value.privacy);
+  if (!privacy) {
+    return { ok: false, error: "Local state privacy controls are malformed." };
+  }
   const sessions = sessionRecords(value.recentSessions);
   if (!sessions) {
     return { ok: false, error: "Local state recent sessions are malformed." };
@@ -167,6 +250,8 @@ function validateLocalStateSnapshot(value: unknown): LocalStateSnapshotResult {
       schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
       updatedAt: value.updatedAt,
       retention,
+      sessionIndex: index,
+      privacy,
       recentSessions: sessions,
       replayEvents: events
     }
@@ -183,6 +268,60 @@ function retentionPolicy(value: unknown): LocalStateRetentionPolicy | null {
   return {
     maxRecentSessions: value.maxRecentSessions,
     maxReplayEvents: value.maxReplayEvents
+  };
+}
+
+function sessionIndex(value: unknown): LocalStateSessionIndex | null {
+  if (!isRecord(value) || !hasOnlyKeys(value, ["updatedAt", "totalSessions", "workspaces"])) {
+    return null;
+  }
+  if (typeof value.updatedAt !== "string" || !nonNegativeInteger(value.totalSessions) || !Array.isArray(value.workspaces)) {
+    return null;
+  }
+  const workspaces: LocalStateWorkspaceSessionIndex[] = [];
+  for (const entry of value.workspaces) {
+    if (!isRecord(entry) || !hasOnlyKeys(entry, ["workspace", "sessionCount", "latestUpdatedAt", "sessionIds"])) {
+      return null;
+    }
+    if (
+      typeof entry.workspace !== "string" ||
+      !positiveInteger(entry.sessionCount) ||
+      typeof entry.latestUpdatedAt !== "string" ||
+      !stringArray(entry.sessionIds)
+    ) {
+      return null;
+    }
+    workspaces.push({
+      workspace: entry.workspace,
+      sessionCount: entry.sessionCount,
+      latestUpdatedAt: entry.latestUpdatedAt,
+      sessionIds: entry.sessionIds
+    });
+  }
+  return {
+    updatedAt: value.updatedAt,
+    totalSessions: value.totalSessions,
+    workspaces
+  };
+}
+
+function privacyControls(value: unknown): LocalStatePrivacyControls | null {
+  if (!isRecord(value) || !hasOnlyKeys(value, ["scope", "stateDirectory", "rawPayloads", "clearHistory"])) {
+    return null;
+  }
+  if (
+    value.scope !== "workspace" ||
+    typeof value.stateDirectory !== "string" ||
+    value.rawPayloads !== "disabled" ||
+    value.clearHistory !== "recent-sessions-and-replay-events"
+  ) {
+    return null;
+  }
+  return {
+    scope: "workspace",
+    stateDirectory: value.stateDirectory,
+    rawPayloads: "disabled",
+    clearHistory: "recent-sessions-and-replay-events"
   };
 }
 
@@ -269,6 +408,10 @@ function replayEvents(value: unknown): LocalStateReplayEvent[] | null {
 
 function positiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0;
+}
+
+function nonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
 function optionalBoolean(value: unknown): value is boolean | undefined {

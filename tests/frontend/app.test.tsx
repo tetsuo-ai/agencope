@@ -585,16 +585,27 @@ describe("App", () => {
 
   it("loads, deletes, and uses persisted local session state", async () => {
     let deleted = false;
+    let historyCleared = false;
     vi.mocked(window.fetch).mockImplementation((input, init) => {
       if (String(input) === "/api/doctor") {
         return Promise.resolve(jsonResponse(doctorReport()));
+      }
+      if (String(input) === "/api/local-state/history" && init?.method === "DELETE") {
+        historyCleared = true;
+        const response = localStateApiResponse({ deleted: true });
+        return Promise.resolve(jsonResponse({
+          schemaVersion: 1,
+          ok: true,
+          state: response.state,
+          warnings: []
+        }));
       }
       if (String(input) === "/api/local-state" && init?.method === "DELETE") {
         deleted = true;
         return Promise.resolve(jsonResponse({ schemaVersion: 1, ok: true }));
       }
       if (String(input) === "/api/local-state") {
-        return Promise.resolve(jsonResponse(localStateApiResponse({ deleted })));
+        return Promise.resolve(jsonResponse(localStateApiResponse({ deleted: deleted || historyCleared })));
       }
       if (String(input) === "/api/grok-sessions") {
         return Promise.resolve(jsonResponse(grokSessionsApiResponse()));
@@ -632,8 +643,16 @@ describe("App", () => {
     expect(await screen.findAllByText(/Session share is unsupported for session-1/i)).not.toHaveLength(0);
     expect(await screen.findAllByText(/Session rename is unsupported for session-1/i)).not.toHaveLength(0);
 
-    fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^clear history$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm clear history$/i }));
     expect(await screen.findByText("No persisted sessions yet.")).toBeInTheDocument();
+    expect(window.fetch).toHaveBeenCalledWith("/api/local-state/history", {
+      method: "DELETE",
+      headers: { accept: "application/json" }
+    });
+
+    fireEvent.click(within(localStatePanel).getByRole("button", { name: /^delete state$/i }));
+    fireEvent.click(within(localStatePanel).getByRole("button", { name: /^confirm delete state$/i }));
     expect(window.fetch).toHaveBeenCalledWith("/api/local-state", {
       method: "DELETE",
       headers: { accept: "application/json" }
@@ -1171,11 +1190,13 @@ describe("App", () => {
     render(<App />);
     await screen.findByLabelText("Recent persisted sessions");
 
-    fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^delete state$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm delete state$/i }));
     expect(await screen.findByText(/Local state delete failed with HTTP 500/i)).toBeInTheDocument();
 
     deleteMode = "string";
-    fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^delete state$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm delete state$/i }));
     expect(await screen.findByText("Local state could not be deleted.")).toBeInTheDocument();
   });
 
@@ -1373,31 +1394,39 @@ function doctorReport(overrides: Partial<DoctorReport> = {}): DoctorReport {
 }
 
 function localStateApiResponse({ deleted = false }: { deleted?: boolean } = {}) {
+  const recentSessions = deleted
+    ? []
+    : [
+        {
+          sessionId: "session-1",
+          workspace: "/repo",
+          updatedAt: "2026-05-18T00:00:00.000Z",
+          model: "grok-build"
+        },
+        {
+          sessionId: "session-2",
+          workspace: "/repo",
+          updatedAt: "2026-05-18T00:00:01.000Z"
+        }
+      ];
   return {
     schemaVersion: 1,
     enabled: true,
     state: {
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: "2026-05-18T00:00:00.000Z",
       retention: {
         maxRecentSessions: 50,
         maxReplayEvents: 500
       },
-      recentSessions: deleted
-        ? []
-        : [
-            {
-              sessionId: "session-1",
-              workspace: "/repo",
-              updatedAt: "2026-05-18T00:00:00.000Z",
-              model: "grok-build"
-            },
-            {
-              sessionId: "session-2",
-              workspace: "/repo",
-              updatedAt: "2026-05-18T00:00:01.000Z"
-            }
-          ],
+      sessionIndex: localStateSessionIndex(recentSessions),
+      privacy: {
+        scope: "workspace",
+        stateDirectory: ".agentscope",
+        rawPayloads: "disabled",
+        clearHistory: "recent-sessions-and-replay-events"
+      },
+      recentSessions,
       replayEvents: deleted
         ? []
         : [
@@ -1410,6 +1439,30 @@ function localStateApiResponse({ deleted = false }: { deleted?: boolean } = {}) 
           ]
     },
     warnings: []
+  };
+}
+
+function localStateSessionIndex(
+  sessions: Array<{ sessionId: string; workspace: string; updatedAt: string }>
+) {
+  if (sessions.length === 0) {
+    return {
+      updatedAt: "2026-05-18T00:00:00.000Z",
+      totalSessions: 0,
+      workspaces: []
+    };
+  }
+  return {
+    updatedAt: "2026-05-18T00:00:00.000Z",
+    totalSessions: sessions.length,
+    workspaces: [
+      {
+        workspace: "/repo",
+        sessionCount: sessions.length,
+        latestUpdatedAt: "2026-05-18T00:00:01.000Z",
+        sessionIds: sessions.map((session) => session.sessionId)
+      }
+    ]
   };
 }
 

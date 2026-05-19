@@ -368,6 +368,10 @@ export class AgentScopeRuntime {
     return this.localState.load();
   }
 
+  clearLocalStateHistory(): LocalStateResult {
+    return this.localState.clearHistory();
+  }
+
   registerBackgroundPoller(poller: NodeJS.Timeout): () => void {
     if (this.disposed) {
       clearInterval(poller);

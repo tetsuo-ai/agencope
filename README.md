@@ -282,8 +282,10 @@ including prompt draft restore and replay import draft restore.
 
 Workspace-local `.agentscope/state.json` persistence is disabled by default.
 When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope stores redacted replay
-metadata and recent ACP sessions with retention limits, corrupt-state backups,
-schema migration, JSON export support, and a local delete route.
+metadata and recent ACP sessions with retention limits, a derived workspace
+session index, workspace-scoped privacy metadata, corrupt-state backups, schema
+migration, JSON export support, a clear-history route for sessions/events, and
+a local delete route for the current workspace `.agentscope/` directory.
 
 The Setup Doctor flags unsafe local configuration before a prompt is sent. It
 warns about missing Grok install/auth presence or stale auth, incompatible Grok

@@ -461,7 +461,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Support session sharing through the documented method when available.
 - [x] Support rename if the extension method is available; otherwise fail closed.
 - [x] Support subagent child session links.
-- [ ] Add local session indexing, refresh, retention, clear-history, and
+- [x] Add local session indexing, refresh, retention, clear-history, and
   workspace-scoped privacy controls.
 - [x] Add tests for malformed, partial, huge, unknown, migrated, redacted,
   corrupted, and unsupported-version session files.

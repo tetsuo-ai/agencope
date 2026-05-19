@@ -276,8 +276,11 @@ not read or upload the referenced file.
 
 Workspace-local `.agentscope/state.json` is disabled by default. When enabled,
 it stores recent sessions and replay event metadata only after normalization and
-redaction. Corrupt state is copied into `.agentscope/backups/` before reset, and
-the delete operation removes only the current workspace `.agentscope/` tree.
+redaction, derives a workspace-scoped session index, and records that raw ACP
+payload persistence is disabled. Corrupt state is copied into
+`.agentscope/backups/` before reset. Clear history removes recent sessions and
+replay events while preserving the state directory and backups; delete state
+removes only the current workspace `.agentscope/` tree.
 
 Source basis: Grok Build sandbox docs, ACP permission handling, and plugin trust
 model in the local Grok docs.

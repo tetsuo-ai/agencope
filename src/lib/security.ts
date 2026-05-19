@@ -19,6 +19,7 @@ export type SafetyAuditAction =
   | "skill_subagent_action"
   | "session_action"
   | "browser_state_reset"
+  | "local_state_clear_history"
   | "local_state_delete";
 
 export type SafetyAuditStatus =
@@ -72,6 +73,7 @@ export function safetyAuditRisk(action: SafetyAuditAction): ToolRisk {
     case "headless_command":
       return "execute";
     case "local_state_delete":
+    case "local_state_clear_history":
     case "browser_state_reset":
     case "memory_action":
     case "hook_plugin_action":

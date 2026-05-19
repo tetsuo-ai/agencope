@@ -36,7 +36,7 @@ describe("local state store", () => {
     expect(store.load()).toEqual({ state: defaultLocalState(now()), warnings: [] });
     expect(store.save(defaultLocalState(now()))).toEqual({ state: defaultLocalState(now()), warnings: [] });
     expect(store.backup("manual")).toEqual({ state: defaultLocalState(now()), warnings: [] });
-    expect(store.exportState()).toContain('"schemaVersion": 1');
+    expect(store.exportState()).toContain('"schemaVersion": 2');
     store.deleteAll();
     expect(existsSync(store.paths().dir)).toBe(false);
   });
@@ -72,6 +72,24 @@ describe("local state store", () => {
         model: "grok-build"
       }
     ]);
+    expect(loaded.state.sessionIndex).toEqual({
+      updatedAt: now(),
+      totalSessions: 1,
+      workspaces: [
+        {
+          workspace,
+          sessionCount: 1,
+          latestUpdatedAt: "2026-05-18T00:00:01.000Z",
+          sessionIds: ["session-1"]
+        }
+      ]
+    });
+    expect(loaded.state.privacy).toEqual({
+      scope: "workspace",
+      stateDirectory: ".agentscope",
+      rawPayloads: "disabled",
+      clearHistory: "recent-sessions-and-replay-events"
+    });
     expect(JSON.stringify(loaded.state.replayEvents[0].event)).not.toContain("sk-secret");
     expect(store.exportState()).toContain("session-1");
 
@@ -79,6 +97,13 @@ describe("local state store", () => {
     expect(backup.backupPath).toContain("manual-backup");
     expect(existsSync(backup.backupPath as string)).toBe(true);
     expect(store.backup("!!!").backupPath).toContain("backup-2026");
+
+    const cleared = store.clearHistory();
+    expect(cleared.state.recentSessions).toEqual([]);
+    expect(cleared.state.replayEvents).toEqual([]);
+    expect(cleared.state.sessionIndex.totalSessions).toBe(0);
+    expect(existsSync(store.paths().dir)).toBe(true);
+    expect(existsSync(store.paths().backups)).toBe(true);
 
     store.deleteAll();
     expect(existsSync(store.paths().dir)).toBe(false);
@@ -134,6 +159,19 @@ describe("local state store", () => {
       loadedFromEnv: true,
       model: "grok"
     });
+    expect(result.state.sessionIndex).toMatchObject({
+      updatedAt: now(),
+      totalSessions: 2,
+      workspaces: [
+        {
+          workspace: "/repo",
+          sessionCount: 2,
+          latestUpdatedAt: "now",
+          sessionIds: ["session-0", "session-1"]
+        }
+      ]
+    });
+    expect(result.state.privacy.rawPayloads).toBe("disabled");
     expect(result.state.replayEvents).toHaveLength(2);
     expect(result.state.replayEvents[0].id).toBe(`event-${LOCAL_STATE_REPLAY_EVENT_LIMIT}`);
     expect(JSON.stringify(result.state.replayEvents)).not.toContain("sk-secret");
@@ -176,6 +214,29 @@ describe("local state store", () => {
     expect(normalizeLocalState({ schemaVersion: 0 }, now()).state).toMatchObject({
       recentSessions: [],
       replayEvents: []
+    });
+    expect(normalizeLocalState({
+      schemaVersion: 1,
+      updatedAt: "v1-time",
+      retention: {
+        maxRecentSessions: 2,
+        maxReplayEvents: 2
+      },
+      recentSessions: [
+        { sessionId: "v1-session", workspace: "/repo", updatedAt: "v1-session-time" }
+      ],
+      replayEvents: [
+        { id: "v1-event", type: "agent_message_chunk", timestamp: "v1-event-time", event: {} }
+      ]
+    }, now())).toMatchObject({
+      state: {
+        schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+        sessionIndex: {
+          totalSessions: 1,
+          workspaces: [{ workspace: "/repo", sessionIds: ["v1-session"] }]
+        }
+      },
+      warnings: ["Local AgentScope state was migrated from schema version 1."]
     });
     expect(normalizeLocalState({
       schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,

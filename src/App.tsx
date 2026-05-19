@@ -102,6 +102,7 @@ import {
   type GrokSessionsApiSnapshot
 } from "./lib/grokSessions";
 import {
+  clearLocalStateHistory,
   deleteLocalStateSnapshot,
   fetchLocalStateSnapshot,
   type LocalStateApiSnapshot,
@@ -760,6 +761,38 @@ export function App() {
     }
   };
 
+  const clearLocalStateHistoryFromUi = async () => {
+    setLocalStateLoading(true);
+    setLocalStateError("");
+    try {
+      const cleared = await clearLocalStateHistory();
+      setLocalStateSnapshot((current) => current
+        ? { ...current, state: cleared.state, warnings: cleared.warnings }
+        : {
+            schemaVersion: 1,
+            enabled: true,
+            state: cleared.state,
+            warnings: cleared.warnings
+          });
+      emitSafetyAudit(
+        "local_state_clear_history",
+        ".agentscope/history",
+        "deleted",
+        "Cleared current workspace AgentScope recent sessions and replay events."
+      );
+    } catch (error) {
+      setLocalStateError(error instanceof Error ? error.message : "Local state history could not be cleared.");
+      emitSafetyAudit(
+        "local_state_clear_history",
+        ".agentscope/history",
+        "failed",
+        "Local state history clear failed."
+      );
+    } finally {
+      setLocalStateLoading(false);
+    }
+  };
+
   const resetBrowserState = () => {
     deleteBrowserStorage();
     const next = defaultBrowserStorageState();
@@ -1140,6 +1173,7 @@ export function App() {
               onRefreshGrokSessions={() => void loadGrokSessions()}
               onReplayGrokSession={(session) => void loadGrokSessionReplay(session)}
               onGrokRewindPoint={blockUnsupportedGrokRewindPoint}
+              onClearHistory={() => void clearLocalStateHistoryFromUi()}
               onDelete={() => void clearLocalState()}
               onLoadSession={loadSessionFromUi}
               onUnsupportedSessionAction={blockUnsupportedSessionAction}

@@ -10,7 +10,7 @@ import { join } from "node:path";
 import type { AgentScopeEvent, SessionMetadata } from "../src/lib/events";
 import { sanitizeForDisplay } from "./config";
 
-export const AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION = 1;
+export const AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION = 2;
 export const AGENTSCOPE_LOCAL_STATE_DIR = ".agentscope";
 export const AGENTSCOPE_LOCAL_STATE_FILE = "state.json";
 export const AGENTSCOPE_LOCAL_STATE_BACKUP_DIR = "backups";
@@ -30,6 +30,26 @@ export interface LocalStateSessionRecord {
   model?: string;
 }
 
+export interface LocalStateWorkspaceSessionIndex {
+  workspace: string;
+  sessionCount: number;
+  latestUpdatedAt: string;
+  sessionIds: string[];
+}
+
+export interface LocalStateSessionIndex {
+  updatedAt: string;
+  totalSessions: number;
+  workspaces: LocalStateWorkspaceSessionIndex[];
+}
+
+export interface LocalStatePrivacyControls {
+  scope: "workspace";
+  stateDirectory: string;
+  rawPayloads: "disabled";
+  clearHistory: "recent-sessions-and-replay-events";
+}
+
 export interface LocalStateReplayEvent {
   id: string;
   type: string;
@@ -46,6 +66,8 @@ export interface AgentScopeLocalState {
   schemaVersion: number;
   updatedAt: string;
   retention: LocalStateRetentionPolicy;
+  sessionIndex: LocalStateSessionIndex;
+  privacy: LocalStatePrivacyControls;
   recentSessions: LocalStateSessionRecord[];
   replayEvents: LocalStateReplayEvent[];
 }
@@ -108,16 +130,17 @@ export class LocalStateStore {
 
   save(state: AgentScopeLocalState): LocalStateResult {
     const normalized = normalizeLocalState(state, this.now());
+    const timestamp = this.now();
+    const nextState = withDerivedLocalState({
+      ...normalized.state,
+      updatedAt: timestamp
+    });
     if (!this.options.enabled) {
-      return normalized;
+      return { ...normalized, state: nextState };
     }
 
     const { dir, file } = this.paths();
     mkdirSync(dir, { recursive: true });
-    const nextState = {
-      ...normalized.state,
-      updatedAt: this.now()
-    };
     writeFileSync(file, `${JSON.stringify(nextState, null, 2)}\n`);
     return { ...normalized, state: nextState };
   }
@@ -142,6 +165,15 @@ export class LocalStateStore {
         ...loaded.state.replayEvents,
         eventRecord(event)
       ], loaded.state.retention.maxReplayEvents)
+    });
+  }
+
+  clearHistory(): LocalStateResult {
+    const loaded = this.load();
+    return this.save({
+      ...loaded.state,
+      recentSessions: [],
+      replayEvents: []
     });
   }
 
@@ -184,7 +216,7 @@ export class LocalStateStore {
 }
 
 export function defaultLocalState(now = new Date().toISOString()): AgentScopeLocalState {
-  return {
+  return withDerivedLocalState({
     schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
     updatedAt: now,
     retention: {
@@ -193,7 +225,7 @@ export function defaultLocalState(now = new Date().toISOString()): AgentScopeLoc
     },
     recentSessions: [],
     replayEvents: []
-  };
+  });
 }
 
 export function normalizeLocalState(value: unknown, now = new Date().toISOString()): LocalStateResult {
@@ -208,6 +240,10 @@ export function normalizeLocalState(value: unknown, now = new Date().toISOString
     return migrateLegacyState(value, now);
   }
 
+  if (value.schemaVersion === 1) {
+    return migrateVersionOneState(value, now);
+  }
+
   if (value.schemaVersion !== AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION) {
     return {
       state: defaultLocalState(now),
@@ -217,13 +253,13 @@ export function normalizeLocalState(value: unknown, now = new Date().toISOString
 
   const retention = retentionPolicy(value.retention);
   return {
-    state: {
+    state: withDerivedLocalState({
       schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
       updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : now,
       retention,
       recentSessions: retainSessions(normalizeSessions(value.recentSessions, now), retention.maxRecentSessions),
       replayEvents: retainEvents(normalizeEvents(value.replayEvents), retention.maxReplayEvents)
-    },
+    }),
     warnings: []
   };
 }
@@ -241,12 +277,26 @@ function migrateLegacyState(value: Record<string, unknown>, now: string): LocalS
       })
     : [];
   return {
-    state: {
+    state: withDerivedLocalState({
       ...defaultLocalState(now),
       recentSessions: retainSessions(sessions, retention.maxRecentSessions),
       replayEvents: retainEvents(normalizeEvents(value.events), retention.maxReplayEvents)
-    },
+    }),
     warnings: ["Local AgentScope state was migrated from schema version 0."]
+  };
+}
+
+function migrateVersionOneState(value: Record<string, unknown>, now: string): LocalStateResult {
+  const retention = retentionPolicy(value.retention);
+  return {
+    state: withDerivedLocalState({
+      schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+      updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : now,
+      retention,
+      recentSessions: retainSessions(normalizeSessions(value.recentSessions, now), retention.maxRecentSessions),
+      replayEvents: retainEvents(normalizeEvents(value.replayEvents), retention.maxReplayEvents)
+    }),
+    warnings: ["Local AgentScope state was migrated from schema version 1."]
   };
 }
 
@@ -351,6 +401,52 @@ function normalizeEvents(value: unknown): LocalStateReplayEvent[] {
 
 function retainEvents(events: LocalStateReplayEvent[], limit: number): LocalStateReplayEvent[] {
   return events.slice(Math.max(0, events.length - limit));
+}
+
+function withDerivedLocalState(
+  state: Omit<AgentScopeLocalState, "sessionIndex" | "privacy">
+): AgentScopeLocalState {
+  return {
+    ...state,
+    schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+    sessionIndex: buildSessionIndex(state.recentSessions, state.updatedAt),
+    privacy: {
+      scope: "workspace",
+      stateDirectory: AGENTSCOPE_LOCAL_STATE_DIR,
+      rawPayloads: "disabled",
+      clearHistory: "recent-sessions-and-replay-events"
+    }
+  };
+}
+
+function buildSessionIndex(
+  sessions: LocalStateSessionRecord[],
+  updatedAt: string
+): LocalStateSessionIndex {
+  const workspaces = new Map<string, LocalStateWorkspaceSessionIndex>();
+  for (const session of sessions) {
+    const entry = workspaces.get(session.workspace) ?? {
+      workspace: session.workspace,
+      sessionCount: 0,
+      latestUpdatedAt: session.updatedAt,
+      sessionIds: []
+    };
+    entry.sessionCount += 1;
+    if (entry.latestUpdatedAt < session.updatedAt) {
+      entry.latestUpdatedAt = session.updatedAt;
+    }
+    entry.sessionIds.push(session.sessionId);
+    workspaces.set(session.workspace, entry);
+  }
+
+  return {
+    updatedAt,
+    totalSessions: sessions.length,
+    workspaces: [...workspaces.values()].sort((left, right) =>
+      right.latestUpdatedAt.localeCompare(left.latestUpdatedAt) ||
+      left.workspace.localeCompare(right.workspace)
+    )
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

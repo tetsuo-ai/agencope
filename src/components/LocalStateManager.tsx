@@ -1,5 +1,6 @@
-import { RefreshCcw, Trash2 } from "lucide-react";
+import { History, RefreshCcw, Trash2 } from "lucide-react";
 import type { LocalStateApiSnapshot } from "../lib/localState";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 interface LocalStateManagerProps {
   localState: LocalStateApiSnapshot | null;
@@ -7,6 +8,7 @@ interface LocalStateManagerProps {
   error: string;
   visibleRecentSessionCount: number;
   onRefresh: () => void;
+  onClearHistory: () => void;
   onDelete: () => void;
 }
 
@@ -16,11 +18,13 @@ export function LocalStateManager({
   error,
   visibleRecentSessionCount,
   onRefresh,
+  onClearHistory,
   onDelete
 }: LocalStateManagerProps) {
   const localStateLabel = localState
     ? localState.enabled ? "enabled" : "disabled"
     : "unknown";
+  const disabled = loading || !localState?.enabled;
 
   return (
     <div className="local-state-manager">
@@ -35,6 +39,10 @@ export function LocalStateManager({
         <dd>{localState ? localState.state.replayEvents.length : "unknown"}</dd>
         <dt>Updated</dt>
         <dd>{localState?.state.updatedAt ?? "not loaded"}</dd>
+        <dt>Scope</dt>
+        <dd>{privacySummary(localState)}</dd>
+        <dt>Session index</dt>
+        <dd>{sessionIndexSummary(localState)}</dd>
         <dt>Recent sessions</dt>
         <dd>{recentSessionSummary(localState, visibleRecentSessionCount)}</dd>
       </dl>
@@ -47,10 +55,22 @@ export function LocalStateManager({
           <RefreshCcw size={15} />
           Refresh
         </button>
-        <button type="button" onClick={onDelete} disabled={loading || !localState?.enabled}>
-          <Trash2 size={15} />
-          Delete state
-        </button>
+        <ConfirmedActionButton
+          label="Clear history"
+          confirmLabel="Confirm clear history"
+          warning="Clears recent sessions and replay events for this workspace."
+          disabled={disabled}
+          icon={<History size={15} />}
+          onConfirm={onClearHistory}
+        />
+        <ConfirmedActionButton
+          label="Delete state"
+          confirmLabel="Confirm delete state"
+          warning="Deletes this workspace .agentscope state directory."
+          disabled={disabled}
+          icon={<Trash2 size={15} />}
+          onConfirm={onDelete}
+        />
       </div>
     </div>
   );
@@ -64,6 +84,31 @@ function localStateSummary(localState: LocalStateApiSnapshot | null): string {
     return "Disabled; enable AGENTSCOPE_ENABLE_LOCAL_STATE=1 for persisted replay metadata.";
   }
   return `Enabled with retention ${localState.state.retention.maxRecentSessions} sessions / ${localState.state.retention.maxReplayEvents} events.`;
+}
+
+function privacySummary(localState: LocalStateApiSnapshot | null): string {
+  if (!localState) {
+    return "Not loaded yet.";
+  }
+  if (!localState.enabled) {
+    return "Disabled; no workspace-local AgentScope state is being written.";
+  }
+  return `Workspace scoped in ${localState.state.privacy.stateDirectory}; raw ACP payloads ${localState.state.privacy.rawPayloads}.`;
+}
+
+function sessionIndexSummary(localState: LocalStateApiSnapshot | null): string {
+  if (!localState) {
+    return "Index not loaded.";
+  }
+  if (!localState.enabled) {
+    return "Index disabled with local state.";
+  }
+  if (localState.state.sessionIndex.totalSessions === 0) {
+    return "No sessions indexed.";
+  }
+  const workspaceCount = localState.state.sessionIndex.workspaces.length;
+  const workspaceLabel = workspaceCount === 1 ? "workspace" : "workspaces";
+  return `${localState.state.sessionIndex.totalSessions} sessions indexed across ${workspaceCount} ${workspaceLabel}.`;
 }
 
 function recentSessionSummary(

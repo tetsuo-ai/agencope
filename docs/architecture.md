@@ -141,12 +141,14 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   local-state counters through `/api/diagnostics` and health output.
 - `server/localState.ts`: optional `.agentscope/state.json` persistence for
   redacted replay metadata and recent sessions. It owns schema migrations,
-  retention limits, corrupt-state backups, JSON export, and deletion of only the
-  workspace `.agentscope/` directory.
+  retention limits, derived workspace session indexes, workspace-scoped privacy
+  metadata, corrupt-state backups, JSON export, clear-history, and deletion of
+  only the workspace `.agentscope/` directory.
 - `src/lib/localState.ts`: browser-side validator and local API client for
-  `/api/local-state`. It rejects unsupported response schemas before recent
-  sessions, replay counts, warnings, refresh, delete, or load controls reach the
-  React panel.
+  `/api/local-state` and `/api/local-state/history`. It rejects unsupported
+  response schemas before recent sessions, session indexes, privacy metadata,
+  replay counts, warnings, refresh, clear-history, delete, or load controls
+  reach the React panel.
 - `src/lib/grokSessions.ts`: browser-side validator and local API client for
   `/api/grok-sessions` and `/api/grok-sessions/replay`. It rejects unsupported
   schemas before Grok session titles, workspaces, model names, timestamps,
@@ -308,7 +310,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   workspace/model/timestamp metadata, explicit load controls, and fail-closed
   share/rename controls until Grok exposes safe session extension methods.
 - `src/components/LocalStateManager.tsx`: renders local-state status, replay
-  event counts, retention summaries, warnings, refresh, and safe delete
+  event counts, retention summaries, workspace privacy scope, session-index
+  summaries, warnings, refresh, confirm-only clear-history, and safe delete
   controls for workspace `.agentscope/` metadata.
 - `src/components/ErrorBoundary.tsx`: contains failures in the app shell,
   system bar, rails, timeline, inspector, prompt dock, status areas, individual
@@ -444,7 +447,10 @@ dropped during normalization.
 
 When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope writes
 `.agentscope/state.json` under the active workspace. That file stores schema
-version `1`, retention policy, redacted replay event metadata, and recent ACP
-sessions. Schema version `0` is migrated, unsupported versions reset to
-defaults, corrupt files are copied to `.agentscope/backups/` before reset, and
-`DELETE /api/local-state` removes only the workspace `.agentscope/` directory.
+version `2`, retention policy, a derived workspace session index, workspace
+privacy metadata, redacted replay event metadata, and recent ACP sessions.
+Schema versions `0` and `1` are migrated, unsupported versions reset to
+defaults, corrupt files are copied to `.agentscope/backups/` before reset,
+`DELETE /api/local-state/history` clears recent sessions and replay metadata
+while preserving backups, and `DELETE /api/local-state` removes only the
+workspace `.agentscope/` directory.

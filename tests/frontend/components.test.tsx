@@ -893,6 +893,7 @@ describe("dashboard components", () => {
 
   it("renders session persistence states and controls", () => {
     const onRefresh = vi.fn();
+    const onClearHistory = vi.fn();
     const onDelete = vi.fn();
     const onLoadSession = vi.fn();
     const { rerender } = render(
@@ -902,6 +903,7 @@ describe("dashboard components", () => {
         loading={true}
         error=""
         onRefresh={onRefresh}
+        onClearHistory={onClearHistory}
         onDelete={onDelete}
         onLoadSession={onLoadSession}
       />
@@ -921,6 +923,7 @@ describe("dashboard components", () => {
         loading={false}
         error="Local state failed."
         onRefresh={onRefresh}
+        onClearHistory={onClearHistory}
         onDelete={onDelete}
         onLoadSession={onLoadSession}
       />
@@ -942,19 +945,26 @@ describe("dashboard components", () => {
         loading={false}
         error=""
         onRefresh={onRefresh}
+        onClearHistory={onClearHistory}
         onDelete={onDelete}
         onLoadSession={onLoadSession}
       />
     );
     expect(screen.getByText(/2 of 2 sessions shown/i)).toBeInTheDocument();
+    expect(screen.getByText(/Workspace scoped in .agentscope/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 sessions indexed across 1 workspace/i)).toBeInTheDocument();
     expect(screen.getByText(/Recovered local state backup/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
-    fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^clear history$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm clear history$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^delete state$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm delete state$/i }));
     fireEvent.click(screen.getAllByRole("button", { name: /^load$/i })[0]);
     fireEvent.click(within(screen.getByLabelText("Grok session summaries")).getAllByRole("button", { name: /^replay$/i })[0]);
     fireEvent.click(within(screen.getByLabelText("Replay rewind points")).getByRole("button", { name: /^rewind$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onClearHistory).toHaveBeenCalledOnce();
     expect(onDelete).toHaveBeenCalledOnce();
     expect(onLoadSession).toHaveBeenCalledWith("session-1");
 
@@ -970,6 +980,7 @@ describe("dashboard components", () => {
         loading={false}
         error=""
         onRefresh={onRefresh}
+        onClearHistory={onClearHistory}
         onDelete={onDelete}
         onLoadSession={onLoadSession}
       />
@@ -979,6 +990,7 @@ describe("dashboard components", () => {
 
   it("renders LocalStateManager controls and summaries", () => {
     const onRefresh = vi.fn();
+    const onClearHistory = vi.fn();
     const onDelete = vi.fn();
     const { rerender } = render(
       <LocalStateManager
@@ -987,6 +999,7 @@ describe("dashboard components", () => {
         error=""
         visibleRecentSessionCount={0}
         onRefresh={onRefresh}
+        onClearHistory={onClearHistory}
         onDelete={onDelete}
       />
     );
@@ -1005,15 +1018,21 @@ describe("dashboard components", () => {
         error=""
         visibleRecentSessionCount={2}
         onRefresh={onRefresh}
+        onClearHistory={onClearHistory}
         onDelete={onDelete}
       />
     );
     expect(screen.getByText(/Enabled with retention/i)).toBeInTheDocument();
+    expect(screen.getByText(/raw ACP payloads disabled/i)).toBeInTheDocument();
     expect(screen.getByText(/2 of 2 sessions shown/i)).toBeInTheDocument();
     expect(screen.getByText(/Recovered local state backup/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
-    fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^clear history$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm clear history$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^delete state$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm delete state$/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onClearHistory).toHaveBeenCalledOnce();
     expect(onDelete).toHaveBeenCalledOnce();
   });
 
@@ -3675,26 +3694,36 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
 }
 
 function localStatePayload(overrides: Record<string, unknown> = {}) {
+  const recentSessions = Array.isArray(overrides.recentSessions)
+    ? overrides.recentSessions
+    : [
+        {
+          sessionId: "session-1",
+          workspace: "/repo",
+          updatedAt: "2026-05-18T00:00:00.000Z",
+          model: "grok-build"
+        },
+        {
+          sessionId: "session-2",
+          workspace: "/repo",
+          updatedAt: "2026-05-18T00:00:01.000Z"
+        }
+      ];
   return {
-    schemaVersion: 1 as const,
+    schemaVersion: 2 as const,
     updatedAt: "2026-05-18T00:00:00.000Z",
     retention: {
       maxRecentSessions: 50,
       maxReplayEvents: 500
     },
-    recentSessions: [
-      {
-        sessionId: "session-1",
-        workspace: "/repo",
-        updatedAt: "2026-05-18T00:00:00.000Z",
-        model: "grok-build"
-      },
-      {
-        sessionId: "session-2",
-        workspace: "/repo",
-        updatedAt: "2026-05-18T00:00:01.000Z"
-      }
-    ],
+    sessionIndex: localSessionIndex(recentSessions),
+    privacy: {
+      scope: "workspace" as const,
+      stateDirectory: ".agentscope",
+      rawPayloads: "disabled" as const,
+      clearHistory: "recent-sessions-and-replay-events" as const
+    },
+    recentSessions,
     replayEvents: [
       {
         id: "event-1",
@@ -3704,6 +3733,39 @@ function localStatePayload(overrides: Record<string, unknown> = {}) {
       }
     ],
     ...overrides
+  };
+}
+
+function localSessionIndex(recentSessions: unknown[]) {
+  const sessions = recentSessions.filter((session): session is { sessionId: string; workspace: string; updatedAt: string } =>
+    session !== null &&
+    typeof session === "object" &&
+    "sessionId" in session &&
+    "workspace" in session &&
+    "updatedAt" in session &&
+    typeof session.sessionId === "string" &&
+    typeof session.workspace === "string" &&
+    typeof session.updatedAt === "string"
+  );
+  const workspaces = new Map<string, { workspace: string; sessionCount: number; latestUpdatedAt: string; sessionIds: string[] }>();
+  for (const session of sessions) {
+    const entry = workspaces.get(session.workspace) ?? {
+      workspace: session.workspace,
+      sessionCount: 0,
+      latestUpdatedAt: session.updatedAt,
+      sessionIds: []
+    };
+    entry.sessionCount += 1;
+    entry.latestUpdatedAt = entry.latestUpdatedAt < session.updatedAt
+      ? session.updatedAt
+      : entry.latestUpdatedAt;
+    entry.sessionIds.push(session.sessionId);
+    workspaces.set(session.workspace, entry);
+  }
+  return {
+    updatedAt: "2026-05-18T00:00:00.000Z",
+    totalSessions: sessions.length,
+    workspaces: [...workspaces.values()]
   };
 }
 
@@ -4391,24 +4453,32 @@ function defaultBrowserStorageUi() {
 }
 
 function localStateSnapshot() {
+  const recentSessions = [
+    {
+      sessionId: "s1",
+      workspace: "/repo",
+      updatedAt: "2026-05-18T00:00:00.000Z",
+      model: "grok-build"
+    }
+  ];
   return {
     schemaVersion: 1,
     enabled: true,
     state: {
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: "2026-05-18T00:00:00.000Z",
       retention: {
         maxRecentSessions: 50,
         maxReplayEvents: 500
       },
-      recentSessions: [
-        {
-          sessionId: "s1",
-          workspace: "/repo",
-          updatedAt: "2026-05-18T00:00:00.000Z",
-          model: "grok-build"
-        }
-      ],
+      sessionIndex: localSessionIndex(recentSessions),
+      privacy: {
+        scope: "workspace" as const,
+        stateDirectory: ".agentscope",
+        rawPayloads: "disabled" as const,
+        clearHistory: "recent-sessions-and-replay-events" as const
+      },
+      recentSessions,
       replayEvents: [
         {
           id: "event-1",

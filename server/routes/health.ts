@@ -182,6 +182,16 @@ export function registerHealthRoutes(
     });
   });
 
+  app.delete("/api/local-state/history", (_request, response) => {
+    const snapshot = runtime.clearLocalStateHistory();
+    response.json({
+      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      ok: true,
+      state: snapshot.state,
+      warnings: snapshot.warnings
+    });
+  });
+
   app.post("/api/session/load", async (request, response) => {
     const parsed = validateLoadSessionRequest(request.body);
     if (!parsed.ok) {
