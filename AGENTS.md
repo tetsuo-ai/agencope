@@ -212,6 +212,7 @@ Current event types include:
 - `PlanUpdatedEvent`
 - `PermissionRequestedEvent`
 - `UnsupportedRequestEvent`
+- `ExtensionAuditEvent`
 - `PermissionAuditEvent`
 - `SafetyAuditEvent`
 - `PromptResultEvent`
@@ -249,7 +250,9 @@ Current mapping:
   navigation, session, conversation/history, rewind, compaction, auth,
   feedback, telemetry, share-session, or unknown categories. Unsupported
   extension categories remain fail-closed and carry `extensionCategory` in the
-  visible events.
+  visible events. Router rows must keep capability discovery, method allowlists,
+  request/response/error schema labels, and `ExtensionAuditEvent` evidence
+  synchronized.
 - Permission decisions -> `PermissionAuditEvent`.
 - Browser-side safety decisions for session load, replay import, export,
   fail-closed actions, Headless Lab command copies and safe runs,

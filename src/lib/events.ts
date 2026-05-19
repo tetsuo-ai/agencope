@@ -84,7 +84,18 @@ export interface AcpConnectionMetadata {
     version?: string;
   };
   capabilities: Record<string, unknown>;
+  extensions?: GrokExtensionCapability[];
   warnings: string[];
+}
+
+export interface GrokExtensionCapability {
+  category: GrokExtensionCategory;
+  capabilityKey: string;
+  supported: boolean;
+  methods: string[];
+  requestSchema: string;
+  responseSchema: string;
+  errorSchema: string;
 }
 
 export type AgentScopeBuildMode = "development" | "production" | "test";
@@ -279,6 +290,18 @@ export interface UnsupportedRequestEvent extends BaseAgentScopeEvent {
   extensionCategory?: GrokExtensionCategory;
 }
 
+export type ExtensionAuditStatus = "blocked" | "unsupported";
+
+export interface ExtensionAuditEvent extends BaseAgentScopeEvent {
+  type: "extension_audit";
+  requestId: string | number | null;
+  method: string;
+  category: GrokExtensionCategory;
+  status: ExtensionAuditStatus;
+  summary: string;
+  risk: ToolRisk;
+}
+
 export interface ErrorEvent extends BaseAgentScopeEvent {
   type: "error";
   sessionId?: string;
@@ -365,6 +388,7 @@ export type AgentScopeEvent =
   | PlanUpdatedEvent
   | PermissionRequestedEvent
   | UnsupportedRequestEvent
+  | ExtensionAuditEvent
   | ErrorEvent
   | ProcessLifecycleEvent
   | RawAcpEvent
@@ -684,6 +708,7 @@ function isOptionalAcpConnectionMetadata(value: unknown): value is AcpConnection
       (typeof value.protocolVersion === "string" || value.protocolVersion === null) &&
       isRecord(value.serverInfo) &&
       isRecord(value.capabilities) &&
+      isOptionalGrokExtensionCapabilities(value.extensions) &&
       Array.isArray(value.warnings) &&
       value.warnings.every((entry) => typeof entry === "string")
     );
@@ -772,6 +797,14 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         typeof value.workspace === "string" &&
         isToolRisk(value.risk) &&
         isOptionalGrokExtensionCategory(value.extensionCategory);
+    case "extension_audit":
+      return hasOnlyEventKeys(value, ["requestId", "method", "category", "status", "summary", "risk"]) &&
+        isRequestId(value.requestId) &&
+        typeof value.method === "string" &&
+        isGrokExtensionCategory(value.category) &&
+        isExtensionAuditStatus(value.status) &&
+        typeof value.summary === "string" &&
+        isToolRisk(value.risk);
     case "error":
       return hasOnlyEventKeys(value, ["sessionId", "message", "code", "recoverable"]) &&
         isOptionalString(value.sessionId) &&
@@ -885,6 +918,33 @@ function isOptionalEventSource(value: unknown): value is AgentScopeEventSource |
     ["agent_scope", "acp", "client", "grok", "runtime"].includes(String(value));
 }
 
+function isOptionalGrokExtensionCapabilities(value: unknown): value is GrokExtensionCapability[] | undefined {
+  return value === undefined ||
+    (
+      Array.isArray(value) &&
+      value.every((capability) =>
+        isRecord(capability) &&
+        hasOnlyKeys(capability, [
+          "category",
+          "capabilityKey",
+          "supported",
+          "methods",
+          "requestSchema",
+          "responseSchema",
+          "errorSchema"
+        ]) &&
+        isGrokExtensionCategory(capability.category) &&
+        typeof capability.capabilityKey === "string" &&
+        typeof capability.supported === "boolean" &&
+        Array.isArray(capability.methods) &&
+        capability.methods.every((method) => typeof method === "string") &&
+        typeof capability.requestSchema === "string" &&
+        typeof capability.responseSchema === "string" &&
+        typeof capability.errorSchema === "string"
+      )
+    );
+}
+
 function isToolRisk(value: unknown): value is ToolRisk {
   return ["unknown", "read", "write", "execute", "network"].includes(String(value));
 }
@@ -907,24 +967,31 @@ function isToolCategory(value: unknown): value is ToolCategory {
 }
 
 function isOptionalGrokExtensionCategory(value: unknown): value is GrokExtensionCategory | undefined {
-  return value === undefined ||
-    [
-      "filesystem",
-      "git",
-      "git_worktree",
-      "search",
-      "terminal",
-      "code_navigation",
-      "session",
-      "conversation_history",
-      "rewind",
-      "compaction",
-      "auth",
-      "feedback",
-      "telemetry",
-      "share_session",
-      "unknown"
-    ].includes(String(value));
+  return value === undefined || isGrokExtensionCategory(value);
+}
+
+function isGrokExtensionCategory(value: unknown): value is GrokExtensionCategory {
+  return [
+    "filesystem",
+    "git",
+    "git_worktree",
+    "search",
+    "terminal",
+    "code_navigation",
+    "session",
+    "conversation_history",
+    "rewind",
+    "compaction",
+    "auth",
+    "feedback",
+    "telemetry",
+    "share_session",
+    "unknown"
+  ].includes(String(value));
+}
+
+function isExtensionAuditStatus(value: unknown): value is ExtensionAuditStatus {
+  return ["blocked", "unsupported"].includes(String(value));
 }
 
 function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase {

@@ -536,6 +536,7 @@ export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): Ag
     { id: "plan", type: "plan_updated", timestamp: now, entries: [{ id: "p1", text: "Inspect", status: "done" }] },
     { id: "permission", type: "permission_requested", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "pending", summary: "Write", workspace: "/repo", risk: "write" },
     { id: "unsupported", type: "unsupported_request", timestamp: now, requestId: "bad", method: "x.ai/unknown", summary: "Blocked", workspace: "/repo", risk: "unknown" },
+    { id: "extension-audit", type: "extension_audit", timestamp: now, requestId: "bad", method: "x.ai/terminal/create", category: "terminal", status: "blocked", summary: "Blocked terminal extension.", risk: "execute" },
     { id: "audit", type: "permission_audit", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "denied", summary: "Denied" },
     { id: "runtime", type: "runtime_activity", timestamp: now, kind: "diff", status: "completed", label: "Diff", summary: "Diff completed for src/App.tsx.", target: "src/App.tsx", risk: "write" },
     { id: "session-notification", type: "session_notification", timestamp: now, sessionId: "fixture", kind: "turn_complete", severity: "info", summary: "Turn completed." },
@@ -557,6 +558,7 @@ function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
   }
   if (
     event.type === "unsupported_request" ||
+    event.type === "extension_audit" ||
     event.type === "permission_requested" ||
     (event.type === "runtime_activity" && ["blocked", "cancelled"].includes(event.status)) ||
     (event.type === "session_notification" && event.severity === "warning") ||
@@ -587,6 +589,9 @@ function eventLabel(event: AgentScopeEvent): string {
   if (event.type === "safety_audit") {
     return `${event.type}:${event.action}`;
   }
+  if (event.type === "extension_audit") {
+    return `${event.type}:${event.category}`;
+  }
   if (event.type === "session_notification") {
     return `${event.type}:${event.kind}`;
   }
@@ -611,6 +616,7 @@ function markdownBody(event: AgentScopeEvent): string {
       return event.entries.map((entry) => `- [${entry.status ?? "unknown"}] ${safeText(entry.text)}`).join("\n");
     case "permission_requested":
     case "unsupported_request":
+    case "extension_audit":
     case "permission_audit":
     case "session_notification":
     case "prompt_result":

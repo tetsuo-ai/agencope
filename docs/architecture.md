@@ -65,8 +65,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/acp/ExtensionRouter.ts`: typed classifier for documented Grok
   `x.ai/*` host extension methods. It categorizes filesystem, Git, worktree,
   search, terminal, code navigation, session, conversation/history, rewind,
-  compaction, auth, feedback, telemetry, and share-session requests while the
-  bridge keeps unsupported host methods fail-closed.
+  compaction, auth, feedback, telemetry, and share-session requests, exposes
+  method allowlists plus request/response/error schema labels, discovers
+  extension support from ACP initialize capabilities, and emits audit events
+  while the bridge keeps unsupported host methods fail-closed.
 - `server/routes/health.ts`: health, session, local-state, setup-doctor, MCP,
   config overview, memory metadata, hooks/plugins metadata, and skills/agents
   metadata endpoints.

@@ -60,6 +60,7 @@ describe("timeline control policy", () => {
     expect(timelineFilterKeyForType("custom_tool_result")).toBe("tools");
     expect(timelineFilterKeyForType("permission_requested")).toBe("permissions");
     expect(timelineFilterKeyForType("unsupported_request")).toBe("permissions");
+    expect(timelineFilterKeyForType("extension_audit")).toBe("permissions");
     expect(timelineFilterKeyForType("permission_audit")).toBe("permissions");
     expect(timelineFilterKeyForType("safety_audit")).toBe("permissions");
     expect(timelineFilterKeyForType("custom_permission")).toBe("permissions");

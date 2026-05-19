@@ -196,7 +196,8 @@ describe("message and event schema contracts", () => {
       { ...connectedState(), acp: { protocolVersion: 1, serverInfo: {}, capabilities: {}, warnings: [] } },
       { ...connectedState(), acp: { protocolVersion: "1", serverInfo: null, capabilities: {}, warnings: [] } },
       { ...connectedState(), acp: { protocolVersion: "1", serverInfo: {}, capabilities: null, warnings: [] } },
-      { ...connectedState(), acp: { protocolVersion: "1", serverInfo: {}, capabilities: {}, warnings: [1] } }
+      { ...connectedState(), acp: { protocolVersion: "1", serverInfo: {}, capabilities: {}, warnings: [1] } },
+      { ...connectedState(), acp: { protocolVersion: "1", serverInfo: {}, capabilities: {}, extensions: [{ category: "danger" }], warnings: [] } }
     ];
 
     for (const invalidState of invalidStates) {
@@ -351,6 +352,11 @@ describe("message and event schema contracts", () => {
         risk: "unknown",
         extensionCategory: "danger"
       }),
+      baseEvent("extension_audit", { requestId: "req-1", method: 1, category: "terminal", status: "blocked", summary: "Blocked", risk: "execute" }),
+      baseEvent("extension_audit", { requestId: "req-1", method: "x.ai/terminal/create", category: "danger", status: "blocked", summary: "Blocked", risk: "execute" }),
+      baseEvent("extension_audit", { requestId: "req-1", method: "x.ai/terminal/create", category: "terminal", status: "approved", summary: "Blocked", risk: "execute" }),
+      baseEvent("extension_audit", { requestId: "req-1", method: "x.ai/terminal/create", category: "terminal", status: "blocked", summary: 1, risk: "execute" }),
+      baseEvent("extension_audit", { requestId: "req-1", method: "x.ai/terminal/create", category: "terminal", status: "blocked", summary: "Blocked", risk: "danger" }),
       baseEvent("error", { message: 1, recoverable: true }),
       baseEvent("error", { message: "Boom", code: 1, recoverable: true }),
       baseEvent("error", { message: "Boom", recoverable: "yes" }),
@@ -393,6 +399,15 @@ function connectedState(): AgentScopeState {
       protocolVersion: "1",
       serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
       capabilities: { session: true, streaming: true, permissions: true },
+      extensions: [{
+        category: "terminal",
+        capabilityKey: "terminal",
+        supported: false,
+        methods: ["x.ai/terminal/create"],
+        requestSchema: "TerminalExtensionRequest",
+        responseSchema: "TerminalExtensionResponse",
+        errorSchema: "GrokExtensionError"
+      }],
       warnings: []
     },
     release: {
@@ -503,6 +518,14 @@ function validEvents(): AgentScopeEvent[] {
       workspace: "/repo",
       risk: "network",
       extensionCategory: "auth"
+    }),
+    baseEvent("extension_audit", {
+      requestId: 2,
+      method: "x.ai/terminal/create",
+      category: "terminal",
+      status: "blocked",
+      summary: "Blocked terminal request",
+      risk: "execute"
     }),
     baseEvent("error", { message: "Boom", code: "E_TEST", recoverable: false }),
     baseEvent("process_lifecycle", {

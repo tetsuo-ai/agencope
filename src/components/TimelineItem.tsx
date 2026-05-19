@@ -123,6 +123,9 @@ function iconForType(type: string) {
   if (type.includes("runtime")) {
     return Wrench;
   }
+  if (type.includes("extension")) {
+    return Wrench;
+  }
   if (type.includes("permission") || type.includes("audit")) {
     return Shield;
   }

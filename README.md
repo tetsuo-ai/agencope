@@ -327,7 +327,8 @@ are in [Demo and screenshots](docs/demo.md).
   with raw payloads gated behind `AGENTSCOPE_DEBUG_RAW=1`.
 - Grok extension routing: `server/acp/ExtensionRouter.ts` classifies documented
   `x.ai/*` host method categories while keeping unsupported extension requests
-  fail-closed by default.
+  fail-closed by default. It also records capability discovery rows, method
+  allowlists, schema labels, and blocked-extension audit events.
 - HTTP API: `server/routes/httpSchemas.ts` versions HTTP envelopes and fails
   closed for malformed, oversized, unknown-field, or unsupported-version input.
 - Setup diagnostics: `server/setupDoctor.ts`, `src/lib/setupDoctor.ts`,

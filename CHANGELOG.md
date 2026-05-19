@@ -61,6 +61,8 @@ All notable changes to AgentScope will be documented in this file.
   rewind, sharing, and telemetry/status updates.
 - Added a typed Grok `x.ai/*` extension router that classifies documented host
   method categories while keeping unsupported extension requests fail-closed.
+- Added extension router capability discovery, method allowlists, schema
+  labels, and blocked-extension audit events.
 - Added prompt duplicate-submit prevention and `cancelPrompt` stop handling
   across the browser, WebSocket route, runtime, and ACP request layer.
 - Added versioned local slash-command parsing with prompt-dock suggestions,

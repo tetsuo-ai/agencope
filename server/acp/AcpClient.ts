@@ -1,6 +1,7 @@
 import type {
   AgentScopeEvent,
   ErrorEvent,
+  ExtensionAuditEvent,
   PermissionRequestedEvent,
   ProcessLifecycleEvent,
   SessionReadyEvent
@@ -19,7 +20,7 @@ import type {
 } from "./AcpTypes";
 import { JsonRpcStream, type JsonRpcRequestHandle, type JsonRpcStreamOptions } from "./JsonRpcStream";
 import { classifyToolRisk, normalizeUnsupportedRequest, normalizeUpdate } from "./normalizeUpdate";
-import { routeGrokExtensionMethod } from "./ExtensionRouter";
+import { discoverGrokExtensionCapabilities, routeGrokExtensionMethod } from "./ExtensionRouter";
 
 export interface AcpClientOptions {
   config: AgentScopeConfig;
@@ -245,6 +246,10 @@ export class AcpClient {
       debugRaw: this.options.config.debugRaw,
       workspace: this.options.config.workspace
     });
+    const route = routeGrokExtensionMethod(request.method);
+    if (route.namespace === "x.ai") {
+      this.emitExtensionAudit(request, route, unsupported.risk, unsupported);
+    }
     this.emit(unsupported);
 
     const permission: PermissionRequestedEvent = {
@@ -294,6 +299,30 @@ export class AcpClient {
       correlationId: stringOrUndefined(asRecord(params._meta).correlationId),
       raw: this.options.config.debugRaw ? sanitizeForDisplay(request) : undefined
     };
+  }
+
+  private emitExtensionAudit(
+    request: JsonRpcRequest,
+    route: ReturnType<typeof routeGrokExtensionMethod>,
+    risk: ExtensionAuditEvent["risk"],
+    metadata: Pick<ExtensionAuditEvent, "targetClientId" | "correlationId" | "parentId">
+  ): void {
+    this.emit({
+      id: makeEventId("extension-audit"),
+      type: "extension_audit",
+      timestamp: new Date().toISOString(),
+      requestId: request.id,
+      method: request.method,
+      category: route.category,
+      status: "blocked",
+      summary: `Blocked unsupported Grok ${route.description} extension method "${request.method}".`,
+      risk,
+      source: "acp",
+      targetClientId: metadata.targetClientId,
+      correlationId: metadata.correlationId,
+      parentId: metadata.parentId,
+      raw: this.options.config.debugRaw ? sanitizeForDisplay(request) : undefined
+    });
   }
 
   private emit(event: AgentScopeEvent): void {
@@ -470,6 +499,7 @@ function parseInitializeResult(result: unknown): AcpNegotiation {
       version: stringOrUndefined(serverInfo.version)
     },
     capabilities,
+    extensions: discoverGrokExtensionCapabilities(capabilities),
     warnings
   };
 }

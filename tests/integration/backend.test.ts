@@ -561,10 +561,20 @@ describe("backend integration", () => {
     app.sockets.push(ws);
     await waitForMessage(ws, (message) => message.type === "state");
 
+    const audit = waitForEvent(ws, "extension_audit");
     const unsupported = waitForEvent(ws, "unsupported_request");
     const permission = waitForEvent(ws, "permission_requested");
     ws.send(JSON.stringify({ type: "prompt", text: "Trigger permission request." }));
 
+    await expect(audit).resolves.toMatchObject({
+      event: {
+        type: "extension_audit",
+        method: "x.ai/terminal/create",
+        category: "terminal",
+        status: "blocked",
+        risk: "execute"
+      }
+    });
     await expect(unsupported).resolves.toMatchObject({
       event: {
         type: "unsupported_request",

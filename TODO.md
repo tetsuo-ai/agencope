@@ -280,7 +280,7 @@ so new Grok docs cannot be ignored.
   filesystem, git, git worktree, search, terminal, code navigation, session,
   conversation/history, rewind, compaction, auth, feedback, telemetry, and
   share session.
-- [ ] Add extension-router capability discovery, method allowlists, request
+- [x] Add extension-router capability discovery, method allowlists, request
   schemas, response schemas, error schemas, and audit events.
 - [x] For extension methods AgentScope cannot safely execute yet, fail closed
   with a visible timeline event, inspector details, and test coverage.

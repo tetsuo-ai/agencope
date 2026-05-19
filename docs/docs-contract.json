@@ -74,6 +74,7 @@
     "plan_updated",
     "permission_requested",
     "unsupported_request",
+    "extension_audit",
     "error",
     "process_lifecycle",
     "raw_acp_event",

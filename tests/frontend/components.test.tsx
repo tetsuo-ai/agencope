@@ -151,7 +151,7 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
-    expect(screen.getByText("15 of 15")).toBeInTheDocument();
+    expect(screen.getByText("16 of 16")).toBeInTheDocument();
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
@@ -163,6 +163,8 @@ describe("dashboard components", () => {
     expect(screen.getByText("Plan update")).toBeInTheDocument();
     expect(screen.getByText("Permission request")).toBeInTheDocument();
     expect(screen.getByText("Unsupported request")).toBeInTheDocument();
+    expect(screen.getByText("Extension audit")).toBeInTheDocument();
+    expect(screen.getByText("Blocked terminal request")).toBeInTheDocument();
     expect(screen.getByText("Permission audit")).toBeInTheDocument();
     expect(screen.getByText("Session notification")).toBeInTheDocument();
     expect(screen.getByText("Turn completed")).toBeInTheDocument();
@@ -295,7 +297,7 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("1 of 15")).toBeInTheDocument();
+    expect(screen.getByText("1 of 16")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "permission" }
     });
@@ -1434,7 +1436,7 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("Performance")).toBeInTheDocument();
-    expect(screen.getByText(/15 retained \/ 15 observed/i)).toBeInTheDocument();
+    expect(screen.getByText(/16 retained \/ 16 observed/i)).toBeInTheDocument();
     expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
     expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
     expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
@@ -4028,7 +4030,19 @@ function allTimelineEvents(): AgentScopeEvent[] {
       method: "x.ai/unsafe",
       summary: "Blocked unsupported request",
       workspace: "/repo",
-      risk: "unknown"
+      risk: "unknown",
+      extensionCategory: "unknown"
+    },
+    {
+      id: "extension-audit",
+      type: "extension_audit",
+      timestamp,
+      requestId: "request-2",
+      method: "x.ai/terminal/create",
+      category: "terminal",
+      status: "blocked",
+      summary: "Blocked terminal request",
+      risk: "execute"
     },
     {
       id: "audit",

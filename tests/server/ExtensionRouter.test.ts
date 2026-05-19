@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   GROK_EXTENSION_CATEGORIES,
+  discoverGrokExtensionCapabilities,
   isDocumentedGrokExtensionCategory,
   routeGrokExtensionMethod
 } from "../../server/acp/ExtensionRouter";
@@ -50,7 +51,11 @@ describe("Grok extension router", () => {
         namespace: "x.ai",
         category,
         risk,
-        supported: false
+        supported: false,
+        knownMethod: true,
+        requestSchema: expect.stringContaining("ExtensionRequest"),
+        responseSchema: expect.stringContaining("ExtensionResponse"),
+        errorSchema: "GrokExtensionError"
       });
     }
   });
@@ -60,7 +65,9 @@ describe("Grok extension router", () => {
       namespace: "x.ai",
       category: "unknown",
       risk: "unknown",
-      supported: false
+      supported: false,
+      knownMethod: false,
+      allowedMethods: []
     });
     expect(routeGrokExtensionMethod("host/unknown")).toMatchObject({
       namespace: "unknown",
@@ -70,5 +77,34 @@ describe("Grok extension router", () => {
     });
     expect(isDocumentedGrokExtensionCategory("terminal")).toBe(true);
     expect(isDocumentedGrokExtensionCategory("danger")).toBe(false);
+  });
+
+  it("discovers extension capability support from initialize metadata", () => {
+    const capabilities = discoverGrokExtensionCapabilities({
+      extensions: {
+        filesystem: true,
+        terminal: { supported: true },
+        telemetry: { enabled: true }
+      },
+      xai: {
+        git: true
+      }
+    });
+
+    expect(capabilities).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        category: "filesystem",
+        capabilityKey: "filesystem",
+        supported: true,
+        methods: expect.arrayContaining(["x.ai/fs/read_file"]),
+        requestSchema: "FilesystemExtensionRequest",
+        responseSchema: "FilesystemExtensionResponse",
+        errorSchema: "GrokExtensionError"
+      }),
+      expect.objectContaining({ category: "git", supported: true }),
+      expect.objectContaining({ category: "terminal", supported: true }),
+      expect.objectContaining({ category: "telemetry", supported: true }),
+      expect.objectContaining({ category: "auth", supported: false })
+    ]));
   });
 });

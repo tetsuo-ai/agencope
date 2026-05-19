@@ -179,6 +179,8 @@ function eventTitle(event: AgentScopeEvent): string {
       return "Permission request";
     case "unsupported_request":
       return "Unsupported request";
+    case "extension_audit":
+      return "Extension audit";
     case "permission_audit":
       return "Permission audit";
     case "session_notification":
@@ -215,6 +217,7 @@ function eventSummary(event: AgentScopeEvent): string {
       return `${event.entries.length} plan entries`;
     case "permission_requested":
     case "unsupported_request":
+    case "extension_audit":
     case "permission_audit":
     case "session_notification":
     case "prompt_result":

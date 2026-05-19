@@ -440,6 +440,7 @@ describe("observability and replay exports", () => {
       "plan_updated",
       "permission_requested",
       "unsupported_request",
+      "extension_audit",
       "permission_audit",
       "runtime_activity",
       "session_notification",

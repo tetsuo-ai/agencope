@@ -42,10 +42,17 @@ describe("AcpClient", () => {
       }
     });
     expect(client.isConnected()).toBe(true);
-    expect(client.negotiation()).toEqual({
+    expect(client.negotiation()).toMatchObject({
       protocolVersion: "1",
       serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
       capabilities: { session: true, streaming: true, permissions: true },
+      extensions: expect.arrayContaining([
+        expect.objectContaining({
+          category: "filesystem",
+          methods: expect.arrayContaining(["x.ai/fs/read_file"]),
+          requestSchema: "FilesystemExtensionRequest"
+        })
+      ]),
       warnings: []
     });
 
@@ -330,7 +337,7 @@ describe("AcpClient", () => {
       }) + "\n"
     );
 
-    expect(events).toEqual(["unsupported_request", "permission_requested"]);
+    expect(events).toEqual(["extension_audit", "unsupported_request", "permission_requested"]);
     expect(child.writes.at(-1)).toContain("Request blocked");
   });
 
@@ -355,11 +362,16 @@ describe("AcpClient", () => {
     );
 
     expect(events[0]).toMatchObject({
+      type: "extension_audit",
+      category: "terminal",
+      raw: { params: { API_KEY: "[redacted]" } }
+    });
+    expect(events[1]).toMatchObject({
       type: "unsupported_request",
       extensionCategory: "terminal",
       raw: { params: { API_KEY: "[redacted]" } }
     });
-    expect(events[1]).toMatchObject({
+    expect(events[2]).toMatchObject({
       type: "permission_requested",
       extensionCategory: "terminal",
       raw: { params: { API_KEY: "[redacted]" } }
