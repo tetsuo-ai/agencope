@@ -41,7 +41,6 @@ export function registerWebSocket(
 
   wss.on("connection", (ws, request) => {
     const clientId = parseWebSocketClientId(request.url) ?? makeEventId("client");
-    runtime.clientConnected(clientId);
     const unsubscribe = runtime.onEvent((event) => {
       if (!event.targetClientId || event.targetClientId === clientId) {
         if (!send(ws, serverEventMessage(event))) {
@@ -50,6 +49,7 @@ export function registerWebSocket(
       }
     });
 
+    runtime.clientConnected(clientId);
     send(ws, serverStateMessage(runtime.state()));
 
     ws.on("message", async (data) => {

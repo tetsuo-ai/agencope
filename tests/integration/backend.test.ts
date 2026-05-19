@@ -410,13 +410,26 @@ describe("backend integration", () => {
     ws.close();
     const reconnected = await connectWebSocket(stableUrl);
     app.sockets.push(reconnected);
-    await expect(
-      waitForMessage(
-        reconnected,
-        (message) => message.type === "state" && message.state.promptStatus === "running"
-      )
-    ).resolves.toMatchObject({
+    const reconnectLifecycle = waitForMessage(
+      reconnected,
+      (message) =>
+        message.type === "event" &&
+        message.event.type === "process_lifecycle" &&
+        message.event.phase === "reconnect"
+    );
+    const restoredState = waitForMessage(
+      reconnected,
+      (message) => message.type === "state" && message.state.promptStatus === "running"
+    );
+    await expect(restoredState).resolves.toMatchObject({
       state: { promptStatus: "running" }
+    });
+    await expect(reconnectLifecycle).resolves.toMatchObject({
+      event: {
+        type: "process_lifecycle",
+        phase: "reconnect",
+        source: "runtime"
+      }
     });
 
     const duplicate = waitForMessage(

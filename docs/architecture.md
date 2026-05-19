@@ -51,9 +51,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   split-line, malformed/non-UTF-looking stdout, unknown response, stderr, and
   shutdown handling.
 - `server/acp/AcpClient.ts`: ACP lifecycle, sanitized stderr handling, process
-  lifecycle events, and session methods. New sessions send the documented
-  workspace and sanitized MCP stdio launch descriptors, then capture ACP or
-  configured model metadata in the initial AgentScope session state.
+  lifecycle events for spawn, ready, stderr, exit, crash, and shutdown, and
+  session methods. New sessions send the documented workspace and sanitized MCP
+  stdio launch descriptors, then capture ACP or configured model metadata in
+  the initial AgentScope session state.
 - `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping
   with redacted, size-limited raw/debug payloads, tool arguments, and sanitized
   tool output. Tool calls are classified into stable display categories and
@@ -106,7 +107,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   closed before reaching React panels, and it applies the shared WebSocket
   payload cap from `src/lib/security.ts`. It also updates bounded runtime
   diagnostics for active clients, rejected client messages, and dropped sends.
-- `server/runtime.ts`: server state, session lifecycle, and event broadcast.
+- `server/runtime.ts`: server state, session lifecycle, restart/reconnect
+  lifecycle events, and event broadcast.
   Runtime fanout assigns monotonic event sequence numbers, preserves ACP source
   metadata, attaches command correlation IDs, and keeps target-client events
   scoped to the matching WebSocket connection. Session state includes the

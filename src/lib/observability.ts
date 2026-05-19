@@ -567,6 +567,9 @@ function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
   ) {
     return "warning";
   }
+  if (event.type === "process_lifecycle" && event.phase === "crash") {
+    return "error";
+  }
   if (event.type === "session_notification" && event.severity === "error") {
     return "error";
   }

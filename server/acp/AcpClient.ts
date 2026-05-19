@@ -38,6 +38,7 @@ export class AcpClient {
   private negotiated: AcpNegotiation | null = null;
   private activePrompt: JsonRpcRequestHandle | null = null;
   private connected = false;
+  private shuttingDown = false;
 
   constructor(private readonly options: AcpClientOptions) {
     this.stream = new JsonRpcStream({
@@ -61,14 +62,31 @@ export class AcpClient {
 
     this.stream.onRequest((request) => this.handleAgentRequest(request));
     this.stream.onError((error) => {
+      if (this.shuttingDown) {
+        return;
+      }
+      this.emitProcessLifecycle("crash", "Grok ACP process crashed.", {
+        message: redactSecrets(error.message)
+      });
       this.emitProcessLifecycle("error", "Grok ACP process emitted an error.", {
         message: redactSecrets(error.message)
       });
       this.emitError(error.message, "ACP_STREAM_ERROR", true);
     });
-    this.stream.onExit(() => {
+    this.stream.onExit((code, signal) => {
       this.connected = false;
-      this.emitProcessLifecycle("exit", "Grok ACP process exited.");
+      if (this.shuttingDown) {
+        this.emitProcessLifecycle("exit", "Grok ACP process exited.", {
+          code,
+          signal,
+          intentional: true
+        });
+        return;
+      }
+      if (code !== 0 || signal !== null) {
+        this.emitProcessLifecycle("crash", "Grok ACP process exited unexpectedly.", { code, signal });
+      }
+      this.emitProcessLifecycle("exit", "Grok ACP process exited.", { code, signal });
       this.emitError("Grok ACP process exited.", "ACP_PROCESS_EXIT", true);
     });
   }
@@ -86,6 +104,10 @@ export class AcpClient {
   }
 
   async initialize(): Promise<void> {
+    this.emitProcessLifecycle("spawn", "Grok ACP process spawned.", {
+      command: this.options.config.grokBin,
+      args: this.options.config.grokArgs
+    });
     this.emitProcessLifecycle("starting", "Starting Grok ACP process.");
     const result = await this.stream.request("initialize", {
       protocolVersion: "1",
@@ -218,6 +240,10 @@ export class AcpClient {
   }
 
   dispose(): void {
+    if (this.shuttingDown) {
+      return;
+    }
+    this.shuttingDown = true;
     this.emitProcessLifecycle("shutdown", "Shutting down Grok ACP process.");
     this.stream.dispose();
   }

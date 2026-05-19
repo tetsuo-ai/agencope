@@ -47,11 +47,15 @@ export type ToolCategory =
   | "unknown";
 
 export type ProcessLifecyclePhase =
+  | "spawn"
   | "starting"
   | "ready"
   | "stderr"
   | "exit"
   | "error"
+  | "crash"
+  | "reconnect"
+  | "restart"
   | "shutdown";
 
 export type PermissionStatus =
@@ -995,7 +999,18 @@ function isExtensionAuditStatus(value: unknown): value is ExtensionAuditStatus {
 }
 
 function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase {
-  return ["starting", "ready", "stderr", "exit", "error", "shutdown"].includes(String(value));
+  return [
+    "spawn",
+    "starting",
+    "ready",
+    "stderr",
+    "exit",
+    "error",
+    "crash",
+    "reconnect",
+    "restart",
+    "shutdown"
+  ].includes(String(value));
 }
 
 function isPermissionStatus(value: unknown): value is PermissionStatus {

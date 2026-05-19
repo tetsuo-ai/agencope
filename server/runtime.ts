@@ -4,6 +4,7 @@ import type {
   AgentScopeState,
   ClientPromptAttachmentReference,
   ErrorEvent,
+  ProcessLifecycleEvent,
   SessionMetadata
 } from "../src/lib/events";
 import { makeEventId } from "../src/lib/events";
@@ -14,7 +15,7 @@ import {
 import { AcpClient } from "./acp/AcpClient";
 import type { AcpPromptPart, AcpPromptResult, McpServerConfig } from "./acp/AcpTypes";
 import type { AgentScopeConfig } from "./config";
-import { redactSecrets } from "./config";
+import { redactSecrets, sanitizeForDisplay } from "./config";
 import { LocalStateStore, type LocalStateResult } from "./localState";
 import { createReleaseMetadata } from "./release";
 
@@ -112,6 +113,10 @@ export class AgentScopeRuntime {
       return;
     }
 
+    if (this.acp) {
+      this.emitRuntimeLifecycle("restart", "Restarting Grok ACP process.");
+      this.acp.dispose();
+    }
     this.connection = "connecting";
     try {
       this.acp = new AcpClient({ config: this.config });
@@ -314,6 +319,10 @@ export class AgentScopeRuntime {
     }
     if (this.seenClientIds.has(clientId)) {
       this.reconnectAttempts += 1;
+      this.emitRuntimeLifecycle("reconnect", "Browser client reconnected to the runtime.", {
+        clientId,
+        reconnectAttempts: this.reconnectAttempts
+      });
     }
     this.seenClientIds.add(clientId);
   }
@@ -396,6 +405,21 @@ export class AgentScopeRuntime {
       summary: redactSecrets(summary),
       result: this.config.debugRaw ? result?.result : undefined
     }, "runtime", context));
+  }
+
+  private emitRuntimeLifecycle(
+    phase: ProcessLifecycleEvent["phase"],
+    summary: string,
+    details?: unknown
+  ): void {
+    this.emit(this.enrichEvent({
+      id: makeEventId("process"),
+      type: "process_lifecycle",
+      timestamp: new Date().toISOString(),
+      phase,
+      summary: redactSecrets(summary),
+      details: details === undefined ? undefined : sanitizeForDisplay(details)
+    }, "runtime"));
   }
 
   private emit(event: AgentScopeEvent): void {

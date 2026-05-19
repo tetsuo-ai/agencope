@@ -288,6 +288,8 @@ describe("AgentScopeRuntime failure modes", () => {
   it("reports bounded runtime diagnostics for process, websocket, HTTP, and local state", () => {
     const runtime = new AgentScopeRuntime(testConfig());
     runtimes.push(runtime);
+    const events: Array<{ type: string; phase?: string; source?: string; details?: unknown }> = [];
+    const unsubscribe = runtime.onEvent((event) => events.push(event));
 
     runtime.clientConnected();
     runtime.clientConnected();
@@ -300,6 +302,7 @@ describe("AgentScopeRuntime failure modes", () => {
     runtime.clientDisconnected("client-stable-1");
     runtime.recordRejectedClientMessage();
     runtime.recordDroppedMessage();
+    unsubscribe();
 
     expect(runtime.diagnostics()).toMatchObject({
       schemaVersion: 1,
@@ -307,7 +310,7 @@ describe("AgentScopeRuntime failure modes", () => {
         connection: "idle",
         promptStatus: "idle",
         sessionId: null,
-        eventSequence: 0,
+        eventSequence: 1,
         errorCount: 0,
         reconnectAttempts: 1
       },
@@ -324,6 +327,35 @@ describe("AgentScopeRuntime failure modes", () => {
       localState: {
         enabled: false
       }
+    });
+    expect(events).toEqual([
+      expect.objectContaining({
+        type: "process_lifecycle",
+        phase: "reconnect",
+        source: "runtime",
+        details: { clientId: "client-stable-1", reconnectAttempts: 1 }
+      })
+    ]);
+  });
+
+  it("emits restart lifecycle before replacing an active ACP process", async () => {
+    const runtime = runtimeWithFakeMode("normal");
+    runtimes.push(runtime);
+    const events: Array<{ type: string; phase?: string; source?: string }> = [];
+    runtime.onEvent((event) => events.push(event));
+
+    await runtime.start();
+    await runtime.start();
+
+    expect(events).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: "process_lifecycle", phase: "spawn", source: "acp" }),
+      expect.objectContaining({ type: "process_lifecycle", phase: "ready", source: "acp" }),
+      expect.objectContaining({ type: "process_lifecycle", phase: "restart", source: "runtime" }),
+      expect.objectContaining({ type: "process_lifecycle", phase: "shutdown", source: "acp" })
+    ]));
+    expect(runtime.state()).toMatchObject({
+      connection: "connected",
+      errors: []
     });
   });
 

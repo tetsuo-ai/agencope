@@ -257,8 +257,8 @@ Current mapping:
 - Browser-side safety decisions for session load, replay import, export,
   fail-closed actions, Headless Lab command copies and safe runs,
   browser-state reset, and local-state deletion -> `SafetyAuditEvent`.
-- Grok process start, ready, stderr, error, exit, and shutdown transitions ->
-  `ProcessLifecycleEvent`.
+- Grok process spawn, starting, ready, stderr, error, exit, crash, reconnect,
+  restart, and shutdown transitions -> `ProcessLifecycleEvent`.
 
 Preserve event ordering and causal links. Runtime fanout assigns monotonic
 `sequence` values, preserves source-provided correlation metadata, adds

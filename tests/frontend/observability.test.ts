@@ -74,6 +74,13 @@ describe("observability and replay exports", () => {
         label: "Telemetry",
         summary: "Telemetry failed.",
         risk: "network"
+      },
+      {
+        id: "pl1",
+        type: "process_lifecycle",
+        timestamp: "2026-01-01T00:00:00.050Z",
+        phase: "crash",
+        summary: "Grok ACP process crashed."
       }
     ]);
 
@@ -110,10 +117,15 @@ describe("observability and replay exports", () => {
         id: "rt1",
         label: "runtime_activity:telemetry_status",
         severity: "error"
+      },
+      {
+        id: "pl1",
+        label: "process_lifecycle:crash",
+        severity: "error"
       }
     ]);
     expect(filterEventLogEntries(entries, "write", ["warning", "error"]).map((entry) => entry.id)).toEqual(["p1"]);
-    expect(filterEventLogEntries(entries, "", ["error"]).map((entry) => entry.id)).toEqual(["e1", "rt1"]);
+    expect(filterEventLogEntries(entries, "", ["error"]).map((entry) => entry.id)).toEqual(["e1", "rt1", "pl1"]);
   });
 
   it("creates client diagnostics from visible UI state", () => {

@@ -13,7 +13,7 @@ describe("AcpClient", () => {
         childFactory: () => child
       }
     });
-    const events: Array<{ type: string; session?: { model?: string } }> = [];
+    const events: Array<{ type: string; phase?: string; session?: { model?: string } }> = [];
     client.onUpdate((event) => events.push(event));
 
     expect(client.isConnected()).toBe(false);
@@ -55,6 +55,11 @@ describe("AcpClient", () => {
       ]),
       warnings: []
     });
+    expect(events.map((event) => `${event.type}:${event.phase ?? ""}`)).toEqual([
+      "process_lifecycle:spawn",
+      "process_lifecycle:starting",
+      "process_lifecycle:ready"
+    ]);
 
     const session = client.newSession(process.cwd(), [
       {
@@ -473,6 +478,7 @@ describe("AcpClient", () => {
     expect(events.map((event) => `${event.type}:${event.phase ?? ""}`)).toEqual([
       "process_lifecycle:stderr",
       "process_lifecycle:stderr",
+      "process_lifecycle:crash",
       "process_lifecycle:error",
       "error:",
       "process_lifecycle:exit",
@@ -486,9 +492,40 @@ describe("AcpClient", () => {
       summary: "Grok stderr output truncated for display.",
       details: { truncated: true }
     });
+    expect(events[2]).toMatchObject({
+      phase: "crash",
+      details: { message: "stream failed" }
+    });
+    expect(events[5]).toMatchObject({
+      phase: "exit",
+      details: { code: 0, signal: null }
+    });
     expect(client.isConnected()).toBe(false);
     expect(child.kill).toHaveBeenCalledWith("SIGTERM");
     errorSpy.mockRestore();
+  });
+
+  it("marks dispose exits as intentional shutdown without crash or error", () => {
+    const child = fakeChild();
+    const client = new AcpClient({
+      config: loadConfig({}, process.cwd()),
+      streamOptions: {
+        childFactory: () => child
+      }
+    });
+    const events: Array<{ type: string; phase?: string; details?: unknown; code?: string }> = [];
+    client.onUpdate((event) => events.push(event));
+
+    client.dispose();
+    child.emit("exit", null, "SIGTERM");
+
+    expect(events.map((event) => `${event.type}:${event.phase ?? ""}`)).toEqual([
+      "process_lifecycle:shutdown",
+      "process_lifecycle:exit"
+    ]);
+    expect(events[1]).toMatchObject({
+      details: { code: null, signal: "SIGTERM", intentional: true }
+    });
   });
 
   it("does not emit session-ready when no session exists", () => {

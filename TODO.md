@@ -287,7 +287,7 @@ so new Grok docs cannot be ignored.
 - [x] Add multi-client routing support for `_meta.targetClientId`.
 - [x] Ensure multi-client routing prevents cross-client leaks of prompts,
   permission requests, raw payloads, and session metadata.
-- [ ] Add process lifecycle events for spawn, ready, stderr, exit, crash,
+- [x] Add process lifecycle events for spawn, ready, stderr, exit, crash,
   reconnect, restart, and shutdown.
 - [ ] Add graceful shutdown for HTTP, WebSocket, runtime, pending prompts,
   pending JSON-RPC requests, background polling, and child process cleanup.

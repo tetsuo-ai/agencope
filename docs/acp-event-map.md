@@ -61,6 +61,10 @@ raw-debug details only when debug raw mode is enabled.
 | Browser safety action | `SafetyAuditEvent` | Timeline and Event Log |
 | Grok process lifecycle | `ProcessLifecycleEvent` | Event log |
 
+`ProcessLifecycleEvent.phase` covers `spawn`, `starting`, `ready`, `stderr`,
+`exit`, `error`, `crash`, `reconnect`, `restart`, and `shutdown`. Intentional
+shutdown exits include bounded details so restarts do not look like crashes.
+
 ## Examples
 
 Raw ACP message chunk:
