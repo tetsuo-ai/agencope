@@ -537,6 +537,7 @@ export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): Ag
     { id: "permission", type: "permission_requested", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "pending", summary: "Write", workspace: "/repo", risk: "write" },
     { id: "unsupported", type: "unsupported_request", timestamp: now, requestId: "bad", method: "x.ai/unknown", summary: "Blocked", workspace: "/repo", risk: "unknown" },
     { id: "audit", type: "permission_audit", timestamp: now, requestId: "req", method: "x.ai/fs/write", status: "denied", summary: "Denied" },
+    { id: "runtime", type: "runtime_activity", timestamp: now, kind: "diff", status: "completed", label: "Diff", summary: "Diff completed for src/App.tsx.", target: "src/App.tsx", risk: "write" },
     { id: "session-notification", type: "session_notification", timestamp: now, sessionId: "fixture", kind: "turn_complete", severity: "info", summary: "Turn completed." },
     { id: "prompt-result", type: "prompt_result", timestamp: now, sessionId: "fixture", requestId: 1, status: "complete", summary: "Prompt completed.", result: { ok: true } },
     { id: "safety", type: "safety_audit", timestamp: now, action: "export", target: "JSON replay bundle", status: "copied", summary: "Copied replay export.", risk: "read" },
@@ -557,6 +558,7 @@ function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
   if (
     event.type === "unsupported_request" ||
     event.type === "permission_requested" ||
+    (event.type === "runtime_activity" && ["blocked", "cancelled"].includes(event.status)) ||
     (event.type === "session_notification" && event.severity === "warning") ||
     (event.type === "safety_audit" && ["blocked", "denied", "failed"].includes(event.status)) ||
     (event.type === "process_lifecycle" && ["stderr", "exit", "error"].includes(event.phase))
@@ -564,6 +566,9 @@ function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
     return "warning";
   }
   if (event.type === "session_notification" && event.severity === "error") {
+    return "error";
+  }
+  if (event.type === "runtime_activity" && event.status === "failed") {
     return "error";
   }
   return "info";
@@ -585,6 +590,9 @@ function eventLabel(event: AgentScopeEvent): string {
   if (event.type === "session_notification") {
     return `${event.type}:${event.kind}`;
   }
+  if (event.type === "runtime_activity") {
+    return `${event.type}:${event.kind}`;
+  }
   return event.type;
 }
 
@@ -597,6 +605,7 @@ function markdownBody(event: AgentScopeEvent): string {
       return `${safeText(event.status)} ${safeText(event.name)}`;
     case "hook_failure":
     case "memory_runtime":
+    case "runtime_activity":
       return safeText(event.summary);
     case "plan_updated":
       return event.entries.map((entry) => `- [${entry.status ?? "unknown"}] ${safeText(entry.text)}`).join("\n");

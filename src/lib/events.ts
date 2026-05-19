@@ -190,6 +190,43 @@ export interface MemoryRuntimeEvent extends BaseAgentScopeEvent {
   resultCount?: number;
 }
 
+export type RuntimeActivityKind =
+  | "file_change"
+  | "diff"
+  | "terminal_task"
+  | "background_task"
+  | "mcp_tool"
+  | "hook"
+  | "plugin"
+  | "subagent"
+  | "model_change"
+  | "compaction"
+  | "rewind"
+  | "sharing"
+  | "telemetry_status";
+
+export type RuntimeActivityStatus =
+  | "pending"
+  | "running"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "blocked"
+  | "unknown";
+
+export interface RuntimeActivityEvent extends BaseAgentScopeEvent {
+  type: "runtime_activity";
+  sessionId?: string;
+  kind: RuntimeActivityKind;
+  status: RuntimeActivityStatus;
+  label: string;
+  summary: string;
+  target?: string;
+  risk: ToolRisk;
+  taskId?: string;
+  details?: unknown;
+}
+
 export interface PlanEntry {
   id: string;
   text: string;
@@ -305,6 +342,7 @@ export type AgentScopeEvent =
   | ToolCallEvent
   | HookFailureEvent
   | MemoryRuntimeEvent
+  | RuntimeActivityEvent
   | PlanUpdatedEvent
   | PermissionRequestedEvent
   | UnsupportedRequestEvent
@@ -681,6 +719,16 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         typeof value.summary === "string" &&
         isOptionalString(value.path) &&
         isOptionalNumber(value.resultCount);
+    case "runtime_activity":
+      return hasOnlyEventKeys(value, ["sessionId", "kind", "status", "label", "summary", "target", "risk", "taskId", "details"]) &&
+        isOptionalString(value.sessionId) &&
+        isRuntimeActivityKind(value.kind) &&
+        isRuntimeActivityStatus(value.status) &&
+        typeof value.label === "string" &&
+        typeof value.summary === "string" &&
+        isOptionalString(value.target) &&
+        isToolRisk(value.risk) &&
+        isOptionalString(value.taskId);
     case "plan_updated":
       return hasOnlyEventKeys(value, ["sessionId", "entries"]) &&
         isOptionalString(value.sessionId) &&
@@ -951,6 +999,36 @@ function isMemoryRuntimeEventStatus(value: unknown): value is MemoryRuntimeEvent
     "saved",
     "failed",
     "skipped"
+  ].includes(String(value));
+}
+
+function isRuntimeActivityKind(value: unknown): value is RuntimeActivityKind {
+  return [
+    "file_change",
+    "diff",
+    "terminal_task",
+    "background_task",
+    "mcp_tool",
+    "hook",
+    "plugin",
+    "subagent",
+    "model_change",
+    "compaction",
+    "rewind",
+    "sharing",
+    "telemetry_status"
+  ].includes(String(value));
+}
+
+function isRuntimeActivityStatus(value: unknown): value is RuntimeActivityStatus {
+  return [
+    "pending",
+    "running",
+    "completed",
+    "failed",
+    "cancelled",
+    "blocked",
+    "unknown"
   ].includes(String(value));
 }
 

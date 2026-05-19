@@ -151,13 +151,15 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
-    expect(screen.getByText("14 of 14")).toBeInTheDocument();
+    expect(screen.getByText("15 of 15")).toBeInTheDocument();
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
     expect(screen.getByText("hook Safe Shell allowed stdout ok")).toBeInTheDocument();
     expect(screen.getByText("Hook failure")).toBeInTheDocument();
     expect(screen.getByText("Safe Shell failed open")).toBeInTheDocument();
+    expect(screen.getByText("Diff")).toBeInTheDocument();
+    expect(screen.getByText("Diff completed for src/App.tsx.")).toBeInTheDocument();
     expect(screen.getByText("Plan update")).toBeInTheDocument();
     expect(screen.getByText("Permission request")).toBeInTheDocument();
     expect(screen.getByText("Unsupported request")).toBeInTheDocument();
@@ -293,7 +295,7 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("1 of 14")).toBeInTheDocument();
+    expect(screen.getByText("1 of 15")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "permission" }
     });
@@ -1432,7 +1434,7 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("Performance")).toBeInTheDocument();
-    expect(screen.getByText(/14 retained \/ 14 observed/i)).toBeInTheDocument();
+    expect(screen.getByText(/15 retained \/ 15 observed/i)).toBeInTheDocument();
     expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
     expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
     expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
@@ -3989,6 +3991,17 @@ function allTimelineEvents(): AgentScopeEvent[] {
       summary: "Safe Shell failed open",
       failOpen: true,
       output: { stderr: "safe" }
+    },
+    {
+      id: "runtime-activity",
+      type: "runtime_activity",
+      timestamp,
+      kind: "diff",
+      status: "completed",
+      label: "Diff",
+      summary: "Diff completed for src/App.tsx.",
+      target: "src/App.tsx",
+      risk: "write"
     },
     {
       id: "plan",

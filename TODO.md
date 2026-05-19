@@ -269,7 +269,7 @@ so new Grok docs cannot be ignored.
 - [x] Normalize every documented `session/update` type: agent message chunks,
   thought chunks, tool calls, plan entries, permission requests, errors,
   session notifications, and unknown updates.
-- [ ] Normalize file changes, diffs, terminal tasks, background tasks, MCP tool
+- [x] Normalize file changes, diffs, terminal tasks, background tasks, MCP tool
   calls, memory events, hook events, plugin events, subagent events, model
   changes, compaction, rewind, sharing, and telemetry/status events when Grok
   exposes them.

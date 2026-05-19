@@ -238,6 +238,13 @@ describe("message and event schema contracts", () => {
       baseEvent("memory_runtime", { kind: "status", status: "enabled", summary: 1 }),
       baseEvent("memory_runtime", { kind: "status", status: "enabled", summary: "Memory on", path: 1 }),
       baseEvent("memory_runtime", { kind: "status", status: "enabled", summary: "Memory on", resultCount: "1" }),
+      baseEvent("runtime_activity", { kind: "future", status: "completed", label: "Diff", summary: "Diff", risk: "write" }),
+      baseEvent("runtime_activity", { kind: "diff", status: "waiting", label: "Diff", summary: "Diff", risk: "write" }),
+      baseEvent("runtime_activity", { kind: "diff", status: "completed", label: 1, summary: "Diff", risk: "write" }),
+      baseEvent("runtime_activity", { kind: "diff", status: "completed", label: "Diff", summary: 1, risk: "write" }),
+      baseEvent("runtime_activity", { kind: "diff", status: "completed", label: "Diff", summary: "Diff", risk: "danger" }),
+      baseEvent("runtime_activity", { kind: "diff", status: "completed", label: "Diff", summary: "Diff", risk: "write", target: 1 }),
+      baseEvent("runtime_activity", { kind: "diff", status: "completed", label: "Diff", summary: "Diff", risk: "write", taskId: 1 }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: "Plan", extra: true }] }),
       baseEvent("plan_updated", { entries: [{ id: "p1", text: 1 }] }),
       baseEvent("plan_updated", { sessionId: 1, entries: [] }),
@@ -448,6 +455,17 @@ function validEvents(): AgentScopeEvent[] {
       summary: "Memory saved by /flush.",
       path: "~/.grok/memory/project/sessions/2026-05-18.md",
       resultCount: 2
+    }),
+    baseEvent("runtime_activity", {
+      sessionId: "s1",
+      kind: "diff",
+      status: "completed",
+      label: "Diff",
+      summary: "Diff completed for src/App.tsx.",
+      target: "src/App.tsx",
+      risk: "write",
+      taskId: "task-1",
+      details: { files: 1 }
     }),
     baseEvent("plan_updated", { sessionId: "s1", entries: [{ id: "p1", text: "Plan", status: "done" }] }),
     baseEvent("permission_requested", {

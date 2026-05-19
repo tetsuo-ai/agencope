@@ -207,6 +207,7 @@ Current event types include:
 - `AgentMessageChunkEvent`
 - `AgentThoughtChunkEvent`
 - `ToolCallEvent`
+- `RuntimeActivityEvent`
 - `PlanUpdatedEvent`
 - `PermissionRequestedEvent`
 - `UnsupportedRequestEvent`
@@ -227,6 +228,10 @@ Current mapping:
 - `ToolCallEvent` includes conservative `risk`, stable `category`, optional
   `taskId`, and sanitized optional `output`; do not render raw tool output
   directly.
+- Raw `session/update` file, diff, terminal, background, MCP, hook, plugin,
+  subagent, model, compaction, rewind, share, and telemetry/status variants ->
+  `RuntimeActivityEvent` with bounded category, status, risk, target, task ID,
+  and sanitized details.
 - Raw `session/update` + `plan` -> `PlanUpdatedEvent`.
 - Raw `session/update` permission request variants ->
   `PermissionRequestedEvent` with session metadata.

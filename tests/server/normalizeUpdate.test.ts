@@ -680,6 +680,104 @@ describe("normalizeUpdate", () => {
     expect(JSON.stringify(event)).not.toContain("sk-secret");
   });
 
+  it("normalizes extended Grok runtime activity update families", () => {
+    const updates: Array<[string, Record<string, unknown>]> = [
+      ["file_deleted", { path: "src/old.ts", status: "completed", message: "Deleted file with token=secret" }],
+      ["git_diff", { target: "HEAD", state: "ready", diff: "password=secret" }],
+      ["terminal_task", { command: "npm test", taskId: "term-1", status: "running" }],
+      ["background_task_update", { backgroundTaskId: "bg-1", state: "in_progress" }],
+      ["mcp_tool_result", { toolName: "x.ai/mcp/use_tool", status: "success", result: { token: "sk-secret" } }],
+      ["hook_event", { name: "PreToolUse", outcome: "denied" }],
+      ["plugin_status", { name: "dad", status: "active" }],
+      ["subagent_update", { subagentId: "agent-1", state: "done" }],
+      ["model_update", { model: "grok-build", state: "ready" }],
+      ["compaction_checkpoint", { path: "updates.jsonl", status: "completed" }],
+      ["rewind_point", { target: "turn-1", status: "created" }],
+      ["share_session", { url: "https://grok.com/share/1", status: "completed" }],
+      ["telemetry_status", { status: "failed", message: "Telemetry offline" }]
+    ];
+
+    const events = updates.map(([sessionUpdate, payload]) => normalizeUpdate(
+      {
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: {
+          sessionId: "s1",
+          update: {
+            sessionUpdate,
+            ...payload
+          }
+        }
+      },
+      options
+    )[0]);
+
+    expect(events.map((event) => event.type)).toEqual(updates.map(() => "runtime_activity"));
+    expect(events.map((event) => event.type === "runtime_activity" ? event.kind : null)).toEqual([
+      "file_change",
+      "diff",
+      "terminal_task",
+      "background_task",
+      "mcp_tool",
+      "hook",
+      "plugin",
+      "subagent",
+      "model_change",
+      "compaction",
+      "rewind",
+      "sharing",
+      "telemetry_status"
+    ]);
+    expect(events[0]).toMatchObject({
+      type: "runtime_activity",
+      sessionId: "s1",
+      kind: "file_change",
+      status: "completed",
+      target: "src/old.ts",
+      risk: "write",
+      summary: "Deleted file with [redacted]"
+    });
+    expect(events[1]).toMatchObject({
+      type: "runtime_activity",
+      kind: "diff",
+      status: "completed",
+      details: "[redacted]",
+      risk: "read"
+    });
+    expect(events[2]).toMatchObject({
+      type: "runtime_activity",
+      kind: "terminal_task",
+      status: "running",
+      label: "npm test",
+      taskId: "term-1",
+      risk: "execute"
+    });
+    expect(events[3]).toMatchObject({
+      type: "runtime_activity",
+      kind: "background_task",
+      status: "running",
+      taskId: "bg-1"
+    });
+    expect(events[4]).toMatchObject({
+      type: "runtime_activity",
+      kind: "mcp_tool",
+      status: "completed",
+      label: "x.ai/mcp/use_tool",
+      details: { token: "[redacted]" }
+    });
+    expect(events[5]).toMatchObject({ type: "runtime_activity", kind: "hook", status: "blocked", risk: "execute" });
+    expect(events[6]).toMatchObject({ type: "runtime_activity", kind: "plugin", status: "running", risk: "execute" });
+    expect(events[7]).toMatchObject({ type: "runtime_activity", kind: "subagent", status: "completed", taskId: "agent-1" });
+    expect(events[8]).toMatchObject({ type: "runtime_activity", kind: "model_change", status: "completed", target: "grok-build" });
+    expect(events[9]).toMatchObject({ type: "runtime_activity", kind: "compaction", status: "completed", target: "updates.jsonl" });
+    expect(events[10]).toMatchObject({ type: "runtime_activity", kind: "rewind", status: "pending", target: "turn-1" });
+    expect(events[11]).toMatchObject({ type: "runtime_activity", kind: "sharing", status: "completed", risk: "network" });
+    expect(events[12]).toMatchObject({ type: "runtime_activity", kind: "telemetry_status", status: "failed", summary: "Telemetry offline" });
+    expect(JSON.stringify(events)).not.toContain("sk-secret");
+    expect(JSON.stringify(events)).not.toContain("token=secret");
+    expect(JSON.stringify(events)).not.toContain("password=secret");
+  });
+
   it("preserves ACP metadata when the source provides routing and causality fields", () => {
     const [event] = normalizeUpdate(
       {

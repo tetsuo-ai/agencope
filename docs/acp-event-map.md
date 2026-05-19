@@ -109,6 +109,15 @@ runtime enablement toggles, first-turn injection, post-compaction memory search,
 `/flush`, and `/dream` updates. The Memory panel renders their status, result
 counts, and output paths without reading memory file bodies.
 
+`RuntimeActivityEvent` covers Grok activity that is not a chat chunk, plan,
+permission, or normal tool call. It normalizes file changes, diffs, terminal
+tasks, background tasks, MCP status/tool updates, hook events, plugin events,
+subagent events, model changes, compaction checkpoints, rewind points, share
+session updates, and telemetry/status updates into `kind`, `status`, `label`,
+`summary`, `risk`, optional `target`, optional `taskId`, and optional sanitized
+`details`. This keeps future Grok extension payloads renderable without
+exposing raw ACP payloads unless `AGENTSCOPE_DEBUG_RAW=1`.
+
 Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by
 forks.

@@ -56,6 +56,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added normalization for session/update tool-call updates, permission request
   updates, error updates, session notifications, x.ai/session_notification, and
   unknown update session metadata.
+- Added runtime activity normalization for file changes, diffs, terminal and
+  background tasks, MCP, hooks, plugins, subagents, model changes, compaction,
+  rewind, sharing, and telemetry/status updates.
 - Added prompt duplicate-submit prevention and `cancelPrompt` stop handling
   across the browser, WebSocket route, runtime, and ACP request layer.
 - Added versioned local slash-command parsing with prompt-dock suggestions,

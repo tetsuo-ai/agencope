@@ -81,6 +81,9 @@ export function timelineFilterKeyForType(type: string): TimelineFilterKey {
   if (type === "agent_thought_chunk") {
     return "thoughts";
   }
+  if (type === "runtime_activity") {
+    return "tools";
+  }
   if (type === "tool_call" || type.includes("tool")) {
     return "tools";
   }

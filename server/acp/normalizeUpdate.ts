@@ -14,6 +14,9 @@ import type {
   PlanEntry,
   PlanUpdatedEvent,
   RawAcpEvent,
+  RuntimeActivityEvent,
+  RuntimeActivityKind,
+  RuntimeActivityStatus,
   SessionNotificationEvent,
   SessionNotificationKind,
   SessionNotificationSeverity,
@@ -115,6 +118,49 @@ export function normalizeUpdate(
     case "memory_flush":
     case "memory_dream":
       return [memoryRuntime(update, updateType, metadata, options)];
+    case "file_change":
+    case "file_changed":
+    case "file_created":
+    case "file_updated":
+    case "file_deleted":
+    case "file_renamed":
+    case "diff":
+    case "git_diff":
+    case "patch":
+    case "apply_patch":
+    case "terminal_task":
+    case "terminal_task_update":
+    case "terminal_output":
+    case "terminal_status":
+    case "terminal_command":
+    case "background_task":
+    case "background_task_update":
+    case "background_output":
+    case "mcp_tool":
+    case "mcp_tool_call":
+    case "mcp_tool_result":
+    case "mcp_server_status":
+    case "hook_event":
+    case "hook_update":
+    case "hook_result":
+    case "plugin_event":
+    case "plugin_update":
+    case "plugin_status":
+    case "subagent_event":
+    case "subagent_update":
+    case "subagent_status":
+    case "model_change":
+    case "model_update":
+    case "compaction":
+    case "compaction_checkpoint":
+    case "rewind":
+    case "rewind_point":
+    case "share":
+    case "share_session":
+    case "telemetry":
+    case "telemetry_status":
+    case "status":
+      return [runtimeActivity(update, updateType, metadata, options)];
     case "plan":
       return [planUpdated(update, metadata, options)];
     default:
@@ -562,6 +608,36 @@ function memoryRuntime(
   };
 }
 
+function runtimeActivity(
+  update: Record<string, unknown>,
+  updateType: string,
+  metadata: AcpEventMetadata,
+  options: NormalizeOptions
+): RuntimeActivityEvent {
+  const kind = runtimeActivityKind(updateType, update);
+  const label = runtimeActivityLabel(kind, update);
+  const status = runtimeActivityStatus(update);
+  const target = runtimeActivityTarget(update);
+  const details = runtimeActivityDetails(update);
+  const summary = runtimeActivitySummary(update, label, status, target);
+
+  return {
+    id: makeEventId("runtime"),
+    type: "runtime_activity",
+    timestamp: new Date().toISOString(),
+    ...metadata,
+    kind,
+    status,
+    label,
+    summary,
+    target,
+    risk: runtimeActivityRisk(kind, label, target),
+    taskId: runtimeActivityTaskId(update),
+    details,
+    raw: options.debugRaw ? sanitizeForDisplay(update) : undefined
+  };
+}
+
 function memoryRuntimeKind(
   updateType: string,
   update: Record<string, unknown>
@@ -650,6 +726,215 @@ function memoryRuntimeSummary(
       return `Memory saved by /flush${pathSuffix}.`;
     case "dream":
       return `Memory consolidated by /dream${pathSuffix}.`;
+  }
+}
+
+function runtimeActivityKind(
+  updateType: string,
+  update: Record<string, unknown>
+): RuntimeActivityKind {
+  const value = [
+    updateType,
+    update.kind,
+    update.type,
+    update.event,
+    update.eventType,
+    update.category,
+    update.action,
+    update.method,
+    update.name,
+    update.toolName
+  ].map((entry) => String(entry ?? "").toLowerCase()).join(" ");
+
+  if (value.includes("file") || value.includes("rename") || value.includes("create") || value.includes("delete")) {
+    return "file_change";
+  }
+  if (value.includes("diff") || value.includes("patch")) {
+    return "diff";
+  }
+  if (value.includes("terminal") || value.includes("shell") || value.includes("command")) {
+    return "terminal_task";
+  }
+  if (value.includes("background") || value.includes("monitor") || value.includes("scheduler")) {
+    return "background_task";
+  }
+  if (value.includes("mcp")) {
+    return "mcp_tool";
+  }
+  if (value.includes("hook")) {
+    return "hook";
+  }
+  if (value.includes("plugin")) {
+    return "plugin";
+  }
+  if (value.includes("subagent") || value.includes("child agent") || value.includes("agent_task")) {
+    return "subagent";
+  }
+  if (value.includes("model")) {
+    return "model_change";
+  }
+  if (value.includes("compact")) {
+    return "compaction";
+  }
+  if (value.includes("rewind")) {
+    return "rewind";
+  }
+  if (value.includes("share")) {
+    return "sharing";
+  }
+  return "telemetry_status";
+}
+
+function runtimeActivityStatus(update: Record<string, unknown>): RuntimeActivityStatus {
+  const value = String(update.status ?? update.state ?? update.phase ?? update.outcome ?? "").toLowerCase();
+  if (["pending", "queued", "created", "requested", "waiting"].includes(value)) {
+    return "pending";
+  }
+  if (["running", "started", "in_progress", "active", "streaming"].includes(value)) {
+    return "running";
+  }
+  if (["completed", "complete", "done", "success", "succeeded", "ready"].includes(value)) {
+    return "completed";
+  }
+  if (["failed", "error", "errored", "crashed", "fatal"].includes(value)) {
+    return "failed";
+  }
+  if (["cancelled", "canceled", "aborted", "stopped"].includes(value)) {
+    return "cancelled";
+  }
+  if (["blocked", "denied", "rejected", "unsupported"].includes(value)) {
+    return "blocked";
+  }
+  return "unknown";
+}
+
+function runtimeActivityLabel(kind: RuntimeActivityKind, update: Record<string, unknown>): string {
+  const label = stringOrUndefined(
+    update.label ??
+      update.title ??
+      update.name ??
+      update.method ??
+      update.toolName ??
+      update.command ??
+      update.action
+  ) ?? runtimeActivityDefaultLabel(kind);
+  return redactEventText(label);
+}
+
+function runtimeActivityDefaultLabel(kind: RuntimeActivityKind): string {
+  switch (kind) {
+    case "file_change":
+      return "File change";
+    case "diff":
+      return "Diff";
+    case "terminal_task":
+      return "Terminal task";
+    case "background_task":
+      return "Background task";
+    case "mcp_tool":
+      return "MCP tool";
+    case "hook":
+      return "Hook event";
+    case "plugin":
+      return "Plugin event";
+    case "subagent":
+      return "Subagent event";
+    case "model_change":
+      return "Model change";
+    case "compaction":
+      return "Compaction";
+    case "rewind":
+      return "Rewind";
+    case "sharing":
+      return "Share session";
+    case "telemetry_status":
+      return "Telemetry status";
+  }
+}
+
+function runtimeActivityTarget(update: Record<string, unknown>): string | undefined {
+  return redactEventTextOrUndefined(
+    update.target ??
+      update.path ??
+      update.file ??
+      update.filePath ??
+      update.file_path ??
+      update.model ??
+      update.modelId ??
+      update.model_id ??
+      update.sessionId ??
+      update.url
+  );
+}
+
+function runtimeActivityTaskId(update: Record<string, unknown>): string | undefined {
+  return stringOrUndefined(
+    update.taskId ??
+      update.task_id ??
+      update.jobId ??
+      update.job_id ??
+      update.backgroundTaskId ??
+      update.background_task_id ??
+      update.terminalId ??
+      update.terminal_id ??
+      update.subagentId ??
+      update.subagent_id
+  );
+}
+
+function runtimeActivityDetails(update: Record<string, unknown>): unknown {
+  const details = update.details ??
+    update.data ??
+    update.payload ??
+    update.result ??
+    update.output ??
+    update.changes ??
+    update.files ??
+    update.diff;
+  return details === undefined ? undefined : sanitizeForDisplay(details);
+}
+
+function runtimeActivitySummary(
+  update: Record<string, unknown>,
+  label: string,
+  status: RuntimeActivityStatus,
+  target: string | undefined
+): string {
+  const explicitSummary = stringOrUndefined(update.summary ?? update.message ?? update.text ?? update.content);
+  if (explicitSummary) {
+    return redactEventText(explicitSummary);
+  }
+  const targetSuffix = target ? ` for ${target}` : "";
+  return redactEventText(`${label} ${status}${targetSuffix}.`);
+}
+
+function runtimeActivityRisk(
+  kind: RuntimeActivityKind,
+  label: string,
+  target: string | undefined
+): ToolRisk {
+  const explicitRisk = classifyToolRisk(`${label} ${target ?? ""}`);
+  if (explicitRisk !== "unknown") {
+    return explicitRisk;
+  }
+  switch (kind) {
+    case "file_change":
+    case "diff":
+    case "compaction":
+    case "rewind":
+      return "write";
+    case "terminal_task":
+    case "background_task":
+    case "hook":
+    case "plugin":
+    case "subagent":
+      return "execute";
+    case "sharing":
+    case "telemetry_status":
+      return "network";
+    case "mcp_tool":
+    case "model_change":
+      return "unknown";
   }
 }
 

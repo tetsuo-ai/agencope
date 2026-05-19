@@ -322,9 +322,9 @@ are in [Demo and screenshots](docs/demo.md).
   validators version WebSocket envelopes and streamed AgentScope events; runtime
   fanout adds sequence/source/correlation metadata and target-client routing.
   The normalizer maps documented `session/update` message, thought, tool,
-  tool-update, plan, permission, error, session-notification, and unknown
-  variants into stable AgentScope events, with raw payloads gated behind
-  `AGENTSCOPE_DEBUG_RAW=1`.
+  tool-update, runtime-activity, plan, permission, error,
+  session-notification, and unknown variants into stable AgentScope events,
+  with raw payloads gated behind `AGENTSCOPE_DEBUG_RAW=1`.
 - HTTP API: `server/routes/httpSchemas.ts` versions HTTP envelopes and fails
   closed for malformed, oversized, unknown-field, or unsupported-version input.
 - Setup diagnostics: `server/setupDoctor.ts`, `src/lib/setupDoctor.ts`,

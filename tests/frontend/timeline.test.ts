@@ -55,6 +55,7 @@ describe("timeline control policy", () => {
     expect(timelineFilterKeyForType("agent_message_chunk")).toBe("messages");
     expect(timelineFilterKeyForType("prompt_result")).toBe("messages");
     expect(timelineFilterKeyForType("agent_thought_chunk")).toBe("thoughts");
+    expect(timelineFilterKeyForType("runtime_activity")).toBe("tools");
     expect(timelineFilterKeyForType("tool_call")).toBe("tools");
     expect(timelineFilterKeyForType("custom_tool_result")).toBe("tools");
     expect(timelineFilterKeyForType("permission_requested")).toBe("permissions");

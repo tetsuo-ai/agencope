@@ -171,6 +171,8 @@ function eventTitle(event: AgentScopeEvent): string {
       return "Hook failure";
     case "memory_runtime":
       return "Memory";
+    case "runtime_activity":
+      return event.label;
     case "plan_updated":
       return "Plan update";
     case "permission_requested":
@@ -206,6 +208,8 @@ function eventSummary(event: AgentScopeEvent): string {
     case "hook_failure":
       return event.summary;
     case "memory_runtime":
+      return event.summary;
+    case "runtime_activity":
       return event.summary;
     case "plan_updated":
       return `${event.entries.length} plan entries`;
@@ -261,6 +265,25 @@ export function filterTimelineEntries(
 
 function timelineFilterKeyForEntry(entry: TimelineEntry): TimelineFilterKey {
   const payload = entry.payload;
+  if (isRuntimeActivityPayload(payload)) {
+    switch (payload.kind) {
+      case "terminal_task":
+        return "terminal";
+      case "mcp_tool":
+        return "mcp";
+      case "background_task":
+      case "subagent":
+        return "background";
+      case "hook":
+        return "hooks";
+      case "plugin":
+        return "plugins";
+      case "compaction":
+        return "memory";
+      default:
+        break;
+    }
+  }
   if (isToolCallPayload(payload)) {
     switch (payload.category) {
       case "terminal":
@@ -318,4 +341,13 @@ function isToolCallPayload(value: unknown): value is { type: "tool_call"; catego
     "category" in value &&
     value.type === "tool_call" &&
     typeof value.category === "string";
+}
+
+function isRuntimeActivityPayload(value: unknown): value is { type: "runtime_activity"; kind: string } {
+  return value !== null &&
+    typeof value === "object" &&
+    "type" in value &&
+    "kind" in value &&
+    value.type === "runtime_activity" &&
+    typeof value.kind === "string";
 }

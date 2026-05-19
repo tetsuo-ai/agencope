@@ -77,6 +77,7 @@
     "error",
     "process_lifecycle",
     "raw_acp_event",
+    "runtime_activity",
     "session_notification",
     "permission_audit",
     "prompt_result",

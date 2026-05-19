@@ -59,9 +59,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   tool output. Tool calls are classified into stable display categories and
   expose task IDs when terminal, background, scheduler, or task updates provide
   them. Documented session/update variants for messages, thoughts, tool calls,
-  tool-call updates, plans, permission requests, errors, session notifications,
-  and unknown updates normalize into typed AgentScope events before reaching
-  React.
+  tool-call updates, runtime activity, plans, permission requests, errors,
+  session notifications, and unknown updates normalize into typed AgentScope
+  events before reaching React.
 - `server/routes/health.ts`: health, session, local-state, setup-doctor, MCP,
   config overview, memory metadata, hooks/plugins metadata, and skills/agents
   metadata endpoints.

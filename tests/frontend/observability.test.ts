@@ -64,6 +64,16 @@ describe("observability and replay exports", () => {
         status: "blocked",
         summary: "Blocked MCP action.",
         risk: "network"
+      },
+      {
+        id: "rt1",
+        type: "runtime_activity",
+        timestamp: "2026-01-01T00:00:00.040Z",
+        kind: "telemetry_status",
+        status: "failed",
+        label: "Telemetry",
+        summary: "Telemetry failed.",
+        risk: "network"
       }
     ]);
 
@@ -95,10 +105,15 @@ describe("observability and replay exports", () => {
         id: "sa1",
         label: "safety_audit:mcp_action",
         severity: "warning"
+      },
+      {
+        id: "rt1",
+        label: "runtime_activity:telemetry_status",
+        severity: "error"
       }
     ]);
     expect(filterEventLogEntries(entries, "write", ["warning", "error"]).map((entry) => entry.id)).toEqual(["p1"]);
-    expect(filterEventLogEntries(entries, "", ["error"]).map((entry) => entry.id)).toEqual(["e1"]);
+    expect(filterEventLogEntries(entries, "", ["error"]).map((entry) => entry.id)).toEqual(["e1", "rt1"]);
   });
 
   it("creates client diagnostics from visible UI state", () => {
@@ -426,6 +441,7 @@ describe("observability and replay exports", () => {
       "permission_requested",
       "unsupported_request",
       "permission_audit",
+      "runtime_activity",
       "session_notification",
       "prompt_result",
       "safety_audit",

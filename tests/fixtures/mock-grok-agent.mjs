@@ -114,6 +114,11 @@ rl.on("line", (line) => {
           status: "completed",
           output: "ok"
         });
+        emitUpdate("git_diff", {
+          target: "src/App.tsx",
+          status: "completed",
+          diff: "diff --git a/src/App.tsx b/src/App.tsx"
+        });
         emitUpdate("error", {
           code: "SESSION_WARNING",
           message: "recoverable warning",

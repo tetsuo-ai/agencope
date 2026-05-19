@@ -148,6 +148,7 @@ describe("backend integration", () => {
 
     const permission = waitForEvent(ws, "permission_requested");
     const toolUpdate = waitForEvent(ws, "tool_call");
+    const runtimeActivity = waitForEvent(ws, "runtime_activity");
     const error = waitForEvent(ws, "error");
     const commands = waitForMessage(
       ws,
@@ -181,6 +182,16 @@ describe("backend integration", () => {
         status: "completed",
         category: "terminal",
         output: "ok"
+      }
+    });
+    await expect(runtimeActivity).resolves.toMatchObject({
+      event: {
+        type: "runtime_activity",
+        sessionId: "mock-session-001",
+        kind: "diff",
+        status: "completed",
+        target: "src/App.tsx",
+        risk: "read"
       }
     });
     await expect(error).resolves.toMatchObject({
