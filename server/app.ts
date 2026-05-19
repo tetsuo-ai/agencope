@@ -17,9 +17,9 @@ export function createApp(config: AgentScopeConfig = loadConfig()) {
   app.use(express.json({ limit: AGENTSCOPE_HTTP_JSON_LIMIT_BYTES }));
   app.use(jsonBodyErrorHandler);
   registerHealthRoutes(app, runtime, config);
-  registerWebSocket(server, runtime, config);
+  const webSocketServer = registerWebSocket(server, runtime, config);
 
-  return { app, server, runtime, config };
+  return { app, server, runtime, config, webSocketServer };
 }
 
 export function localSecurityHeaders(): RequestHandler {

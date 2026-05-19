@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { WebSocket } from "ws";
 import { createApp, handleServerError, shutdownServer, startServer, app, runtime } from "../../server/index";
 import { loadConfig } from "../../server/config";
 import { parseWebSocketClientId, webSocketRequestUrl } from "../../server/routes/websocket";
@@ -451,6 +452,41 @@ Token sk-secret in ${workspace}
     expect(runtimeLike.dispose).toHaveBeenCalledOnce();
   });
 
+  it("gracefully closes WebSocket clients, HTTP, and runtime on shutdown", async () => {
+    const created = createApp(loadConfig({}, process.cwd()));
+    await new Promise<void>((resolve) => created.server.listen(0, "127.0.0.1", resolve));
+    const address = created.server.address() as AddressInfo;
+    const ws = new WebSocket(`ws://127.0.0.1:${address.port}/ws?clientId=client-shutdown-test`, {
+      headers: { Origin: "http://127.0.0.1:5173" }
+    });
+    await new Promise<void>((resolve, reject) => {
+      ws.once("open", () => resolve());
+      ws.once("error", reject);
+    });
+    const socketClosed = new Promise<{ code: number; reason: string }>((resolve) => {
+      ws.once("close", (code, reason) => {
+        resolve({ code, reason: reason.toString() });
+      });
+    });
+    const exitCode = new Promise<number | undefined>((resolve) => {
+      shutdownServer(created.server, created.runtime, ((code?: number) => {
+        resolve(code);
+        return undefined as never;
+      }) as never, {
+        webSocketServer: created.webSocketServer,
+        timeoutMs: 250
+      });
+    });
+
+    await expect(socketClosed).resolves.toEqual({
+      code: 1001,
+      reason: "AgentScope is shutting down."
+    });
+    await expect(exitCode).resolves.toBe(0);
+    expect(created.server.listening).toBe(false);
+    expect(created.runtime.state().connection).toBe("disconnected");
+  });
+
   it("starts the server entrypoint lifecycle with a fake Grok process", async () => {
     const blocker = http.createServer();
     await new Promise<void>((resolve) => blocker.listen(0, "127.0.0.1", resolve));
@@ -465,6 +501,10 @@ Token sk-secret in ${workspace}
       })
     } as never;
     let exitCode: number | undefined;
+    let resolveExit: ((code: number | undefined) => void) | undefined;
+    const exited = new Promise<number | undefined>((resolve) => {
+      resolveExit = resolve;
+    });
     const created = startServer(createApp(loadConfig(
       {
         AGENTSCOPE_PORT: String(port),
@@ -474,6 +514,7 @@ Token sk-secret in ${workspace}
       process.cwd()
     )), signalTarget, ((code?: number) => {
       exitCode = code;
+      resolveExit?.(code);
       return undefined as never;
     }) as never);
 
@@ -495,6 +536,7 @@ Token sk-secret in ${workspace}
       const closed = new Promise<void>((resolve) => created.server.once("close", () => resolve()));
       signalHandlers.get("SIGTERM")?.();
       await closed;
+      await exited;
       expect(exitCode).toBe(0);
     } finally {
       created.runtime.dispose();

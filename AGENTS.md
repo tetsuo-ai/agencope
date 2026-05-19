@@ -86,8 +86,8 @@ architecture:
 ```text
 server/
   app.ts                    # Express/http composition
-  index.ts                  # entrypoint, startup, port errors, shutdown
-  runtime.ts                # connection/session/prompt state and event fanout
+  index.ts                  # entrypoint, startup, port errors, graceful shutdown
+  runtime.ts                # connection/session/prompt state, shutdown cleanup, event fanout
   config.ts                 # env/local defaults, MCP JSON/TOML discovery, redaction
   configOverview.ts         # read-only Grok config/auth/model/rules/theme metadata
   headlessRun.ts            # safe structured grok -p run gate
@@ -152,14 +152,16 @@ with real backend/store data when implementing those features.
   replay imports must stay bounded before parsing.
 - `JsonRpcStream` owns child process stdio, JSON-RPC framing, request IDs,
   response correlation, timeouts, cancellation, stdin backpressure, max-line
-  guards, stderr capture, parse errors, exit handling, and shutdown.
+  guards, stderr capture, parse errors, exit handling, pending request cleanup,
+  and shutdown.
 - `AcpClient` owns ACP methods, session lifecycle, prompts, known permission
   requests, initialize negotiation metadata, compatibility warnings, and
   fail-closed host request handling.
 - `normalizeUpdate.ts` owns conversion from raw ACP notifications/requests to
   `AgentScopeEvent` values.
 - `runtime.ts` owns connection state, current session metadata, prompt running
-  state, recoverable setup errors, event fanout, and bounded diagnostics for
+  state, shutdown cancellation, background poller cleanup, recoverable setup
+  errors, event fanout, and bounded diagnostics for
   process/WebSocket/HTTP/local-state observability.
 - `setupDoctor.ts` owns local prerequisite and unsafe-configuration diagnostics
   for the CLI, `/api/doctor`, and the persistent React Setup Doctor panel. It

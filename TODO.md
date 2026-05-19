@@ -289,7 +289,7 @@ so new Grok docs cannot be ignored.
   permission requests, raw payloads, and session metadata.
 - [x] Add process lifecycle events for spawn, ready, stderr, exit, crash,
   reconnect, restart, and shutdown.
-- [ ] Add graceful shutdown for HTTP, WebSocket, runtime, pending prompts,
+- [x] Add graceful shutdown for HTTP, WebSocket, runtime, pending prompts,
   pending JSON-RPC requests, background polling, and child process cleanup.
 - [x] Add real Grok compatibility tests for the ACP lifecycle.
 

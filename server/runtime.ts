@@ -62,6 +62,8 @@ export class AgentScopeRuntime {
   private rejectedMessages = 0;
   private droppedMessages = 0;
   private reconnectAttempts = 0;
+  private disposed = false;
+  private readonly backgroundPollers = new Set<NodeJS.Timeout>();
 
   constructor(private readonly config: AgentScopeConfig) {
     this.localState = new LocalStateStore({
@@ -112,6 +114,7 @@ export class AgentScopeRuntime {
       this.connection = "error";
       return;
     }
+    this.disposed = false;
 
     if (this.acp) {
       this.emitRuntimeLifecycle("restart", "Restarting Grok ACP process.");
@@ -122,14 +125,27 @@ export class AgentScopeRuntime {
       this.acp = new AcpClient({ config: this.config });
       this.acp.onUpdate((event) => this.handleAcpEvent(event));
       await this.acp.initialize();
+      if (this.disposed) {
+        return;
+      }
       await this.acp.authenticate();
+      if (this.disposed) {
+        return;
+      }
       await this.acp.createOrLoadSession({
         cwd: this.config.workspace,
         sessionId: this.config.sessionId,
         mcpServers: this.config.mcpServers
       });
+      if (this.disposed) {
+        return;
+      }
       this.connection = "connected";
     } catch (error) {
+      if (this.disposed) {
+        this.connection = "disconnected";
+        return;
+      }
       this.connection = "error";
       this.recordError(
         setupErrorMessage(error),
@@ -187,7 +203,7 @@ export class AgentScopeRuntime {
       this.emitPromptResult(sessionId, "complete", result.summary, result, promptContext);
     } catch (error) {
       const message = (error as Error).message;
-      const cancelled = message === "Prompt cancelled by user.";
+      const cancelled = message === "Prompt cancelled by user." || message === "Runtime shutting down.";
       this.promptStatus = "error";
       this.recordError(
         message,
@@ -198,7 +214,7 @@ export class AgentScopeRuntime {
       this.emitPromptResult(
         sessionId,
         cancelled ? "cancelled" : "error",
-        cancelled ? "Prompt cancelled by user." : message,
+        message,
         undefined,
         promptContext
       );
@@ -347,12 +363,36 @@ export class AgentScopeRuntime {
     return this.localState.load();
   }
 
+  registerBackgroundPoller(poller: NodeJS.Timeout): () => void {
+    if (this.disposed) {
+      clearInterval(poller);
+      clearTimeout(poller);
+      return () => undefined;
+    }
+    this.backgroundPollers.add(poller);
+    return () => {
+      this.backgroundPollers.delete(poller);
+      clearInterval(poller);
+      clearTimeout(poller);
+    };
+  }
+
   deleteLocalState(): void {
     this.localState.deleteAll();
   }
 
   dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+    this.disposed = true;
+    this.clearBackgroundPollers();
+    if (this.promptStatus === "running") {
+      this.acp?.cancelPrompt("Runtime shutting down.");
+    }
     this.acp?.dispose();
+    this.acp = null;
+    this.connection = "disconnected";
   }
 
   private handleAcpEvent(event: AgentScopeEvent): void {
@@ -420,6 +460,14 @@ export class AgentScopeRuntime {
       summary: redactSecrets(summary),
       details: details === undefined ? undefined : sanitizeForDisplay(details)
     }, "runtime"));
+  }
+
+  private clearBackgroundPollers(): void {
+    for (const poller of this.backgroundPollers) {
+      clearInterval(poller);
+      clearTimeout(poller);
+    }
+    this.backgroundPollers.clear();
   }
 
   private emit(event: AgentScopeEvent): void {

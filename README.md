@@ -55,6 +55,9 @@ In development, the browser connects directly to `ws://127.0.0.1:5179/ws` to
 avoid noisy WebSocket proxy shutdown errors from Vite. If you change
 `AGENTSCOPE_PORT`, set `VITE_AGENTSCOPE_WS_URL` as well; browser HTTP calls such
 as `/api/doctor` derive their backend origin from that WebSocket URL.
+The bridge handles SIGINT/SIGTERM by closing WebSockets, stopping HTTP,
+cancelling active prompts, rejecting pending JSON-RPC requests, clearing runtime
+pollers, and terminating the local Grok child process.
 
 Useful environment variables:
 

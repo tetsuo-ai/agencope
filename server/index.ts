@@ -1,10 +1,16 @@
 import { createApp } from "./app";
 import type { AgentScopeConfig } from "./config";
 import type { AgentScopeRuntime } from "./runtime";
+import type { WebSocketServer, WebSocket } from "ws";
 
 type CreatedApp = ReturnType<typeof createApp>;
 type ExitFn = (code?: number) => never;
 type SignalTarget = Pick<NodeJS.Process, "on">;
+
+interface ShutdownOptions {
+  webSocketServer?: WebSocketServer;
+  timeoutMs?: number;
+}
 
 export function handleServerError(
   error: NodeJS.ErrnoException,
@@ -25,10 +31,40 @@ export function handleServerError(
 export function shutdownServer(
   server: CreatedApp["server"],
   runtime: AgentScopeRuntime,
-  exit: ExitFn = process.exit
+  exit: ExitFn = process.exit,
+  options: ShutdownOptions = {}
 ): void {
-  runtime.dispose();
-  server.close(() => exit(0));
+  void gracefulShutdownServer(server, runtime, options)
+    .then(() => exit(0))
+    .catch((error) => {
+      console.error(`AgentScope shutdown failed: ${(error as Error).message}`);
+      exit(1);
+    });
+}
+
+export async function gracefulShutdownServer(
+  server: CreatedApp["server"],
+  runtime: Pick<AgentScopeRuntime, "dispose">,
+  options: ShutdownOptions = {}
+): Promise<void> {
+  const timeoutMs = options.timeoutMs ?? 5_000;
+  const forceTimer = setTimeout(() => {
+    options.webSocketServer?.clients.forEach((client) => {
+      if (client.readyState !== client.CLOSED) {
+        client.terminate();
+      }
+    });
+    server.closeAllConnections();
+  }, timeoutMs);
+  forceTimer.unref?.();
+
+  try {
+    const websocketClosed = closeWebSocketServer(options.webSocketServer);
+    runtime.dispose();
+    await Promise.all([websocketClosed, closeHttpServer(server)]);
+  } finally {
+    clearTimeout(forceTimer);
+  }
 }
 
 export function startServer(
@@ -49,8 +85,15 @@ export function startServer(
     void runtime.start();
   });
 
+  let shuttingDown = false;
   const shutdown = () => {
-    shutdownServer(server, runtime, exit);
+    if (shuttingDown) {
+      return;
+    }
+    shuttingDown = true;
+    shutdownServer(server, runtime, exit, {
+      webSocketServer: created.webSocketServer
+    });
   };
 
   signalTarget.on("SIGINT", shutdown);
@@ -65,3 +108,49 @@ const { app, server, runtime } =
 
 export { app, server, runtime };
 export { createApp };
+
+function closeWebSocketServer(webSocketServer: WebSocketServer | undefined): Promise<void> {
+  if (!webSocketServer) {
+    return Promise.resolve();
+  }
+
+  for (const client of webSocketServer.clients) {
+    closeWebSocketClient(client);
+  }
+
+  return new Promise((resolve, reject) => {
+    webSocketServer.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+function closeWebSocketClient(client: WebSocket): void {
+  if (client.readyState === client.OPEN) {
+    client.close(1001, "AgentScope is shutting down.");
+    return;
+  }
+  if (client.readyState !== client.CLOSED) {
+    client.terminate();
+  }
+}
+
+function closeHttpServer(server: CreatedApp["server"]): Promise<void> {
+  if (!server.listening) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve, reject) => {
+    server.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+}

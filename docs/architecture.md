@@ -44,12 +44,13 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   known terminal brands, and `TERM`, browser support defaults, and fail-closed
   mutation policies.
 - `server/app.ts`: Express app construction, shared browser security headers,
-  bounded JSON parsing, and local-only HTTP CORS guard for browser calls to the
-  bridge API.
+  bounded JSON parsing, local-only HTTP CORS guard for browser calls to the
+  bridge API, and WebSocket server ownership for shutdown.
 - `server/acp/JsonRpcStream.ts`: child process ownership and JSON-RPC request,
   response, notification, timeout, cancellation, stdin backpressure, max-line,
   split-line, malformed/non-UTF-looking stdout, unknown response, stderr, and
-  shutdown handling.
+  shutdown handling. Disposing the stream rejects pending JSON-RPC requests and
+  terminates the child process.
 - `server/acp/AcpClient.ts`: ACP lifecycle, sanitized stderr handling, process
   lifecycle events for spawn, ready, stderr, exit, crash, and shutdown, and
   session methods. New sessions send the documented workspace and sanitized MCP
@@ -108,7 +109,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   payload cap from `src/lib/security.ts`. It also updates bounded runtime
   diagnostics for active clients, rejected client messages, and dropped sends.
 - `server/runtime.ts`: server state, session lifecycle, restart/reconnect
-  lifecycle events, and event broadcast.
+  lifecycle events, active prompt shutdown cancellation, background poller
+  cleanup, and event broadcast.
   Runtime fanout assigns monotonic event sequence numbers, preserves ACP source
   metadata, attaches command correlation IDs, and keeps target-client events
   scoped to the matching WebSocket connection. Session state includes the
@@ -374,6 +376,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   stream error or buffered until complete without crashing the process.
 - Grok process exit: pending requests reject and the UI receives disconnected
   state.
+- Server shutdown: WebSockets close with a service-restart code, HTTP stops
+  accepting new work, active prompts are cancelled, pending JSON-RPC requests
+  reject, background pollers are cleared, and the Grok child process is
+  terminated.
 - Unknown host request: blocked and rendered as unsupported permission/request
   state.
 

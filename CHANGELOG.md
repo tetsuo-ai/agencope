@@ -74,6 +74,9 @@ All notable changes to AgentScope will be documented in this file.
   arguments with redaction, size limits, and truncation metadata.
 - Added process lifecycle events for Grok spawn, ready, stderr, exit, crash,
   reconnect, restart, and shutdown transitions with sanitized stderr display.
+- Added graceful SIGINT/SIGTERM shutdown for HTTP, WebSockets, runtime prompt
+  cancellation, pending JSON-RPC rejection, background poller cleanup, and Grok
+  child process disposal.
 - Reconciled completed ACP runtime TODO coverage for initialize negotiation,
   session load recovery, raw-debug gating, redaction/truncation, fail-closed
   unsupported host requests, multi-client routing, and real-Grok lifecycle

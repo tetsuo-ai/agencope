@@ -275,6 +275,52 @@ describe("AgentScopeRuntime failure modes", () => {
     ]);
   });
 
+  it("disposes by cancelling active prompts and clearing background pollers", async () => {
+    let rejectPrompt: ((error: Error) => void) | undefined;
+    let cancelReason: string | undefined;
+    const runtime = new AgentScopeRuntime(testConfig());
+    runtimes.push(runtime);
+    const poller = setInterval(() => undefined, 1_000);
+    runtime.registerBackgroundPoller(poller);
+    (runtime as unknown as {
+      acp: {
+        prompt: () => Promise<{ requestId: number; summary: string; result: { ok: boolean } }>;
+        cancelPrompt: (reason?: string) => boolean;
+        negotiation: () => null;
+        dispose: () => void;
+      };
+      session: { sessionId: string; workspace: string };
+    }).acp = {
+      prompt: () => new Promise<{ requestId: number; summary: string; result: { ok: boolean } }>((_resolve, reject) => {
+        rejectPrompt = reject;
+      }),
+      cancelPrompt: (reason) => {
+        cancelReason = reason;
+        rejectPrompt?.(new Error(reason ?? "cancelled"));
+        return true;
+      },
+      negotiation: () => null,
+      dispose: () => undefined
+    };
+    (runtime as unknown as { session: { sessionId: string; workspace: string } }).session = {
+      sessionId: "s1",
+      workspace: process.cwd()
+    };
+
+    const prompt = runtime.prompt("hello");
+    expect(runtime.state().promptStatus).toBe("running");
+    runtime.dispose();
+    await prompt;
+    runtime.dispose();
+
+    expect(cancelReason).toBe("Runtime shutting down.");
+    expect(runtime.state()).toMatchObject({
+      connection: "disconnected",
+      promptStatus: "error",
+      errors: ["Runtime shutting down."]
+    });
+  });
+
   it("reports non-local runtime state when configured that way", () => {
     const runtime = new AgentScopeRuntime({
       ...testConfig(),
