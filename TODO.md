@@ -438,7 +438,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Add keyboard shortcuts: `Ctrl+K` command palette, `Ctrl+Enter` send,
   `Esc` close modal/drawer, `/` focus command autocomplete, and documented
   navigation shortcuts.
-- [ ] Ensure every mouse action has a keyboard path.
+- [x] Ensure every mouse action has a keyboard path.
 
 ## Sessions And Replay
 

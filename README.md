@@ -416,7 +416,10 @@ are in [Demo and screenshots](docs/demo.md).
   slash commands render visible fail-closed errors. Keyboard paths cover
   `Ctrl+K` for the command palette, `Ctrl+Enter` for prompt submit, `Esc` for
   closing the palette dialog, and `/` for focusing an empty prompt into
-  slash-command autocomplete. The command palette merges built-in AgentScope
+  slash-command autocomplete. Click actions are implemented with native buttons
+  so mouse actions remain keyboard-activatable by default, and a contract test
+  fails if a new `onClick` handler is added to a non-native control. The command
+  palette merges built-in AgentScope
   actions with discovered user-invocable Grok skills and keeps skill invocation
   fail-closed until Grok exposes a safe control surface. Slash autocomplete
   shows command names, argument hints, sources, and conflict warnings, including

@@ -264,6 +264,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   paths for session, setup, copy, and discovered user-invocable skill actions;
   skill invocation stays fail-closed and auditable until Grok exposes a safe
   control surface.
+- All source-level click handlers are kept on native buttons so mouse actions
+  retain browser keyboard activation semantics; `tests/contract/keyboardPaths.test.ts`
+  fails if a new non-native `onClick` surface appears.
 - `src/components/PermissionPanel.tsx`: renders permission requests, risk
   labels, fail-closed decision controls, raw details when debug mode is enabled,
   and redacted CLI `--allow`/`--deny` rules from config overview metadata.

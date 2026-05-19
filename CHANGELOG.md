@@ -129,6 +129,8 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Interaction Model TODO coverage for timeline selection,
   filters, search, follow-scroll behavior, prompt and panel state persistence,
   transcript export, stop, and retry.
+- Added a keyboard-path contract that keeps source-level click handlers on
+  native buttons so mouse actions remain keyboard-activatable.
 - Reconciled completed Sessions And Replay TODO coverage for ACP session load
   by ID, browser load-session failure states, subagent child-session links, and
   fail-closed session share/rename controls.
