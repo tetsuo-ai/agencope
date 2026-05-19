@@ -3,6 +3,9 @@ import {
   AGENTSCOPE_BROWSER_STORAGE_KEY,
   AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS,
   AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+  BROWSER_STORAGE_QUOTA_WARNING,
+  BROWSER_STORAGE_UNAVAILABLE_WARNING,
+  BROWSER_STORAGE_WRITE_WARNING,
   COMMAND_HISTORY_LIMIT,
   PROMPT_DRAFT_MAX_CHARS,
   PROMPT_HISTORY_LIMIT,
@@ -27,11 +30,11 @@ describe("browser storage policy", () => {
 
     expect(loadBrowserStorage(null)).toEqual({
       state: defaultBrowserStorageState(),
-      warnings: []
+      warnings: [BROWSER_STORAGE_UNAVAILABLE_WARNING]
     });
     expect(saveBrowserStorage(defaultBrowserStorageState(), null)).toEqual({
       state: defaultBrowserStorageState(),
-      warnings: []
+      warnings: [BROWSER_STORAGE_UNAVAILABLE_WARNING]
     });
     expect(loadBrowserStorage(storage)).toEqual({
       state: defaultBrowserStorageState(),
@@ -334,7 +337,11 @@ describe("browser storage policy", () => {
     });
     expect(saveBrowserStorage(defaultBrowserStorageState(), throwingStorage("setItem"))).toEqual({
       state: defaultBrowserStorageState(),
-      warnings: ["Browser storage could not be written."]
+      warnings: [BROWSER_STORAGE_WRITE_WARNING]
+    });
+    expect(saveBrowserStorage(defaultBrowserStorageState(), quotaStorage())).toEqual({
+      state: defaultBrowserStorageState(),
+      warnings: [BROWSER_STORAGE_QUOTA_WARNING]
     });
   });
 
@@ -421,7 +428,7 @@ describe("browser storage policy", () => {
     });
     expect(loadBrowserStorage()).toEqual({
       state: defaultBrowserStorageState(),
-      warnings: []
+      warnings: [BROWSER_STORAGE_UNAVAILABLE_WARNING]
     });
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
@@ -431,7 +438,7 @@ describe("browser storage policy", () => {
     });
     expect(loadBrowserStorage()).toEqual({
       state: defaultBrowserStorageState(),
-      warnings: []
+      warnings: [BROWSER_STORAGE_UNAVAILABLE_WARNING]
     });
     if (descriptor) {
       Object.defineProperty(globalThis, "localStorage", descriptor);
@@ -445,6 +452,16 @@ function memoryStorage() {
     getItem: vi.fn((key: string) => values.get(key) ?? null),
     setItem: vi.fn((key: string, value: string) => values.set(key, value)),
     removeItem: vi.fn((key: string) => values.delete(key))
+  };
+}
+
+function quotaStorage() {
+  return {
+    getItem: vi.fn(() => null),
+    setItem: vi.fn(() => {
+      throw Object.assign(new Error("quota"), { name: "QuotaExceededError", code: 22 });
+    }),
+    removeItem: vi.fn()
   };
 }
 

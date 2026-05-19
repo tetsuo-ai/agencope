@@ -53,6 +53,8 @@ import type { TimelineEntry } from "./components/TimelineItem";
 import type { BackgroundTaskSummary } from "./lib/backgroundTasks";
 import { connectAgentScope, httpApiUrl, type AgentScopeConnection } from "./lib/client";
 import {
+  AGENTSCOPE_BROWSER_STORAGE_KEY,
+  AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS,
   addCommandHistory,
   addPromptHistory,
   addRecentSession,
@@ -282,6 +284,7 @@ export function App() {
   );
   const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
   const connectionRef = useRef<AgentScopeConnection | null>(null);
+  const diagnosticsRequestIdRef = useRef(0);
   const restoredSessionIdsRef = useRef<Set<string>>(new Set());
   const templates = useMemo(() => getPromptTemplates(), []);
   const slashCommands = useMemo(
@@ -316,6 +319,20 @@ export function App() {
     browserStorageRef.current = result.state;
     setBrowserStorageState(result.state);
     setStorageWarning(result.warnings[0] ?? "");
+  };
+
+  const applyLoadedBrowserStorage = (
+    result: ReturnType<typeof loadBrowserStorage>,
+    fallbackWarning = ""
+  ) => {
+    browserStorageRef.current = result.state;
+    setBrowserStorageState(result.state);
+    setStorageWarning(result.warnings[0] ?? fallbackWarning);
+    setSelectedTimelineId(result.state.ui.timeline.selectedEventId);
+    setTimelineQuery(result.state.ui.timeline.query);
+    setTimelineFilters(result.state.ui.timeline.filters);
+    setFollowStream(result.state.ui.timeline.followStream);
+    setScrollAnchorId(result.state.ui.timeline.scrollAnchorId);
   };
 
   useEffect(() => {
@@ -437,14 +454,23 @@ export function App() {
   };
 
   const loadDiagnostics = async () => {
+    const requestId = diagnosticsRequestIdRef.current + 1;
+    diagnosticsRequestIdRef.current = requestId;
     setDiagnosticsLoading(true);
     setDiagnosticsError("");
     try {
-      setDiagnosticsSnapshot(await fetchDiagnosticsSnapshot());
+      const snapshot = await fetchDiagnosticsSnapshot();
+      if (diagnosticsRequestIdRef.current === requestId) {
+        setDiagnosticsSnapshot(snapshot);
+      }
     } catch (error) {
-      setDiagnosticsError(error instanceof Error ? error.message : "Diagnostics could not be loaded.");
+      if (diagnosticsRequestIdRef.current === requestId) {
+        setDiagnosticsError(error instanceof Error ? error.message : "Diagnostics could not be loaded.");
+      }
     } finally {
-      setDiagnosticsLoading(false);
+      if (diagnosticsRequestIdRef.current === requestId) {
+        setDiagnosticsLoading(false);
+      }
     }
   };
 
@@ -799,6 +825,21 @@ export function App() {
     browserStorageRef.current = next;
     setBrowserStorageState(next);
     setStorageWarning("Browser AgentScope state was reset.");
+    dispatch({ type: "clearRun" });
+    setDoctorReport(null);
+    setDoctorError("");
+    diagnosticsRequestIdRef.current += 1;
+    setDiagnosticsSnapshot(null);
+    setDiagnosticsLoading(false);
+    setDiagnosticsError("");
+    setGrokSessionReplaySnapshot(null);
+    setGrokSessionReplayError("");
+    setHeadlessRunResult(null);
+    setHeadlessRunError("");
+    setMemoryPreviews({});
+    setMemoryPreviewErrors({});
+    setSkillPreviews({});
+    setSkillPreviewErrors({});
     setSelectedTimelineId(next.ui.timeline.selectedEventId);
     setTimelineQuery(next.ui.timeline.query);
     setTimelineFilters(next.ui.timeline.filters);
@@ -817,6 +858,43 @@ export function App() {
     void loadMemory();
     void loadHookPlugins();
     void loadSkillsAgents();
+  }, []);
+
+  useEffect(() => {
+    const storageKeys = new Set([
+      AGENTSCOPE_BROWSER_STORAGE_KEY,
+      ...AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS
+    ]);
+    const syncBrowserState = (event: StorageEvent) => {
+      if (event.key && !storageKeys.has(event.key)) {
+        return;
+      }
+      applyLoadedBrowserStorage(loadBrowserStorage(), "Browser AgentScope state changed in another tab.");
+    };
+
+    window.addEventListener("storage", syncBrowserState);
+    return () => window.removeEventListener("storage", syncBrowserState);
+  }, []);
+
+  useEffect(() => {
+    const refreshReliabilityState = () => {
+      void loadDiagnostics();
+      void loadLocalState();
+    };
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") {
+        refreshReliabilityState();
+      }
+    };
+
+    window.addEventListener("online", refreshReliabilityState);
+    window.addEventListener("focus", refreshReliabilityState);
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    return () => {
+      window.removeEventListener("online", refreshReliabilityState);
+      window.removeEventListener("focus", refreshReliabilityState);
+      document.removeEventListener("visibilitychange", refreshOnVisible);
+    };
   }, []);
 
   useEffect(() => {

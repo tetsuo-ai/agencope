@@ -18,6 +18,10 @@ export const PROMPT_HISTORY_LIMIT = 20;
 export const COMMAND_HISTORY_LIMIT = 20;
 export const RECENT_WORKSPACES_LIMIT = 10;
 export const RECENT_WORKSPACE_MAX_CHARS = 500;
+export const BROWSER_STORAGE_UNAVAILABLE_WARNING = "Browser storage is disabled or unavailable.";
+export const BROWSER_STORAGE_READ_WARNING = "Browser storage could not be read.";
+export const BROWSER_STORAGE_WRITE_WARNING = "Browser storage could not be written.";
+export const BROWSER_STORAGE_QUOTA_WARNING = "Browser storage quota was exceeded.";
 
 export type BrowserDensity = "comfortable" | "compact";
 export type BrowserSelectedPanel =
@@ -97,7 +101,7 @@ export function defaultBrowserStorageState(): BrowserStorageState {
 
 export function loadBrowserStorage(storage: BrowserStorage | null | undefined = browserStorage()): BrowserStorageResult {
   if (!storage) {
-    return { state: defaultBrowserStorageState(), warnings: [] };
+    return { state: defaultBrowserStorageState(), warnings: [BROWSER_STORAGE_UNAVAILABLE_WARNING] };
   }
 
   try {
@@ -109,7 +113,7 @@ export function loadBrowserStorage(storage: BrowserStorage | null | undefined = 
   } catch {
     return {
       state: defaultBrowserStorageState(),
-      warnings: ["Browser storage could not be read."]
+      warnings: [BROWSER_STORAGE_READ_WARNING]
     };
   }
 }
@@ -120,15 +124,21 @@ export function saveBrowserStorage(
 ): BrowserStorageResult {
   const result = normalizeBrowserStorage(state);
   if (!storage) {
-    return result;
+    return {
+      state: result.state,
+      warnings: [...result.warnings, BROWSER_STORAGE_UNAVAILABLE_WARNING]
+    };
   }
 
   try {
     storage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify(result.state));
-  } catch {
+  } catch (error) {
     return {
       state: result.state,
-      warnings: [...result.warnings, "Browser storage could not be written."]
+      warnings: [
+        ...result.warnings,
+        isQuotaExceededError(error) ? BROWSER_STORAGE_QUOTA_WARNING : BROWSER_STORAGE_WRITE_WARNING
+      ]
     };
   }
 
@@ -518,6 +528,18 @@ function readStoredBrowserState(storage: BrowserStorage): string | null {
     }
   }
   return null;
+}
+
+function isQuotaExceededError(error: unknown): boolean {
+  if (!isRecord(error)) {
+    return false;
+  }
+  const name = typeof error.name === "string" ? error.name : "";
+  const code = typeof error.code === "number" ? error.code : undefined;
+  return name === "QuotaExceededError" ||
+    name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+    code === 22 ||
+    code === 1014;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -10,6 +10,7 @@ import {
 import { isAllowedOrigin, type AgentScopeConfig } from "../config";
 import type { AgentScopeRuntime } from "../runtime";
 import { AGENTSCOPE_WS_MAX_PAYLOAD_BYTES } from "../../src/lib/security";
+import { PERFORMANCE_LIMITS } from "../../src/lib/performance";
 
 export function registerWebSocket(
   server: Server,
@@ -111,8 +112,12 @@ export function webSocketRequestUrl(value: string | undefined): string {
   return value ?? "/";
 }
 
+export function canSendWebSocket(ws: Pick<WebSocket, "readyState" | "OPEN" | "bufferedAmount">): boolean {
+  return ws.readyState === ws.OPEN && ws.bufferedAmount <= PERFORMANCE_LIMITS.websocketBackpressureBytes;
+}
+
 function send(ws: WebSocket, message: AgentScopeServerMessage): boolean {
-  if (ws.readyState === ws.OPEN) {
+  if (canSendWebSocket(ws)) {
     ws.send(JSON.stringify(message));
     return true;
   }

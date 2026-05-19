@@ -7,8 +7,9 @@ import { describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 import { createApp, handleServerError, shutdownServer, startServer, app, runtime } from "../../server/index";
 import { loadConfig } from "../../server/config";
-import { parseWebSocketClientId, webSocketRequestUrl } from "../../server/routes/websocket";
+import { canSendWebSocket, parseWebSocketClientId, webSocketRequestUrl } from "../../server/routes/websocket";
 import { AGENTSCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
+import { PERFORMANCE_LIMITS } from "../../src/lib/performance";
 import packageJson from "../../package.json";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
 import { DOCTOR_BASE_CHECK_IDS, DOCTOR_PORT_CHECK_IDS } from "../../src/lib/setupDoctor";
@@ -20,6 +21,24 @@ describe("routes", () => {
     expect(parseWebSocketClientId(undefined)).toBeNull();
     expect(webSocketRequestUrl("/ws")).toBe("/ws");
     expect(webSocketRequestUrl(undefined)).toBe("/");
+  });
+
+  it("applies WebSocket buffered-send backpressure before fanout", () => {
+    expect(canSendWebSocket({
+      readyState: WebSocket.OPEN,
+      OPEN: WebSocket.OPEN,
+      bufferedAmount: PERFORMANCE_LIMITS.websocketBackpressureBytes
+    } as WebSocket)).toBe(true);
+    expect(canSendWebSocket({
+      readyState: WebSocket.OPEN,
+      OPEN: WebSocket.OPEN,
+      bufferedAmount: PERFORMANCE_LIMITS.websocketBackpressureBytes + 1
+    } as WebSocket)).toBe(false);
+    expect(canSendWebSocket({
+      readyState: WebSocket.CLOSED,
+      OPEN: WebSocket.OPEN,
+      bufferedAmount: 0
+    } as WebSocket)).toBe(false);
   });
 
   it("returns health without starting Grok in tests", async () => {

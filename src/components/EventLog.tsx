@@ -6,7 +6,7 @@ import {
   filterEventLogEntries,
   type ObservabilitySeverity
 } from "../lib/observability";
-import { PERFORMANCE_LIMITS } from "../lib/performance";
+import { PERFORMANCE_LIMITS, truncatePreviewText } from "../lib/performance";
 import type { SafetyAuditAction, SafetyAuditStatus } from "../lib/security";
 import { ConfirmedActionButton } from "./ConfirmedActionButton";
 import { ExportDialog } from "./ExportDialog";
@@ -104,7 +104,10 @@ export function EventLog({
               {debugRaw && entry.rawAvailable ? (
                 <details>
                   <summary>Raw</summary>
-                  <pre>{JSON.stringify(entry.payload.raw, null, 2)}</pre>
+                  <pre>{truncatePreviewText(
+                    JSON.stringify(entry.payload.raw, null, 2) ?? "null",
+                    PERFORMANCE_LIMITS.rawJsonPreviewChars
+                  )}</pre>
                 </details>
               ) : null}
             </li>

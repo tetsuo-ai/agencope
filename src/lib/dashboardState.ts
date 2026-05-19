@@ -73,11 +73,11 @@ export function reduceEvent(state: DashboardState, event: AgentScopeEvent): Dash
         events
       };
     case "agent_message_chunk":
-      return { ...state, messages: [...state.messages, event], events };
+      return { ...state, messages: appendBoundedEvents(state.messages, event, PERFORMANCE_LIMITS.messageEvents), events };
     case "agent_thought_chunk":
-      return { ...state, thoughts: [...state.thoughts, event], events };
+      return { ...state, thoughts: appendBoundedEvents(state.thoughts, event, PERFORMANCE_LIMITS.thoughtEvents), events };
     case "tool_call":
-      return { ...state, tools: [...state.tools, event], events };
+      return { ...state, tools: appendBoundedEvents(state.tools, event, PERFORMANCE_LIMITS.toolEvents), events };
     case "plan_updated":
       return { ...state, plan: event.entries, events };
     case "permission_requested":

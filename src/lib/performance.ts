@@ -20,13 +20,20 @@ export const PERFORMANCE_BUDGETS = {
 
 export const PERFORMANCE_LIMITS = {
   dashboardEvents: 200,
+  messageEvents: 200,
+  thoughtEvents: 200,
+  toolEvents: 200,
   renderedTimelineItems: 150,
   permissionEvents: 25,
   auditEvents: 50,
   processEvents: 50,
   errorEvents: 20,
   eventLogRows: 50,
-  maxTextPreviewChars: 4_000
+  sessionListRows: 100,
+  replayDetailRows: 50,
+  maxTextPreviewChars: 4_000,
+  rawJsonPreviewChars: 8_000,
+  websocketBackpressureBytes: 512 * 1024
 } as const;
 
 export type RenderStrategy = "standard" | "bounded" | "virtualized-recommended";

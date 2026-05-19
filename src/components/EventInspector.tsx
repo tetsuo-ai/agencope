@@ -1,4 +1,5 @@
 import { Clipboard, PanelRight } from "lucide-react";
+import { PERFORMANCE_LIMITS, truncatePreviewText } from "../lib/performance";
 import { extractPayloadFileChanges } from "../lib/toolPresentation";
 import { DiffViewer, type DiffFileChange } from "./DiffViewer";
 import type { TimelineEntry } from "./TimelineItem";
@@ -90,7 +91,8 @@ function diffFilesFromPayload(payload: unknown): DiffFileChange[] {
 }
 
 function inspectorPayload(payload: unknown, includeRaw: boolean): string {
-  return JSON.stringify(redactInspectorValue(includeRaw ? payload : omitRaw(payload), "event"), null, 2) ?? "null";
+  const value = JSON.stringify(redactInspectorValue(includeRaw ? payload : omitRaw(payload), "event"), null, 2) ?? "null";
+  return truncatePreviewText(value, PERFORMANCE_LIMITS.rawJsonPreviewChars);
 }
 
 function omitRaw(value: unknown): unknown {

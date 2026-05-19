@@ -962,6 +962,65 @@ describe("App", () => {
 
     const performancePanel = screen.getByRole("heading", { name: "Performance" }).closest("section") as HTMLElement;
     expect(await within(performancePanel).findByText(/1 clients \/ 0 dropped sends/i)).toBeInTheDocument();
+    const diagnosticsCalls = () => vi.mocked(window.fetch).mock.calls.filter(([input]) => String(input) === "/api/diagnostics").length;
+    const localStateCalls = () => vi.mocked(window.fetch).mock.calls.filter(([input]) => String(input) === "/api/local-state").length;
+    const beforeOnlineDiagnostics = diagnosticsCalls();
+    const beforeOnlineLocalState = localStateCalls();
+    act(() => window.dispatchEvent(new Event("online")));
+    expect(diagnosticsCalls()).toBe(beforeOnlineDiagnostics + 1);
+    expect(localStateCalls()).toBe(beforeOnlineLocalState + 1);
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value: "visible"
+    });
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(diagnosticsCalls()).toBe(beforeOnlineDiagnostics + 2);
+    expect(localStateCalls()).toBe(beforeOnlineLocalState + 2);
+    act(() => {
+      testLocalStorage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
+        schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+        promptDraft: null,
+        promptHistory: [],
+        commandHistory: [],
+        ui: {
+          density: "comfortable",
+          selectedPanel: "timeline",
+          timeline: {
+            query: "synced",
+            filters: {
+              messages: true,
+              thoughts: true,
+              tools: true,
+              plans: true,
+              permissions: true,
+              terminal: true,
+              mcp: true,
+              memory: true,
+              hooks: true,
+              plugins: true,
+              sessions: true,
+              background: true,
+              raw: true,
+              errors: true
+            },
+            followStream: true,
+            selectedEventId: null,
+            scrollAnchorId: null
+          }
+        },
+        recentSessions: ["tab-session"],
+        recentWorkspaces: [{
+          path: "/tab-repo",
+          lastSessionId: "tab-session",
+          updatedAt: "now"
+        }],
+        demoFixtures: false
+      }));
+      window.dispatchEvent(new StorageEvent("storage", { key: AGENTSCOPE_BROWSER_STORAGE_KEY }));
+    });
+    expect(document.querySelector(".app-frame")).toHaveClass("density-comfortable");
+    expect(screen.getByPlaceholderText(/search timeline/i)).toHaveValue("synced");
+
     fireEvent.click(within(performancePanel).getByRole("button", { name: /refresh diagnostics/i }));
     expect(window.fetch).toHaveBeenCalledWith("/api/diagnostics", {
       headers: { accept: "application/json" }
@@ -969,6 +1028,7 @@ describe("App", () => {
     fireEvent.click(within(performancePanel).getByRole("button", { name: /reset browser state/i }));
     expect(testLocalStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY)).toBeNull();
     expect(await within(performancePanel).findByText("Browser AgentScope state was reset.")).toBeInTheDocument();
+    expect(await within(performancePanel).findByText(/0 clients \/ 0 dropped sends/i)).toBeInTheDocument();
   });
 
   it("loads memory metadata and blocks memory content actions", async () => {

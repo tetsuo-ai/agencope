@@ -245,6 +245,10 @@ All notable changes to AgentScope will be documented in this file.
 - Reconciled completed Performance, Reliability, And Local Data TODO coverage
   for shared performance budgets and `.agentscope/` corruption recovery,
   schema migration, unsupported-version fallback, and safe deletion.
+- Added bounded message/thought/tool retention, raw JSON and Grok replay-detail
+  preview limits, WebSocket buffered-send backpressure, disabled/private/quota
+  browser-storage warnings, multi-tab browser-state sync, and reset invalidation
+  for cached diagnostics and replay imports.
 - Reconciled completed Security, Privacy, And Abuse Resistance TODO coverage
   for the threat model, security review checklist, local browser hardening,
   payload limits, safety audit trail entries, and disclosure/private-data docs.

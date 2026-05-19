@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialDashboardState, reduceEvent } from "../../src/lib/dashboardState";
+import { PERFORMANCE_LIMITS } from "../../src/lib/performance";
 
 describe("dashboard state", () => {
   it("tracks session, thoughts, tools, audits, unsupported events, and unknown events", () => {
@@ -202,5 +203,43 @@ describe("dashboard state", () => {
     expect(state.process).toHaveLength(50);
     expect(state.errors).toHaveLength(20);
     expect(state.events[0].id).toBe("m170");
+  });
+
+  it("bounds retained message, thought, and tool presentation history", () => {
+    let state = initialDashboardState;
+    for (let index = 0; index < PERFORMANCE_LIMITS.messageEvents + 5; index += 1) {
+      state = reduceEvent(state, {
+        id: `message-${index}`,
+        type: "agent_message_chunk",
+        timestamp: new Date().toISOString(),
+        text: String(index)
+      });
+    }
+    for (let index = 0; index < PERFORMANCE_LIMITS.thoughtEvents + 5; index += 1) {
+      state = reduceEvent(state, {
+        id: `thought-${index}`,
+        type: "agent_thought_chunk",
+        timestamp: new Date().toISOString(),
+        text: String(index)
+      });
+    }
+    for (let index = 0; index < PERFORMANCE_LIMITS.toolEvents + 5; index += 1) {
+      state = reduceEvent(state, {
+        id: `tool-${index}`,
+        type: "tool_call",
+        timestamp: new Date().toISOString(),
+        name: "x.ai/fs/read_file",
+        status: "done",
+        risk: "read",
+        category: "filesystem"
+      });
+    }
+
+    expect(state.messages).toHaveLength(PERFORMANCE_LIMITS.messageEvents);
+    expect(state.messages[0].id).toBe("message-5");
+    expect(state.thoughts).toHaveLength(PERFORMANCE_LIMITS.thoughtEvents);
+    expect(state.thoughts[0].id).toBe("thought-5");
+    expect(state.tools).toHaveLength(PERFORMANCE_LIMITS.toolEvents);
+    expect(state.tools[0].id).toBe("tool-5");
   });
 });

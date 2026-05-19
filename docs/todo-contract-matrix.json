@@ -1194,11 +1194,16 @@
         "src/lib/performance.ts",
         "src/components/PerformanceDiagnosticsPanel.tsx",
         "src/App.tsx",
+        "src/lib/browserStorage.ts",
         "src/lib/observability.ts",
         "src/lib/dashboardState.ts",
         "src/components/RunTimeline.tsx",
         "src/components/EventLog.tsx",
+        "src/components/EventInspector.tsx",
+        "src/components/GrokSessionBrowser.tsx",
+        "server/routes/websocket.ts",
         "server/runtime.ts",
+        "server/acp/JsonRpcStream.ts",
         "server/localState.ts",
         ".gitignore"
       ],
@@ -1207,8 +1212,10 @@
         "tests/frontend/components.test.tsx",
         "tests/frontend/app.test.tsx",
         "tests/frontend/dashboardState.test.ts",
+        "tests/frontend/browserStorage.test.ts",
         "tests/frontend/timeline.test.ts",
         "tests/frontend/observability.test.ts",
+        "tests/server/JsonRpcStream.test.ts",
         "tests/server/runtime.test.ts",
         "tests/server/routes.test.ts",
         "tests/server/localState.test.ts",
@@ -1226,9 +1233,9 @@
         "docs/e2e-coverage.md"
       ],
       "manualVerification": [
-        "Exercise huge timelines, bursty streams, retention-limit warnings, diagnostics refresh, browser-state reset, reconnect storms, multi-tab diagnostics, local-state deletion, and crash recovery."
+        "Exercise huge timelines, bursty streams, bounded raw JSON/session replay details, retention-limit warnings, diagnostics refresh, browser-state reset, disabled/private/quota browser storage, reconnect storms, multi-tab diagnostics, local-state deletion, and crash recovery."
       ],
-      "notes": "Performance slice now defines shared dashboard budgets and retention limits, applies those limits to dashboard state, timeline, and Event Log rendering, validates /api/diagnostics before rendering, surfaces local/browser state including prompt history, command history, recent sessions, and recent workspaces plus WebSocket reliability counters in the Performance panel, and resets only browser-owned AgentScope state.",
+      "notes": "Performance slice now defines shared dashboard budgets, retention limits, preview limits, replay-detail limits, and WebSocket backpressure limits. Those limits apply to dashboard state, message/thought/tool histories, timeline and Event Log rendering, EventInspector raw JSON, Grok replay detail lists, and session list rendering. /api/diagnostics validates before rendering, WebSocket fanout drops over-buffered clients, JSON-RPC stdio writes queue under stdin backpressure, browser storage migrates legacy schemas and surfaces disabled/private/quota/multi-tab states, the Performance panel surfaces local/browser state and WebSocket counters, and reset clears browser-owned AgentScope state plus cached diagnostics/replay imports.",
       "edgeCases": {
         "malformedInput": "Performance, Reliability, And Local Data rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Performance, Reliability, And Local Data covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

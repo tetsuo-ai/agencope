@@ -6,6 +6,7 @@ import {
   type GrokSessionSummary,
   type GrokSessionsApiSnapshot
 } from "../lib/grokSessions";
+import { PERFORMANCE_LIMITS } from "../lib/performance";
 import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 interface GrokSessionBrowserProps {
@@ -44,7 +45,7 @@ export function GrokSessionBrowser({
     () => filterSessions(sessions, query, status),
     [sessions, query, status]
   );
-  const visible = filtered.slice(0, GROK_SESSION_RENDER_LIMIT);
+  const visible = filtered.slice(0, Math.min(GROK_SESSION_RENDER_LIMIT, PERFORMANCE_LIMITS.sessionListRows));
 
   return (
     <div className="grok-session-browser">
@@ -183,6 +184,11 @@ function GrokSessionReplayDetails({
   replay: GrokSessionReplaySnapshot;
   onRewindPoint: (point: GrokSessionRewindPoint, replay: GrokSessionReplaySnapshot) => void;
 }) {
+  const visibleQuarantine = replay.quarantine.slice(0, PERFORMANCE_LIMITS.replayDetailRows);
+  const visibleChatHistory = replay.chatHistory.slice(0, PERFORMANCE_LIMITS.replayDetailRows);
+  const visiblePlanEntries = replay.plan.entries.slice(0, PERFORMANCE_LIMITS.replayDetailRows);
+  const visibleRewindPoints = replay.rewindPoints.slice(0, PERFORMANCE_LIMITS.replayDetailRows);
+
   return (
     <section className="session-replay-details" aria-label="Grok session replay details">
       <div className="panel-title">
@@ -210,16 +216,19 @@ function GrokSessionReplayDetails({
       )}
       {replay.quarantine.length > 0 && (
         <ol className="compact-list" aria-label="Replay quarantined entries">
-          {replay.quarantine.map((entry, index) => (
+          {visibleQuarantine.map((entry, index) => (
             <li key={`${entry.file}:${entry.line ?? "file"}:${index}`}>
               {entry.file}{entry.line === null ? "" : ` line ${entry.line}`}: {entry.reason}
             </li>
           ))}
         </ol>
       )}
+      {replay.quarantine.length > visibleQuarantine.length && (
+        <p className="muted">Showing {visibleQuarantine.length} of {replay.quarantine.length} quarantined replay entries.</p>
+      )}
       {replay.chatHistory.length > 0 && (
         <ol className="compact-list" aria-label="Replay chat history">
-          {replay.chatHistory.map((entry) => (
+          {visibleChatHistory.map((entry) => (
             <li key={entry.id}>
               <strong>{entry.role}</strong>
               <small>{entry.syntheticReason ?? `line ${entry.line}`}</small>
@@ -228,18 +237,24 @@ function GrokSessionReplayDetails({
           ))}
         </ol>
       )}
+      {replay.chatHistory.length > visibleChatHistory.length && (
+        <p className="muted">Showing {visibleChatHistory.length} of {replay.chatHistory.length} replay chat entries.</p>
+      )}
       {replay.plan.entries.length > 0 && (
         <ol className="compact-list" aria-label="Replay plan state">
-          {replay.plan.entries.map((entry) => (
+          {visiblePlanEntries.map((entry) => (
             <li key={entry.id}>
               <strong>{entry.status ?? "unknown"}</strong> {entry.text}
             </li>
           ))}
         </ol>
       )}
+      {replay.plan.entries.length > visiblePlanEntries.length && (
+        <p className="muted">Showing {visiblePlanEntries.length} of {replay.plan.entries.length} replay plan entries.</p>
+      )}
       {replay.rewindPoints.length > 0 && (
         <ol className="compact-list" aria-label="Replay rewind points">
-          {replay.rewindPoints.map((point) => (
+          {visibleRewindPoints.map((point) => (
             <li key={point.id}>
               <div className="session-row">
                 <div>
@@ -268,6 +283,9 @@ function GrokSessionReplayDetails({
             </li>
           ))}
         </ol>
+      )}
+      {replay.rewindPoints.length > visibleRewindPoints.length && (
+        <p className="muted">Showing {visibleRewindPoints.length} of {replay.rewindPoints.length} replay rewind points.</p>
       )}
     </section>
   );

@@ -67,7 +67,7 @@ import {
   registerTimelineRenderer
 } from "../../src/lib/extensions";
 import { createReplayBundle } from "../../src/lib/observability";
-import { createPerformanceSnapshot } from "../../src/lib/performance";
+import { PERFORMANCE_LIMITS, createPerformanceSnapshot } from "../../src/lib/performance";
 import { promptTemplates } from "../../src/lib/promptTemplates";
 import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
@@ -788,7 +788,7 @@ describe("dashboard components", () => {
       }
     ]);
 
-    render(
+    const { rerender } = render(
       <EventInspector
         entry={entries[0]}
         entries={entries}
@@ -802,6 +802,22 @@ describe("dashboard components", () => {
     expect(screen.getByText("Related events")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
     expect(onCopy).toHaveBeenCalledWith(expect.stringContaining("Inspector component message"));
+
+    rerender(
+      <EventInspector
+        entry={{
+          ...entries[0],
+          payload: {
+            ...(entries[0].payload as Record<string, unknown>),
+            raw: { text: "x".repeat(PERFORMANCE_LIMITS.rawJsonPreviewChars + 64) }
+          }
+        }}
+        entries={entries}
+        debugRaw={true}
+        onCopy={onCopy}
+      />
+    );
+    expect(screen.getByText(/\[truncated\]/i)).toBeInTheDocument();
   });
 
   it("renders DiffViewer directly and from inspector payload metadata", () => {
@@ -1323,6 +1339,54 @@ describe("dashboard components", () => {
     rerender(
       <GrokSessionBrowser
         snapshot={grokSessionsPayload()}
+        replay={grokSessionReplayPayload({
+          chatHistory: Array.from({ length: PERFORMANCE_LIMITS.replayDetailRows + 2 }, (_entry, index) => ({
+            id: `chat-${index}`,
+            line: index + 1,
+            role: "assistant" as const,
+            text: `Replay chat ${index}`,
+            syntheticReason: null
+          })),
+          plan: {
+            source: "updates.jsonl" as const,
+            entries: Array.from({ length: PERFORMANCE_LIMITS.replayDetailRows + 2 }, (_entry, index) => ({
+              id: `plan-${index}`,
+              text: `Replay plan ${index}`,
+              status: "done" as const
+            }))
+          },
+          rewindPoints: Array.from({ length: PERFORMANCE_LIMITS.replayDetailRows + 2 }, (_entry, index) => ({
+            id: `rewind-${index}`,
+            line: index + 1,
+            promptIndex: index,
+            createdAt: "2026-05-18T00:00:00.000Z",
+            fileSnapshotCount: 1,
+            afterSnapshotCount: 0,
+            status: "available" as const,
+            warnings: []
+          })),
+          quarantine: Array.from({ length: PERFORMANCE_LIMITS.replayDetailRows + 2 }, (_entry, index) => ({
+            file: "updates.jsonl" as const,
+            line: index + 1,
+            reason: `quarantine ${index}`
+          }))
+        })}
+        loading={false}
+        error=""
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText(`Showing ${PERFORMANCE_LIMITS.replayDetailRows} of ${PERFORMANCE_LIMITS.replayDetailRows + 2} replay chat entries.`)).toBeInTheDocument();
+    expect(screen.getByText(`Showing ${PERFORMANCE_LIMITS.replayDetailRows} of ${PERFORMANCE_LIMITS.replayDetailRows + 2} replay plan entries.`)).toBeInTheDocument();
+    expect(screen.getByText(`Showing ${PERFORMANCE_LIMITS.replayDetailRows} of ${PERFORMANCE_LIMITS.replayDetailRows + 2} replay rewind points.`)).toBeInTheDocument();
+    expect(screen.getByText(`Showing ${PERFORMANCE_LIMITS.replayDetailRows} of ${PERFORMANCE_LIMITS.replayDetailRows + 2} quarantined replay entries.`)).toBeInTheDocument();
+    expect(screen.queryByText(`Replay chat ${PERFORMANCE_LIMITS.replayDetailRows + 1}`)).not.toBeInTheDocument();
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={grokSessionsPayload()}
         loading={false}
         error=""
         disabled={true}
@@ -1599,7 +1663,7 @@ describe("dashboard components", () => {
             correlationId: "turn-1",
             phase: "stderr",
             summary: "stderr",
-            raw: { stderr: "safe" }
+            raw: { stderr: "x".repeat(PERFORMANCE_LIMITS.rawJsonPreviewChars + 64) }
           },
           {
             id: "err",
@@ -1624,6 +1688,7 @@ describe("dashboard components", () => {
     expect(screen.getAllByText("runtime").length).toBeGreaterThan(0);
     expect(screen.getByText("turn-1")).toBeInTheDocument();
     expect(screen.getByText("Raw")).toBeInTheDocument();
+    expect(screen.getByText(/\[truncated\]/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
     fireEvent.click(screen.getByRole("button", { name: /copy replay json/i }));

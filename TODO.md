@@ -701,22 +701,22 @@ side panels explain, steer, and audit the timeline.
 - [x] Define performance budgets for first paint, initial connection, prompt
   submit, event ingestion, timeline append, filter/search, session replay,
   export, import, and memory usage.
-- [ ] Virtualize or incrementally render timelines, event logs, inspectors,
+- [x] Virtualize or incrementally render timelines, event logs, inspectors,
   terminal output, raw JSON, and session lists for large data sets.
-- [ ] Add backpressure handling from Grok stdio through runtime fanout to
+- [x] Add backpressure handling from Grok stdio through runtime fanout to
   WebSocket clients and React state updates.
-- [ ] Add bounded retention for in-memory events, local state, debug logs,
+- [x] Add bounded retention for in-memory events, local state, debug logs,
   exports, screenshots, and replay fixtures.
-- [ ] Add user controls to clear local AgentScope state, prompt history, recent
+- [x] Add user controls to clear local AgentScope state, prompt history, recent
   workspaces, cached diagnostics, demo state, and replay imports.
 - [x] Add `.agentscope/` corruption recovery, schema migration, version
   rollback handling, and safe deletion.
-- [ ] Add browser storage migration, reset, disabled-storage, private browsing,
+- [x] Add browser storage migration, reset, disabled-storage, private browsing,
   quota exceeded, and multi-tab behavior.
-- [ ] Add network/process reliability handling for reload, sleep/wake, lost
+- [x] Add network/process reliability handling for reload, sleep/wake, lost
   WebSocket, server restart, Grok crash, slow Grok startup, and duplicate
   clients.
-- [ ] Add tests and smoke fixtures for huge timelines, bursty token streams,
+- [x] Add tests and smoke fixtures for huge timelines, bursty token streams,
   large command output, huge session replay, storage corruption, quota errors,
   reconnect storms, and process crash recovery.
 

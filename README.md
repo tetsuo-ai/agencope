@@ -235,10 +235,14 @@ editor, and rule surface used by the dashboard.
 
 Performance diagnostics are visible in the cockpit. AgentScope defines shared
 dashboard retention limits and performance budgets, uses those limits for
-timeline/event-log state, validates `/api/diagnostics` before rendering, and
-offers a browser-state reset control for prompt drafts, prompt history, command
-history, recent sessions, recent workspaces, demo state, and persisted timeline
-controls.
+timeline/event-log state, retained message/thought/tool panels, raw JSON
+previews, replay details, and session lists, validates `/api/diagnostics`
+before rendering, and offers a browser-state reset control for prompt drafts,
+prompt history, command history, recent sessions, recent workspaces, cached
+diagnostics, demo state, imported replays, and persisted timeline controls.
+WebSocket fanout refuses sends when a client buffer is over the shared
+backpressure limit, while the JSON-RPC stdio stream queues writes until stdin
+drains.
 `ConnectionRecoveryPanel.tsx` also renders connection state, reconnect attempts,
 active clients, rejected/dropped WebSocket counters, and the last server error
 from the same validated diagnostics surface.

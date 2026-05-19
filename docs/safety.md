@@ -204,8 +204,16 @@ WebSocket reliability counters. It does not upload diagnostics or reveal raw
 ACP payloads.
 
 Browser-state reset is intentionally scoped to `localStorage` data owned by
-AgentScope. It does not delete `.agentscope/`, Grok sessions, workspace files,
-or user/project configuration.
+AgentScope plus browser-only cached diagnostics and imported replay state. It
+does not delete `.agentscope/`, Grok sessions, workspace files, or user/project
+configuration. Disabled storage, private browsing, quota failures, and multi-tab
+storage changes are surfaced as visible browser-state warnings.
+
+Large runs stay bounded before rendering: dashboard events, message/thought/tool
+panels, event logs, raw JSON previews, replay detail lists, session lists, and
+browser/local state histories all use explicit retention or preview limits.
+WebSocket clients over the buffered-send limit are counted as dropped sends
+instead of allowing runtime fanout to grow without bound.
 
 ## Grok Sessions
 
