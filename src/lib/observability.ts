@@ -1,8 +1,7 @@
 import {
   AGENTSCOPE_EVENT_SCHEMA_VERSION,
-  AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
   AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-  validateServerMessage,
+  migrateAgentScopeEvent,
   type AgentScopeEvent,
   type AgentScopeState,
   type SessionMetadata
@@ -13,6 +12,7 @@ import { AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES, encodedBytes } from "./security";
 import type { TimelineFilterState } from "./timeline";
 
 export const AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION = 1;
+export const AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION = 1;
 export const OBSERVABILITY_EXPORT_EVENT_LIMIT = 200;
 export const OBSERVABILITY_IMPORT_MAX_BYTES = AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES;
 export const OBSERVABILITY_TEXT_LIMIT = 4_000;
@@ -89,8 +89,25 @@ export interface ReplayBundle {
   warnings: string[];
 }
 
+export interface MarkdownTranscriptExport {
+  schemaVersion: typeof AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION;
+  eventSchemaVersion: typeof AGENTSCOPE_EVENT_SCHEMA_VERSION;
+  exportedAt: string;
+  session: SessionMetadata;
+  markdown: string;
+  redaction: {
+    rawPayloads: "omitted";
+    secretValues: "redacted";
+  };
+  warnings: string[];
+}
+
 export type ReplayValidationResult =
   | { ok: true; bundle: ReplayBundle; warnings: string[] }
+  | { ok: false; error: string };
+
+export type TranscriptExportValidationResult =
+  | { ok: true; transcript: MarkdownTranscriptExport; warnings: string[] }
   | { ok: false; error: string };
 
 export type DiagnosticsApiResult =
@@ -215,6 +232,8 @@ export function createMarkdownTranscript(events: AgentScopeEvent[], state: Agent
   const lines = [
     "# AgentScope Transcript",
     "",
+    `- Transcript schema: ${AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION}`,
+    `- Event schema: ${AGENTSCOPE_EVENT_SCHEMA_VERSION}`,
     `- Session: ${state.session.sessionId ?? "none"}`,
     `- Workspace: ${safeText(state.session.workspace)}`,
     `- Connection: ${state.connection}`,
@@ -237,6 +256,28 @@ export function createMarkdownTranscript(events: AgentScopeEvent[], state: Agent
   }
 
   return `${lines.join("\n").trim()}\n`;
+}
+
+export function createMarkdownTranscriptExport(
+  events: AgentScopeEvent[],
+  state: AgentScopeState,
+  now = new Date().toISOString()
+): MarkdownTranscriptExport {
+  return {
+    schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+    eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+    exportedAt: now,
+    session: {
+      ...state.session,
+      workspace: safeText(state.session.workspace)
+    },
+    markdown: createMarkdownTranscript(events, state),
+    redaction: {
+      rawPayloads: "omitted",
+      secretValues: "redacted"
+    },
+    warnings: []
+  };
 }
 
 export function createReplayBundle(
@@ -288,6 +329,9 @@ export function validateReplayBundle(value: unknown): ReplayValidationResult {
   if (!isRecord(value)) {
     return { ok: false, error: "Replay bundle must be an object." };
   }
+  if (value.schemaVersion === undefined || value.schemaVersion === 0) {
+    return migrateLegacyReplayBundle(value);
+  }
   if (value.schemaVersion !== AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION) {
     return { ok: false, error: "Unsupported replay bundle schema version." };
   }
@@ -301,18 +345,11 @@ export function validateReplayBundle(value: unknown): ReplayValidationResult {
     return { ok: false, error: "Replay bundle events are malformed." };
   }
 
-  const events: AgentScopeEvent[] = [];
-  for (const event of value.events) {
-    const parsed = validateServerMessage({
-      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
-      type: "event",
-      event
-    });
-    if (!parsed || parsed.type !== "event") {
-      return { ok: false, error: "Replay bundle contains an invalid event." };
-    }
-    events.push(parsed.event);
+  const parsedEvents = validateReplayEvents(value.events);
+  if (!parsedEvents.ok) {
+    return parsedEvents;
   }
+  const events = parsedEvents.events;
 
   const warnings = Array.isArray(value.warnings) && value.warnings.every((entry) => typeof entry === "string")
     ? value.warnings
@@ -335,6 +372,105 @@ export function validateReplayBundle(value: unknown): ReplayValidationResult {
     },
     warnings
   };
+}
+
+export function validateMarkdownTranscriptExport(value: unknown): TranscriptExportValidationResult {
+  if (typeof value === "string") {
+    return migrateLegacyMarkdownTranscript(value);
+  }
+  if (!isRecord(value)) {
+    return { ok: false, error: "Transcript export must be an object or legacy markdown string." };
+  }
+  if (value.schemaVersion === undefined || value.schemaVersion === 0) {
+    return typeof value.markdown === "string"
+      ? migrateLegacyMarkdownTranscript(value.markdown)
+      : { ok: false, error: "Legacy transcript export markdown is malformed." };
+  }
+  if (value.schemaVersion !== AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION) {
+    return { ok: false, error: "Unsupported transcript export schema version." };
+  }
+  if (value.eventSchemaVersion !== AGENTSCOPE_EVENT_SCHEMA_VERSION) {
+    return { ok: false, error: "Unsupported transcript event schema version." };
+  }
+  if (!isSession(value.session)) {
+    return { ok: false, error: "Transcript export session is malformed." };
+  }
+  if (typeof value.markdown !== "string") {
+    return { ok: false, error: "Transcript export markdown is malformed." };
+  }
+  const warnings = Array.isArray(value.warnings) && value.warnings.every((entry) => typeof entry === "string")
+    ? value.warnings
+    : [];
+  return {
+    ok: true,
+    transcript: {
+      schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+      eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      exportedAt: typeof value.exportedAt === "string" ? value.exportedAt : "",
+      session: value.session,
+      markdown: value.markdown,
+      redaction: { rawPayloads: "omitted", secretValues: "redacted" },
+      warnings
+    },
+    warnings
+  };
+}
+
+function migrateLegacyReplayBundle(value: Record<string, unknown>): ReplayValidationResult {
+  if (!Array.isArray(value.events)) {
+    return { ok: false, error: "Replay bundle events are malformed." };
+  }
+  const parsedEvents = validateReplayEvents(value.events);
+  if (!parsedEvents.ok) {
+    return parsedEvents;
+  }
+  const events = parsedEvents.events;
+  const warnings = ["Migrated legacy replay bundle to the current schema."];
+  return {
+    ok: true,
+    bundle: {
+      schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+      eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      exportedAt: typeof value.exportedAt === "string" ? value.exportedAt : "",
+      session: isSession(value.session) ? value.session : { sessionId: null, workspace: "unknown" },
+      events,
+      diagnostics: isDiagnostics(value.diagnostics)
+        ? value.diagnostics
+        : { eventCount: events.length, exportedEventCount: events.length, truncated: false },
+      redaction: { rawPayloads: "omitted", secretValues: "redacted" },
+      warnings
+    },
+    warnings
+  };
+}
+
+function migrateLegacyMarkdownTranscript(markdown: string): TranscriptExportValidationResult {
+  const warnings = ["Migrated legacy markdown transcript to the current schema."];
+  return {
+    ok: true,
+    transcript: {
+      schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+      eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      exportedAt: "",
+      session: { sessionId: null, workspace: "unknown" },
+      markdown,
+      redaction: { rawPayloads: "omitted", secretValues: "redacted" },
+      warnings
+    },
+    warnings
+  };
+}
+
+function validateReplayEvents(events: unknown[]): { ok: true; events: AgentScopeEvent[] } | { ok: false; error: string } {
+  const parsedEvents: AgentScopeEvent[] = [];
+  for (const event of events) {
+    const migrated = migrateAgentScopeEvent(event);
+    if (!migrated) {
+      return { ok: false, error: "Replay bundle contains an invalid event." };
+    }
+    parsedEvents.push(migrated);
+  }
+  return { ok: true, events: parsedEvents };
 }
 
 export function replayEventsFromBundle(bundle: ReplayBundle): AgentScopeEvent[] {

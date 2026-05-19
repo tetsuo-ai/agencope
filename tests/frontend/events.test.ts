@@ -3,6 +3,7 @@ import {
   AGENTSCOPE_EVENT_SCHEMA_VERSION,
   AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
   AGENTSCOPE_RELEASE_SCHEMA_VERSION,
+  migrateAgentScopeEvent,
   parseClientMessageJson,
   parseServerMessageJson,
   serializeClientMessage,
@@ -49,6 +50,12 @@ describe("message and event schema contracts", () => {
       type: "event",
       event: { schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION, text: "hello" }
     });
+    expect(migrateAgentScopeEvent({ ...event, schemaVersion: 0 })).toMatchObject({
+      schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      type: "agent_message_chunk"
+    });
+    expect(migrateAgentScopeEvent({ ...event, schemaVersion: 2 })).toBeNull();
+    expect(migrateAgentScopeEvent(null)).toBeNull();
   });
 
   it("accepts valid client messages and preserves legacy unversioned clients", () => {

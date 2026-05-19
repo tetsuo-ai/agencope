@@ -120,5 +120,8 @@ summaries or raw payload fields.
 schema-versioned JSON replay bundles, and local static replay HTML from
 normalized AgentScope events. Replay bundles carry the observability schema
 version, event schema version, session metadata, redaction policy, diagnostics,
-and warnings. Imports are validated through the same event boundary validators
-before copied events are replayed into the live timeline.
+and warnings. Markdown transcript exports carry a transcript schema version and
+event schema version. Legacy replay bundles and legacy markdown transcripts are
+migrated into the current envelopes; unsupported future versions fail closed.
+Imports are validated through the same event boundary validators before copied
+events are replayed into the live timeline.

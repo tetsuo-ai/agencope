@@ -192,7 +192,9 @@
         "server/routes/httpSchemas.ts",
         "server/acp/normalizeUpdate.ts",
         "server/localState.ts",
+        "src/components/ExportDialog.tsx",
         "src/lib/events.ts",
+        "src/lib/observability.ts",
         "src/lib/extensions.tsx",
         "src/lib/commandRegistry.ts",
         "src/lib/browserStorage.ts",
@@ -205,6 +207,9 @@
         "tests/server/normalizeUpdate.test.ts",
         "tests/server/localState.test.ts",
         "tests/integration/backend.test.ts",
+        "tests/frontend/components.test.tsx",
+        "tests/frontend/events.test.ts",
+        "tests/frontend/observability.test.ts",
         "tests/frontend/extensions.test.tsx",
         "tests/frontend/commandRegistry.test.ts",
         "tests/frontend/browserStorage.test.ts",
@@ -212,12 +217,14 @@
       ],
       "docs": [
         "docs/architecture.md",
+        "docs/acp-event-map.md",
+        "docs/schema-contracts.json",
         "docs/extending.md"
       ],
       "manualVerification": [
-        "Review browser/server boundaries, event schema ownership, local state policy, and extension API versioning."
+        "Review browser/server boundaries, event schema ownership, replay/transcript migrations, local state policy, and extension API versioning."
       ],
-      "notes": "Architecture split, stable fork points, versioned event, HTTP, local-state, and browser-storage contracts, event sequence/source metadata, target-client routing, and fail-closed API boundary validation.",
+      "notes": "Architecture split, stable fork points, versioned event, replay, transcript, HTTP, local-state, and browser-storage contracts, event sequence/source metadata, target-client routing, and fail-closed API boundary validation.",
       "edgeCases": {
         "malformedInput": "Product Architecture rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Product Architecture covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

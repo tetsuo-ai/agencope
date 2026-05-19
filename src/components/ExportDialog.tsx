@@ -2,7 +2,7 @@ import { Clipboard, FileJson, FileText } from "lucide-react";
 import { useState } from "react";
 import type { AgentScopeEvent, AgentScopeState, ToolRisk } from "../lib/events";
 import {
-  createMarkdownTranscript,
+  createMarkdownTranscriptExport,
   createReplayBundle,
   createStaticReplayHtml,
   replayEventsFromBundle,
@@ -37,7 +37,7 @@ export function ExportDialog({
   const [importMessage, setImportMessage] = useState("");
 
   const copyMarkdown = () => {
-    onCopyExport?.("markdown transcript", createMarkdownTranscript(events, state));
+    onCopyExport?.("markdown transcript", createMarkdownTranscriptExport(events, state).markdown);
     onAudit?.("export", "markdown transcript", "copied", "Copied Markdown transcript export.", "read");
   };
   const copyReplayBundle = () => {

@@ -162,9 +162,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   replay-bundle, import/replay, static replay, deterministic fixture, and
   redaction helpers. It omits raw payloads from exports by default, redacts
   secret-looking values, bounds exported events, validates replay bundles
-  against the current event schema and shared replay import byte limit, returns
-  replayable event copies, and produces local static replay HTML without
-  network calls.
+  against the current event schema and shared replay import byte limit, migrates
+  legacy replay bundles and markdown transcripts into current envelopes, returns
+  replayable event copies, and produces local static replay HTML without network
+  calls.
 - `src/lib/performance.ts`: versioned performance and reliability budget
   contract for dashboard retention, timeline render strategy, preview
   truncation, estimated event memory, local/browser state counters, and
@@ -255,9 +256,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   timestamps, durations, sequence/source/correlation metadata, severity filters,
   raw-debug details only when enabled, and delegates transcript/replay/static
   HTML export and replay import controls to `ExportDialog`.
-- `src/components/ExportDialog.tsx`: renders redacted Markdown transcript, JSON
-  replay bundle, static replay HTML copy actions, safety-audit callbacks for
-  export/import activity, and replay-bundle import validation before rendering.
+- `src/components/ExportDialog.tsx`: renders versioned redacted Markdown
+  transcript, JSON replay bundle, static replay HTML copy actions, safety-audit
+  callbacks for export/import activity, and replay-bundle import validation
+  before rendering.
 - `src/components/PerformanceDiagnosticsPanel.tsx`: renders shared budget and
   retention state, estimated event memory, local-state and browser-storage
   counters, WebSocket reliability counters, diagnostics refresh, warnings, and

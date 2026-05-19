@@ -136,9 +136,10 @@ contain private prompts, paths, tool arguments, raw ACP payloads, command
 output, or secrets. AgentScope treats observability data as local and bounded:
 the Event Log renders normalized metadata first, raw details only when
 `AGENTSCOPE_DEBUG_RAW=1`, and copied exports are redacted before leaving the
-app surface. Markdown transcripts omit raw payloads. JSON replay bundles carry
-schema versions, omit raw payloads by default, redact secret-looking values,
-bound exported event counts, and validate imports before replaying events.
+app surface. Markdown transcripts carry transcript/event schema versions and
+omit raw payloads. JSON replay bundles carry schema versions, omit raw payloads
+by default, redact secret-looking values, bound exported event counts, and
+validate imports before replaying events.
 Replay import text larger than the shared security limit is rejected before JSON
 parsing.
 

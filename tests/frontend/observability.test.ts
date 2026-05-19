@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
   AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+  AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
   OBSERVABILITY_IMPORT_MAX_BYTES,
   OBSERVABILITY_EXPORT_EVENT_LIMIT,
   buildEventLogEntries,
   createClientDiagnostics,
   createMarkdownTranscript,
+  createMarkdownTranscriptExport,
   createReplayBundle,
   createStaticReplayHtml,
   deterministicReplayFixture,
   filterEventLogEntries,
   redactEventForExport,
   replayEventsFromBundle,
+  validateMarkdownTranscriptExport,
   validateReplayBundleText,
   validateReplayBundle
 } from "../../src/lib/observability";
@@ -136,6 +139,22 @@ describe("observability and replay exports", () => {
         entries: [{ id: "todo", text: "No status" }]
       },
       {
+        id: "hook-failure",
+        type: "hook_failure",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        status: "fail-open",
+        summary: "Hook failed open",
+        failOpen: true
+      },
+      {
+        id: "memory-runtime",
+        type: "memory_runtime",
+        timestamp: "2026-01-01T00:00:00.000Z",
+        kind: "status",
+        status: "enabled",
+        summary: "Memory enabled"
+      },
+      {
         id: "session-none",
         type: "session_ready",
         timestamp: "2026-01-01T00:00:00.000Z",
@@ -150,14 +169,20 @@ describe("observability and replay exports", () => {
         raw: { api_key: "sk-secret" }
       }
     ], state());
+    const transcript = createMarkdownTranscriptExport(deterministicReplayFixture(), state(), "2026-01-01T00:00:00.000Z");
 
     expect(bundle.schemaVersion).toBe(AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION);
+    expect(transcript.schemaVersion).toBe(AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION);
+    expect(transcript.eventSchemaVersion).toBe(1);
+    expect(transcript.markdown).toContain("- Transcript schema: 1");
+    expect(transcript.markdown).toContain("- Event schema: 1");
     expect(bundle.events).toHaveLength(OBSERVABILITY_EXPORT_EVENT_LIMIT);
     expect(bundle.diagnostics).toMatchObject({ eventCount: OBSERVABILITY_EXPORT_EVENT_LIMIT + 1, truncated: true });
     expect(bundle.redaction.rawPayloads).toBe("redacted");
     expect(bundle.warnings[0]).toContain("most recent");
     expect(JSON.stringify(bundle)).not.toContain("Bearer token");
     expect(markdown).toContain("# AgentScope Transcript");
+    expect(markdown).toContain("- Transcript schema: 1");
     expect(markdown).toContain("Session fixture");
     expect(markdown).toContain("[unknown] No status");
     expect(markdown).toContain("Session none");
@@ -275,6 +300,41 @@ describe("observability and replay exports", () => {
       ok: true,
       warnings: []
     });
+    expect(validateReplayBundle({
+      schemaVersion: 0,
+      exportedAt: "legacy",
+      events: [{ ...bundle.events[0], schemaVersion: 0 }]
+    })).toMatchObject({
+      ok: true,
+      bundle: {
+        schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+        eventSchemaVersion: 1,
+        session: { sessionId: null, workspace: "unknown" },
+        events: [expect.objectContaining({ schemaVersion: 1 })]
+      },
+      warnings: ["Migrated legacy replay bundle to the current schema."]
+    });
+    expect(validateReplayBundle({
+      schemaVersion: 0,
+      session: state().session,
+      events: [{ ...bundle.events[0], schemaVersion: 0 }],
+      diagnostics: { eventCount: 10, exportedEventCount: 1, truncated: true }
+    })).toMatchObject({
+      ok: true,
+      bundle: {
+        exportedAt: "",
+        session: state().session,
+        diagnostics: { eventCount: 10, exportedEventCount: 1, truncated: true }
+      }
+    });
+    expect(validateReplayBundle({ schemaVersion: 0, events: [{ ...bundle.events[0], schemaVersion: 2 }] })).toEqual({
+      ok: false,
+      error: "Replay bundle contains an invalid event."
+    });
+    expect(validateReplayBundle({ schemaVersion: 0, events: "bad" })).toEqual({
+      ok: false,
+      error: "Replay bundle events are malformed."
+    });
     expect(validateReplayBundleText(JSON.stringify(bundle))).toMatchObject({ ok: true });
     expect(validateReplayBundleText("{")).toEqual({
       ok: false,
@@ -283,6 +343,63 @@ describe("observability and replay exports", () => {
     expect(validateReplayBundleText("x".repeat(OBSERVABILITY_IMPORT_MAX_BYTES + 1))).toEqual({
       ok: false,
       error: "Replay bundle import is too large."
+    });
+  });
+
+  it("validates current and legacy markdown transcript exports", () => {
+    const transcript = createMarkdownTranscriptExport(deterministicReplayFixture(), state(), "2026-01-01T00:00:00.000Z");
+
+    expect(validateMarkdownTranscriptExport(transcript)).toMatchObject({
+      ok: true,
+      transcript: {
+        schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+        eventSchemaVersion: 1,
+        exportedAt: "2026-01-01T00:00:00.000Z"
+      },
+      warnings: []
+    });
+    expect(validateMarkdownTranscriptExport("# Legacy transcript\n")).toMatchObject({
+      ok: true,
+      transcript: {
+        schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+        eventSchemaVersion: 1,
+        session: { sessionId: null, workspace: "unknown" },
+        markdown: "# Legacy transcript\n"
+      },
+      warnings: ["Migrated legacy markdown transcript to the current schema."]
+    });
+    expect(validateMarkdownTranscriptExport({ schemaVersion: 0, markdown: "# Legacy object\n" })).toMatchObject({
+      ok: true,
+      transcript: { markdown: "# Legacy object\n" }
+    });
+    expect(validateMarkdownTranscriptExport(null)).toEqual({
+      ok: false,
+      error: "Transcript export must be an object or legacy markdown string."
+    });
+    expect(validateMarkdownTranscriptExport({ schemaVersion: 0, markdown: 1 })).toEqual({
+      ok: false,
+      error: "Legacy transcript export markdown is malformed."
+    });
+    expect(validateMarkdownTranscriptExport({ ...transcript, schemaVersion: 2 })).toEqual({
+      ok: false,
+      error: "Unsupported transcript export schema version."
+    });
+    expect(validateMarkdownTranscriptExport({ ...transcript, eventSchemaVersion: 2 })).toEqual({
+      ok: false,
+      error: "Unsupported transcript event schema version."
+    });
+    expect(validateMarkdownTranscriptExport({ ...transcript, session: { sessionId: "x" } })).toEqual({
+      ok: false,
+      error: "Transcript export session is malformed."
+    });
+    expect(validateMarkdownTranscriptExport({ ...transcript, markdown: 1 })).toEqual({
+      ok: false,
+      error: "Transcript export markdown is malformed."
+    });
+    expect(validateMarkdownTranscriptExport({ ...transcript, exportedAt: 1, warnings: [1] })).toMatchObject({
+      ok: true,
+      transcript: { exportedAt: "", warnings: [] },
+      warnings: []
     });
   });
 

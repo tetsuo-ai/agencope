@@ -1229,6 +1229,8 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /copy replay json/i }));
     fireEvent.click(screen.getByRole("button", { name: /copy static replay/i }));
     expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("# AgentScope Transcript"));
+    expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("- Transcript schema: 1"));
+    expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("- Event schema: 1"));
     expect(onCopyExport).toHaveBeenCalledWith("JSON replay bundle", expect.stringContaining("\"schemaVersion\""));
     expect(onCopyExport).toHaveBeenCalledWith("static replay HTML", expect.stringContaining("markdown-transcript"));
     expect(onAudit).toHaveBeenCalledWith("export", "markdown transcript", "copied", "Copied Markdown transcript export.", "read");
@@ -1307,6 +1309,7 @@ describe("dashboard components", () => {
     expect(screen.getByLabelText("Export dialog")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
     expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("dialog export"));
+    expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("- Transcript schema: 1"));
     fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
       target: { value: JSON.stringify(replay) }
     });
@@ -1319,6 +1322,33 @@ describe("dashboard components", () => {
       "JSON replay bundle",
       "validated",
       "Replay bundle imported: 1 events",
+      "read"
+    );
+  });
+
+  it("validates replay imports without a replay callback", () => {
+    const onAudit = vi.fn();
+    const replay = createReplayBundle([message("dialog replay")], initialServerState);
+    render(
+      <ExportDialog
+        events={[message("dialog export")]}
+        debugRaw={false}
+        state={initialServerState}
+        onAudit={onAudit}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/import replay bundle/i), {
+      target: { value: JSON.stringify(replay) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /import replay/i }));
+
+    expect(screen.getByText(/Replay bundle valid: 1 events$/i)).toBeInTheDocument();
+    expect(onAudit).toHaveBeenCalledWith(
+      "replay_import",
+      "JSON replay bundle",
+      "validated",
+      "Replay bundle valid: 1 events",
       "read"
     );
   });

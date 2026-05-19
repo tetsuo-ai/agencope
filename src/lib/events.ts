@@ -342,6 +342,24 @@ export function versionAgentScopeEvent(event: AgentScopeEvent): AgentScopeEvent 
   };
 }
 
+export function migrateAgentScopeEvent(value: unknown): AgentScopeEvent | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (
+    value.schemaVersion !== undefined &&
+    value.schemaVersion !== 0 &&
+    value.schemaVersion !== AGENTSCOPE_EVENT_SCHEMA_VERSION
+  ) {
+    return null;
+  }
+  const candidate = {
+    ...value,
+    schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION
+  };
+  return isAgentScopeEvent(candidate) ? candidate : null;
+}
+
 export function serverStateMessage(state: AgentScopeState): ServerStateMessage {
   return {
     schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,

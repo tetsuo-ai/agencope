@@ -183,10 +183,12 @@ Observability is versioned and redacted. The Event Log renders searchable
 normalized entries with timestamps, durations, sequence numbers, source labels,
 severity, correlation IDs, and raw-debug details only when
 `AGENTSCOPE_DEBUG_RAW=1`. `ExportDialog.tsx` can copy a Markdown transcript, a
-schema-versioned JSON replay bundle, or static replay HTML. Replay imports are
-validated before the imported events are replayed into the live timeline, raw
-payloads are omitted by default, and `/api/diagnostics` exposes bounded process,
-WebSocket, HTTP, and local-state diagnostics.
+schema-versioned JSON replay bundle, or static replay HTML. Transcript exports
+carry transcript and event schema versions. Replay imports are validated before
+live replay; legacy replay bundles and markdown transcripts migrate into the
+current envelopes, unsupported future versions fail closed, raw payloads are
+omitted by default, and `/api/diagnostics` exposes bounded process, WebSocket,
+HTTP, and local-state diagnostics.
 Browser-side safety decisions emit `safety_audit` events for permission
 decisions, session loads, exports, replay imports, fail-closed metadata actions,
 Headless Lab copies and safe runs, browser-state reset, and local-state

@@ -224,7 +224,7 @@ so new Grok docs cannot be ignored.
   command registry, panel registry, fixture/demo mode, and UI components.
 - [x] Define a stable AgentScope event schema for all ACP and Grok extension
   events.
-- [ ] Version the AgentScope event schema and provide migrations for replay
+- [x] Version the AgentScope event schema and provide migrations for replay
   bundles, exported transcripts, local state, and older saved sessions.
 - [x] Validate every WebSocket, HTTP, JSON-RPC, import, export, and local-state
   payload at the boundary before it reaches app logic.

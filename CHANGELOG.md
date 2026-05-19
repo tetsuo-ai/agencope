@@ -28,6 +28,8 @@ All notable changes to AgentScope will be documented in this file.
   additions/removals, and generic UI/server mappings fail the coverage gate.
 - Added versioned WebSocket message and AgentScope event envelopes with shared
   client/server boundary validators.
+- Added explicit event, replay bundle, and markdown transcript migration helpers
+  so legacy replay/export data upgrades into current AgentScope schemas.
 - Added a typed frontend command registry and versioned extension API with
   capability negotiation, duplicate-registration conflicts, deprecation
   warnings, and custom timeline renderer registration.
