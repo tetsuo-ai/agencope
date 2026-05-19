@@ -110,6 +110,13 @@ ACP-backed control surface is implemented. Runtime MCP `search_tool` and
 `use_tool` updates render as MCP-filtered timeline entries, inspector details,
 and sanitized tool timeline rows.
 
+New ACP sessions are created with the configured workspace and the sanitized
+MCP stdio launch descriptors above. AgentScope records active model metadata
+from `--model`, `GROK_MODEL`, user `~/.grok/config.toml` `[models].default`,
+or the `grok-build` fallback, and includes that model in the initial
+`session_ready` event, runtime state, WebSocket snapshots, local-state session
+records, and the session header.
+
 Configuration metadata is read-only. AgentScope inspects local Grok config
 precedence, effective settings, auth metadata, model catalog, project rules,
 `.grok/` features, theme settings, notifications, terminal support, and browser

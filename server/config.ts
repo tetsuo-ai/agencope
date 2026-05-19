@@ -9,6 +9,7 @@ export interface AgentScopeConfig {
   workspace: string;
   grokBin: string;
   grokArgs: string[];
+  model: string;
   sessionId: string | null;
   debugRaw: boolean;
   defaultPromptMode: "readonly" | "normal";
@@ -44,6 +45,7 @@ export function loadConfig(
   const home = env.HOME || env.USERPROFILE || "";
   const grokBin = env.AGENTSCOPE_GROK_BIN || "grok";
   const grokArgs = parseArgs(env.AGENTSCOPE_GROK_ARGS || "agent stdio");
+  const model = inferGrokModel(grokArgs, home, env);
   const debugRaw = parseBoolean(env.AGENTSCOPE_DEBUG_RAW, false);
   const readOnlyPrompt = parseBoolean(env.AGENTSCOPE_READ_ONLY_PROMPT, true);
   const requestTimeoutMs = parsePositiveInteger(env.AGENTSCOPE_REQUEST_TIMEOUT_MS, 30_000);
@@ -66,6 +68,7 @@ export function loadConfig(
     workspace,
     grokBin,
     grokArgs,
+    model,
     sessionId,
     debugRaw,
     defaultPromptMode,
@@ -81,6 +84,22 @@ export function loadConfig(
     home,
     grokMemoryEnv: env.GROK_MEMORY
   };
+}
+
+export function inferGrokModel(
+  grokArgs: string[],
+  home = "",
+  env: NodeJS.ProcessEnv = process.env
+): string {
+  const cliModel = cliModelArg(grokArgs);
+  if (cliModel) {
+    return redactSecrets(cliModel);
+  }
+  if (env.GROK_MODEL?.trim()) {
+    return redactSecrets(env.GROK_MODEL.trim());
+  }
+  const configuredModel = home ? userConfiguredModel(join(home, ".grok/config.toml")) : null;
+  return configuredModel ?? "grok-build";
 }
 
 export function discoverProjectMcpServers(workspace: string): McpServerConfig[] {
@@ -628,6 +647,59 @@ function redactUrl(value: string): string {
 export function parseArgs(value: string): string[] {
   const matches = value.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
   return matches.map((part) => part.replace(/^['"]|['"]$/g, ""));
+}
+
+function cliModelArg(args: string[]): string | null {
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === "--model" || arg === "-m") {
+      const next = args[index + 1]?.trim();
+      return next && !next.startsWith("-") ? next : null;
+    }
+    if (arg.startsWith("--model=")) {
+      return arg.slice("--model=".length).trim() || null;
+    }
+  }
+  return null;
+}
+
+function userConfiguredModel(path: string): string | null {
+  if (!existsSync(path)) {
+    return null;
+  }
+  try {
+    return parseModelFromGrokConfig(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function parseModelFromGrokConfig(value: string): string | null {
+  let section: string[] = [];
+  for (const rawLine of value.split(/\r?\n/)) {
+    const line = stripTomlComment(rawLine).trim();
+    if (!line) {
+      continue;
+    }
+    const sectionMatch = line.match(/^\[([^\]]+)]$/);
+    if (sectionMatch) {
+      section = splitTomlPath(sectionMatch[1]);
+      continue;
+    }
+    const assignment = splitTomlAssignment(line);
+    if (!assignment) {
+      continue;
+    }
+    const [key, rawValue] = assignment;
+    const path = [...section, key].join(".");
+    if (["models.default", "model", "default_model"].includes(path)) {
+      const parsed = parseTomlValue(rawValue);
+      return typeof parsed === "string" && parsed.trim()
+        ? redactSecrets(parsed.trim())
+        : null;
+    }
+  }
+  return null;
 }
 
 export function parseBoolean(value: string | undefined, fallback: boolean): boolean {

@@ -51,7 +51,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   split-line, malformed/non-UTF-looking stdout, unknown response, stderr, and
   shutdown handling.
 - `server/acp/AcpClient.ts`: ACP lifecycle, sanitized stderr handling, process
-  lifecycle events, and session methods.
+  lifecycle events, and session methods. New sessions send the documented
+  workspace and sanitized MCP stdio launch descriptors, then capture ACP or
+  configured model metadata in the initial AgentScope session state.
 - `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping
   with redacted, size-limited raw/debug payloads, tool arguments, and sanitized
   tool output. Tool calls are classified into stable display categories and
@@ -95,10 +97,12 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/runtime.ts`: server state, session lifecycle, and event broadcast.
   Runtime fanout assigns monotonic event sequence numbers, preserves ACP source
   metadata, attaches command correlation IDs, and keeps target-client events
-  scoped to the matching WebSocket connection. Prompt lifecycle policy rejects
-  duplicate submissions while running and exposes `cancelPrompt` for stop
-  actions. `runtime.diagnostics()` exposes versioned process, WebSocket, HTTP,
-  and local-state counters through `/api/diagnostics` and health output.
+  scoped to the matching WebSocket connection. Session state includes the
+  configured workspace, session ID, created timestamp, loaded-from-env flag, and
+  active model metadata. Prompt lifecycle policy rejects duplicate submissions
+  while running and exposes `cancelPrompt` for stop actions.
+  `runtime.diagnostics()` exposes versioned process, WebSocket, HTTP, and
+  local-state counters through `/api/diagnostics` and health output.
 - `server/localState.ts`: optional `.agentscope/state.json` persistence for
   redacted replay metadata and recent sessions. It owns schema migrations,
   retention limits, corrupt-state backups, JSON export, and deletion of only the
@@ -299,7 +303,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/acp/AcpClient.ts`: strips UI-only MCP metadata before `session/new`
   and sends only Grok-compatible stdio launch descriptors so source paths,
   status labels, transport summaries, and fail-closed action state do not leak
-  across the ACP wire boundary.
+  across the ACP wire boundary. Active model metadata comes from ACP session
+  results, `--model`, `GROK_MODEL`, user Grok config, or the `grok-build`
+  fallback and remains in AgentScope session state rather than adding
+  undocumented ACP request fields.
 - `src/components/MemoryBrowser.tsx`: renders the browser-validated memory
   metadata snapshot with enabled/disabled/unknown state, source settings,
   watcher state, runtime memory status, first-turn injection and

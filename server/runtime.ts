@@ -48,7 +48,8 @@ export class AgentScopeRuntime {
     });
     this.session = {
       sessionId: null,
-      workspace: config.workspace
+      workspace: config.workspace,
+      model: config.model
     };
 
     if (!config.workspaceExists) {

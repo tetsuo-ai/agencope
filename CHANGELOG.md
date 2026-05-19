@@ -44,6 +44,9 @@ All notable changes to AgentScope will be documented in this file.
   spawn errors.
 - Added persisted ACP initialize negotiation metadata with protocol, server,
   capability, and compatibility-warning state.
+- Added ACP `session/new` setup metadata coverage so new sessions preserve
+  workspace, sanitized MCP launch descriptors, active model metadata, and
+  initial session state through runtime, WebSocket, and UI boundaries.
 - Added prompt duplicate-submit prevention and `cancelPrompt` stop handling
   across the browser, WebSocket route, runtime, and ACP request layer.
 - Added versioned local slash-command parsing with prompt-dock suggestions,

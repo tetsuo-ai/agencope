@@ -57,14 +57,26 @@ rl.on("line", (line) => {
         respondError(message.id, -32001, "session new failed");
         return;
       }
-      respond(message.id, { sessionId });
+      if (!message.params?.cwd || !Array.isArray(message.params?.mcpServers)) {
+        respondError(message.id, -32602, "session new missing cwd or mcpServers");
+        return;
+      }
+      respond(message.id, {
+        sessionId,
+        cwd: message.params.cwd,
+        model: "grok-build"
+      });
       break;
     case "session/load":
       if (mode === "session-load-error") {
         respondError(message.id, -32002, "session load failed");
         return;
       }
-      respond(message.id, { sessionId: message.params?.sessionId ?? sessionId });
+      respond(message.id, {
+        sessionId: message.params?.sessionId ?? sessionId,
+        cwd: message.params?.cwd,
+        model: "grok-build"
+      });
       break;
     case "session/prompt":
       if (mode === "prompt-error") {

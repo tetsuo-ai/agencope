@@ -32,6 +32,10 @@ window, but unsupported message or event versions fail closed at the boundary.
 Runtime fanout adds monotonic `sequence` values, `source` labels, and
 client-command `correlationId` values. Events with `targetClientId` are sent
 only to the matching WebSocket client; untargeted runtime events are broadcast.
+`SessionReadyEvent` carries the session ID, workspace, created timestamp,
+loaded-from-env flag, and active model metadata emitted after `session/new` or
+`session/load`. The model is captured from ACP session results or local Grok
+configuration and validated before WebSocket state or React panels render it.
 The Event Log uses these normalized fields for searchable observability rows
 with durations, severity, source labels, sequence numbers, correlation IDs, and
 raw-debug details only when debug raw mode is enabled.

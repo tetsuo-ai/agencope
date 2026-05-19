@@ -3180,7 +3180,7 @@ describe("dashboard components", () => {
         state={{
           ...riskyState,
           connection: "connected",
-          session: { sessionId: "s1", workspace: "/repo" }
+          session: { sessionId: "s1", workspace: "/repo", model: "grok-build" }
         }}
         copied={true}
         onCopySession={onCopy}
@@ -3191,6 +3191,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("prompt running")).toBeInTheDocument();
     expect(screen.getByText("AgentScope v0.0.0")).toBeInTheDocument();
     expect(screen.getByText("build test")).toBeInTheDocument();
+    expect(screen.getByText("model grok-build")).toBeInTheDocument();
     expect(screen.getByText("ACP unknown")).toBeInTheDocument();
     expect(screen.getByText("Grok unknown")).toBeInTheDocument();
   });

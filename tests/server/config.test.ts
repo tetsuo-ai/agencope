@@ -6,6 +6,7 @@ import {
   DISPLAY_VALUE_MAX_BYTES,
   discoverMcpServers,
   discoverProjectMcpServers,
+  inferGrokModel,
   isAllowedOrigin,
   loadConfig,
   parseArgs,
@@ -23,6 +24,7 @@ describe("config", () => {
     expect(config.host).toBe("127.0.0.1");
     expect(config.grokBin).toBe("grok");
     expect(config.grokArgs).toEqual(["agent", "stdio"]);
+    expect(config.model).toBe("grok-build");
     expect(config.debugRaw).toBe(false);
     expect(config.requestTimeoutMs).toBe(30_000);
     expect(config.promptTimeoutMs).toBe(600_000);
@@ -99,6 +101,31 @@ describe("config", () => {
       "grok-build"
     ]);
     expect(parseArgs("")).toEqual([]);
+  });
+
+  it("infers active Grok model metadata from CLI, env, user config, and defaults", () => {
+    const home = mkdtempSync(join(tmpdir(), "agentscope-model-home-"));
+    mkdirSync(join(home, ".grok"), { recursive: true });
+    writeFileSync(join(home, ".grok/config.toml"), `
+[models]
+default = "configured-model"
+`);
+
+    expect(inferGrokModel(["agent", "stdio", "--model", "cli-model"], home, {})).toBe("cli-model");
+    expect(inferGrokModel(["agent", "stdio", "-m", "short-model"], home, {})).toBe("short-model");
+    expect(inferGrokModel(["agent", "stdio", "--model=inline-model"], home, {})).toBe("inline-model");
+    expect(inferGrokModel(["agent", "stdio", "--model", "--debug"], "", {})).toBe("grok-build");
+    expect(inferGrokModel(["agent", "stdio", "--model="], "", {})).toBe("grok-build");
+    expect(inferGrokModel(["agent", "stdio"], home, { GROK_MODEL: " env-model " })).toBe("env-model");
+    expect(inferGrokModel(["agent", "stdio"], home, {})).toBe("configured-model");
+    writeFileSync(join(home, ".grok/config.toml"), `
+[models]
+default = 123
+`);
+    expect(inferGrokModel(["agent", "stdio"], home, {})).toBe("grok-build");
+    expect(inferGrokModel(["agent", "stdio"], "", {})).toBe("grok-build");
+
+    rmSync(home, { recursive: true, force: true });
   });
 
   it("refuses non-local origins", () => {
@@ -253,6 +280,32 @@ describe("config", () => {
     expect(
       parseMcpServers(JSON.stringify([{ name: "empty-meta", tools: [{ name: "x", inputSchema: {} }], capabilities: { tools: "yes" } }]))
     ).toMatchObject([{ name: "empty-meta", tools: [{ name: "x", inputSchema: undefined }], capabilities: undefined }]);
+  });
+
+  it("normalizes MCP status aliases", () => {
+    const servers = parseMcpServers(JSON.stringify([
+      { name: "connected", command: "node", status: "connected" },
+      { name: "disconnected", command: "node", status: "disconnected" },
+      { name: "disabled-status", command: "node", status: "disabled" },
+      { name: "auth-underscore", command: "node", status: "auth_error" },
+      { name: "auth-dash", command: "node", status: "auth-error" },
+      { name: "crashed", command: "node", status: "crashed" },
+      { name: "crash", command: "node", status: "crash" },
+      { name: "error", command: "node", status: "error" },
+      { name: "unknown", command: "node", status: "unknown" }
+    ]));
+
+    expect(servers.map((server) => [server.name, server.status])).toEqual([
+      ["connected", "running"],
+      ["disconnected", "stopped"],
+      ["disabled-status", "disabled"],
+      ["auth-underscore", "auth_error"],
+      ["auth-dash", "auth_error"],
+      ["crashed", "crashed"],
+      ["crash", "crashed"],
+      ["error", "crashed"],
+      ["unknown", "unknown"]
+    ]);
   });
 
   it("ignores invalid MCP JSON and non-array MCP config", () => {

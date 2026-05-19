@@ -535,8 +535,12 @@ function isOptionalAcpConnectionMetadata(value: unknown): value is AcpConnection
 
 function isSessionMetadata(value: unknown): value is SessionMetadata {
   return isRecord(value) &&
+    hasOnlyKeys(value, ["sessionId", "workspace", "createdAt", "loadedFromEnv", "model"]) &&
     (typeof value.sessionId === "string" || value.sessionId === null) &&
-    typeof value.workspace === "string";
+    typeof value.workspace === "string" &&
+    isOptionalString(value.createdAt) &&
+    (value.loadedFromEnv === undefined || typeof value.loadedFromEnv === "boolean") &&
+    isOptionalString(value.model);
 }
 
 function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {

@@ -111,12 +111,13 @@ export class AcpClient {
       cwd,
       mcpServers: sanitizeMcpServers(mcpServers)
     });
-    const sessionId = extractSessionId(result);
-    this.session = {
-      sessionId,
+    this.session = sessionFromResult(result, {
+      sessionId: "",
       cwd,
-      createdAt: new Date().toISOString()
-    };
+      createdAt: new Date().toISOString(),
+      model: this.options.config.model,
+      requireSessionId: true
+    });
     this.emitSessionReady(false);
     return this.session;
   }
@@ -126,16 +127,18 @@ export class AcpClient {
     cwd: string,
     mcpServers: McpServerConfig[]
   ): Promise<AcpSession> {
-    await this.stream.request("session/load", {
+    const result = await this.stream.request("session/load", {
       sessionId,
       cwd,
       mcpServers: sanitizeMcpServers(mcpServers)
     });
-    this.session = {
+    this.session = sessionFromResult(result, {
       sessionId,
       cwd,
-      createdAt: new Date().toISOString()
-    };
+      createdAt: new Date().toISOString(),
+      model: this.options.config.model,
+      requireSessionId: false
+    });
     this.emitSessionReady(true);
     return this.session;
   }
@@ -306,7 +309,8 @@ export class AcpClient {
         sessionId: this.session.sessionId,
         workspace: this.session.cwd,
         createdAt: this.session.createdAt,
-        loadedFromEnv
+        loadedFromEnv,
+        model: this.session.model
       },
       source: "acp"
     };
@@ -346,22 +350,42 @@ export class AcpClient {
   }
 }
 
-function extractSessionId(result: unknown): string {
-  if (result && typeof result === "object") {
-    const record = result as Record<string, unknown>;
-    if (typeof record.sessionId === "string") {
-      return record.sessionId;
-    }
-    const session = record.session;
-    if (session && typeof session === "object") {
-      const sessionRecord = session as Record<string, unknown>;
-      if (typeof sessionRecord.id === "string") {
-        return sessionRecord.id;
-      }
-    }
+interface AcpSessionFallback {
+  sessionId: string;
+  cwd: string;
+  createdAt: string;
+  model: string;
+  requireSessionId: boolean;
+}
+
+function sessionFromResult(result: unknown, fallback: AcpSessionFallback): AcpSession {
+  const record = asRecord(result);
+  const session = asRecord(record.session);
+  const sessionId = stringOrUndefined(record.sessionId) ??
+    stringOrUndefined(record.id) ??
+    stringOrUndefined(session.sessionId) ??
+    stringOrUndefined(session.id) ??
+    fallback.sessionId;
+  if (!sessionId && fallback.requireSessionId) {
+    throw new Error("ACP session response did not include a sessionId");
   }
 
-  throw new Error("ACP session response did not include a sessionId");
+  return {
+    sessionId,
+    cwd: stringOrUndefined(record.cwd) ??
+      stringOrUndefined(record.workspace) ??
+      stringOrUndefined(session.cwd) ??
+      stringOrUndefined(session.workspace) ??
+      fallback.cwd,
+    createdAt: stringOrUndefined(record.createdAt) ??
+      stringOrUndefined(session.createdAt) ??
+      fallback.createdAt,
+    model: stringOrUndefined(record.model) ??
+      stringOrUndefined(record.modelId) ??
+      stringOrUndefined(session.model) ??
+      stringOrUndefined(session.modelId) ??
+      fallback.model
+  };
 }
 
 type AcpMcpServerLaunchConfig = {

@@ -288,7 +288,7 @@ describe("AgentScopeRuntime failure modes", () => {
 
     expect(runtime.state()).toMatchObject({
       connection: "connected",
-      session: { sessionId: "loaded-session" }
+      session: { sessionId: "loaded-session", model: "grok-build" }
     });
     expect(events).toEqual(expect.arrayContaining([
       "session_ready",

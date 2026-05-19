@@ -258,7 +258,7 @@ so new Grok docs cannot be ignored.
   capabilities.
 - [x] Persist protocol version, server info, capability flags, compatibility
   warnings, and negotiated extension support.
-- [ ] Implement `session/new` with workspace, MCP server config, model metadata,
+- [x] Implement `session/new` with workspace, MCP server config, model metadata,
   and initial state.
 - [x] Implement `session/load` with explicit session ID, workspace validation,
   failure states, and UI recovery.

@@ -99,6 +99,7 @@ export interface AcpSession {
   sessionId: string;
   cwd: string;
   createdAt: string;
+  model: string;
 }
 
 export type AcpNegotiation = AcpConnectionMetadata;

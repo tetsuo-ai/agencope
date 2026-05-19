@@ -8,13 +8,13 @@ describe("AcpClient", () => {
   it("initializes, authenticates, and creates sessions with sanitized MCP config", async () => {
     const child = fakeChild();
     const client = new AcpClient({
-      config: loadConfig({}, process.cwd()),
+      config: loadConfig({ AGENTSCOPE_GROK_ARGS: "agent stdio --model grok-cli" }, process.cwd()),
       streamOptions: {
         childFactory: () => child
       }
     });
-    const events: string[] = [];
-    client.onUpdate((event) => events.push(event.type));
+    const events: Array<{ type: string; session?: { model?: string } }> = [];
+    client.onUpdate((event) => events.push(event));
 
     expect(client.isConnected()).toBe(false);
     expect(client.currentSession()).toBeNull();
@@ -26,6 +26,21 @@ describe("AcpClient", () => {
     }) + "\n");
     await initialized;
     await expect(client.authenticate()).resolves.toBeUndefined();
+    expect(JSON.parse(child.writes[0])).toMatchObject({
+      method: "initialize",
+      params: {
+        protocolVersion: "1",
+        clientInfo: {
+          name: "AgentScope",
+          version: "0.0.0"
+        },
+        capabilities: {
+          session: true,
+          streaming: true,
+          permissions: true
+        }
+      }
+    });
     expect(client.isConnected()).toBe(true);
     expect(client.negotiation()).toEqual({
       protocolVersion: "1",
@@ -77,13 +92,24 @@ describe("AcpClient", () => {
         env: []
       }
     ]);
+    expect(outbound).toMatchObject({
+      method: "session/new",
+      params: {
+        cwd: process.cwd()
+      }
+    });
     expect(JSON.stringify(outbound.params.mcpServers)).not.toContain("sourcePath");
     expect(JSON.stringify(outbound.params.mcpServers)).not.toContain("Authorization");
     child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 2, result: { sessionId: "s1" } }) + "\n");
 
-    await expect(session).resolves.toMatchObject({ sessionId: "s1" });
-    expect(client.currentSession()).toMatchObject({ sessionId: "s1" });
-    expect(events).toContain("session_ready");
+    await expect(session).resolves.toMatchObject({ sessionId: "s1", model: "grok-cli" });
+    expect(client.currentSession()).toMatchObject({ sessionId: "s1", model: "grok-cli" });
+    expect(events.map((event) => event.type)).toContain("session_ready");
+    expect(events.find((event) => event.type === "session_ready")).toMatchObject({
+      session: {
+        model: "grok-cli"
+      }
+    });
   });
 
   it("loads existing sessions and accepts nested ACP session IDs", async () => {
@@ -103,11 +129,31 @@ describe("AcpClient", () => {
     child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { ok: true } }) + "\n");
     await expect(loaded).resolves.toMatchObject({ sessionId: "existing" });
 
+    const emptyLoaded = client.loadSession("", process.cwd(), []);
+    child.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 2, result: { ok: true } }) + "\n");
+    await expect(emptyLoaded).resolves.toMatchObject({ sessionId: "" });
+
     const nested = client.newSession(process.cwd(), []);
     child.stdout.write(
-      JSON.stringify({ jsonrpc: "2.0", id: 2, result: { session: { id: "nested" } } }) + "\n"
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: 3,
+        result: {
+          session: {
+            id: "nested",
+            cwd: "/nested-workspace",
+            createdAt: "2026-05-19T00:00:00.000Z",
+            model: "nested-model"
+          }
+        }
+      }) + "\n"
     );
-    await expect(nested).resolves.toMatchObject({ sessionId: "nested" });
+    await expect(nested).resolves.toMatchObject({
+      sessionId: "nested",
+      cwd: "/nested-workspace",
+      createdAt: "2026-05-19T00:00:00.000Z",
+      model: "nested-model"
+    });
   });
 
   it("records initialize compatibility warnings without failing setup", async () => {

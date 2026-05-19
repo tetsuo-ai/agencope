@@ -159,6 +159,8 @@ describe("message and event schema contracts", () => {
       { ...connectedState(), connection: "lost" },
       { ...connectedState(), promptStatus: "waiting" },
       { ...connectedState(), session: { sessionId: "s1" } },
+      { ...connectedState(), session: { sessionId: "s1", workspace: "/repo", model: 1 } },
+      { ...connectedState(), session: { sessionId: "s1", workspace: "/repo", loadedFromEnv: "false" } },
       { ...connectedState(), debugRaw: "false" },
       { ...connectedState(), localOnly: "true" },
       { ...connectedState(), yoloWarning: "false" },
@@ -192,6 +194,7 @@ describe("message and event schema contracts", () => {
       baseEvent("unknown"),
       { ...baseEvent("session_ready", { session: connectedState().session }), extra: true },
       baseEvent("session_ready", { session: { sessionId: "s1" } }),
+      baseEvent("session_ready", { session: { sessionId: "s1", workspace: "/repo", model: 1 } }),
       baseEvent("agent_message_chunk"),
       baseEvent("agent_thought_chunk", { sessionId: 1, text: "thinking" }),
       baseEvent("tool_call", { sessionId: "s1", name: "read", status: "done", risk: "destructive", category: "filesystem" }),
@@ -327,7 +330,7 @@ function connectedState(): AgentScopeState {
   return {
     connection: "connected",
     promptStatus: "idle",
-    session: { sessionId: "s1", workspace: "/repo" },
+    session: { sessionId: "s1", workspace: "/repo", model: "grok-build" },
     acp: {
       protocolVersion: "1",
       serverInfo: { name: "mock-grok-agent", version: "0.0.0" },
@@ -361,7 +364,15 @@ function baseEvent(type: string, overrides: Record<string, unknown> = {}): Agent
 
 function validEvents(): AgentScopeEvent[] {
   return [
-    baseEvent("session_ready", { session: { sessionId: null, workspace: "/repo", createdAt: "now" } }),
+    baseEvent("session_ready", {
+      session: {
+        sessionId: null,
+        workspace: "/repo",
+        createdAt: "now",
+        loadedFromEnv: false,
+        model: "grok-build"
+      }
+    }),
     baseEvent("agent_message_chunk", { sessionId: "s1", text: "hello" }),
     baseEvent("agent_thought_chunk", { text: "thinking" }),
     baseEvent("tool_call", {

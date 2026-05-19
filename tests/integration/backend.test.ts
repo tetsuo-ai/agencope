@@ -47,7 +47,8 @@ describe("backend integration", () => {
       schemaVersion: 1,
       session: {
         sessionId: "mock-session-001",
-        workspace: process.cwd()
+        workspace: process.cwd(),
+        model: "grok-build"
       }
     });
   });

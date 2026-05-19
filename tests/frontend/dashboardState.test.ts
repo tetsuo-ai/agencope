@@ -7,7 +7,7 @@ describe("dashboard state", () => {
       id: "s1",
       type: "session_ready",
       timestamp: new Date().toISOString(),
-      session: { sessionId: "session-1", workspace: "/repo" }
+      session: { sessionId: "session-1", workspace: "/repo", model: "grok-build" }
     });
     const withThought = reduceEvent(withSession, {
       id: "t1",
@@ -78,7 +78,7 @@ describe("dashboard state", () => {
 
     expect(withUnknown.server).toMatchObject({
       connection: "connected",
-      session: { sessionId: "session-1" }
+      session: { sessionId: "session-1", model: "grok-build" }
     });
     expect(withUnknown.thoughts).toHaveLength(1);
     expect(withUnknown.tools).toHaveLength(1);
