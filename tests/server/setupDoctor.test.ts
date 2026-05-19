@@ -6,6 +6,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../../server/config";
 import { runDoctor } from "../../server/setupDoctor";
+import {
+  DOCTOR_BASE_CHECK_IDS,
+  DOCTOR_CHECK_IDS,
+  DOCTOR_PORT_CHECK_IDS,
+  type DoctorCheck,
+  type DoctorCheckId
+} from "../../src/lib/setupDoctor";
 
 const tempRoots: string[] = [];
 
@@ -733,6 +740,204 @@ describe("setup doctor", () => {
     });
     expect(check(report, "ci-runtime-parity")).toMatchObject({ ok: false });
   });
+
+  it("covers every doctor outcome with passing and failing unit scenarios", async () => {
+    const goodRoot = scaffoldProject();
+    const goodHome = mkdirTemp("agentscope-doctor-good-home-");
+    const goodBin = mkdirTemp("agentscope-doctor-good-bin-");
+    const browserCache = mkdirTemp("agentscope-doctor-browser-cache-");
+    mkdirSync(join(browserCache, "chromium-001"), { recursive: true });
+    mkdirSync(join(goodHome, ".grok"), { recursive: true });
+    const authPath = join(goodHome, ".grok", "auth.json");
+    writeFileSync(authPath, "safe-token-body");
+    const authTime = new Date("2026-05-18T00:00:00.000Z");
+    utimesSync(authPath, authTime, authTime);
+    writeFakeGrok(join(goodBin, "grok"), {
+      version: "0.2.0",
+      protocolVersion: "1",
+      capabilities: { session: true, streaming: true, permissions: true }
+    });
+    const goodReport = await runDoctor(
+      {
+        PATH: goodBin,
+        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENTSCOPE_MCP_SERVERS_JSON: "[]",
+        AGENTSCOPE_PORT: String(await reserveFreePort()),
+        AGENTSCOPE_VITE_PORT: String(await reserveFreePort()),
+        npm_config_user_agent: "npm/10.1.0 node/v20"
+      },
+      {
+        checkProcess: true,
+        checkServerPort: true,
+        cwd: goodRoot,
+        homeDir: goodHome,
+        nodeVersion: "20.11.1",
+        npmVersion: "10.1.0",
+        nowMs: Date.parse("2026-05-18T00:00:00.000Z"),
+        playwrightCacheDir: browserCache,
+        processTimeoutMs: 1_000
+      }
+    );
+
+    expect(goodReport.checks.map((entry) => entry.id)).toEqual(DOCTOR_CHECK_IDS);
+    expect(goodReport.checks.every((entry) => entry.ok)).toBe(true);
+
+    const unsafeRoot = scaffoldProject({ lockfile: false, todo: false, playwright: false, scripts: false });
+    writeFileSync(join(unsafeRoot, ".envrc"), "export UNSAFE=1\n");
+    const unsafeReport = await runDoctor(
+      {
+        AGENTSCOPE_DEBUG_RAW: "1",
+        AGENTSCOPE_ENABLE_DAD_PANEL: "maybe",
+        AGENTSCOPE_GROK_ARGS: "agent stdio --yolo",
+        AGENTSCOPE_HOST: "0.0.0.0",
+        AGENTSCOPE_MCP_SERVERS_JSON: "{",
+        AGENTSCOPE_SESSION_ID: "token=secret",
+        AGENTSCOPE_VITE_PORT: "not-a-port",
+        VITE_AGENTSCOPE_WS_URL: "https://example.com/ws",
+        PATH: "",
+        npm_config_user_agent: "pnpm/9"
+      },
+      {
+        cwd: unsafeRoot,
+        homeDir: mkdirTemp("agentscope-doctor-unsafe-home-"),
+        nodeVersion: "18.19.0",
+        platform: "sunos"
+      }
+    );
+
+    const hostOverrideConfig = loadConfig(
+      {
+        AGENTSCOPE_WORKSPACE: unsafeRoot,
+        AGENTSCOPE_GROK_BIN: process.execPath
+      },
+      unsafeRoot
+    );
+    const hostOverrideReport = await runDoctor(
+      {},
+      {
+        config: { ...hostOverrideConfig, host: "0.0.0.0" },
+        cwd: unsafeRoot,
+        homeDir: mkdirTemp("agentscope-doctor-host-override-home-"),
+        pathEnv: ""
+      }
+    );
+
+    const missingRoot = mkdirTemp("agentscope-doctor-missing-parent-");
+    const missingReport = await runDoctor(
+      {
+        AGENTSCOPE_WORKSPACE: join(missingRoot, "missing-workspace"),
+        AGENTSCOPE_GROK_BIN: join(missingRoot, "missing-grok"),
+        VITE_AGENTSCOPE_WS_URL: "not a url",
+        npm_config_user_agent: "npm/10.1.0 node/v20"
+      },
+      {
+        cwd: join(missingRoot, "missing-project"),
+        homeDir: mkdirTemp("agentscope-doctor-missing-home-"),
+        nodeVersion: "20.11.1",
+        npmVersion: "10.1.0"
+      }
+    );
+
+    const fileWorkspace = join(goodRoot, "workspace-file-for-outcomes");
+    writeFileSync(fileWorkspace, "not a directory");
+    const localStateReport = await runDoctor(
+      {
+        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENTSCOPE_WORKSPACE: fileWorkspace,
+        AGENTSCOPE_GROK_BIN: process.execPath,
+        npm_config_user_agent: "npm/10.1.0 node/v20"
+      },
+      {
+        cwd: goodRoot,
+        homeDir: mkdirTemp("agentscope-doctor-local-state-outcome-home-"),
+        pathEnv: ""
+      }
+    );
+
+    const staleHome = mkdirTemp("agentscope-doctor-stale-home-");
+    mkdirSync(join(staleHome, ".grok"), { recursive: true });
+    const staleAuth = join(staleHome, ".grok", "auth.json");
+    writeFileSync(staleAuth, "stale-secret-body");
+    const staleTime = new Date("2026-04-01T00:00:00.000Z");
+    utimesSync(staleAuth, staleTime, staleTime);
+    writeFakeGrok(join(goodBin, "grok"), {
+      version: "0.0.1",
+      protocolVersion: "0",
+      capabilities: {
+        session: true,
+        extensions: {
+          filesystem: {
+            supported: true,
+            methods: ["x.ai/fs/read_file", "x.ai/fs/future"]
+          }
+        }
+      }
+    });
+    const staleProcessReport = await runDoctor(
+      { PATH: goodBin, npm_config_user_agent: "npm/10.1.0 node/v20" },
+      {
+        checkProcess: true,
+        cwd: goodRoot,
+        homeDir: staleHome,
+        nodeVersion: "20.11.1",
+        npmVersion: "10.1.0",
+        nowMs: Date.parse("2026-05-18T00:00:00.000Z"),
+        processTimeoutMs: 1_000
+      }
+    );
+
+    const emptyRoot = mkdirTemp("agentscope-doctor-empty-outcomes-");
+    const emptyReport = await runDoctor(
+      {
+        AGENTSCOPE_WORKSPACE: emptyRoot,
+        AGENTSCOPE_GROK_BIN: join(emptyRoot, "missing-grok")
+      },
+      {
+        cwd: emptyRoot,
+        homeDir: mkdirTemp("agentscope-doctor-empty-outcomes-home-")
+      }
+    );
+
+    const blocker = http.createServer();
+    await new Promise<void>((resolve) => blocker.listen(0, "127.0.0.1", resolve));
+    const blockedPort = (blocker.address() as AddressInfo).port;
+    let blockedPortReport: Awaited<ReturnType<typeof runDoctor>>;
+    try {
+      blockedPortReport = await runDoctor(
+        {
+          AGENTSCOPE_PORT: String(blockedPort),
+          AGENTSCOPE_GROK_BIN: process.execPath
+        },
+        {
+          checkServerPort: true,
+          cwd: goodRoot,
+          homeDir: mkdirTemp("agentscope-doctor-blocked-outcomes-home-"),
+          pathEnv: "",
+          vitePort: blockedPort
+        }
+      );
+    } finally {
+      await new Promise<void>((resolve) => blocker.close(() => resolve()));
+    }
+
+    const outcomes = collectOutcomes([
+      goodReport,
+      unsafeReport,
+      hostOverrideReport,
+      missingReport,
+      localStateReport,
+      staleProcessReport,
+      emptyReport,
+      blockedPortReport
+    ]);
+    const missingCoverage = DOCTOR_CHECK_IDS.filter((id) => {
+      const covered = outcomes.get(id) ?? new Set<string>();
+      return !covered.has("ok") || ![...covered].some((status) => status !== "ok");
+    });
+
+    expect(missingCoverage).toEqual([]);
+    expect(JSON.stringify([goodReport, unsafeReport, staleProcessReport])).not.toContain("secret-body");
+  });
 });
 
 function check(report: Awaited<ReturnType<typeof runDoctor>>, id: string) {
@@ -741,6 +946,34 @@ function check(report: Awaited<ReturnType<typeof runDoctor>>, id: string) {
     throw new Error(`Missing doctor check: ${id}`);
   }
   return found;
+}
+
+function collectOutcomes(reports: Array<Awaited<ReturnType<typeof runDoctor>>>): Map<DoctorCheckId, Set<string>> {
+  const outcomes = new Map<DoctorCheckId, Set<string>>();
+  for (const report of reports) {
+    for (const entry of report.checks) {
+      if (!isDoctorCheckId(entry.id)) {
+        throw new Error(`Unknown doctor check id: ${entry.id}`);
+      }
+      const covered = outcomes.get(entry.id) ?? new Set<string>();
+      covered.add(outcomeName(entry));
+      outcomes.set(entry.id, covered);
+    }
+  }
+  for (const id of [...DOCTOR_BASE_CHECK_IDS, ...DOCTOR_PORT_CHECK_IDS]) {
+    if (!outcomes.has(id)) {
+      outcomes.set(id, new Set());
+    }
+  }
+  return outcomes;
+}
+
+function outcomeName(entry: DoctorCheck): string {
+  return entry.ok ? "ok" : entry.severity;
+}
+
+function isDoctorCheckId(value: string): value is DoctorCheckId {
+  return (DOCTOR_CHECK_IDS as readonly string[]).includes(value);
 }
 
 async function reserveFreePort(): Promise<number> {

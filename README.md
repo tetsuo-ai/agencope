@@ -91,9 +91,11 @@ browser/Playwright readiness, Vite and bridge port conflicts, and
 validation-script checks. The CLI doctor performs the direct Grok process probe;
 `/api/doctor` reuses the running bridge
 configuration and ACP metadata so refreshing the UI panel does not spawn a
-second Grok process. The doctor never reads private Grok credential contents;
-it only checks presence/timestamps and renders remediation commands or local
-docs references.
+second Grok process. The doctor check inventory is typed in the shared browser
+schema and covered by unit, route integration, component/app, and Playwright
+tests so new outcomes cannot land without matching evidence. The doctor never
+reads private Grok credential contents; it only checks presence/timestamps and
+renders remediation commands or local docs references.
 
 MCP config is read-only. AgentScope discovers `AGENTSCOPE_MCP_SERVERS_JSON`,
 user/project Claude-compatible JSON, workspace `.mcp.json`, global

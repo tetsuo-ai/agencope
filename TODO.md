@@ -321,7 +321,7 @@ so new Grok docs cannot be ignored.
 - [x] Add doctor JSON output for tests and CI.
 - [x] Add doctor remediation actions with copyable commands and docs links for
   every failed check.
-- [ ] Add unit, integration, and Playwright tests for every doctor outcome.
+- [x] Add unit, integration, and Playwright tests for every doctor outcome.
 
 ## UI Vision
 

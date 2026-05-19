@@ -11,6 +11,7 @@ import { parseWebSocketClientId, webSocketRequestUrl } from "../../server/routes
 import { AGENTSCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
 import packageJson from "../../package.json";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
+import { DOCTOR_BASE_CHECK_IDS, DOCTOR_PORT_CHECK_IDS } from "../../src/lib/setupDoctor";
 
 describe("routes", () => {
   it("parses stable WebSocket client IDs fail-closed", () => {
@@ -152,13 +153,17 @@ describe("routes", () => {
           spawnSubagent: "fail-closed"
         }
       });
-      await expect(fetchJson(`${baseUrl}/api/doctor`)).resolves.toMatchObject({
+      const doctor = await fetchJson(`${baseUrl}/api/doctor`);
+      expect(doctor).toMatchObject({
         schemaVersion: 1,
         ok: false,
         checks: expect.arrayContaining([
           expect.objectContaining({ id: "grok-command", ok: false })
         ])
       });
+      const doctorIds = (doctor.checks as Array<{ id: string }>).map((check) => check.id);
+      expect(doctorIds).toEqual(DOCTOR_BASE_CHECK_IDS);
+      expect(doctorIds).not.toEqual(expect.arrayContaining([...DOCTOR_PORT_CHECK_IDS]));
       await expect(fetchJson(`${baseUrl}/api/diagnostics`)).resolves.toMatchObject({
         schemaVersion: 1,
         process: {

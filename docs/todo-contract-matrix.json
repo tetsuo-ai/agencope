@@ -328,7 +328,8 @@
         "tests/server/routes.test.ts",
         "tests/frontend/components.test.tsx",
         "tests/frontend/app.test.tsx",
-        "tests/contract/checkers.test.ts"
+        "tests/contract/checkers.test.ts",
+        "tests/smoke/app.spec.ts"
       ],
       "docs": [
         "README.md",
@@ -336,9 +337,9 @@
         "docs/architecture.md"
       ],
       "manualVerification": [
-        "Run npm run doctor and inspect JSON diagnostics plus the persistent Setup Doctor panel for local setup failures, Grok/ACP/extension compatibility warnings, and remediation text."
+        "Run npm run doctor and inspect JSON diagnostics plus the persistent Setup Doctor panel for local setup failures, Grok/ACP/extension compatibility warnings, remediation text, and every DOCTOR_CHECK_IDS outcome."
       ],
-      "notes": "First-run and persistent diagnostics for local prerequisites, unsafe configuration, npm/package integrity, Grok install/version/stdio/auth presence and freshness without token reads, stale/incompatible Grok versions, ACP protocol/capability compatibility, extension-method mismatches, workspace/local-state writability, MCP JSON, env values, platform/sandbox, browser/Playwright readiness, and bridge/Vite port availability.",
+      "notes": "First-run and persistent diagnostics for local prerequisites, unsafe configuration, npm/package integrity, Grok install/version/stdio/auth presence and freshness without token reads, stale/incompatible Grok versions, ACP protocol/capability compatibility, extension-method mismatches, workspace/local-state writability, MCP JSON, env values, platform/sandbox, browser/Playwright readiness, bridge/Vite port availability, and typed doctor outcome inventory coverage through unit, route integration, component/app, contract, and Playwright tests.",
       "edgeCases": {
         "malformedInput": "Setup Doctor rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Setup Doctor covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

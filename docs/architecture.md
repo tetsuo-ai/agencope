@@ -95,7 +95,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   the React Setup Doctor panel. Reports are versioned, include remediation
   metadata, check Grok version, ACP protocol/capabilities, extension method
   mismatches, and auth presence/freshness without reading credentials, and keep
-  direct Grok process probes scoped to the CLI doctor.
+  direct Grok process probes scoped to the CLI doctor. Every current doctor
+  check ID is part of the shared typed inventory and has unit, route
+  integration, component/app, and Playwright evidence.
 - `server/routes/httpSchemas.ts`: versioned HTTP request/response envelopes,
   request validators, and JSON body parser error handling.
 - `server/release.ts`: release and compatibility metadata for health output and
@@ -204,8 +206,8 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/lib/security.ts`: shared browser hardening and privacy contract for
   security schema version, HTTP/WebSocket/replay byte limits, content security
   policy headers, byte counting, and safety-audit risk classification.
-- `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types and
-  `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
+- `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types,
+  typed doctor check ID inventory, and `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
 
 ## Frontend Modules
 

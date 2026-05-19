@@ -55,7 +55,10 @@ protocol/capabilities, Grok auth file presence/freshness, raw-debug mode,
 `--yolo`, MCP JSON, `.envrc`, public browser/server hostnames, invalid or
 secret-looking AgentScope env values, supported platform, sandbox status,
 browser smoke configuration, Playwright browser cache, TODO source presence,
-validation-script parity, and CLI bridge/Vite port conflicts.
+validation-script parity, and CLI bridge/Vite port conflicts. Current doctor
+check IDs are typed in the shared browser/server schema and covered by unit,
+route integration, component/app, and Playwright tests before a new outcome is
+considered complete.
 
 Credential files such as `~/.grok/auth.json` are never read or displayed. The
 doctor only reports presence/timestamps and shows remediation commands such as

@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  DOCTOR_CHECK_IDS,
+  type DoctorCheck,
+  type DoctorReport
+} from "../../src/lib/setupDoctor";
 
 declare global {
   interface Window {
@@ -933,3 +938,44 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   expect(pageErrors).toEqual([]);
   expect(failedRequests).toEqual([]);
 });
+
+test("renders every setup doctor outcome in the browser", async ({ page }) => {
+  await page.route("**/api/doctor", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(allDoctorOutcomeReport())
+    });
+  });
+
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Setup Doctor" })).toBeVisible();
+  await expect(page.getByText("needs attention").first()).toBeVisible();
+  for (const id of DOCTOR_CHECK_IDS) {
+    await expect(page.getByText(id, { exact: true }).first()).toBeVisible();
+  }
+  await expect(page.locator("input[value='npm run doctor']").first()).toBeVisible();
+  await expect(page.getByText("docs/safety.md").first()).toBeVisible();
+});
+
+function allDoctorOutcomeReport(): DoctorReport {
+  return {
+    schemaVersion: 1,
+    ok: false,
+    generatedAt: "2026-05-18T00:00:00.000Z",
+    checks: DOCTOR_CHECK_IDS.map((id, index): DoctorCheck => ({
+      id,
+      ok: index === 0,
+      severity: index % 3 === 0 ? "error" : index % 3 === 1 ? "warning" : "info",
+      message: `${id} browser coverage outcome.`,
+      remediation: index === 0
+        ? undefined
+        : {
+            label: `Resolve ${id}.`,
+            command: index === 1 ? "npm run doctor" : undefined,
+            docs: "docs/safety.md"
+          }
+    }))
+  };
+}

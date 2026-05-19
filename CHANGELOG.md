@@ -109,6 +109,8 @@ All notable changes to AgentScope will be documented in this file.
   permissions, disk space, Grok version and ACP startup, auth freshness,
   unsafe host/env values, sandbox readiness, browser support, Playwright
   browser cache, Vite port conflicts, and non-spawning UI refresh behavior.
+- Added a typed Setup Doctor check inventory with unit, route integration,
+  component/app, and Playwright coverage for every doctor outcome.
 - Reconciled completed Setup Doctor TODO coverage for the CLI JSON report,
   persistent React diagnostics surface, local prerequisite checks, safe
   remediation text, auth/privacy checks, port conflict checks, envrc detection,

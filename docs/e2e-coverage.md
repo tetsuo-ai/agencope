@@ -40,7 +40,8 @@ readable wrapping code blocks on small screens.
 coverage through `playwright.visual.config.ts`. The visual gate starts the mock
 Grok bridge, fixes the workspace to `/tmp`, stubs setup-doctor output, and
 compares committed cockpit and command-palette screenshots for desktop, tablet,
-and mobile projects.
+and mobile projects. The smoke suite also renders every typed Setup Doctor check
+ID from `DOCTOR_CHECK_IDS` through the browser panel.
 
 The smoke flow also checks visual-system invariants that are easier to assert
 directly than compare by pixels, including the 8px maximum radius for cards and

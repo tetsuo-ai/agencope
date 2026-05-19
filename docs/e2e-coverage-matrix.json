@@ -45,7 +45,7 @@
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts"],
-      "manualVerification": ["Verify first-run diagnostics, remediation text, unsafe config states, CLI Grok process probes, UI non-spawning refresh behavior, Grok/ACP/extension compatibility warnings, auth freshness, and bridge/Vite port conflict states."]
+      "manualVerification": ["Verify first-run diagnostics, remediation text, unsafe config states, CLI Grok process probes, UI non-spawning refresh behavior, Grok/ACP/extension compatibility warnings, auth freshness, bridge/Vite port conflict states, and browser rendering for every DOCTOR_CHECK_IDS outcome."]
     },
     {
       "section": "UI Vision",
