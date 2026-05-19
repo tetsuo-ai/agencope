@@ -372,7 +372,19 @@ describe("routes", () => {
       turn_count: 2,
       token_usage: { input: 4, output: 5, total: 9 }
     }));
-    writeFileSync(join(sessionDir, "updates.jsonl"), "password=raw-secret");
+    writeFileSync(join(sessionDir, "updates.jsonl"), JSON.stringify({
+      type: "agent_message_chunk",
+      text: "Route replay token=raw-secret"
+    }));
+    writeFileSync(join(sessionDir, "chat_history.jsonl"), JSON.stringify({
+      type: "user",
+      content: "Route prompt password=chat-secret"
+    }));
+    writeFileSync(join(sessionDir, "rewind_points.jsonl"), JSON.stringify({
+      prompt_index: 1,
+      created_at: "2026-05-04T10:01:00.000Z",
+      file_snapshots: { "src/App.tsx": {} }
+    }));
     const created = createApp(loadConfig({
       HOME: home,
       AGENTSCOPE_GROK_BIN: process.execPath,
@@ -383,7 +395,9 @@ describe("routes", () => {
     const baseUrl = `http://127.0.0.1:${address.port}`;
 
     try {
-      const snapshot = await fetchJson(`${baseUrl}/api/grok-sessions`);
+      const snapshot = await fetchJson(`${baseUrl}/api/grok-sessions`) as {
+        sessions: Array<{ sessionKey: string }>;
+      };
       expect(snapshot).toMatchObject({
         schemaVersion: 1,
         root: "~/.grok/sessions",
@@ -400,6 +414,37 @@ describe("routes", () => {
       expect(JSON.stringify(snapshot)).not.toContain("route-secret");
       expect(JSON.stringify(snapshot)).not.toContain("title-secret");
       expect(JSON.stringify(snapshot)).not.toContain("raw-secret");
+      const replayResponse = await fetch(`${baseUrl}/api/grok-sessions/replay`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionKey: snapshot.sessions[0].sessionKey })
+      });
+      expect(replayResponse.ok).toBe(true);
+      const replay = await replayResponse.json();
+      expect(replay).toMatchObject({
+        schemaVersion: 1,
+        sessionId: "route-session",
+        events: [expect.objectContaining({
+          type: "agent_message_chunk",
+          text: "Route replay [redacted]"
+        })],
+        chatHistory: [expect.objectContaining({ text: "Route prompt [redacted]" })],
+        rewindPoints: [expect.objectContaining({ promptIndex: 1 })]
+      });
+      expect(JSON.stringify(replay)).not.toContain("raw-secret");
+      expect(JSON.stringify(replay)).not.toContain("chat-secret");
+      const malformedReplay = await fetch(`${baseUrl}/api/grok-sessions/replay`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionKey: "bad" })
+      });
+      expect(malformedReplay.status).toBe(400);
+      const missingReplay = await fetch(`${baseUrl}/api/grok-sessions/replay`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionKey: "0".repeat(32) })
+      });
+      expect(missingReplay.status).toBe(404);
     } finally {
       created.runtime.dispose();
       created.server.closeAllConnections();

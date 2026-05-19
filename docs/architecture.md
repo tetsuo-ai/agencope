@@ -72,14 +72,21 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   extension support from ACP initialize capabilities, and emits audit events
   while the bridge keeps unsupported host methods fail-closed.
 - `server/routes/health.ts`: health, session, local-state, Grok session
-  summaries, setup-doctor, MCP, config overview, memory metadata,
+  summaries and replay, setup-doctor, MCP, config overview, memory metadata,
   hooks/plugins metadata, and skills/agents metadata endpoints.
 - `server/grokSessions.ts`: read-only Grok session summary discovery for
   `~/.grok/sessions/`. It walks workspace/session directories, reads only
   bounded `summary.json` and `signals.json` metadata, computes bounded disk
   footprint stats without following symlink directories, redacts display
   fields, and never reads `updates.jsonl` or `chat_history.jsonl` for the
-  summary list.
+  summary list. Explicit replay requests use a stable opaque session key,
+  rediscover the matching local session without exposing the encoded workspace
+  directory, replay bounded `updates.jsonl` entries into deterministic
+  AgentScope events, migrate legacy AgentScope event rows, redact replayed
+  content, quarantine malformed or unsupported lines, report progress for huge
+  files, surface missing/corrupt/permission warnings, derive current plan state,
+  show chat-history summaries, and expose rewind points as confirm-only
+  fail-closed actions.
 - `server/memory.ts`: read-only Grok memory metadata inspection for
   `--experimental-memory`, `--no-memory`, `GROK_MEMORY`, `[memory]` config, and
   `~/.grok/memory/` file stats without reading memory file bodies by default;
@@ -141,9 +148,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   sessions, replay counts, warnings, refresh, delete, or load controls reach the
   React panel.
 - `src/lib/grokSessions.ts`: browser-side validator and local API client for
-  `/api/grok-sessions`. It rejects unsupported schemas before Grok session
-  titles, workspaces, model names, timestamps, parent IDs, counts, token usage,
-  disk footprint, warnings, filters, or load controls reach React.
+  `/api/grok-sessions` and `/api/grok-sessions/replay`. It rejects unsupported
+  schemas before Grok session titles, workspaces, model names, timestamps,
+  parent IDs, counts, token usage, disk footprint, replay events, chat history,
+  plan state, rewind points, progress, quarantine rows, warnings, filters, load
+  controls, or replay controls reach React.
 - `src/lib/mcp.ts`: browser-side validator and local API client for `/api/mcp`.
   It rejects unsupported response schemas, malformed servers, invalid transport
   or status values, malformed timeout/OAuth metadata, and malformed
@@ -291,8 +300,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   `SessionBrowser` rows, and the `LocalStateManager` status/control surface.
 - `src/components/GrokSessionBrowser.tsx`: renders bounded Grok session
   summaries across workspaces with workspace/title/model/date/status/parent
-  filters, visible warnings, load controls, and metadata for timestamps,
+  filters, visible warnings, load/replay controls, and metadata for timestamps,
   message count, turn count, token usage, parent session, and disk footprint.
+  Replay details show progress, quarantined rows, chat history, plan state, and
+  confirm-only rewind points.
 - `src/components/SessionBrowser.tsx`: renders bounded recent-session rows with
   workspace/model/timestamp metadata, explicit load controls, and fail-closed
   share/rename controls until Grok exposes safe session extension methods.

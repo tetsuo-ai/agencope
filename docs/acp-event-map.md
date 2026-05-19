@@ -175,3 +175,12 @@ event schema version. Legacy replay bundles and legacy markdown transcripts are
 migrated into the current envelopes; unsupported future versions fail closed.
 Imports are validated through the same event boundary validators before copied
 events are replayed into the live timeline.
+
+Explicit Grok session replay uses `/api/grok-sessions/replay`, not the summary
+API. The server maps a browser-provided opaque `sessionKey` back to a local
+`~/.grok/sessions/<workspace>/<session>/` directory, bounds `updates.jsonl`
+reads, normalizes raw `session/update` rows through the same ACP mapper,
+migrates supported AgentScope event rows, assigns deterministic replay IDs,
+redacts secrets, omits raw payloads, quarantines malformed or unsupported rows,
+and reports progress for huge or partial files. Replayed `compaction_checkpoint`
+rows become `RuntimeActivityEvent` entries with `kind: "compaction"`.

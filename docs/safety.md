@@ -192,6 +192,18 @@ Malformed, oversized, undecodable, missing, and truncated session metadata is
 reported as recoverable warnings in the Sessions panel. The browser validates
 the versioned response before rendering filters, metadata, or load controls.
 
+Session replay is explicit and separate from summary discovery. The browser
+posts an opaque `sessionKey` to `/api/grok-sessions/replay`; the server
+rediscovers the local session, reads bounded `updates.jsonl`, `chat_history.jsonl`,
+`plan.json`, and `rewind_points.jsonl` files, and never exposes the raw encoded
+workspace directory. Replayed events get deterministic IDs, migrate supported
+legacy AgentScope event rows, omit raw payloads, redact secret-looking values,
+quarantine malformed or unsupported entries, and report large-file progress.
+Missing files, unsupported chat schemas, corrupt plan files, partial huge lines,
+and permission errors are recoverable warnings. Rewind points are visible only
+as destructive confirm actions and remain fail-closed until Grok exposes a safe
+rewind control surface.
+
 ## Memory
 
 Grok memory can contain private project and session context. AgentScope inspects

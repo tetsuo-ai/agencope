@@ -349,14 +349,18 @@ are in [Demo and screenshots](docs/demo.md).
   `/api/doctor`, `scripts/doctor.ts`, and `src/components/SetupDoctor.tsx`
   share one versioned report schema.
 - Local state and sessions: `server/localState.ts`, `server/grokSessions.ts`,
-  `/api/local-state`, `/api/grok-sessions`, `src/lib/localState.ts`,
-  `src/lib/grokSessions.ts`, `src/components/LocalStateManager.tsx`,
-  `src/components/GrokSessionBrowser.tsx`, and
+  `/api/local-state`, `/api/grok-sessions`, `/api/grok-sessions/replay`,
+  `src/lib/localState.ts`, `src/lib/grokSessions.ts`,
+  `src/components/LocalStateManager.tsx`, `src/components/GrokSessionBrowser.tsx`, and
   `src/components/SessionBrowser.tsx` expose validated, schema-versioned
   recent-session, Grok session-summary, and replay metadata with refresh,
-  filter, delete, load, and fail-closed share/rename controls. Grok summary
-  discovery reads only bounded `summary.json` and `signals.json` metadata plus
-  directory stats; it does not read transcript or update logs for this view.
+  filter, delete, load, timeline replay, and fail-closed share/rename/rewind
+  controls. Grok summary discovery reads only bounded `summary.json` and
+  `signals.json` metadata plus directory stats; replay is a separate explicit
+  POST that resolves an opaque `sessionKey`, reads bounded `updates.jsonl`,
+  `chat_history.jsonl`, `plan.json`, and `rewind_points.jsonl`, redacts secrets,
+  quarantines malformed entries, reports progress for large files, and imports
+  deterministic event IDs into the live timeline.
 - Extension metadata: `server/hooksPlugins.ts`, `/api/hooks-plugins`,
   `src/lib/hooksPlugins.ts`, and `src/components/HookPluginInspector.tsx`
   expose validated, metadata-only hook/plugin discovery with trust labels,

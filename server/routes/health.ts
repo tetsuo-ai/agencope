@@ -1,7 +1,11 @@
 import type { Express } from "express";
 import type { AgentScopeConfig } from "../config";
 import { inspectConfigOverview } from "../configOverview";
-import { inspectGrokSessions } from "../grokSessions";
+import {
+  inspectGrokSessionReplay,
+  inspectGrokSessions,
+  validateGrokSessionReplayRequest
+} from "../grokSessions";
 import { runHeadlessCommand, validateHeadlessRunRequest } from "../headlessRun";
 import { inspectHooksPlugins } from "../hooksPlugins";
 import { inspectMemory, previewMemoryContent } from "../memory";
@@ -138,6 +142,21 @@ export function registerHealthRoutes(
 
   app.get("/api/grok-sessions", (_request, response) => {
     response.json(inspectGrokSessions(config));
+  });
+
+  app.post("/api/grok-sessions/replay", (request, response) => {
+    const parsed = validateGrokSessionReplayRequest(request.body);
+    if (!parsed.ok) {
+      response.status(400).json(httpError("HTTP_REQUEST_INVALID", parsed.error));
+      return;
+    }
+
+    const replay = inspectGrokSessionReplay(config, parsed.sessionKey);
+    if (!replay) {
+      response.status(404).json(httpError("HTTP_REQUEST_INVALID", "Grok session replay is unavailable."));
+      return;
+    }
+    response.json(replay);
   });
 
   app.get("/api/doctor", async (_request, response) => {

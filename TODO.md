@@ -449,21 +449,21 @@ side panels explain, steer, and audit the timeline.
 - [x] Load a session from the browser UI with clear failure states.
 - [x] Render session metadata: title, model, timestamps, message count, parent,
   turn count, token usage, and disk footprint.
-- [ ] Replay `updates.jsonl` into the AgentScope timeline.
-- [ ] Replay sessions with stable ordering, deterministic IDs, schema
+- [x] Replay `updates.jsonl` into the AgentScope timeline.
+- [x] Replay sessions with stable ordering, deterministic IDs, schema
   migrations, redaction, malformed-entry quarantine, and progress reporting for
   large files.
-- [ ] Show chat history and plan state when present.
-- [ ] Show rewind points as destructive actions requiring confirmation.
-- [ ] Show session corruption, missing files, unsupported schema versions,
+- [x] Show chat history and plan state when present.
+- [x] Show rewind points as destructive actions requiring confirmation.
+- [x] Show session corruption, missing files, unsupported schema versions,
   permission gaps, and redaction warnings as recoverable UI states.
-- [ ] Support compaction checkpoint events.
+- [x] Support compaction checkpoint events.
 - [x] Support session sharing through the documented method when available.
 - [x] Support rename if the extension method is available; otherwise fail closed.
 - [x] Support subagent child session links.
 - [ ] Add local session indexing, refresh, retention, clear-history, and
   workspace-scoped privacy controls.
-- [ ] Add tests for malformed, partial, huge, unknown, migrated, redacted,
+- [x] Add tests for malformed, partial, huge, unknown, migrated, redacted,
   corrupted, and unsupported-version session files.
 
 ## Prompt, Slash Commands, And Command Palette

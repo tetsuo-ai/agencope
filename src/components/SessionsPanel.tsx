@@ -1,5 +1,10 @@
 import type { AgentScopeState } from "../lib/events";
-import type { GrokSessionsApiSnapshot } from "../lib/grokSessions";
+import type {
+  GrokSessionReplaySnapshot,
+  GrokSessionRewindPoint,
+  GrokSessionSummary,
+  GrokSessionsApiSnapshot
+} from "../lib/grokSessions";
 import {
   LOCAL_STATE_SESSION_RENDER_LIMIT,
   type LocalStateApiSnapshot,
@@ -13,12 +18,17 @@ interface SessionsPanelProps {
   state: AgentScopeState;
   localState: LocalStateApiSnapshot | null;
   grokSessions?: GrokSessionsApiSnapshot | null;
+  grokSessionReplay?: GrokSessionReplaySnapshot | null;
   loading: boolean;
   error: string;
   grokSessionsLoading?: boolean;
+  grokSessionReplayLoadingKey?: string | null;
   grokSessionsError?: string;
+  grokSessionReplayError?: string;
   onRefresh: () => void;
   onRefreshGrokSessions?: () => void;
+  onReplayGrokSession?: (session: GrokSessionSummary) => void;
+  onGrokRewindPoint?: (point: GrokSessionRewindPoint, replay: GrokSessionReplaySnapshot) => void;
   onDelete: () => void;
   onLoadSession: (sessionId: string) => void;
   onUnsupportedSessionAction?: (action: SessionUnsupportedAction, session: LocalStateSessionRecord) => void;
@@ -28,12 +38,17 @@ export function SessionsPanel({
   state,
   localState,
   grokSessions = null,
+  grokSessionReplay = null,
   loading,
   error,
   grokSessionsLoading = false,
+  grokSessionReplayLoadingKey = null,
   grokSessionsError = "",
+  grokSessionReplayError = "",
   onRefresh,
   onRefreshGrokSessions = onRefresh,
+  onReplayGrokSession = () => undefined,
+  onGrokRewindPoint = () => undefined,
   onDelete,
   onLoadSession,
   onUnsupportedSessionAction
@@ -56,11 +71,16 @@ export function SessionsPanel({
       </dl>
       <GrokSessionBrowser
         snapshot={grokSessions}
+        replay={grokSessionReplay}
         loading={grokSessionsLoading}
+        replayLoadingKey={grokSessionReplayLoadingKey}
         error={grokSessionsError}
+        replayError={grokSessionReplayError}
         disabled={state.connection !== "connected"}
         onRefresh={onRefreshGrokSessions}
         onLoadSession={onLoadSession}
+        onReplaySession={onReplayGrokSession}
+        onRewindPoint={onGrokRewindPoint}
       />
       <LocalStateManager
         localState={localState}

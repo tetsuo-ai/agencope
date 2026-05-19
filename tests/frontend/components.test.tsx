@@ -937,6 +937,8 @@ describe("dashboard components", () => {
           state: localStatePayload(),
           warnings: ["Recovered local state backup."]
         }}
+        grokSessions={grokSessionsPayload()}
+        grokSessionReplay={grokSessionReplayPayload()}
         loading={false}
         error=""
         onRefresh={onRefresh}
@@ -949,6 +951,9 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
     fireEvent.click(screen.getByRole("button", { name: /delete state/i }));
     fireEvent.click(screen.getAllByRole("button", { name: /^load$/i })[0]);
+    fireEvent.click(within(screen.getByLabelText("Grok session summaries")).getAllByRole("button", { name: /^replay$/i })[0]);
+    fireEvent.click(within(screen.getByLabelText("Replay rewind points")).getByRole("button", { name: /^rewind$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(onDelete).toHaveBeenCalledOnce();
     expect(onLoadSession).toHaveBeenCalledWith("session-1");
@@ -1057,6 +1062,8 @@ describe("dashboard components", () => {
   it("renders and filters Grok session summaries with full metadata", () => {
     const onRefresh = vi.fn();
     const onLoadSession = vi.fn();
+    const onReplaySession = vi.fn();
+    const onRewindPoint = vi.fn();
     const { rerender } = render(
       <GrokSessionBrowser
         snapshot={null}
@@ -1113,6 +1120,8 @@ describe("dashboard components", () => {
         disabled={false}
         onRefresh={onRefresh}
         onLoadSession={onLoadSession}
+        onReplaySession={onReplaySession}
+        onRewindPoint={onRewindPoint}
       />
     );
     const list = screen.getByLabelText("Grok session summaries");
@@ -1126,8 +1135,97 @@ describe("dashboard components", () => {
     expect(screen.getByText("Root warning.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /refresh grok sessions/i }));
     fireEvent.click(within(list).getAllByRole("button", { name: /^load$/i })[0]);
+    fireEvent.click(within(list).getAllByRole("button", { name: /^replay$/i })[0]);
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(onLoadSession).toHaveBeenCalledWith("session-1");
+    expect(onReplaySession).toHaveBeenCalledWith(expect.objectContaining({ sessionId: "session-1" }));
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={grokSessionsPayload()}
+        replay={grokSessionReplayPayload()}
+        loading={false}
+        replayLoadingKey="11111111111111111111111111111111"
+        error=""
+        replayError="Replay failed once."
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+        onReplaySession={onReplaySession}
+        onRewindPoint={onRewindPoint}
+      />
+    );
+    expect(screen.getByLabelText("Grok session replay details")).toBeInTheDocument();
+    expect(screen.getByText("Replay failed once.")).toBeInTheDocument();
+    expect(screen.getByText(/3 entries \/ 100 B of 100 B complete/i)).toBeInTheDocument();
+    expect(screen.getByText(/updates.jsonl line 2: bad json/i)).toBeInTheDocument();
+    expect(screen.getByText("Prompt")).toBeInTheDocument();
+    expect(screen.getByText("Plan from replay")).toBeInTheDocument();
+    expect(screen.getByText(/2 file snapshots/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^replaying$/i })[0]).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /^rewind$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
+    expect(onRewindPoint).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "rewind-1" }),
+      expect.objectContaining({ sessionId: "session-1" })
+    );
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={grokSessionsPayload()}
+        replay={grokSessionReplayPayload({
+          rewindPoints: [{
+            id: "rewind-warning",
+            line: 9,
+            promptIndex: null,
+            createdAt: null,
+            fileSnapshotCount: 0,
+            afterSnapshotCount: 0,
+            status: "warning" as const,
+            warnings: ["Timestamp could not be parsed."]
+          }],
+          progress: {
+            bytesRead: 2048,
+            totalBytes: 3 * 1024 * 1024,
+            entriesRead: 3,
+            eventsRead: 1,
+            truncated: true,
+            limitBytes: 5_242_880,
+            limitEntries: 5_000
+          },
+          plan: {
+            source: "plan.json" as const,
+            entries: [{ id: "step-unknown", text: "Plan without status" }]
+          },
+          chatHistory: [{
+            id: "chat-line",
+            line: 4,
+            role: "assistant",
+            text: "",
+            syntheticReason: null
+          }],
+          quarantine: [{
+            file: "plan.json" as const,
+            line: null,
+            reason: "plan warning"
+          }]
+        })}
+        loading={false}
+        error=""
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText(/3 entries \/ 2.0 KB of 3.0 MB truncated/i)).toBeInTheDocument();
+    expect(screen.getByText(/plan.json: plan warning/i)).toBeInTheDocument();
+    expect(screen.getByText("Timestamp could not be parsed.")).toBeInTheDocument();
+    expect(screen.getByText(/Prompt unknown/i)).toBeInTheDocument();
+    expect(screen.getAllByText("unknown").length).toBeGreaterThan(0);
+    expect(screen.getByText("No visible text.")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /^replay$/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /^rewind$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
 
     fireEvent.change(screen.getByLabelText("Filter Grok sessions by workspace, title, model, date, status, or parent"), {
       target: { value: "nope" }
@@ -3615,6 +3713,7 @@ function grokSessionsPayload(overrides: Record<string, unknown> = {}) {
     root: "~/.grok/sessions",
     sessions: [
       {
+        sessionKey: "11111111111111111111111111111111",
         sessionId: "session-1",
         workspace: "~/repo",
         encodedWorkspace: "%2Frepo",
@@ -3631,6 +3730,7 @@ function grokSessionsPayload(overrides: Record<string, unknown> = {}) {
         warnings: ["missing plan.json"]
       },
       {
+        sessionKey: "22222222222222222222222222222222",
         sessionId: "session-2",
         workspace: "~/other",
         encodedWorkspace: "%2Fother",
@@ -3647,6 +3747,7 @@ function grokSessionsPayload(overrides: Record<string, unknown> = {}) {
         warnings: []
       },
       {
+        sessionKey: "33333333333333333333333333333333",
         sessionId: "session-3",
         workspace: "~/archive",
         encodedWorkspace: "%2Farchive",
@@ -3664,6 +3765,68 @@ function grokSessionsPayload(overrides: Record<string, unknown> = {}) {
       }
     ],
     warnings: ["Root warning."],
+    ...overrides
+  };
+}
+
+function grokSessionReplayPayload(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: 1 as const,
+    sessionKey: "11111111111111111111111111111111",
+    sessionId: "session-1",
+    workspace: "~/repo",
+    status: "warning" as const,
+    events: [
+      {
+        schemaVersion: 1,
+        id: "event-1",
+        type: "agent_message_chunk" as const,
+        timestamp: "2026-05-18T00:00:00.000Z",
+        text: "Replay text"
+      }
+    ],
+    chatHistory: [
+      {
+        id: "chat-1",
+        line: 1,
+        role: "user",
+        text: "Prompt",
+        syntheticReason: null
+      }
+    ],
+    plan: {
+      source: "updates.jsonl" as const,
+      entries: [{ id: "step-1", text: "Plan from replay", status: "done" }]
+    },
+    rewindPoints: [
+      {
+        id: "rewind-1",
+        line: 3,
+        promptIndex: 1,
+        createdAt: "2026-05-18T00:00:00.000Z",
+        fileSnapshotCount: 2,
+        afterSnapshotCount: 1,
+        status: "available" as const,
+        warnings: []
+      }
+    ],
+    progress: {
+      bytesRead: 100,
+      totalBytes: 100,
+      entriesRead: 3,
+      eventsRead: 1,
+      truncated: false,
+      limitBytes: 5_242_880,
+      limitEntries: 5_000
+    },
+    quarantine: [
+      {
+        file: "updates.jsonl" as const,
+        line: 2,
+        reason: "bad json"
+      }
+    ],
+    warnings: ["Replay warning."],
     ...overrides
   };
 }

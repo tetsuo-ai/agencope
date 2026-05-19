@@ -105,6 +105,11 @@ All notable changes to AgentScope will be documented in this file.
   browser-validated `/api/grok-sessions` loading, cross-workspace filters, and
   Sessions panel metadata for titles, models, timestamps, parent sessions,
   message/turn counts, token usage, warnings, and disk footprint.
+- Added explicit Grok session replay from bounded `updates.jsonl` with opaque
+  session keys, deterministic timeline event IDs, legacy event migration,
+  redaction, malformed-entry quarantine, huge-file progress, chat history,
+  plan state, compaction checkpoint rendering, recoverable corruption warnings,
+  and confirm-only fail-closed rewind points.
 - Added a versioned Setup Doctor contract shared by `npm run doctor`,
   `/api/doctor`, and the React panel, with remediation metadata for Grok,
   workspace, safety, MCP, local-state, platform, Playwright, and validation

@@ -94,7 +94,11 @@ import {
   type PerformanceSnapshot
 } from "./lib/performance";
 import {
+  fetchGrokSessionReplaySnapshot,
   fetchGrokSessionsSnapshot,
+  type GrokSessionReplaySnapshot,
+  type GrokSessionRewindPoint,
+  type GrokSessionSummary,
   type GrokSessionsApiSnapshot
 } from "./lib/grokSessions";
 import {
@@ -229,8 +233,11 @@ export function App() {
   const [localStateLoading, setLocalStateLoading] = useState(false);
   const [localStateError, setLocalStateError] = useState("");
   const [grokSessionsSnapshot, setGrokSessionsSnapshot] = useState<GrokSessionsApiSnapshot | null>(null);
+  const [grokSessionReplaySnapshot, setGrokSessionReplaySnapshot] = useState<GrokSessionReplaySnapshot | null>(null);
   const [grokSessionsLoading, setGrokSessionsLoading] = useState(false);
+  const [grokSessionReplayLoadingKey, setGrokSessionReplayLoadingKey] = useState<string | null>(null);
   const [grokSessionsError, setGrokSessionsError] = useState("");
+  const [grokSessionReplayError, setGrokSessionReplayError] = useState("");
   const [diagnosticsSnapshot, setDiagnosticsSnapshot] = useState<AgentScopeDiagnosticsSnapshot | null>(null);
   const [diagnosticsLoading, setDiagnosticsLoading] = useState(false);
   const [diagnosticsError, setDiagnosticsError] = useState("");
@@ -402,6 +409,29 @@ export function App() {
       setGrokSessionsError(error instanceof Error ? error.message : "Grok sessions could not be loaded.");
     } finally {
       setGrokSessionsLoading(false);
+    }
+  };
+
+  const loadGrokSessionReplay = async (session: GrokSessionSummary) => {
+    setGrokSessionReplayLoadingKey(session.sessionKey);
+    setGrokSessionReplayError("");
+    try {
+      const replay = await fetchGrokSessionReplaySnapshot(session.sessionKey);
+      setGrokSessionReplaySnapshot(replay);
+      importReplayEvents(replay.events);
+      emitSafetyAudit(
+        "session_action",
+        replay.sessionId,
+        "validated",
+        `Imported ${replay.events.length} replay events from Grok session ${replay.sessionId}.`,
+        "read"
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Grok session replay could not be loaded.";
+      setGrokSessionReplayError(message);
+      emitSafetyAudit("session_action", session.sessionId, "failed", message, "read");
+    } finally {
+      setGrokSessionReplayLoadingKey(null);
     }
   };
 
@@ -646,6 +676,26 @@ export function App() {
       }
     });
     emitSafetyAudit("session_action", session.sessionId, "blocked", summary);
+  };
+
+  const blockUnsupportedGrokRewindPoint = (
+    point: GrokSessionRewindPoint,
+    replay: GrokSessionReplaySnapshot
+  ) => {
+    const summary = `Session rewind is unsupported for ${replay.sessionId} at replay line ${point.line}. AgentScope shows rewind points as destructive actions and keeps the mutation fail-closed until Grok exposes a safe rewind control surface.`;
+    dispatch({
+      type: "event",
+      event: {
+        id: `grok-rewind-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        sessionId: replay.sessionId,
+        message: summary,
+        code: "SESSION_REWIND_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+    emitSafetyAudit("session_action", replay.sessionId, "blocked", summary, "write");
   };
 
   const blockUnsupportedTaskAction = (
@@ -1079,12 +1129,17 @@ export function App() {
               state={state.server}
               localState={localStateSnapshot}
               grokSessions={grokSessionsSnapshot}
+              grokSessionReplay={grokSessionReplaySnapshot}
               loading={localStateLoading}
               error={localStateError}
               grokSessionsLoading={grokSessionsLoading}
+              grokSessionReplayLoadingKey={grokSessionReplayLoadingKey}
               grokSessionsError={grokSessionsError}
+              grokSessionReplayError={grokSessionReplayError}
               onRefresh={() => void loadLocalState()}
               onRefreshGrokSessions={() => void loadGrokSessions()}
+              onReplayGrokSession={(session) => void loadGrokSessionReplay(session)}
+              onGrokRewindPoint={blockUnsupportedGrokRewindPoint}
               onDelete={() => void clearLocalState()}
               onLoadSession={loadSessionFromUi}
               onUnsupportedSessionAction={blockUnsupportedSessionAction}

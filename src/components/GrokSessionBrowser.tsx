@@ -1,28 +1,41 @@
 import { useMemo, useState } from "react";
 import {
   GROK_SESSION_RENDER_LIMIT,
+  type GrokSessionReplaySnapshot,
+  type GrokSessionRewindPoint,
   type GrokSessionSummary,
   type GrokSessionsApiSnapshot
 } from "../lib/grokSessions";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 interface GrokSessionBrowserProps {
   snapshot: GrokSessionsApiSnapshot | null;
+  replay?: GrokSessionReplaySnapshot | null;
   loading: boolean;
+  replayLoadingKey?: string | null;
   error: string;
+  replayError?: string;
   disabled: boolean;
   onRefresh: () => void;
   onLoadSession: (sessionId: string) => void;
+  onReplaySession?: (session: GrokSessionSummary) => void;
+  onRewindPoint?: (point: GrokSessionRewindPoint, replay: GrokSessionReplaySnapshot) => void;
 }
 
 type GrokSessionStatusFilter = "all" | GrokSessionSummary["status"];
 
 export function GrokSessionBrowser({
   snapshot,
+  replay = null,
   loading,
+  replayLoadingKey = null,
   error,
+  replayError = "",
   disabled,
   onRefresh,
-  onLoadSession
+  onLoadSession,
+  onReplaySession = () => undefined,
+  onRewindPoint = () => undefined
 }: GrokSessionBrowserProps) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<GrokSessionStatusFilter>("all");
@@ -137,15 +150,126 @@ export function GrokSessionBrowser({
                       >
                         Load
                       </button>
+                      <button
+                        type="button"
+                        disabled={replayLoadingKey === session.sessionKey}
+                        onClick={() => onReplaySession(session)}
+                      >
+                        {replayLoadingKey === session.sessionKey ? "Replaying" : "Replay"}
+                      </button>
                     </div>
                   </div>
                 </li>
               ))}
             </ol>
           )}
+          {replayError && <p className="inline-error">{replayError}</p>}
+          {replay && (
+            <GrokSessionReplayDetails
+              replay={replay}
+              onRewindPoint={onRewindPoint}
+            />
+          )}
         </>
       )}
     </div>
+  );
+}
+
+function GrokSessionReplayDetails({
+  replay,
+  onRewindPoint
+}: {
+  replay: GrokSessionReplaySnapshot;
+  onRewindPoint: (point: GrokSessionRewindPoint, replay: GrokSessionReplaySnapshot) => void;
+}) {
+  return (
+    <section className="session-replay-details" aria-label="Grok session replay details">
+      <div className="panel-title">
+        <h4>Replay</h4>
+        <span className="badge">{replay.status}</span>
+      </div>
+      <dl className="metadata-grid">
+        <dt>Session</dt>
+        <dd>{replay.sessionId}</dd>
+        <dt>Workspace</dt>
+        <dd>{replay.workspace}</dd>
+        <dt>Events</dt>
+        <dd>{replay.events.length.toLocaleString()}</dd>
+        <dt>Progress</dt>
+        <dd>{formatReplayProgress(replay)}</dd>
+        <dt>Plan source</dt>
+        <dd>{replay.plan.source}</dd>
+      </dl>
+      {replay.warnings.length > 0 && (
+        <ul className="compact-list" aria-label="Replay warnings">
+          {replay.warnings.map((warning) => (
+            <li key={warning} className="inline-error">{warning}</li>
+          ))}
+        </ul>
+      )}
+      {replay.quarantine.length > 0 && (
+        <ol className="compact-list" aria-label="Replay quarantined entries">
+          {replay.quarantine.map((entry, index) => (
+            <li key={`${entry.file}:${entry.line ?? "file"}:${index}`}>
+              {entry.file}{entry.line === null ? "" : ` line ${entry.line}`}: {entry.reason}
+            </li>
+          ))}
+        </ol>
+      )}
+      {replay.chatHistory.length > 0 && (
+        <ol className="compact-list" aria-label="Replay chat history">
+          {replay.chatHistory.map((entry) => (
+            <li key={entry.id}>
+              <strong>{entry.role}</strong>
+              <small>{entry.syntheticReason ?? `line ${entry.line}`}</small>
+              <p>{entry.text || "No visible text."}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      {replay.plan.entries.length > 0 && (
+        <ol className="compact-list" aria-label="Replay plan state">
+          {replay.plan.entries.map((entry) => (
+            <li key={entry.id}>
+              <strong>{entry.status ?? "unknown"}</strong> {entry.text}
+            </li>
+          ))}
+        </ol>
+      )}
+      {replay.rewindPoints.length > 0 && (
+        <ol className="compact-list" aria-label="Replay rewind points">
+          {replay.rewindPoints.map((point) => (
+            <li key={point.id}>
+              <div className="session-row">
+                <div>
+                  <strong>Prompt {formatNullableNumber(point.promptIndex)}</strong>
+                  <small>{point.createdAt ?? "unknown time"}</small>
+                  <small>
+                    {point.fileSnapshotCount.toLocaleString()} file snapshots /{" "}
+                    {point.afterSnapshotCount.toLocaleString()} after snapshots
+                  </small>
+                  {point.warnings.length > 0 && (
+                    <ul className="compact-list" aria-label={`Warnings for rewind point ${point.line}`}>
+                      {point.warnings.map((warning) => (
+                        <li key={warning} className="inline-error">{warning}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="session-actions">
+                  <ConfirmedActionButton
+                    label="Rewind"
+                    warning="Rewinding a replayed Grok session is destructive and remains blocked until Grok exposes a safe rewind control surface."
+                    onConfirm={() => onRewindPoint(point, replay)}
+                  />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 
@@ -207,4 +331,9 @@ function formatBytes(value: number): string {
     return `${(value / 1024).toFixed(1)} KB`;
   }
   return `${(value / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function formatReplayProgress(replay: GrokSessionReplaySnapshot): string {
+  const suffix = replay.progress.truncated ? " truncated" : " complete";
+  return `${replay.progress.entriesRead.toLocaleString()} entries / ${formatBytes(replay.progress.bytesRead)} of ${formatBytes(replay.progress.totalBytes)}${suffix}`;
 }

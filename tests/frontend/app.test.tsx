@@ -599,6 +599,9 @@ describe("App", () => {
       if (String(input) === "/api/grok-sessions") {
         return Promise.resolve(jsonResponse(grokSessionsApiResponse()));
       }
+      if (String(input) === "/api/grok-sessions/replay") {
+        return Promise.resolve(jsonResponse(grokSessionReplayApiResponse()));
+      }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
 
@@ -611,6 +614,16 @@ describe("App", () => {
     expect(within(grokSessionList).getByText("Repo audit")).toBeInTheDocument();
     fireEvent.click(within(grokSessionList).getAllByRole("button", { name: /^load$/i })[0]);
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "grok-session-1" });
+    fireEvent.click(within(grokSessionList).getAllByRole("button", { name: /^replay$/i })[0]);
+    expect((await screen.findAllByText("Replay from Grok session")).length).toBeGreaterThan(0);
+    expect(window.fetch).toHaveBeenCalledWith("/api/grok-sessions/replay", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({ sessionKey: "11111111111111111111111111111111" })
+    });
     expect(within(sessionList).getByText("session-2")).toBeInTheDocument();
     fireEvent.click(within(sessionList).getAllByRole("button", { name: /^load$/i })[0]);
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "session-1" });
@@ -1406,6 +1419,7 @@ function grokSessionsApiResponse() {
     root: "~/.grok/sessions",
     sessions: [
       {
+        sessionKey: "11111111111111111111111111111111",
         sessionId: "grok-session-1",
         workspace: "~/repo",
         encodedWorkspace: "%2Frepo",
@@ -1422,6 +1436,42 @@ function grokSessionsApiResponse() {
         warnings: []
       }
     ],
+    warnings: []
+  };
+}
+
+function grokSessionReplayApiResponse() {
+  return {
+    schemaVersion: 1,
+    sessionKey: "11111111111111111111111111111111",
+    sessionId: "grok-session-1",
+    workspace: "~/repo",
+    status: "ready",
+    events: [
+      {
+        schemaVersion: 1,
+        id: "replay-event-1",
+        type: "agent_message_chunk",
+        timestamp: "2026-05-18T00:00:00.000Z",
+        text: "Replay from Grok session"
+      }
+    ],
+    chatHistory: [],
+    plan: {
+      source: "none",
+      entries: []
+    },
+    rewindPoints: [],
+    progress: {
+      bytesRead: 80,
+      totalBytes: 80,
+      entriesRead: 1,
+      eventsRead: 1,
+      truncated: false,
+      limitBytes: 5_242_880,
+      limitEntries: 5_000
+    },
+    quarantine: [],
     warnings: []
   };
 }

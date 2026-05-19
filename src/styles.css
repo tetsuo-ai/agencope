@@ -1120,6 +1120,13 @@ li {
   align-items: start;
 }
 
+.session-replay-details {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
 .metadata-grid {
   margin-top: 6px;
   display: grid;
