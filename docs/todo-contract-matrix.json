@@ -1606,13 +1606,39 @@
         "src/lib/observability.ts",
         "src/components/GrokSessionBrowser.tsx",
         "src/components/ExportDialog.tsx",
-        "src/components/ConnectionRecoveryPanel.tsx"
+        "src/components/ConnectionRecoveryPanel.tsx",
+        "server/configOverview.ts",
+        "server/hooksPlugins.ts",
+        "server/memory.ts",
+        "server/headlessRun.ts",
+        "src/lib/mcp.ts",
+        "src/lib/memory.ts",
+        "src/lib/hooksPlugins.ts",
+        "src/lib/configOverview.ts",
+        "src/lib/backgroundTasks.ts",
+        "src/lib/featureFixtures.ts",
+        "src/components/PermissionPanel.tsx",
+        "src/components/SandboxPanel.tsx",
+        "src/components/HeadlessLab.tsx",
+        "src/components/EventInspector.tsx",
+        "src/components/EventLog.tsx",
+        "src/components/McpExplorer.tsx",
+        "src/components/HookPluginInspector.tsx",
+        "src/components/MemoryBrowser.tsx",
+        "src/components/SubagentsPanel.tsx",
+        "src/components/BackgroundTasksPanel.tsx",
+        "src/components/TerminalDiagnosticsPanel.tsx",
+        "src/components/ConfigPanel.tsx",
+        "src/components/RulesInspector.tsx",
+        "src/components/ThemeSettings.tsx",
+        "src/components/DadPanel.tsx"
       ],
       "testFiles": [
         "tests/foundation.test.ts",
         "tests/contract/checkers.test.ts",
         "tests/server/ExtensionRouter.test.ts",
-        "tests/contract/sessionLifecycleCompletion.test.ts"
+        "tests/contract/sessionLifecycleCompletion.test.ts",
+        "tests/contract/productSurfacesCompletion.test.ts"
       ],
       "docs": [
         "AGENTS.md",
@@ -1623,9 +1649,10 @@
         "docs/safety.md"
       ],
       "manualVerification": [
-        "Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion."
+        "Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion.",
+        "Verify permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD are visible product surfaces with implementation, tests, docs, and fail-closed behavior where mutation or execution is unsupported."
       ],
-      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement, fail-closed documented Grok extension method coverage, and explicit session lifecycle completion evidence for create/load/inspect/replay/export/reconnect recovery.",
+      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement, fail-closed documented Grok extension method coverage, explicit session lifecycle completion evidence for create/load/inspect/replay/export/reconnect recovery, and product-surface evidence for permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD.",
       "edgeCases": {
         "malformedInput": "Definition Of Done rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Definition Of Done covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

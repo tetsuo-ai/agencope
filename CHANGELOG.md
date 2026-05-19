@@ -162,6 +162,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added an executable session lifecycle completion contract covering session
   create, load, inspect, replay, export, and reconnect-recovery evidence across
   runtime, routes, browser UI, docs, and tests.
+- Added an executable product-surface completion contract for permissions,
+  sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background
+  tasks, terminal diagnostics, config, auth, rules, themes, and DAD.
 - Added missing test-repair and docs-update prompt templates and reconciled
   completed prompt/slash-command TODO coverage for backend routing,
   unsupported commands, multiline prompts, `/btw` fail-closed behavior,

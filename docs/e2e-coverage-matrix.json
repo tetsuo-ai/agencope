@@ -605,8 +605,8 @@
     {
       "section": "Definition Of Done",
       "userFacing": false,
-      "nonBrowserContractTest": "tests/foundation.test.ts",
-      "manualVerification": ["Perform final prompt-to-artifact completion audit."]
+      "nonBrowserContractTest": "tests/contract/productSurfacesCompletion.test.ts",
+      "manualVerification": ["Perform final prompt-to-artifact completion audit, including permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, DAD, session lifecycle, fail-closed extensions, performance, reliability, privacy, security, data retention, release, dependency, compatibility, and CI evidence."]
     }
   ]
 }

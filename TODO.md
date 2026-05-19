@@ -903,7 +903,7 @@ These commands must pass before any section is called complete:
   recovered after reconnect.
 - [x] Event schemas, local state, exports, imports, replay bundles, and docs
   coverage are versioned, migratable, validated, and drift-checked.
-- [ ] Permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory,
+- [x] Permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory,
   subagents, background tasks, terminal diagnostics, config, auth, rules,
   themes, and DAD are all real product surfaces.
 - [ ] Performance, reliability, privacy, security, data retention, release,
