@@ -216,7 +216,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   permission, safety-audit, inspector-copy, event-export, timeline-control,
   browser-state-reset, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
-  center run stage, right inspector rail, sticky prompt dock, and status row.
+  center run stage, responsive inspector drawer/sheet, sticky prompt dock, and
+  status row. Desktop uses three panes; tablet collapses the left rail to icon
+  navigation and exposes the inspector as a side drawer; mobile orders the
+  timeline first, then secondary navigation/panels, then a full-width inspector
+  sheet with the prompt dock sticky at the bottom.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
   AgentScope events into bounded timeline entries for the latest run activity
   with search, category filters, submitted user prompts, assistant messages,

@@ -27,6 +27,9 @@ All notable changes to AgentScope will be documented in this file.
 - Added a bounded `user_prompt` event and expanded the center run timeline to
   cover prompt, message, thought, tool, plan, permission, file, terminal,
   background, MCP, memory, hook, plugin, session, and error activity.
+- Added responsive cockpit breakpoints for tablet collapsed navigation,
+  inspector drawer behavior, mobile timeline-first ordering, secondary mobile
+  panels, a full-width inspector sheet, and compact sticky prompt dock.
 - Added heading-level Grok documentation inventory snapshots and feature matrix
   validation, plus a CI snapshot freshness check for vendored Grok docs.
 - Tightened Grok documentation coverage so local source hash drift, heading

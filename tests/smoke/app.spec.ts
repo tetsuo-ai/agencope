@@ -29,7 +29,7 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     class TrackedWebSocket extends OriginalWebSocket {
       constructor(url: string | URL, protocols?: string | string[]) {
         super(url, protocols);
-        if (String(url).endsWith("/ws")) {
+        if (new URL(String(url), window.location.href).pathname === "/ws") {
           sockets.push(this);
         }
       }
@@ -68,6 +68,8 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
       "forced-colors: active",
       "pointer: coarse",
       "prefers-reduced-transparency: reduce",
+      "max-width: 1180px",
+      "max-width: 820px",
       "max-width: 640px"
     ];
     return requiredMedia.filter((media) => !cssText.includes(media));
@@ -291,6 +293,18 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     if (!cockpit) {
       return ["cockpit grid missing"];
     }
+    const runStage = document.querySelector(".run-stage");
+    const leftRail = document.querySelector(".left-rail");
+    const inspectorRail = document.querySelector(".inspector-rail");
+    const promptDock = document.querySelector(".prompt-dock");
+    if (
+      !(runStage instanceof HTMLElement) ||
+      !(leftRail instanceof HTMLElement) ||
+      !(inspectorRail instanceof HTMLElement) ||
+      !(promptDock instanceof HTMLElement)
+    ) {
+      return ["responsive cockpit regions missing"];
+    }
     const columns = getComputedStyle(cockpit).gridTemplateColumns
       .split(/\s+/)
       .filter(Boolean);
@@ -299,6 +313,20 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     }
     if (window.innerWidth <= 820 && columns.length !== 1) {
       issues.push("mobile cockpit is not a single timeline-first column");
+    }
+    if (window.innerWidth <= 820) {
+      const runOrder = Number(getComputedStyle(runStage).order);
+      const leftOrder = Number(getComputedStyle(leftRail).order);
+      if (runOrder >= leftOrder) {
+        issues.push("mobile timeline is not ordered before secondary panels");
+      }
+      const inspectorRect = inspectorRail.getBoundingClientRect();
+      if (Math.abs(inspectorRect.width - document.documentElement.clientWidth) > 4) {
+        issues.push("mobile inspector is not a full-width sheet");
+      }
+    }
+    if (getComputedStyle(promptDock).position !== "sticky") {
+      issues.push("prompt dock is not sticky");
     }
 
     for (const selector of [

@@ -32,7 +32,12 @@ export function AppShell({
           {timeline}
         </main>
         <aside className="inspector-rail" aria-label="Selected event inspector">
-          {inspector}
+          <details className="inspector-drawer" open>
+            <summary className="inspector-drawer-summary">Inspector</summary>
+            <div className="inspector-drawer-content">
+              {inspector}
+            </div>
+          </details>
         </aside>
       </div>
       {promptDock}

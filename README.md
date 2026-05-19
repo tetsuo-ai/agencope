@@ -387,7 +387,11 @@ are in [Demo and screenshots](docs/demo.md).
   timeline, inspector, panel, and extension-rendered failures. Timeline search,
   category filters,
   follow-stream state, selected entries, and scroll anchors are persisted
-  through schema-versioned browser storage.
+  through schema-versioned browser storage. Tablet layout collapses the left
+  rail into icon navigation and moves the inspector into a side drawer; mobile
+  layout keeps the timeline first, uses horizontal secondary navigation and
+  panels, renders the inspector as a full-width sheet, and keeps a compact
+  prompt dock sticky at the bottom.
 - ACP compatibility: initialize negotiation metadata is exposed through runtime
   state and `/health` without exposing local credentials.
 - Prompt lifecycle: duplicate sends are rejected while a turn is running, the

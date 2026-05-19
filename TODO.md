@@ -342,8 +342,8 @@ side panels explain, steer, and audit the timeline.
   payload, audit, related events, copy actions, and redacted raw JSON.
 - [x] Add a sticky bottom prompt dock with templates, slash autocomplete, mode
   toggles, safety profile, send, stop, retry, and plan controls.
-- [ ] Add tablet layout with collapsed icon rail and inspector drawer.
-- [ ] Add mobile layout with timeline first, prompt dock sticky bottom,
+- [x] Add tablet layout with collapsed icon rail and inspector drawer.
+- [x] Add mobile layout with timeline first, prompt dock sticky bottom,
   full-screen inspector sheet, and tabbed secondary panels.
 - [x] Add polished deterministic demo mode for screenshots, docs, and tests
   without needing Grok.

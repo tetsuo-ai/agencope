@@ -97,6 +97,8 @@ describe("dashboard components", () => {
     expect(screen.getByRole("navigation", { name: "AgentScope navigation and setup" })).toHaveTextContent("Left rail slot");
     expect(screen.getByRole("main", { name: "Agent run timeline" })).toHaveTextContent("Timeline slot");
     expect(screen.getByRole("complementary", { name: "Selected event inspector" })).toHaveTextContent("Inspector slot");
+    expect(container.querySelector(".inspector-drawer")).toHaveAttribute("open");
+    expect(container.querySelector(".inspector-drawer-summary")).toHaveTextContent("Inspector");
     expect(screen.getByText("Prompt dock slot")).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Status slot");
   });

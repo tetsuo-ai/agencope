@@ -15,6 +15,9 @@ minimal label.
   tools, plans, permissions, file changes, terminal tasks, background tasks,
   MCP calls, memory events, hooks, plugin events, session events, lifecycle
   events, raw-debug events, and errors.
+- Responsive cockpit layout with desktop three panes, tablet collapsed icon
+  rail plus inspector drawer, and mobile timeline-first ordering with a
+  full-width inspector sheet and sticky prompt dock.
 - Timeline search, category filters, follow-stream controls, selected-entry
   persistence, and scroll-anchor restoration.
 - Right inspector rail for the selected timeline item, including audit

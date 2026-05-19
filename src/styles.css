@@ -262,6 +262,22 @@ h3 {
   border-left: 1px solid var(--border);
 }
 
+.inspector-drawer {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.inspector-drawer-summary {
+  display: none;
+}
+
+.inspector-drawer-content {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
 .run-stage {
   background: #0c1016;
 }
@@ -1211,6 +1227,10 @@ summary {
   .spin {
     animation: none;
   }
+
+  .inspector-rail {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -1240,6 +1260,7 @@ summary {
   .left-rail,
   .run-stage,
   .inspector-rail,
+  .inspector-drawer-summary,
   .panel,
   .inspector-panel,
   .timeline-toolbar,
@@ -1321,13 +1342,71 @@ summary {
 
 @media (max-width: 1180px) {
   .cockpit-grid {
-    grid-template-columns: 72px minmax(0, 1fr) minmax(280px, 360px);
+    grid-template-columns: 76px minmax(0, 1fr);
   }
 
-  .left-rail .panel > :not(.panel-title),
-  .left-rail .setup-doctor,
-  .left-rail .session-panel {
+  .left-rail {
+    overflow: visible;
+    padding: 8px;
+  }
+
+  .left-rail > .panel:not(.left-nav-panel),
+  .left-rail > [data-panel-target="setup-doctor"],
+  .left-rail > [data-panel-target="sessions"] {
     display: none;
+  }
+
+  .left-rail > [data-panel-target="command-palette"] {
+    display: block;
+  }
+
+  .left-rail .command-panel {
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .left-rail .command-panel .panel-title,
+  .left-rail .command-panel .palette-trigger {
+    display: none;
+  }
+
+  .left-nav-panel {
+    align-content: start;
+    justify-items: center;
+    gap: 8px;
+    padding: 6px;
+  }
+
+  .density-compact .left-nav-panel {
+    padding: 5px;
+  }
+
+  .left-nav-panel .panel-title {
+    justify-content: center;
+  }
+
+  .left-nav-panel .panel-title h2,
+  .left-nav-panel .panel-title .badge,
+  .left-nav-panel .compact-meta,
+  .left-nav-panel .template-quick-list,
+  .rail-nav-button span,
+  .rail-nav-count {
+    display: none;
+  }
+
+  .rail-nav {
+    width: 100%;
+    justify-items: center;
+  }
+
+  .rail-nav-button {
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    justify-content: center;
+    padding: 0;
   }
 
   .left-rail .command-panel .palette-popover {
@@ -1345,15 +1424,91 @@ summary {
     padding: 12px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
   }
+
+  .inspector-rail {
+    position: fixed;
+    top: 72px;
+    right: 0;
+    bottom: 56px;
+    z-index: 9;
+    width: min(380px, calc(100vw - 104px));
+    overflow: visible;
+    border-left: 1px solid var(--border);
+    box-shadow: -18px 0 30px rgba(0, 0, 0, 0.25);
+    transform: translateX(calc(100% - 42px));
+    transition: transform 150ms ease;
+  }
+
+  .inspector-rail:hover,
+  .inspector-rail:focus-within {
+    transform: translateX(0);
+  }
+
+  .inspector-drawer {
+    height: 100%;
+    overflow: auto;
+  }
+
+  .inspector-drawer-summary {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 8px 0 0 8px;
+    background: var(--surface-raised);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+  }
+
+  .inspector-drawer-content {
+    padding-left: 4px;
+  }
 }
 
 @media (max-width: 820px) {
+  html,
+  body {
+    scroll-padding-bottom: min(44vh, 360px);
+  }
+
   .app-frame {
     grid-template-rows: auto minmax(0, 1fr) auto auto;
   }
 
   .cockpit-grid {
     grid-template-columns: 1fr;
+  }
+
+  .run-stage {
+    order: 1;
+    padding-bottom: min(44vh, 360px);
+    scroll-padding-bottom: min(44vh, 360px);
+  }
+
+  .timeline-controls,
+  .timeline-search,
+  .follow-toggle,
+  .filter-chip,
+  .filter-chip input {
+    scroll-margin-bottom: min(44vh, 360px);
+  }
+
+  .left-rail {
+    order: 2;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .inspector-rail {
+    order: 3;
   }
 
   .left-rail,
@@ -1363,10 +1518,114 @@ summary {
     max-height: 48vh;
   }
 
-  .left-rail .panel > :not(.panel-title),
-  .left-rail .setup-doctor,
-  .left-rail .session-panel {
+  .left-rail > .panel:not(.left-nav-panel),
+  .left-rail > [data-panel-target="setup-doctor"],
+  .left-rail > [data-panel-target="sessions"] {
     display: grid;
+    min-width: 100%;
+  }
+
+  .left-rail .command-panel {
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    padding: 9px;
+  }
+
+  .left-rail .command-panel .panel-title {
+    display: flex;
+  }
+
+  .left-rail .command-panel .palette-trigger {
+    display: inline-flex;
+  }
+
+  .left-nav-panel {
+    justify-items: stretch;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .left-nav-panel .panel-title,
+  .left-nav-panel .compact-meta,
+  .left-nav-panel .template-quick-list {
+    display: none;
+  }
+
+  .rail-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .rail-nav-button {
+    width: auto;
+    min-width: 132px;
+    justify-content: flex-start;
+    padding: 8px;
+  }
+
+  .rail-nav-button span {
+    display: grid;
+  }
+
+  .rail-nav-count {
+    display: inline-flex;
+  }
+
+  .inspector-rail {
+    position: static;
+    width: auto;
+    height: auto;
+    max-height: none;
+    padding: 10px;
+    overflow: visible;
+    border-top: 1px solid var(--border);
+    background: #111720;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .inspector-rail:hover,
+  .inspector-rail:focus-within {
+    height: auto;
+    box-shadow: none;
+  }
+
+  .inspector-drawer-summary {
+    display: none;
+  }
+
+  .inspector-drawer-content {
+    max-height: none;
+    overflow: visible;
+    padding-left: 0;
+  }
+
+  .prompt-dock {
+    max-height: 132px;
+    overflow: auto;
+  }
+
+  .prompt-dock-meta,
+  .prompt-dock .prompt-panel .panel-title,
+  .prompt-dock .prompt-panel > select,
+  .prompt-dock .prompt-mode-controls,
+  .prompt-dock .file-reference-row,
+  .prompt-dock .safety-preview {
+    display: none;
+  }
+
+  .prompt-dock textarea {
+    min-height: 48px;
+    max-height: 56px;
+    resize: none;
+  }
+
+  .prompt-dock .button-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
 
   .session-header,
@@ -1390,8 +1649,7 @@ summary {
   .session-header,
   .prompt-dock,
   .left-rail,
-  .run-stage,
-  .inspector-rail {
+  .run-stage {
     padding: 10px;
   }
 
