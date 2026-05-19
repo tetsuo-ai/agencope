@@ -33,6 +33,9 @@ tool, not a hosted service.
   permission decisions, session loads, exports, replay imports, fail-closed
   metadata actions, Headless Lab command copies and safe runs, browser-state
   reset, and local-state deletion.
+- Destructive browser actions require a second confirmation with explicit
+  irreversible-warning copy, while reversible browser-only drafts expose restore
+  controls.
 - Skill content previews require explicit user action, are redacted and
   size-limited, and are never loaded automatically during skills/subagents
   metadata discovery.
@@ -183,8 +186,9 @@ session-log counts, and index file stats. Memory previews require an explicit
 user click, are limited to discovered memory item IDs, and return bounded
 redacted content. Malformed session-log metadata is reported as a warning
 without reading session file bodies. Open controls use the explicit bounded
-redacted preview path. Edit and delete controls require explicit confirmation
-and then emit recoverable blocked errors until a safe trust workflow exists.
+redacted preview path. Edit and delete controls require explicit confirmation,
+show irreversible warnings, and then emit recoverable blocked errors until a
+safe trust workflow exists.
 Retention, disabled-by-policy, stale-index rebuild, clear, export, and import
 states are displayed from metadata; clear, import, rebuild, edit, delete, and
 other destructive paths stay fail-closed, and export is limited to the visible
@@ -201,8 +205,9 @@ redacts secret-looking commands or credential-bearing URLs before display.
 
 Project hooks and plugins are shown as trust-sensitive. Reload, add, remove,
 enable, disable, trust, untrust, install, update, and uninstall controls emit
-recoverable blocked errors until a safe trust workflow, confirmation, audit
-logging, tests, and docs exist.
+recoverable blocked errors until a safe trust workflow exists. Hook removal and
+plugin uninstall require a second confirmation and surface irreversible-warning
+copy before the blocked action is recorded.
 
 ## Skills And Subagents
 

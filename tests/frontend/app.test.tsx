@@ -416,6 +416,12 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
     expect(document.activeElement).toHaveAttribute("data-panel-target", "mcps");
     expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").ui.selectedPanel).toBe("mcps");
+
+    fireEvent.click(screen.getByRole("button", { name: /^clear run$/i }));
+    expect(screen.getByText(/Clearing the run removes the current browser timeline/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^confirm clear run$/i }));
+    expect(screen.queryByText("Copy this timeline entry")).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Cleared the browser run timeline/i).length).toBeGreaterThan(0);
   });
 
   it("does not copy when there is no active session", () => {
@@ -1030,6 +1036,8 @@ describe("App", () => {
     fireEvent.click(within(hookPanel).getByRole("button", { name: /^trust$/i }));
     expect(await screen.findAllByText(/Hook\/plugin trust plugin is unsupported for Project Guard/i)).not.toHaveLength(0);
     fireEvent.click(within(hookPanel).getByRole("button", { name: /^remove hook$/i }));
+    expect(within(hookPanel).getByText(/Removing a hook is irreversible from AgentScope/i)).toBeInTheDocument();
+    fireEvent.click(within(hookPanel).getByRole("button", { name: /^confirm remove hook$/i }));
     expect(await screen.findAllByText(/Hook\/plugin remove hook is unsupported for PreToolUse/i)).not.toHaveLength(0);
     fireEvent.click(within(hookPanel).getByRole("button", { name: /^add hook$/i }));
     expect(await screen.findAllByText(/Hook\/plugin add hook is unsupported for global hook\/plugin controls/i)).not.toHaveLength(0);
@@ -1108,6 +1116,8 @@ describe("App", () => {
     fireEvent.click(within(subagentPanel).getByRole("button", { name: /load child session/i }));
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "child-session" });
     fireEvent.click(within(subagentPanel).getByRole("button", { name: /apply worktree/i }));
+    expect(within(subagentPanel).getByText(/Applying a worktree can overwrite local files/i)).toBeInTheDocument();
+    fireEvent.click(within(subagentPanel).getByRole("button", { name: /^confirm apply worktree$/i }));
     expect(await screen.findAllByText(/Skill\/subagent apply worktree is unsupported for Review with subagent/i)).not.toHaveLength(0);
 
     refreshed = true;

@@ -2,6 +2,7 @@ import { Brain, Eye, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { MemoryApiSnapshot, MemoryMetadataItem, MemoryPreviewApiResponse } from "../../server/memory";
 import type { MemoryRuntimeEvent } from "../lib/events";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 export type MemoryUnsupportedAction = "open" | "edit" | "delete";
 
@@ -29,7 +30,6 @@ export function MemoryBrowser({
   runtimeEvents?: MemoryRuntimeEvent[];
 }) {
   const [query, setQuery] = useState("");
-  const [pendingAction, setPendingAction] = useState<{ id: string; action: "edit" | "delete" } | null>(null);
   const items = snapshot?.items ?? [];
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -226,42 +226,19 @@ export function MemoryBrowser({
                     <Eye size={14} aria-hidden="true" />
                     Open redacted
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setPendingAction({ id: item.id, action: "edit" })}
-                  >
-                    <Pencil size={14} aria-hidden="true" />
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPendingAction({ id: item.id, action: "delete" })}
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                    Delete
-                  </button>
+                  <ConfirmedActionButton
+                    label="Edit"
+                    warning={memoryConfirmationText("edit")}
+                    icon={<Pencil size={14} aria-hidden="true" />}
+                    onConfirm={() => onUnsupportedAction?.(item, "edit")}
+                  />
+                  <ConfirmedActionButton
+                    label="Delete"
+                    warning={memoryConfirmationText("delete")}
+                    icon={<Trash2 size={14} aria-hidden="true" />}
+                    onConfirm={() => onUnsupportedAction?.(item, "delete")}
+                  />
                 </div>
-                {pendingAction?.id === item.id && (
-                  <div className="button-row" aria-label={`${item.title} ${pendingAction.action} confirmation`}>
-                    <span className="inline-error">{memoryConfirmationText(pendingAction.action)}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const action = pendingAction.action;
-                        setPendingAction(null);
-                        onUnsupportedAction?.(item, action);
-                      }}
-                    >
-                      {pendingAction.action === "edit" ? (
-                        <Pencil size={14} aria-hidden="true" />
-                      ) : (
-                        <Trash2 size={14} aria-hidden="true" />
-                      )}
-                      Confirm {pendingAction.action}
-                    </button>
-                    <button type="button" onClick={() => setPendingAction(null)}>Cancel</button>
-                  </div>
-                )}
                 {previewLoadingId === item.id && <p className="muted">Loading redacted preview...</p>}
                 {previewErrors[item.id] && <p className="inline-error">{previewErrors[item.id]}</p>}
                 {previews[item.id] && (

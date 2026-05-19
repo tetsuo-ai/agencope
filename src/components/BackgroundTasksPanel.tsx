@@ -1,7 +1,16 @@
-import { summarizeBackgroundTasks } from "../lib/backgroundTasks";
+import { summarizeBackgroundTasks, type BackgroundTaskSummary } from "../lib/backgroundTasks";
 import type { ToolCallEvent } from "../lib/events";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
-export function BackgroundTasksPanel({ tools }: { tools: ToolCallEvent[] }) {
+export type BackgroundTaskUnsupportedAction = "kill-task";
+
+export function BackgroundTasksPanel({
+  tools,
+  onUnsupportedAction
+}: {
+  tools: ToolCallEvent[];
+  onUnsupportedAction?: (action: BackgroundTaskUnsupportedAction, task: BackgroundTaskSummary) => void;
+}) {
   const tasks = summarizeBackgroundTasks(tools);
 
   return (
@@ -28,6 +37,15 @@ export function BackgroundTasksPanel({ tools }: { tools: ToolCallEvent[] }) {
               </div>
               {task.outputPreview !== undefined && (
                 <pre className="tool-output">{task.outputPreview}</pre>
+              )}
+              {task.active && onUnsupportedAction && (
+                <div className="button-row">
+                  <ConfirmedActionButton
+                    label="Kill task"
+                    warning="Killing a task can interrupt command output or leave partial side effects; AgentScope cannot undo it."
+                    onConfirm={() => onUnsupportedAction("kill-task", task)}
+                  />
+                </div>
               )}
             </li>
           ))}

@@ -1189,6 +1189,7 @@ function isSafetyAuditAction(value: unknown): value is SafetyAuditAction {
     "headless_command",
     "config_action",
     "skill_subagent_action",
+    "session_action",
     "browser_state_reset",
     "local_state_delete"
   ].includes(String(value));

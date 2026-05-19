@@ -8,6 +8,7 @@ import {
 } from "../lib/observability";
 import { PERFORMANCE_LIMITS } from "../lib/performance";
 import type { SafetyAuditAction, SafetyAuditStatus } from "../lib/security";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 import { ExportDialog } from "./ExportDialog";
 
 export function EventLog({
@@ -16,6 +17,7 @@ export function EventLog({
   state,
   onCopyExport,
   onReplayImport,
+  onClearRun,
   onAudit
 }: {
   events: AgentScopeEvent[];
@@ -23,6 +25,7 @@ export function EventLog({
   state: AgentScopeState;
   onCopyExport?: (label: string, value: string) => void;
   onReplayImport?: (events: AgentScopeEvent[]) => void;
+  onClearRun?: () => void;
   onAudit?: (
     action: SafetyAuditAction,
     target: string,
@@ -44,6 +47,14 @@ export function EventLog({
       <div className="panel-title">
         <h2>Event Log</h2>
         <span className="badge">{debugRaw ? "raw allowed" : "normalized"}</span>
+        {onClearRun && (
+          <ConfirmedActionButton
+            label="Clear run"
+            disabled={events.length === 0}
+            warning="Clearing the run removes the current browser timeline; AgentScope cannot restore it unless you import a replay."
+            onConfirm={onClearRun}
+          />
+        )}
       </div>
       <div className="event-log-controls">
         <label className="timeline-search">

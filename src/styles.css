@@ -375,6 +375,13 @@ h3 {
   flex-wrap: wrap;
 }
 
+.confirmed-action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .setup-doctor .stack-list {
   max-height: 300px;
   overflow: auto;

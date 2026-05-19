@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { AppShell } from "./components/AppShell";
 import { BackgroundTasksPanel } from "./components/BackgroundTasksPanel";
+import type { BackgroundTaskUnsupportedAction } from "./components/BackgroundTasksPanel";
 import { CommandPalette } from "./components/CommandPalette";
 import { ConnectionRecoveryPanel } from "./components/ConnectionRecoveryPanel";
 import {
@@ -49,6 +50,7 @@ import { ThemeSettings } from "./components/ThemeSettings";
 import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
 import type { TimelineEntry } from "./components/TimelineItem";
+import type { BackgroundTaskSummary } from "./lib/backgroundTasks";
 import { connectAgentScope, httpApiUrl, type AgentScopeConnection } from "./lib/client";
 import {
   addCommandHistory,
@@ -126,7 +128,8 @@ import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterStat
 
 type DashboardAction =
   | { type: "state"; state: AgentScopeState }
-  | { type: "event"; event: AgentScopeEvent };
+  | { type: "event"; event: AgentScopeEvent }
+  | { type: "clearRun" };
 
 export function copySessionToClipboard(
   sessionId: string | null,
@@ -142,6 +145,12 @@ export function copySessionToClipboard(
 function reducer(state: DashboardState, action: DashboardAction): DashboardState {
   if (action.type === "state") {
     return { ...state, server: action.state };
+  }
+  if (action.type === "clearRun") {
+    return {
+      ...initialDashboardState,
+      server: state.server
+    };
   }
 
   dispatchRegisteredEventHandlers(action.event);
@@ -620,6 +629,25 @@ export function App() {
     emitSafetyAudit("session_action", session.sessionId, "blocked", summary);
   };
 
+  const blockUnsupportedTaskAction = (
+    action: BackgroundTaskUnsupportedAction,
+    task: BackgroundTaskSummary
+  ) => {
+    const summary = `Task ${action.replace("-", " ")} is unsupported for ${task.taskId ?? task.id}. AgentScope keeps browser task controls fail-closed until Grok exposes a safe task control surface.`;
+    dispatch({
+      type: "event",
+      event: {
+        id: `task-action-${Date.now()}`,
+        type: "error",
+        timestamp: new Date().toISOString(),
+        message: summary,
+        code: "TASK_ACTION_UNSUPPORTED",
+        recoverable: true
+      }
+    });
+    emitSafetyAudit("session_action", task.taskId ?? task.id, "blocked", summary, task.risk);
+  };
+
   const emitSafetyAudit = (
     action: SafetyAuditAction,
     target: string,
@@ -936,6 +964,11 @@ export function App() {
     }
   };
 
+  const clearCurrentRun = () => {
+    dispatch({ type: "clearRun" });
+    emitSafetyAudit("session_action", "current run", "deleted", "Cleared the browser run timeline.", "write");
+  };
+
   const commandItems = createCoreCommandPaletteItems({
     newSession: () => connectionRef.current?.send({ type: "resetSession" }),
     refreshDoctor: () => void loadDoctor(),
@@ -1076,7 +1109,10 @@ export function App() {
             />
           </PanelBoundary>
           <PanelBoundary label="Background tasks panel">
-            <BackgroundTasksPanel tools={state.tools} />
+            <BackgroundTasksPanel
+              tools={state.tools}
+              onUnsupportedAction={blockUnsupportedTaskAction}
+            />
           </PanelBoundary>
           <PanelBoundary label="Thought panel">
             <ThoughtPanel thoughts={state.thoughts} />
@@ -1244,6 +1280,7 @@ export function App() {
                 state={state.server}
                 onCopyExport={copyEventExport}
                 onReplayImport={importReplayEvents}
+                onClearRun={clearCurrentRun}
                 onAudit={emitSafetyAudit}
               />
             </div>

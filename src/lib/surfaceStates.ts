@@ -40,6 +40,7 @@ const SURFACE_DESCRIPTORS: SurfaceDescriptor[] = [
   ["Background Tasks Panel", "BackgroundTasksPanel"],
   ["Command Palette", "CommandPalette"],
   ["Config Panel", "ConfigPanel"],
+  ["Confirmed Action Button", "ConfirmedActionButton"],
   ["Connection Recovery Panel", "ConnectionRecoveryPanel"],
   ["DAD Panel", "DadPanel"],
   ["Diff Viewer", "DiffViewer"],

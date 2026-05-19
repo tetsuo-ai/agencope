@@ -1,4 +1,4 @@
-import { Clipboard, FileJson, FileText } from "lucide-react";
+import { Clipboard, FileJson, FileText, RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { AgentScopeEvent, AgentScopeState, ToolRisk } from "../lib/events";
 import {
@@ -9,6 +9,7 @@ import {
   validateReplayBundleText
 } from "../lib/observability";
 import type { SafetyAuditAction, SafetyAuditStatus } from "../lib/security";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 interface ExportDialogProps {
   events: AgentScopeEvent[];
@@ -35,6 +36,7 @@ export function ExportDialog({
 }: ExportDialogProps) {
   const [importText, setImportText] = useState("");
   const [importMessage, setImportMessage] = useState("");
+  const [restorableImportText, setRestorableImportText] = useState("");
 
   const copyMarkdown = () => {
     onCopyExport?.("markdown transcript", createMarkdownTranscriptExport(events, state).markdown);
@@ -61,6 +63,17 @@ export function ExportDialog({
     setImportMessage(summary);
     onAudit?.("replay_import", "JSON replay bundle", "validated", summary, "read");
   };
+  const discardImportDraft = () => {
+    setRestorableImportText(importText);
+    setImportText("");
+    setImportMessage("Replay import draft discarded.");
+    onAudit?.("replay_import", "JSON replay draft", "deleted", "Discarded replay import draft.", "write");
+  };
+  const restoreImportDraft = () => {
+    setImportText(restorableImportText);
+    setImportMessage("Replay import draft restored.");
+    onAudit?.("replay_import", "JSON replay draft", "validated", "Restored replay import draft.", "read");
+  };
 
   return (
     <div className="export-dialog" aria-label="Export dialog">
@@ -85,7 +98,20 @@ export function ExportDialog({
         onChange={(event) => setImportText(event.target.value)}
         placeholder="Paste AgentScope replay JSON"
       />
-      <button type="button" onClick={validateImport}>Import replay</button>
+      <div className="button-row">
+        <button type="button" onClick={validateImport}>Import replay</button>
+        <ConfirmedActionButton
+          label="Discard import draft"
+          disabled={importText.length === 0}
+          warning="Discarding this replay import draft clears only the browser textarea; restore remains available until another draft is discarded."
+          icon={<Trash2 size={15} aria-hidden="true" />}
+          onConfirm={discardImportDraft}
+        />
+        <button type="button" disabled={restorableImportText.length === 0} onClick={restoreImportDraft}>
+          <RotateCcw size={15} aria-hidden="true" />
+          Restore import draft
+        </button>
+      </div>
       {importMessage && <p className="muted">{importMessage}</p>}
     </div>
   );

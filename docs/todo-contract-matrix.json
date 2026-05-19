@@ -526,6 +526,14 @@
       ],
       "targetFiles": [
         "src/App.tsx",
+        "src/components/BackgroundTasksPanel.tsx",
+        "src/components/ConfirmedActionButton.tsx",
+        "src/components/EventLog.tsx",
+        "src/components/ExportDialog.tsx",
+        "src/components/HookPluginInspector.tsx",
+        "src/components/MemoryBrowser.tsx",
+        "src/components/SessionBrowser.tsx",
+        "src/components/SubagentsPanel.tsx",
         "src/components/RunTimeline.tsx",
         "src/components/InspectorRail.tsx",
         "src/components/CommandPalette.tsx",
@@ -536,18 +544,22 @@
       ],
       "testFiles": [
         "tests/frontend/app.test.tsx",
+        "tests/frontend/components.test.tsx",
         "tests/frontend/client.test.ts",
         "tests/frontend/browserStorage.test.ts",
         "tests/frontend/timeline.test.ts",
         "tests/smoke/app.spec.ts"
       ],
       "docs": [
-        "docs/scope.md"
+        "README.md",
+        "docs/safety.md",
+        "docs/scope.md",
+        "docs/threat-model.md"
       ],
       "manualVerification": [
-        "Exercise keyboard and mouse command palette paths, command-history reuse, timeline selection, inspector copy, reconnect, last-session restore when the server reconnects without an active session, prompt draft persistence, prompt-history reload, recent-workspace display, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, export, and destructive-confirmation flows."
+        "Exercise keyboard and mouse command palette paths, command-history reuse, timeline selection, inspector copy, reconnect, last-session restore when the server reconnects without an active session, prompt draft persistence, prompt-history reload, recent-workspace display, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, export, rewind, kill task, clear run, discard/restore import draft, worktree apply/remove, memory delete, plugin uninstall, hook remove, and destructive-confirmation flows."
       ],
-      "notes": "Expected behavior for user interactions, browser storage policy, reconnect last-session restore, prompt draft/history, command history, recent workspaces, timeline selection, persisted timeline controls, command palette, and safety-sensitive actions.",
+      "notes": "Expected behavior for user interactions, browser storage policy, reconnect last-session restore, prompt draft/history, command history, recent workspaces, timeline selection, persisted timeline controls, command palette, undo/restore affordances for reversible browser drafts, irreversible-warning copy, double-confirmed destructive actions, and safety-sensitive audits.",
       "edgeCases": {
         "malformedInput": "Interaction Model rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Interaction Model covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

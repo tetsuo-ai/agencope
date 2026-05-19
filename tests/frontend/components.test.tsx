@@ -1029,8 +1029,12 @@ describe("dashboard components", () => {
     expect(onLoadSession).toHaveBeenCalledWith("session-1");
     fireEvent.click(screen.getAllByRole("button", { name: /^share$/i })[0]);
     fireEvent.click(screen.getAllByRole("button", { name: /^rename$/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^rewind$/i })[0]);
+    expect(screen.getByText(/Rewinding a session can discard newer conversation state/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^confirm rewind$/i }));
     expect(onUnsupportedAction).toHaveBeenCalledWith("share", expect.objectContaining({ sessionId: "session-1" }));
     expect(onUnsupportedAction).toHaveBeenCalledWith("rename", expect.objectContaining({ sessionId: "session-1" }));
+    expect(onUnsupportedAction).toHaveBeenCalledWith("rewind", expect.objectContaining({ sessionId: "session-1" }));
 
     rerender(
       <SessionBrowser
@@ -1043,6 +1047,7 @@ describe("dashboard components", () => {
     expect(screen.getAllByRole("button", { name: /^load$/i })[0]).toBeDisabled();
     expect(screen.getAllByRole("button", { name: /^share$/i })[0]).toBeDisabled();
     expect(screen.getAllByRole("button", { name: /^rename$/i })[0]).toBeDisabled();
+    expect(screen.getAllByRole("button", { name: /^rewind$/i })[0]).toBeDisabled();
 
     rerender(<SessionBrowser sessions={[]} disabled={false} onLoadSession={onLoadSession} />);
     expect(screen.getByText(/No recent session rows/i)).toBeInTheDocument();
@@ -1292,6 +1297,7 @@ describe("dashboard components", () => {
   it("renders searchable event log metadata, raw details, exports, and replay import states", () => {
     const onCopyExport = vi.fn();
     const onReplayImport = vi.fn();
+    const onClearRun = vi.fn();
     const onAudit = vi.fn();
     const first = "2026-01-01T00:00:00.000Z";
     const second = "2026-01-01T00:00:00.010Z";
@@ -1301,6 +1307,7 @@ describe("dashboard components", () => {
         state={initialServerState}
         onCopyExport={onCopyExport}
         onReplayImport={onReplayImport}
+        onClearRun={onClearRun}
         onAudit={onAudit}
         events={[
           {
@@ -1349,6 +1356,10 @@ describe("dashboard components", () => {
     expect(onAudit).toHaveBeenCalledWith("export", "markdown transcript", "copied", "Copied Markdown transcript export.", "read");
     expect(onAudit).toHaveBeenCalledWith("export", "JSON replay bundle", "copied", "Copied JSON replay bundle export.", "read");
     expect(onAudit).toHaveBeenCalledWith("export", "static replay HTML", "copied", "Copied static replay HTML export.", "read");
+    fireEvent.click(screen.getByRole("button", { name: /^clear run$/i }));
+    expect(screen.getByText(/Clearing the run removes the current browser timeline/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^confirm clear run$/i }));
+    expect(onClearRun).toHaveBeenCalledOnce();
 
     fireEvent.change(screen.getByPlaceholderText(/search events/i), { target: { value: "missing" } });
     expect(screen.getByText(/No events match/i)).toBeInTheDocument();
@@ -1398,6 +1409,12 @@ describe("dashboard components", () => {
       "Replay bundle JSON is malformed.",
       "read"
     );
+    fireEvent.click(screen.getByRole("button", { name: /discard import draft/i }));
+    expect(screen.getByText(/Discarding this replay import draft clears only the browser textarea/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /confirm discard import draft/i }));
+    expect(screen.getByLabelText(/import replay bundle/i)).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: /restore import draft/i }));
+    expect(screen.getByLabelText(/import replay bundle/i)).toHaveValue("{bad");
 
     rerender(<EventLog debugRaw={false} state={initialServerState} events={[]} />);
     expect(screen.getByText(/Normalized events appear here/i)).toBeInTheDocument();
@@ -1823,8 +1840,10 @@ describe("dashboard components", () => {
     render(<BackgroundTasksPanel tools={[]} />);
     expect(screen.getByText(/task activity appears here/i)).toBeInTheDocument();
 
+    const onTaskAction = vi.fn();
     render(
       <BackgroundTasksPanel
+        onUnsupportedAction={onTaskAction}
         tools={[
           {
             ...tool("x.ai/background/run"),
@@ -1858,6 +1877,11 @@ describe("dashboard components", () => {
     expect(screen.getByText("task bg-1")).toBeInTheDocument();
     expect(screen.getByText("next 2026-05-18T02:00:00.000Z")).toBeInTheDocument();
     expect(screen.getByText("completed")).toBeInTheDocument();
+    const backgroundTask = screen.getByText("x.ai/background/run").closest("li") as HTMLElement;
+    fireEvent.click(within(backgroundTask).getByRole("button", { name: /^kill task$/i }));
+    expect(screen.getByText(/Killing a task can interrupt command output/i)).toBeInTheDocument();
+    fireEvent.click(within(backgroundTask).getByRole("button", { name: /^confirm kill task$/i }));
+    expect(onTaskAction).toHaveBeenCalledWith("kill-task", expect.objectContaining({ taskId: "bg-1" }));
   });
 
   it("derives subagent task trees from task tool events", () => {
@@ -2311,15 +2335,24 @@ describe("dashboard components", () => {
     expect(screen.getByText(/Project Guard has executable components and is not trusted/)).toBeInTheDocument();
     const pluginItem = screen.getByText("Project Guard").closest("li") as HTMLElement;
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^trust$/i }));
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^uninstall$/i }));
+    expect(within(pluginItem).getByText(/Uninstall is irreversible from AgentScope/i)).toBeInTheDocument();
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^confirm uninstall$/i }));
     fireEvent.change(screen.getByLabelText(/search hooks and plugins/i), {
       target: { value: "safe-shell" }
     });
     expect(screen.getByText("bin/safe-shell.sh")).toBeInTheDocument();
     const hookItem = screen.getByText("PreToolUse").closest("li") as HTMLElement;
     fireEvent.click(within(hookItem).getByRole("button", { name: /^remove hook$/i }));
+    expect(within(hookItem).getByText(/Removing a hook is irreversible from AgentScope/i)).toBeInTheDocument();
+    fireEvent.click(within(hookItem).getByRole("button", { name: /^confirm remove hook$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^reload hooks$/i }));
     expect(onHookPluginAction).toHaveBeenCalledWith(
       "trust-plugin",
+      expect.objectContaining({ name: "Project Guard" })
+    );
+    expect(onHookPluginAction).toHaveBeenCalledWith(
+      "uninstall-plugin",
       expect.objectContaining({ name: "Project Guard" })
     );
     expect(onHookPluginAction).toHaveBeenCalledWith(
@@ -2418,6 +2451,11 @@ describe("dashboard components", () => {
     fireEvent.click(within(taskItem).getByRole("button", { name: /load child session/i }));
     fireEvent.click(within(taskItem).getAllByRole("button", { name: /^resume$/i })[0]);
     fireEvent.click(within(taskItem).getByRole("button", { name: /apply worktree/i }));
+    expect(within(taskItem).getByText(/Applying a worktree can overwrite local files/i)).toBeInTheDocument();
+    fireEvent.click(within(taskItem).getByRole("button", { name: /^confirm apply worktree$/i }));
+    fireEvent.click(within(taskItem).getByRole("button", { name: /remove worktree/i }));
+    expect(within(taskItem).getByText(/Removing a worktree can discard files/i)).toBeInTheDocument();
+    fireEvent.click(within(taskItem).getByRole("button", { name: /^confirm remove worktree$/i }));
     fireEvent.click(within(subagentPanel).getByRole("button", { name: /^\/skillify$/i }));
     fireEvent.click(within(subagentPanel).getByRole("button", { name: /^\/create-skill$/i }));
     fireEvent.click(within(subagentPanel).getByRole("button", { name: /^spawn$/i }));
@@ -2426,6 +2464,7 @@ describe("dashboard components", () => {
     expect(onSkillsAction).toHaveBeenCalledWith("invoke-skill", expect.objectContaining({ name: "Project Review" }));
     expect(onSkillsAction).toHaveBeenCalledWith("resume-subagent", expect.objectContaining({ description: "Review the diff" }));
     expect(onSkillsAction).toHaveBeenCalledWith("apply-worktree", expect.objectContaining({ worktree: "../worktrees/review" }));
+    expect(onSkillsAction).toHaveBeenCalledWith("remove-worktree", expect.objectContaining({ worktree: "../worktrees/review" }));
     expect(onSkillsAction).toHaveBeenCalledWith("skillify", null);
     expect(onSkillsAction).toHaveBeenCalledWith("create-skill", null);
     expect(onSkillsAction).toHaveBeenCalledWith("spawn-subagent", null);
@@ -3052,9 +3091,17 @@ describe("dashboard components", () => {
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^untrust$/i }));
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^update$/i }));
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^uninstall$/i }));
+    expect(
+      within(pluginItem).getByText(/Uninstall is irreversible from AgentScope/i)
+    ).toBeInTheDocument();
+    fireEvent.click(within(pluginItem).getByRole("button", { name: /^confirm uninstall$/i }));
 
     const httpHookItem = within(panel).getByText("PostToolUse").closest("li") as HTMLElement;
     fireEvent.click(within(httpHookItem).getByRole("button", { name: /^remove hook$/i }));
+    expect(
+      within(httpHookItem).getByText(/Removing a hook is irreversible from AgentScope/i)
+    ).toBeInTheDocument();
+    fireEvent.click(within(httpHookItem).getByRole("button", { name: /^confirm remove hook$/i }));
 
     fireEvent.change(within(panel).getByLabelText(/search hooks and plugins/i), {
       target: { value: "cli" }

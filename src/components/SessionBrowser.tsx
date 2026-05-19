@@ -1,6 +1,7 @@
 import type { LocalStateSessionRecord } from "../lib/localState";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
-export type SessionUnsupportedAction = "share" | "rename";
+export type SessionUnsupportedAction = "share" | "rename" | "rewind";
 
 interface SessionBrowserProps {
   sessions: LocalStateSessionRecord[];
@@ -53,6 +54,12 @@ export function SessionBrowser({
                   >
                     Rename
                   </button>
+                  <ConfirmedActionButton
+                    label="Rewind"
+                    disabled={disabled}
+                    warning="Rewinding a session can discard newer conversation state and cannot be undone by AgentScope."
+                    onConfirm={() => onUnsupportedAction("rewind", session)}
+                  />
                 </>
               )}
             </div>

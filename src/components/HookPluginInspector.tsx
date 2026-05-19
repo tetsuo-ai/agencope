@@ -5,6 +5,7 @@ import type {
   HookPluginApiSnapshot,
   PluginMetadata
 } from "../../server/hooksPlugins";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 export type HookPluginUnsupportedAction =
   | "reload-hooks"
@@ -162,9 +163,11 @@ export function HookPluginInspector({
                     <button type="button" onClick={() => onUnsupportedAction?.("update-plugin", plugin)}>
                       Update
                     </button>
-                    <button type="button" onClick={() => onUnsupportedAction?.("uninstall-plugin", plugin)}>
-                      Uninstall
-                    </button>
+                    <ConfirmedActionButton
+                      label="Uninstall"
+                      warning="Uninstall is irreversible from AgentScope; restore by reinstalling the plugin from its source."
+                      onConfirm={() => onUnsupportedAction?.("uninstall-plugin", plugin)}
+                    />
                   </div>
                 </li>
               ))}
@@ -202,13 +205,12 @@ export function HookPluginInspector({
                   <p className="muted">Fail-open errors: {hook.failOpenBehavior}</p>
                   <p className="muted">Reload state: {hook.reloadState}</p>
                   <p className="muted">Trust state: {hook.trustState}</p>
-                  <button
-                    type="button"
-                    onClick={() => onUnsupportedAction?.("remove-hook", hook)}
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                    Remove hook
-                  </button>
+                  <ConfirmedActionButton
+                    label="Remove hook"
+                    warning="Removing a hook is irreversible from AgentScope; restore it from hook configuration or source control."
+                    icon={<Trash2 size={14} aria-hidden="true" />}
+                    onConfirm={() => onUnsupportedAction?.("remove-hook", hook)}
+                  />
                 </li>
               ))}
             </ul>

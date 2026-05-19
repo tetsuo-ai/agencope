@@ -158,8 +158,9 @@ session-log metadata appears as a warning without reading file bodies.
 Open, edit, delete, retention, disabled-by-policy, stale-index rebuild, clear,
 export, and import states are visible. Open maps to the explicit bounded
 redacted preview flow. Edit/delete require confirmation and remain fail-closed;
-other destructive and import/rebuild controls stay fail-closed, and export is
-metadata-only until a safe trust workflow is implemented.
+other destructive and import/rebuild controls stay fail-closed with clear
+irreversible warnings, and export is metadata-only until a safe trust workflow is
+implemented.
 
 Hooks and plugins are metadata-only. AgentScope discovers global and project
 hook JSON, Claude-compatible settings hooks, user/project/CLI/config plugin
@@ -177,7 +178,8 @@ fail-open error handling, reload state, and trust state without exposing env
 values. Hook runtime errors normalize to `hook_failure` timeline events with
 `fail-open` status, never permission approvals. Hook reload/add/remove and
 plugin install/update/uninstall/reload/trust workflows remain visible as
-fail-closed controls.
+fail-closed controls; hook removal and plugin uninstall require a second
+confirmation before the blocked action is recorded.
 
 The optional DAD panel stays metadata-only. It renders install status, doctor
 checks, `/dad` commands, modes, runtime data, event traces, evidence gates,
@@ -272,6 +274,9 @@ history, recent workspaces, and recent session IDs; secret-looking or oversized
 drafts/history entries are refused. The prompt dock autosaves safe drafts,
 exposes recent-prompt reload plus clear and restore controls, and truncates
 oversized pasted text before it can enter browser draft storage.
+Destructive browser actions use explicit confirmation and plain-language
+irreversible warnings. Reversible local-only actions expose restore controls,
+including prompt draft restore and replay import draft restore.
 
 Workspace-local `.agentscope/state.json` persistence is disabled by default.
 When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope stores redacted replay

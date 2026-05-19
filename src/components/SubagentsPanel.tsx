@@ -1,4 +1,4 @@
-import { Eye, GitBranch, Play, RefreshCcw, Sparkles } from "lucide-react";
+import { Eye, GitBranch, Play, RefreshCcw, Sparkles, Trash2 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import type {
   AgentRoleMetadata,
@@ -8,6 +8,7 @@ import type {
   SkillsAgentsApiSnapshot
 } from "../../server/skillsAgents";
 import type { ToolCallEvent } from "../lib/events";
+import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 export type SkillsAgentsUnsupportedAction =
   | "invoke-skill"
@@ -16,7 +17,8 @@ export type SkillsAgentsUnsupportedAction =
   | "spawn-subagent"
   | "resume-subagent"
   | "create-worktree"
-  | "apply-worktree";
+  | "apply-worktree"
+  | "remove-worktree";
 
 export interface SubagentTaskNode {
   id: string;
@@ -282,9 +284,20 @@ function SubagentTaskItem({
           Resume
         </button>
         {task.worktree && (
-          <button type="button" onClick={() => onUnsupportedAction?.("apply-worktree", task)}>
-            Apply worktree
-          </button>
+          <>
+            <ConfirmedActionButton
+              label="Apply worktree"
+              warning="Applying a worktree can overwrite local files and cannot be undone by AgentScope."
+              icon={<GitBranch size={15} aria-hidden="true" />}
+              onConfirm={() => onUnsupportedAction?.("apply-worktree", task)}
+            />
+            <ConfirmedActionButton
+              label="Remove worktree"
+              warning="Removing a worktree can discard files and cannot be undone by AgentScope."
+              icon={<Trash2 size={15} aria-hidden="true" />}
+              onConfirm={() => onUnsupportedAction?.("remove-worktree", task)}
+            />
+          </>
         )}
       </div>
       {task.children.length > 0 && (

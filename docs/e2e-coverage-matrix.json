@@ -81,7 +81,7 @@
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
       "tests": ["tests/smoke/app.spec.ts", "tests/frontend/app.test.tsx", "tests/frontend/components.test.tsx", "tests/frontend/timeline.test.ts"],
-      "manualVerification": ["Verify timeline selection, inspector copy, command palette keyboard/mouse paths, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, browser-storage migration, reconnect, last-session restore when the server reconnects without an active session, and destructive confirmations."]
+      "manualVerification": ["Verify timeline selection, inspector copy, command palette keyboard/mouse paths, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, browser-storage migration, reconnect, last-session restore when the server reconnects without an active session, destructive confirmations, irreversible warnings, and browser-only restore affordances."]
     },
     {
       "section": "Sessions And Replay",

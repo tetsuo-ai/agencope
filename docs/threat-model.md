@@ -35,7 +35,7 @@ treated as local but potentially sensitive surfaces.
 | Oversized HTTP, WebSocket, or replay payload exhausts the app | Shared byte limits in `src/lib/security.ts`, Express JSON limits, WebSocket max payloads, and replay import validation |
 | Raw payloads, screenshots, logs, or artifacts leak secrets | Raw debug gate, redaction, truncation metadata, deterministic screenshot fixtures, schema-versioned exports, and docs warnings |
 | Unsupported ACP permission/request is accidentally approved | Fail-closed request handling, visible unsupported UI state, and tests |
-| Browser-only destructive controls mutate local state silently | Explicit safety audit events for session load, exports, replay import, permission decisions, fail-closed actions, browser reset, and local-state deletion |
+| Browser-only destructive controls mutate local state silently | Explicit confirmations, irreversible warnings, restore affordances where possible, and safety audit events for session load, exports, replay import, permission decisions, fail-closed actions, browser reset, and local-state deletion |
 | Forks weaken security without updating docs/tests | Schema, TODO, E2E, docs, and security contract checks |
 
 ## Non-Goals

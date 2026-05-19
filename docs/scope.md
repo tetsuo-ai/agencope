@@ -57,6 +57,9 @@ minimal label.
 - Observability and export controls for searchable normalized event metadata,
   raw-debug-gated details, redacted Markdown transcripts, schema-versioned JSON
   replay bundles, local static replay HTML, and replay import validation.
+- Confirmed destructive controls for rewind, kill task, clear run, discard,
+  worktree apply/remove, memory delete, plugin uninstall, and hook remove, with
+  restore affordances for reversible browser-only drafts.
 - Performance diagnostics for shared retention limits, render-strategy hints,
   event-memory estimates, local/browser state counters, reliability counters,
   diagnostics refresh, and browser-state reset.
