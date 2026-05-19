@@ -232,7 +232,7 @@ function skillConflictReason(
   builtInNames: Set<string>
 ): string | undefined {
   const conflicts = [...skill.conflicts];
-  if ((nameCounts.get(skill.name.toLowerCase()) ?? 0) > 1) {
+  if (nameCounts.get(skill.name.toLowerCase())! > 1) {
     conflicts.push("another skill with the same command name");
   }
   if (builtInNames.has(skill.name.toLowerCase())) {

@@ -1648,7 +1648,8 @@
         "tests/server/ExtensionRouter.test.ts",
         "tests/contract/sessionLifecycleCompletion.test.ts",
         "tests/contract/productSurfacesCompletion.test.ts",
-        "tests/contract/qualityRequirementsCompletion.test.ts"
+        "tests/contract/qualityRequirementsCompletion.test.ts",
+        "tests/contract/ciCompletion.test.ts"
       ],
       "docs": [
         "AGENTS.md",
@@ -1661,9 +1662,10 @@
       "manualVerification": [
         "Audit every TODO row, contract mapping, validation command, docs update, changelog entry, and local commit before completion.",
         "Verify permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD are visible product surfaces with implementation, tests, docs, and fail-closed behavior where mutation or execution is unsupported.",
-        "Verify performance, reliability, privacy, security, data retention, release, dependency, and compatibility requirements have implementation, tests, docs, matrix evidence, and CI or validation coverage."
+        "Verify performance, reliability, privacy, security, data retention, release, dependency, and compatibility requirements have implementation, tests, docs, matrix evidence, and CI or validation coverage.",
+        "Verify CI evidence by running `npm run test:all` and `npm audit --omit=dev`, and inspect `.github/workflows/ci.yml` for the same hosted completion gates."
       ],
-      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement, fail-closed documented Grok extension method coverage, explicit session lifecycle completion evidence for create/load/inspect/replay/export/reconnect recovery, product-surface evidence for permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD, and quality evidence for performance, reliability, privacy, security, data retention, release, dependency, and compatibility.",
+      "notes": "Final completion criteria for AgentScope core and full scope, including executable E2E user-flow coverage enforcement, fail-closed documented Grok extension method coverage, explicit session lifecycle completion evidence for create/load/inspect/replay/export/reconnect recovery, product-surface evidence for permissions, sandbox, yolo, raw debug, MCP, hooks, plugins, memory, subagents, background tasks, terminal diagnostics, config, auth, rules, themes, and DAD, quality evidence for performance, reliability, privacy, security, data retention, release, dependency, and compatibility, and CI evidence for local `npm run test:all`, production dependency audit, and hosted workflow parity.",
       "edgeCases": {
         "malformedInput": "Definition Of Done rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Definition Of Done covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

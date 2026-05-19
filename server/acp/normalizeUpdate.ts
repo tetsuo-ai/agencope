@@ -54,9 +54,16 @@ export function normalizeUpdate(
   if (isSessionNotification(message.method)) {
     const params = asRecord(message.params);
     const notification = asRecord(params.notification ?? params.update ?? params);
+    const updateType = String(
+      notification.type ??
+        notification.kind ??
+        notification.event ??
+        notification.notificationType ??
+        "session_notification"
+    );
     const sessionId = stringOrUndefined(params.sessionId ?? notification.sessionId);
     const metadata = eventMetadata(params, notification, sessionId, "acp");
-    return [sessionNotification(notification, "session_notification", metadata, options)];
+    return [sessionNotification(notification, updateType, metadata, options)];
   }
 
   if (!isSessionUpdate(message.method)) {

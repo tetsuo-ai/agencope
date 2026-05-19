@@ -913,6 +913,6 @@ These commands must pass before any section is called complete:
 - [x] 100% coverage remains enforced.
 - [x] 100% end-to-end user-flow coverage remains enforced.
 - [x] Real Grok smoke tests pass locally.
-- [ ] CI passes.
+- [x] CI passes.
 - [x] Changelog and docs reflect the completed section.
 - [x] Work is committed locally to `main` with no attribution.

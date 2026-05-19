@@ -55,7 +55,7 @@ export function CommandPalette({
       return;
     }
 
-    const dialog = dialogRef.current;
+    const dialog = dialogRef.current as HTMLElement;
     const onDialogKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Tab") {
         trapTabFocus(event, dialog);
@@ -194,7 +194,7 @@ function navigateCommandButtons(
   buttons[nextIndex]?.focus();
 }
 
-function trapTabFocus(event: globalThis.KeyboardEvent, root: HTMLElement | null): void {
+function trapTabFocus(event: globalThis.KeyboardEvent, root: HTMLElement): void {
   const focusable = focusableElements(root);
   if (focusable.length === 0) {
     return;
@@ -218,10 +218,7 @@ function commandButtons(root: Element | null): HTMLButtonElement[] {
     : [];
 }
 
-function focusableElements(root: HTMLElement | null): HTMLElement[] {
-  if (!root) {
-    return [];
-  }
+function focusableElements(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(
     "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])"
   )).filter((element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true");

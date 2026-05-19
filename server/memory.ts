@@ -1,4 +1,4 @@
-import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
 import type { Dirent, Stats } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { redactSecrets, type AgentScopeConfig } from "./config";
@@ -249,10 +249,6 @@ function memoryEnvState(value: string | undefined): MemorySettingsSnapshot["env"
   return "unset";
 }
 
-function discoverMemoryItems(root: string, home: string): MemoryMetadataItem[] {
-  return discoverMemoryItemSources(root, home).map((source) => source.item);
-}
-
 function discoverMemoryItemSources(root: string, home: string, warnings: string[] = []): MemoryItemSource[] {
   if (!existsSync(root)) {
     return [];
@@ -346,30 +342,33 @@ function readBoundedUtf8(
   path: string,
   maxBytes: number
 ): { content: string; truncated: boolean; originalBytes: number } | null {
-  const stats = safeStat(path);
-  if (!stats?.isFile()) {
-    return null;
-  }
-
-  const bytesToRead = Math.min(stats.size, maxBytes + 1);
-  const buffer = Buffer.alloc(bytesToRead);
   let fd: number | null = null;
   try {
     fd = openSync(path, "r");
+    const stats = fstatSync(fd);
+    const bytesToRead = Math.min(stats.size, maxBytes + 1);
+    const buffer = Buffer.alloc(bytesToRead);
     const bytesRead = readSync(fd, buffer, 0, bytesToRead, 0);
     const truncated = stats.size > maxBytes || bytesRead > maxBytes;
-    return {
+    const preview = {
       content: buffer.subarray(0, Math.min(bytesRead, maxBytes)).toString("utf8"),
       truncated,
       originalBytes: stats.size
     };
+    closeMemoryFile(fd);
+    fd = null;
+    return preview;
   } catch {
+    closeMemoryFile(fd);
     return null;
-  } finally {
-    if (fd !== null) {
-      closeSync(fd);
-    }
   }
+}
+
+function closeMemoryFile(fd: number | null): void {
+  if (fd === null) {
+    return;
+  }
+  closeSync(fd);
 }
 
 function redactMemoryPreview(value: string, home: string, workspace: string): string {

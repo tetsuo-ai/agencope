@@ -110,7 +110,7 @@ export function EventLog({
                 <details>
                   <summary>Raw</summary>
                   <pre>{truncatePreviewText(
-                    JSON.stringify(entry.payload.raw, null, 2) ?? "null",
+                    JSON.stringify(entry.payload.raw, null, 2) as string,
                     PERFORMANCE_LIMITS.rawJsonPreviewChars
                   )}</pre>
                 </details>
@@ -137,7 +137,7 @@ export function EventLog({
 function eventLogPayload(event: AgentScopeEvent, debugRaw: boolean): string {
   const payload = debugRaw ? event : { ...event, raw: undefined };
   return truncatePreviewText(
-    JSON.stringify(payload, null, 2) ?? "null",
+    JSON.stringify(payload, null, 2) as string,
     PERFORMANCE_LIMITS.rawJsonPreviewChars
   );
 }
@@ -146,11 +146,8 @@ function navigateEventLogRows(event: KeyboardEvent<HTMLLIElement>): void {
   if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
     return;
   }
-  const rows = Array.from(event.currentTarget.parentElement?.querySelectorAll<HTMLLIElement>("li[tabindex='0']") ?? []);
+  const rows = Array.from((event.currentTarget.parentElement as HTMLElement).querySelectorAll<HTMLLIElement>("li[tabindex='0']"));
   const currentIndex = rows.indexOf(event.currentTarget);
-  if (currentIndex === -1 || rows.length === 0) {
-    return;
-  }
   event.preventDefault();
   const nextIndex = event.key === "Home"
     ? 0

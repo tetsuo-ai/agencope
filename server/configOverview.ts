@@ -1093,7 +1093,7 @@ function sandboxConfigDetails(path: string, home: string): string[] {
         network ? `network ${formatSandboxValue(network[1], home)}` : "",
         sensitive > 0 ? `${sensitive} sensitive path fields` : ""
       ].filter(Boolean).join(", ");
-      return `profile ${redactDisplay(profile, home)}: ${suffix || "configured"}`;
+      return `profile ${redactDisplay(profile, home)}: ${suffix}`;
     });
     const networkDetails = entries
       .filter(([key]) => key.toLowerCase().includes("network"))
@@ -1123,10 +1123,8 @@ function sandboxSensitivePathKey(key: string): boolean {
 function formatSandboxValue(value: unknown, home: string): string {
   const raw = Array.isArray(value)
     ? value.map((item) => formatSandboxValue(item, home)).join(", ")
-    : typeof value === "string" || typeof value === "number" || typeof value === "boolean"
-      ? String(value)
-      : JSON.stringify(value);
-  const redacted = redactDisplay(raw ?? "unknown", home);
+    : String(value);
+  const redacted = redactDisplay(raw, home);
   return redacted.length > 160 ? `${redacted.slice(0, 157)}...` : redacted;
 }
 

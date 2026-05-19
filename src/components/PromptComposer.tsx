@@ -87,9 +87,6 @@ export function PromptComposer({
     textareaRef.current?.focus();
   };
   const restoreDraft = () => {
-    if (restorableDraft.length === 0) {
-      return;
-    }
     setText(restorableDraft);
     setPasteWarning("");
     updateDraft(templateId, restorableDraft);
@@ -348,7 +345,7 @@ export function PromptComposer({
 }
 
 function formatPromptHistoryLabel(entry: BrowserPromptHistoryEntry): string {
-  const firstLine = entry.text.trim().split(/\r?\n/, 1)[0] ?? "Prompt";
+  const firstLine = entry.text.trim().split(/\r?\n/, 1)[0] || "Prompt";
   const label = firstLine.length > 72 ? `${firstLine.slice(0, 69)}...` : firstLine;
   return `${label} - ${formatHistoryDate(entry.submittedAt)}`;
 }

@@ -22,7 +22,9 @@ test.beforeEach(async ({ page }) => {
       }
 
       time,
-      .inspector-meta dd {
+      .inspector-meta dd,
+      .related-events span,
+      .json-preview {
         color: transparent !important;
         text-shadow: none !important;
       }

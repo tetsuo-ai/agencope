@@ -792,14 +792,12 @@ export function App() {
     setLocalStateError("");
     try {
       const cleared = await clearLocalStateHistory();
-      setLocalStateSnapshot((current) => current
-        ? { ...current, state: cleared.state, warnings: cleared.warnings }
-        : {
-            schemaVersion: 1,
-            enabled: true,
-            state: cleared.state,
-            warnings: cleared.warnings
-          });
+      setLocalStateSnapshot({
+        schemaVersion: 1,
+        enabled: true,
+        state: cleared.state,
+        warnings: cleared.warnings
+      });
       emitSafetyAudit(
         "local_state_clear_history",
         ".agentscope/history",
@@ -1005,8 +1003,8 @@ export function App() {
     commitBrowserStorage(addCommandHistory(browserStorageRef.current, {
       id: item.id,
       label: item.label,
-      ...(item.shortcut ? { shortcut: item.shortcut } : {}),
-      ...(item.source ? { source: item.source } : {})
+      shortcut: item.shortcut,
+      source: item.source
     }));
   };
 
@@ -1136,14 +1134,12 @@ export function App() {
       dispatch({ type: "event", event });
     }
 
-    const lastEventId = replayedEvents.at(-1)?.id ?? null;
-    if (lastEventId) {
-      setSelectedTimelineId(lastEventId);
-      updateTimelineState({
-        selectedEventId: lastEventId,
-        scrollAnchorId: lastEventId
-      });
-    }
+    const lastEventId = replayedEvents[replayedEvents.length - 1].id;
+    setSelectedTimelineId(lastEventId);
+    updateTimelineState({
+      selectedEventId: lastEventId,
+      scrollAnchorId: lastEventId
+    });
   };
 
   const clearCurrentRun = () => {

@@ -51,7 +51,8 @@ describe("frontend library uncovered edge cases", () => {
       recentWorkspaces: [
         42,
         { path: "\0" },
-        { path: "/repo", lastSessionId: "session-1", updatedAt: "2026-05-19T00:00:00.000Z" }
+        { path: "/repo", lastSessionId: "session-1", updatedAt: "2026-05-19T00:00:00.000Z" },
+        { path: "/repo-two", lastSessionId: "   ", updatedAt: "2026-05-19T00:00:01.000Z" }
       ],
       demoFixtures: false
     });
@@ -75,6 +76,11 @@ describe("frontend library uncovered edge cases", () => {
         path: "/repo",
         lastSessionId: "session-1",
         updatedAt: "2026-05-19T00:00:00.000Z"
+      },
+      {
+        path: "/repo-two",
+        lastSessionId: null,
+        updatedAt: "2026-05-19T00:00:01.000Z"
       }
     ]);
   });
@@ -90,6 +96,18 @@ describe("frontend library uncovered edge cases", () => {
 
     expect(saveBrowserStorage(defaultBrowserStorageState(), storage).warnings).toEqual([
       BROWSER_STORAGE_WRITE_WARNING
+    ]);
+
+    const quotaStorage = {
+      getItem: () => null,
+      setItem: () => {
+        throw { code: 22 };
+      },
+      removeItem: () => undefined
+    };
+
+    expect(saveBrowserStorage(defaultBrowserStorageState(), quotaStorage).warnings).toEqual([
+      "Browser storage quota was exceeded."
     ]);
   });
 
@@ -137,6 +155,21 @@ describe("frontend library uncovered edge cases", () => {
           sessionCount: "1",
           latestUpdatedAt: "2026-05-19T00:00:00.000Z",
           sessionIds: ["session-1"]
+        }]
+      }
+    }))).toEqual({
+      ok: false,
+      error: "Local state session index is malformed."
+    });
+    expect(validateLocalStateApiResponse(localStateResponse({
+      sessionIndex: {
+        ...localStatePayload().sessionIndex,
+        workspaces: [{
+          workspace: "/repo",
+          sessionCount: 1,
+          latestUpdatedAt: "2026-05-19T00:00:00.000Z",
+          sessionIds: ["session-1"],
+          extra: true
         }]
       }
     }))).toEqual({
@@ -226,6 +259,11 @@ describe("frontend library uncovered edge cases", () => {
       command: "/review",
       reason: expect.stringContaining("another skill with the same command name")
     });
+    expect(slashCommandHints("/solo", createSlashCommandDefinitions([
+      skill({ id: "skill:local:solo", name: "solo" })
+    ]))).toEqual([
+      expect.objectContaining({ name: "solo", conflict: undefined })
+    ]);
   });
 
   it("extracts tool file changes from fallback payload branches", () => {

@@ -14,7 +14,12 @@ test("shows raw ACP payload details when debug raw mode is enabled", async ({ pa
 
   await expect(page.getByText("raw allowed", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /send prompt/i }).click();
-  const rawDetails = page.locator("details").first();
+  const rawDetails = page
+    .getByRole("listitem")
+    .filter({ hasText: /x\.ai\/fs\/list/ })
+    .locator("details")
+    .filter({ hasText: "Raw" })
+    .first();
   await expect(rawDetails.locator("summary")).toHaveText("Raw");
   await rawDetails.locator("summary").click();
   await expect(rawDetails.locator("pre")).toBeVisible();

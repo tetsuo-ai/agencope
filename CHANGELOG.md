@@ -26,6 +26,8 @@ All notable changes to AgentScope will be documented in this file.
   fail-closed until AgentScope owns a safe implementation.
 - Added executable TODO, Grok-doc, E2E coverage, schema, docs, and setup doctor
   contract gates for the completion system.
+- Added CI completion evidence that keeps the hosted workflow aligned with the
+  local `test:all` gate and production dependency audit.
 - Tightened the TODO completion contract so each section must document required
   edge cases, category-specific manual verification, and fail completion on
   fixture-only evidence or TODO/FIXME comments in required implementation files.

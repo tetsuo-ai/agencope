@@ -75,7 +75,7 @@ export function startServer(
   const { server, runtime, config } = created;
 
   server.on("error", (error: NodeJS.ErrnoException) => {
-    handleServerError(error, config);
+    handleServerError(error, config, exit);
   });
 
   server.listen(config.port, config.host, () => {

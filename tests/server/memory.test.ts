@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -362,6 +362,32 @@ describe("memory metadata inspection", () => {
         items: []
       });
     } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("returns null when a redacted preview file cannot be opened", () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-read-failure-"));
+    const home = join(root, "home");
+    const workspace = join(root, "repo");
+    const memoryPath = join(home, ".grok", "memory", "MEMORY.md");
+    mkdirSync(join(home, ".grok", "memory"), { recursive: true });
+    mkdirSync(join(workspace, ".git"), { recursive: true });
+    writeFileSync(memoryPath, "memory content");
+    chmodSync(memoryPath, 0o000);
+
+    try {
+      const config = loadConfig(
+        {
+          HOME: home,
+          AGENTSCOPE_WORKSPACE: workspace,
+          AGENTSCOPE_GROK_ARGS: "agent stdio"
+        },
+        workspace
+      );
+      expect(previewMemoryContent(config, "global-memory", { HOME: home })).toBeNull();
+    } finally {
+      chmodSync(memoryPath, 0o600);
       rmSync(root, { recursive: true, force: true });
     }
   });
