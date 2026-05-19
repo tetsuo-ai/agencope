@@ -545,9 +545,9 @@
         "docs/scope.md"
       ],
       "manualVerification": [
-        "Exercise keyboard and mouse command palette paths, timeline selection, inspector copy, reconnect, prompt draft persistence, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, export, and destructive-confirmation flows."
+        "Exercise keyboard and mouse command palette paths, timeline selection, inspector copy, reconnect, last-session restore when the server reconnects without an active session, prompt draft persistence, timeline search, category filters, follow-stream pause/resume, scroll-anchor restoration, export, and destructive-confirmation flows."
       ],
-      "notes": "Expected behavior for user interactions, browser storage policy, timeline selection, persisted timeline controls, command palette, and safety-sensitive actions.",
+      "notes": "Expected behavior for user interactions, browser storage policy, reconnect last-session restore, timeline selection, persisted timeline controls, command palette, and safety-sensitive actions.",
       "edgeCases": {
         "malformedInput": "Interaction Model rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Interaction Model covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

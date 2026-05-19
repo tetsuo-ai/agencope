@@ -30,6 +30,8 @@ All notable changes to AgentScope will be documented in this file.
 - Added responsive cockpit breakpoints for tablet collapsed navigation,
   inspector drawer behavior, mobile timeline-first ordering, secondary mobile
   panels, a full-width inspector sheet, and compact sticky prompt dock.
+- Added one-shot browser reconnect restoration for the last safe stored session
+  when the server reconnects without an active session.
 - Added heading-level Grok documentation inventory snapshots and feature matrix
   validation, plus a CI snapshot freshness check for vendored Grok docs.
 - Tightened Grok documentation coverage so local source hash drift, heading

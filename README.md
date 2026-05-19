@@ -397,9 +397,11 @@ are in [Demo and screenshots](docs/demo.md).
 - Prompt lifecycle: duplicate sends are rejected while a turn is running, the
   prompt panel exposes a Stop action backed by `cancelPrompt`, manual Retry
   resubmits the last prompt as typed text parts, reconnect restores active
-  prompt state without replaying the turn, prompt submission emits a bounded
-  redacted `user_prompt` event, and prompt completion/cancel/error emits
-  `prompt_result` for replay and the timeline. Local slash
+  prompt state without replaying the turn, a reconnect with no active server
+  session loads the last safe browser-stored session once, prompt submission
+  emits a bounded redacted `user_prompt` event, and prompt
+  completion/cancel/error emits `prompt_result` for replay and the timeline.
+  Local slash
   commands are parsed before reaching Grok: `/new`, `/load <session-id>`,
   `/doctor`, `/copy-session`, and `/stop` route locally, while unsupported
   slash commands render visible fail-closed errors. Keyboard paths cover

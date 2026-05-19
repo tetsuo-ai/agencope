@@ -9,6 +9,8 @@ minimal label.
 - `grok agent stdio` ACP subprocess.
 - Session create/load.
 - Prompt submission.
+- Browser reconnect with stable client identity and one-shot restore of the
+  last safe browser-stored session when the server has no active session.
 - Normalized events.
 - Timeline-first cockpit shell.
 - Center run timeline for submitted user prompts, assistant messages, thoughts,

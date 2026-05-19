@@ -212,8 +212,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   runs setup-doctor, local-state, MCP, config overview, memory, hooks/plugins,
   and skills/agents refreshes, stores safe browser draft/session/timeline
   metadata, displays release/compatibility metadata, fetches versioned
-  diagnostics, and wires prompt, session,
-  permission, safety-audit, inspector-copy, event-export, timeline-control,
+  diagnostics, restores the last safe browser-stored session when reconnecting
+  without an active server session, and wires prompt, session, permission,
+  safety-audit, inspector-copy, event-export, timeline-control,
   browser-state-reset, and command-palette actions.
 - `src/components/AppShell.tsx`: provides the top system bar, left setup rail,
   center run stage, responsive inspector drawer/sheet, sticky prompt dock, and

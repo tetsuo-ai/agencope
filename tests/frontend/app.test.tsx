@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App, copySessionToClipboard } from "../../src/App";
-import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
+import {
+  AGENTSCOPE_BROWSER_STORAGE_KEY,
+  AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION
+} from "../../src/lib/browserStorage";
 import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
 import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
 import { buildHeadlessCommand, defaultHeadlessOptions, summarizeHeadlessExit } from "../../src/lib/headlessLab";
@@ -444,6 +447,44 @@ describe("App", () => {
       session: { sessionId: "reconnected-session", workspace: "/repo" }
     }));
     expect(screen.getAllByText("reconnected-session").length).toBeGreaterThan(1);
+    vi.useRealTimers();
+  });
+
+  it("restores the last browser session when reconnecting without an active server session", () => {
+    vi.useFakeTimers();
+    localStorage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
+      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      promptDraft: null,
+      ui: {
+        density: "comfortable",
+        selectedPanel: "timeline",
+        timeline: {
+          query: "",
+          filters: {},
+          followStream: true,
+          selectedEventId: null,
+          scrollAnchorId: null
+        }
+      },
+      recentSessions: ["last-session"],
+      demoFixtures: false
+    }));
+
+    render(<App />);
+    emitState(connectedState({
+      session: { sessionId: null, workspace: "/repo" }
+    }));
+    expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "last-session" });
+
+    client.send.mockClear();
+    act(() => client.handlers?.onClose?.());
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    emitState(connectedState({
+      session: { sessionId: null, workspace: "/repo" }
+    }));
+    expect(client.send).not.toHaveBeenCalledWith({ type: "loadSession", sessionId: "last-session" });
     vi.useRealTimers();
   });
 

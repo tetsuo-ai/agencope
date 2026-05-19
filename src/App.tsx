@@ -255,6 +255,7 @@ export function App() {
   );
   const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
   const connectionRef = useRef<AgentScopeConnection | null>(null);
+  const restoredSessionIdsRef = useRef<Set<string>>(new Set());
   const templates = useMemo(() => getPromptTemplates(), []);
   const slashCommands = useMemo(
     () => createSlashCommandDefinitions(skillsAgentsSnapshot?.skills ?? []),
@@ -698,6 +699,28 @@ export function App() {
       void loadLocalState();
     }
   }, [state.server.session.sessionId]);
+
+  useEffect(() => {
+    if (
+      state.server.connection !== "connected" ||
+      state.server.session.sessionId ||
+      state.server.promptStatus === "running"
+    ) {
+      return;
+    }
+
+    const lastSessionId = browserStorageRef.current.recentSessions[0];
+    if (!lastSessionId || restoredSessionIdsRef.current.has(lastSessionId)) {
+      return;
+    }
+
+    restoredSessionIdsRef.current.add(lastSessionId);
+    connectionRef.current?.send({ type: "loadSession", sessionId: lastSessionId });
+  }, [
+    state.server.connection,
+    state.server.promptStatus,
+    state.server.session.sessionId
+  ]);
 
   const copySession = () => {
     const copiedSession = copySessionToClipboard(state.server.session.sessionId);
