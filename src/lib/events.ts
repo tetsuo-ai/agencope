@@ -152,6 +152,15 @@ export interface SessionReadyEvent extends BaseAgentScopeEvent {
   session: SessionMetadata;
 }
 
+export interface UserPromptEvent extends BaseAgentScopeEvent {
+  type: "user_prompt";
+  sessionId: string;
+  text: string;
+  summary: string;
+  partCount: number;
+  attachmentCount: number;
+}
+
 export interface AgentMessageChunkEvent extends BaseAgentScopeEvent {
   type: "agent_message_chunk";
   sessionId?: string;
@@ -383,6 +392,7 @@ export interface SafetyAuditEvent extends BaseAgentScopeEvent {
 
 export type AgentScopeEvent =
   | SessionReadyEvent
+  | UserPromptEvent
   | AgentMessageChunkEvent
   | AgentThoughtChunkEvent
   | ToolCallEvent
@@ -737,6 +747,13 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
     case "session_ready":
       return hasOnlyEventKeys(value, ["session"]) &&
         isSessionMetadata(value.session);
+    case "user_prompt":
+      return hasOnlyEventKeys(value, ["sessionId", "text", "summary", "partCount", "attachmentCount"]) &&
+        typeof value.sessionId === "string" &&
+        typeof value.text === "string" &&
+        typeof value.summary === "string" &&
+        isNonNegativeInteger(value.partCount) &&
+        isNonNegativeInteger(value.attachmentCount);
     case "agent_message_chunk":
     case "agent_thought_chunk":
       return hasOnlyEventKeys(value, ["sessionId", "text"]) &&
@@ -915,6 +932,10 @@ function isOptionalToolCallAnnotations(value: unknown): value is ToolCallAnnotat
 
 function isOptionalNumber(value: unknown): value is number | undefined {
   return value === undefined || typeof value === "number";
+}
+
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
 function isOptionalEventSource(value: unknown): value is AgentScopeEventSource | undefined {

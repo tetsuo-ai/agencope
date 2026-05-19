@@ -366,6 +366,10 @@
       ],
       "targetFiles": [
         "src/App.tsx",
+        "server/runtime.ts",
+        "src/lib/events.ts",
+        "src/lib/timeline.ts",
+        "src/lib/observability.ts",
         "src/components/AppShell.tsx",
         "src/components/RunTimeline.tsx",
         "src/components/TimelineItem.tsx",
@@ -379,6 +383,10 @@
       "testFiles": [
         "tests/frontend/app.test.tsx",
         "tests/frontend/components.test.tsx",
+        "tests/frontend/events.test.ts",
+        "tests/frontend/timeline.test.ts",
+        "tests/server/runtime.test.ts",
+        "tests/integration/backend.test.ts",
         "tests/smoke/app.spec.ts",
         "tests/visual/app.visual.spec.ts"
       ],
@@ -388,9 +396,9 @@
         "README.md"
       ],
       "manualVerification": [
-        "Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming, selected timeline items, the left rail navigator, prompt templates, saved-run counts, setup doctor, command palette, inspector rail, and sticky prompt dock."
+        "Inspect desktop, tablet, and mobile cockpit layout with live mocked streaming, submitted user prompts, assistant messages, thoughts, tool calls, plans, permissions, file changes, terminal tasks, background tasks, MCP calls, memory events, hooks, plugin events, session events, errors, selected timeline items, the left rail navigator, prompt templates, saved-run counts, setup doctor, command palette, inspector rail, and sticky prompt dock."
       ],
-      "notes": "Timeline-first cockpit shell with top system bar, left setup/navigation rail, center run timeline, right inspector, prompt dock, responsive layout, and contained shell errors.",
+      "notes": "Timeline-first cockpit shell with top system bar, left setup/navigation rail, center run timeline covering submitted user prompts and normalized runtime categories, right inspector, prompt dock, responsive layout, and contained shell errors.",
       "edgeCases": {
         "malformedInput": "UI Vision rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "UI Vision covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

@@ -69,6 +69,7 @@ describe("backend integration", () => {
       ws,
       (entry) => entry.type === "state" && entry.state.promptStatus === "running"
     );
+    const userPrompt = waitForEvent(ws, "user_prompt");
     const thought = waitForEvent(ws, "agent_thought_chunk");
     const tool = waitForEvent(ws, "tool_call");
     const plan = waitForEvent(ws, "plan_updated");
@@ -88,6 +89,7 @@ describe("backend integration", () => {
       type: "state",
       state: { promptStatus: "running" }
     });
+    const userPromptEvent = await userPrompt;
     const thoughtEvent = await thought;
     const toolEvent = await tool;
     const planEvent = await plan;
@@ -105,6 +107,18 @@ describe("backend integration", () => {
       state: { promptStatus: "complete" }
     });
 
+    expect(userPromptEvent).toMatchObject({
+      type: "event",
+      event: {
+        type: "user_prompt",
+        text: "Summarize the repo.",
+        summary: "Submitted 1 prompt part: Summarize the repo.",
+        source: "client",
+        correlationId: expect.any(String),
+        targetClientId: expect.any(String),
+        sequence: expect.any(Number)
+      }
+    });
     expect(thoughtEvent).toMatchObject({
       type: "event",
       event: {
@@ -130,7 +144,7 @@ describe("backend integration", () => {
       type: "event",
       event: { type: "agent_message_chunk", text: /mocked Grok Build ACP events/ }
     });
-    const sequences = [thoughtEvent, toolEvent, planEvent, messageEvent].map((entry) => {
+    const sequences = [userPromptEvent, thoughtEvent, toolEvent, planEvent, messageEvent].map((entry) => {
       if (entry.type !== "event") {
         throw new Error("Expected event envelope");
       }

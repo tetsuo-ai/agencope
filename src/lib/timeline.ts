@@ -72,6 +72,9 @@ export function normalizeTimelineFilters(value: unknown): TimelineFilterState {
 }
 
 export function timelineFilterKeyForType(type: string): TimelineFilterKey {
+  if (type === "user_prompt") {
+    return "messages";
+  }
   if (type === "agent_message_chunk") {
     return "messages";
   }

@@ -446,6 +446,7 @@ describe("observability and replay exports", () => {
 
     expect(fixture.map((event) => event.type)).toEqual([
       "session_ready",
+      "user_prompt",
       "agent_message_chunk",
       "agent_thought_chunk",
       "tool_call",

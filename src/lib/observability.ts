@@ -530,6 +530,7 @@ function staticReplayStyles(): string {
 export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): AgentScopeEvent[] {
   return [
     { id: "session", type: "session_ready", timestamp: now, session: { sessionId: "fixture", workspace: "/repo" } },
+    { id: "user-prompt", type: "user_prompt", timestamp: now, sessionId: "fixture", text: "Summarize this repository.", summary: "Submitted 1 prompt part: Summarize this repository.", partCount: 1, attachmentCount: 0 },
     { id: "message", type: "agent_message_chunk", timestamp: now, text: "Hello" },
     { id: "thought", type: "agent_thought_chunk", timestamp: now, text: "Thinking" },
     { id: "tool", type: "tool_call", timestamp: now, name: "x.ai/fs/read_file", status: "done", risk: "read", category: "filesystem" },
@@ -606,6 +607,8 @@ function eventLabel(event: AgentScopeEvent): string {
 
 function markdownBody(event: AgentScopeEvent): string {
   switch (event.type) {
+    case "user_prompt":
+      return safeText(event.text);
     case "agent_message_chunk":
     case "agent_thought_chunk":
       return safeText(event.text);

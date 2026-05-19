@@ -334,7 +334,7 @@ side panels explain, steer, and audit the timeline.
   sandbox, memory, raw debug, and yolo state.
 - [x] Add a left rail for sessions, workspace, prompt templates, command
   palette, saved runs, setup doctor, and primary navigation.
-- [ ] Add a center run timeline for user prompts, assistant messages, thoughts,
+- [x] Add a center run timeline for user prompts, assistant messages, thoughts,
   tool calls, plans, permissions, file changes, terminal tasks, background
   tasks, MCP calls, memory events, hooks, plugin events, session events, and
   errors.

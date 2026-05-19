@@ -138,7 +138,7 @@ function iconForType(type: string) {
   if (type.includes("error") || type.includes("unsupported")) {
     return AlertTriangle;
   }
-  if (type.includes("message")) {
+  if (type.includes("message") || type.includes("prompt")) {
     return FileText;
   }
   return Circle;

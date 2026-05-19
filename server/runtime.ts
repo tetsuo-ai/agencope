@@ -5,7 +5,8 @@ import type {
   ClientPromptAttachmentReference,
   ErrorEvent,
   ProcessLifecycleEvent,
-  SessionMetadata
+  SessionMetadata,
+  UserPromptEvent
 } from "../src/lib/events";
 import { makeEventId } from "../src/lib/events";
 import {
@@ -27,6 +28,9 @@ const PROMPT_QUEUE_POLICY: AgentScopeState["promptQueuePolicy"] = {
   retry: "manual",
   reconnect: "restore-active-state"
 };
+
+const PROMPT_EVENT_TEXT_MAX_CHARS = 2000;
+const PROMPT_EVENT_SUMMARY_MAX_CHARS = 140;
 
 export interface RuntimeActionContext {
   clientId?: string;
@@ -195,6 +199,7 @@ export class AgentScopeRuntime {
 
     const promptContext = contextWithCorrelation(context, "prompt");
     this.promptStatus = "running";
+    this.emitUserPrompt(sessionId, input, promptContext);
     try {
       const result = await this.withActionContext(promptContext, () =>
         acp.prompt(sessionId, input.parts)
@@ -428,6 +433,29 @@ export class AgentScopeRuntime {
     this.emit(this.enrichEvent(event, "runtime", context));
   }
 
+  private emitUserPrompt(
+    sessionId: string,
+    input: NormalizedRuntimePromptInput,
+    context: RuntimeActionContext
+  ): void {
+    const text = promptEventText(input.text);
+    const event: UserPromptEvent = {
+      id: makeEventId("user-prompt"),
+      type: "user_prompt",
+      timestamp: new Date().toISOString(),
+      sessionId,
+      text,
+      summary: promptEventSummary(
+        text,
+        input.parts.length,
+        input.attachments?.length ?? 0
+      ),
+      partCount: input.parts.length,
+      attachmentCount: input.attachments?.length ?? 0
+    };
+    this.emit(this.enrichEvent(event, "client", context));
+  }
+
   private emitPromptResult(
     sessionId: string,
     status: "complete" | "cancelled" | "error",
@@ -558,6 +586,29 @@ function normalizeRuntimePromptInput(prompt: string | RuntimePromptInput): Norma
     parts: parts && parts.length > 0 ? parts : [{ type: "text", text }],
     attachments: prompt.attachments
   };
+}
+
+function promptEventText(text: string): string {
+  return compactPromptText(redactSecrets(text), PROMPT_EVENT_TEXT_MAX_CHARS);
+}
+
+function promptEventSummary(
+  text: string,
+  partCount: number,
+  attachmentCount: number
+): string {
+  const partLabel = partCount === 1 ? "part" : "parts";
+  const attachmentLabel = attachmentCount === 1 ? "attachment reference" : "attachment references";
+  const attachmentSuffix = attachmentCount > 0
+    ? `, ${attachmentCount} ${attachmentLabel}`
+    : "";
+  return `Submitted ${partCount} prompt ${partLabel}${attachmentSuffix}: ${compactPromptText(text, PROMPT_EVENT_SUMMARY_MAX_CHARS)}`;
+}
+
+function compactPromptText(text: string, maxChars: number): string {
+  return text.length > maxChars
+    ? `${text.slice(0, Math.max(0, maxChars - 3))}...`
+    : text;
 }
 
 export function setupErrorMessage(error: unknown): string {

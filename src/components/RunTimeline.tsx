@@ -120,7 +120,7 @@ export function RunTimeline({
       {entries.length === 0 ? (
         <div className="timeline-empty">
           <h3>No run activity yet</h3>
-          <p>Submit a prompt to watch messages, thoughts, tools, plans, permissions, and errors stream here.</p>
+          <p>Submit a prompt to watch user prompts, messages, thoughts, tools, plans, permissions, runtime activity, and errors stream here.</p>
         </div>
       ) : visibleEntries.length === 0 ? (
         <div className="timeline-empty">
@@ -161,6 +161,8 @@ export function timelineEntriesFromEvents(events: AgentScopeEvent[]): TimelineEn
 
 function eventTitle(event: AgentScopeEvent): string {
   switch (event.type) {
+    case "user_prompt":
+      return "User prompt";
     case "agent_message_chunk":
       return "Assistant message";
     case "agent_thought_chunk":
@@ -202,6 +204,8 @@ function eventTitle(event: AgentScopeEvent): string {
 
 function eventSummary(event: AgentScopeEvent): string {
   switch (event.type) {
+    case "user_prompt":
+      return compact(event.text);
     case "agent_message_chunk":
     case "agent_thought_chunk":
       return compact(event.text);

@@ -221,6 +221,11 @@ describe("message and event schema contracts", () => {
       { ...baseEvent("session_ready", { session: connectedState().session }), extra: true },
       baseEvent("session_ready", { session: { sessionId: "s1" } }),
       baseEvent("session_ready", { session: { sessionId: "s1", workspace: "/repo", model: 1 } }),
+      baseEvent("user_prompt", { text: "hello", summary: "Submitted", partCount: 1, attachmentCount: 0 }),
+      baseEvent("user_prompt", { sessionId: "s1", text: 1, summary: "Submitted", partCount: 1, attachmentCount: 0 }),
+      baseEvent("user_prompt", { sessionId: "s1", text: "hello", summary: 1, partCount: 1, attachmentCount: 0 }),
+      baseEvent("user_prompt", { sessionId: "s1", text: "hello", summary: "Submitted", partCount: -1, attachmentCount: 0 }),
+      baseEvent("user_prompt", { sessionId: "s1", text: "hello", summary: "Submitted", partCount: 1, attachmentCount: 0.5 }),
       baseEvent("agent_message_chunk"),
       baseEvent("agent_thought_chunk", { sessionId: 1, text: "thinking" }),
       baseEvent("tool_call", { sessionId: "s1", name: "read", status: "done", risk: "destructive", category: "filesystem" }),
@@ -451,6 +456,13 @@ function validEvents(): AgentScopeEvent[] {
         loadedFromEnv: false,
         model: "grok-build"
       }
+    }),
+    baseEvent("user_prompt", {
+      sessionId: "s1",
+      text: "Summarize this repository.",
+      summary: "Submitted 1 prompt part: Summarize this repository.",
+      partCount: 1,
+      attachmentCount: 0
     }),
     baseEvent("agent_message_chunk", { sessionId: "s1", text: "hello" }),
     baseEvent("agent_thought_chunk", { text: "thinking" }),

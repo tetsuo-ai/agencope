@@ -53,6 +53,7 @@ describe("timeline control policy", () => {
 
   it("maps known and future event types to timeline filter buckets", () => {
     expect(timelineFilterKeyForType("agent_message_chunk")).toBe("messages");
+    expect(timelineFilterKeyForType("user_prompt")).toBe("messages");
     expect(timelineFilterKeyForType("prompt_result")).toBe("messages");
     expect(timelineFilterKeyForType("agent_thought_chunk")).toBe("thoughts");
     expect(timelineFilterKeyForType("runtime_activity")).toBe("tools");

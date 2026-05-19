@@ -188,7 +188,9 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /Assistant message/i }));
 
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "msg" }));
-    expect(screen.getByText("16 of 16")).toBeInTheDocument();
+    expect(screen.getByText(`${events.length} of ${events.length}`)).toBeInTheDocument();
+    expect(screen.getByText("User prompt")).toBeInTheDocument();
+    expect(screen.getByText("Summarize the current run")).toBeInTheDocument();
     expect(screen.getByText("Assistant message")).toBeInTheDocument();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     expect(screen.getByText("x.ai/fs/read_file")).toBeInTheDocument();
@@ -197,6 +199,13 @@ describe("dashboard components", () => {
     expect(screen.getByText("Safe Shell failed open")).toBeInTheDocument();
     expect(screen.getByText("Diff")).toBeInTheDocument();
     expect(screen.getByText("Diff completed for src/App.tsx.")).toBeInTheDocument();
+    expect(screen.getByText("File change")).toBeInTheDocument();
+    expect(screen.getByText("Terminal task")).toBeInTheDocument();
+    expect(screen.getByText("Background task")).toBeInTheDocument();
+    expect(screen.getByText("MCP tool")).toBeInTheDocument();
+    expect(screen.getByText("Memory")).toBeInTheDocument();
+    expect(screen.getByText("Hook event")).toBeInTheDocument();
+    expect(screen.getByText("Plugin event")).toBeInTheDocument();
     expect(screen.getByText("Plan update")).toBeInTheDocument();
     expect(screen.getByText("Permission request")).toBeInTheDocument();
     expect(screen.getByText("Unsupported request")).toBeInTheDocument();
@@ -317,10 +326,11 @@ describe("dashboard components", () => {
     const previousScrollIntoView = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scrollIntoView;
     const timelineState = defaultTimelineControlsState();
+    const timelineEvents = allTimelineEvents();
 
     const { container, rerender } = render(
       <RunTimeline
-        events={allTimelineEvents()}
+        events={timelineEvents}
         selectedId={null}
         query="read_file"
         filters={timelineState.filters}
@@ -334,7 +344,7 @@ describe("dashboard components", () => {
       />
     );
 
-    expect(screen.getByText("1 of 16")).toBeInTheDocument();
+    expect(screen.getByText(`1 of ${timelineEvents.length}`)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "permission" }
     });
@@ -1473,7 +1483,7 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByText("Performance")).toBeInTheDocument();
-    expect(screen.getByText(/16 retained \/ 16 observed/i)).toBeInTheDocument();
+    expect(screen.getByText(`${allTimelineEvents().length} retained / ${allTimelineEvents().length} observed`)).toBeInTheDocument();
     expect(screen.getByText(/2 sessions \/ 5 draft chars/i)).toBeInTheDocument();
     expect(screen.getByText(/1 clients \/ 3 dropped sends/i)).toBeInTheDocument();
     expect(screen.getByText("Browser storage warning.")).toBeInTheDocument();
@@ -3992,6 +4002,16 @@ function allTimelineEvents(): AgentScopeEvent[] {
   const timestamp = new Date().toISOString();
   return [
     {
+      id: "user-prompt",
+      type: "user_prompt",
+      timestamp,
+      sessionId: "session-1",
+      text: "Summarize the current run",
+      summary: "Submitted 1 prompt part: Summarize the current run",
+      partCount: 1,
+      attachmentCount: 0
+    },
+    {
       id: "msg",
       type: "agent_message_chunk",
       timestamp,
@@ -4032,6 +4052,17 @@ function allTimelineEvents(): AgentScopeEvent[] {
       output: { stderr: "safe" }
     },
     {
+      id: "memory",
+      type: "memory_runtime",
+      timestamp,
+      sessionId: "session-1",
+      kind: "flush",
+      status: "saved",
+      summary: "Memory saved by /flush.",
+      path: "~/.grok/memory/project/session.md",
+      resultCount: 1
+    },
+    {
       id: "runtime-activity",
       type: "runtime_activity",
       timestamp,
@@ -4041,6 +4072,74 @@ function allTimelineEvents(): AgentScopeEvent[] {
       summary: "Diff completed for src/App.tsx.",
       target: "src/App.tsx",
       risk: "write"
+    },
+    {
+      id: "file-change",
+      type: "runtime_activity",
+      timestamp,
+      kind: "file_change",
+      status: "completed",
+      label: "File change",
+      summary: "File change completed for src/styles.css.",
+      target: "src/styles.css",
+      risk: "write"
+    },
+    {
+      id: "terminal-task",
+      type: "runtime_activity",
+      timestamp,
+      kind: "terminal_task",
+      status: "running",
+      label: "Terminal task",
+      summary: "Terminal task running for npm run test.",
+      target: "npm run test",
+      risk: "execute",
+      taskId: "terminal-1"
+    },
+    {
+      id: "background-task",
+      type: "runtime_activity",
+      timestamp,
+      kind: "background_task",
+      status: "running",
+      label: "Background task",
+      summary: "Background task running for dev server.",
+      target: "dev server",
+      risk: "execute",
+      taskId: "background-1"
+    },
+    {
+      id: "mcp-tool",
+      type: "runtime_activity",
+      timestamp,
+      kind: "mcp_tool",
+      status: "completed",
+      label: "MCP tool",
+      summary: "MCP tool completed for project-mcp/read_repo.",
+      target: "project-mcp/read_repo",
+      risk: "read"
+    },
+    {
+      id: "hook-event",
+      type: "runtime_activity",
+      timestamp,
+      kind: "hook",
+      status: "completed",
+      label: "Hook event",
+      summary: "Hook event completed for PreToolUse.",
+      target: "PreToolUse",
+      risk: "execute"
+    },
+    {
+      id: "plugin-event",
+      type: "runtime_activity",
+      timestamp,
+      kind: "plugin",
+      status: "completed",
+      label: "Plugin event",
+      summary: "Plugin event completed for Project Guard.",
+      target: "Project Guard",
+      risk: "execute"
     },
     {
       id: "plan",

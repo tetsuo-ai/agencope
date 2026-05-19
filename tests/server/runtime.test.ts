@@ -183,10 +183,20 @@ describe("AgentScopeRuntime failure modes", () => {
     const runtime = new AgentScopeRuntime(testConfig());
     runtimes.push(runtime);
     const events: Array<{ type: string; code?: string }> = [];
+    const userPrompts: Array<{
+      type: string;
+      text?: string;
+      summary?: string;
+      partCount?: number;
+      attachmentCount?: number;
+    }> = [];
     let capturedParts: unknown;
     runtime.onEvent((event) => {
       if (event.type === "error") {
         events.push(event);
+      }
+      if (event.type === "user_prompt") {
+        userPrompts.push(event);
       }
     });
     (runtime as unknown as {
@@ -213,6 +223,8 @@ describe("AgentScopeRuntime failure modes", () => {
     expect(capturedParts).toEqual([{ type: "text", text: "from parts" }]);
     await runtime.prompt({ text: "text only" });
     expect(capturedParts).toEqual([{ type: "text", text: "text only" }]);
+    await runtime.prompt("api_key=secret-value");
+    expect(capturedParts).toEqual([{ type: "text", text: "api_key=secret-value" }]);
 
     await runtime.prompt("");
     await runtime.prompt({ text: "" });
@@ -222,6 +234,25 @@ describe("AgentScopeRuntime failure modes", () => {
       expect.objectContaining({ code: "PROMPT_EMPTY" }),
       expect.objectContaining({ code: "PROMPT_EMPTY" }),
       expect.objectContaining({ code: "PROMPT_EMPTY" })
+    ]);
+    expect(userPrompts).toEqual([
+      expect.objectContaining({
+        type: "user_prompt",
+        text: "from parts",
+        partCount: 1,
+        attachmentCount: 0
+      }),
+      expect.objectContaining({
+        type: "user_prompt",
+        text: "text only",
+        partCount: 1,
+        attachmentCount: 0
+      }),
+      expect.objectContaining({
+        type: "user_prompt",
+        text: "[redacted]",
+        summary: "Submitted 1 prompt part: [redacted]"
+      })
     ]);
     expect(runtime.state().promptStatus).toBe("error");
   });
@@ -468,8 +499,17 @@ describe("AgentScopeRuntime failure modes", () => {
     const promptEvents = events.filter((event) => event.correlationId === "turn-1");
     expect(promptEvents.length).toBeGreaterThan(0);
     expect(promptEvents.every((event) => event.targetClientId === "client-1")).toBe(true);
-    expect(promptEvents.every((event) => event.source === "acp" || event.source === "runtime")).toBe(true);
+    expect(promptEvents.every((event) =>
+      event.source === "acp" || event.source === "runtime" || event.source === "client"
+    )).toBe(true);
     expect(promptEvents).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        type: "user_prompt",
+        source: "client",
+        targetClientId: "client-1",
+        correlationId: "turn-1",
+        text: "Trigger known permission"
+      }),
       expect.objectContaining({
         type: "permission_requested",
         source: "acp",
@@ -554,12 +594,12 @@ describe("AgentScopeRuntime failure modes", () => {
       correlationId: "context-turn"
     });
 
-    expect(events[0]).toMatchObject({
+    expect(events.find((event) => event.type === "permission_requested")).toMatchObject({
       type: "permission_requested",
       source: "acp",
       targetClientId: "source-client",
       correlationId: "source-turn",
-      sequence: 1
+      sequence: 2
     });
   });
 

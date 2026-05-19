@@ -118,8 +118,9 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   configured workspace, session ID, created timestamp, loaded-from-env flag, and
   active model metadata. Prompt lifecycle policy rejects duplicate submissions
   while running, allows one in-flight prompt, exposes `cancelPrompt` for stop
-  actions, records complete/error prompt state, emits `PromptResultEvent` for
-  final ACP prompt results, cancellations, and failures, and publishes the
+  actions, records complete/error prompt state, emits bounded redacted
+  `UserPromptEvent` entries for submitted prompts, emits `PromptResultEvent`
+  for final ACP prompt results, cancellations, and failures, and publishes the
   queue policy in state so reconnect and retry behavior stay visible.
   `runtime.diagnostics()` exposes versioned process, WebSocket, HTTP, and
   local-state counters through `/api/diagnostics` and health output.
@@ -218,8 +219,10 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   center run stage, right inspector rail, sticky prompt dock, and status row.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
   AgentScope events into bounded timeline entries for the latest run activity
-  with search, category filters, tool-category routing for terminal/MCP/memory/
-  background activity, follow-stream controls, and scroll anchor restoration.
+  with search, category filters, submitted user prompts, assistant messages,
+  thoughts, tool calls, plans, permissions, file changes, terminal tasks,
+  background tasks, MCP calls, memory events, hooks, plugin events, session
+  events, errors, follow-stream controls, and scroll anchor restoration.
 - `src/components/InspectorRail.tsx`: owns the selected-event rail layout and
   delegates detail rendering to `EventInspector`.
 - `src/components/EventInspector.tsx`: renders the selected timeline item's

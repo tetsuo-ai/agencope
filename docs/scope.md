@@ -11,8 +11,10 @@ minimal label.
 - Prompt submission.
 - Normalized events.
 - Timeline-first cockpit shell.
-- Center run timeline for messages, thoughts, tools, plans, permissions,
-  lifecycle events, raw-debug events, and errors.
+- Center run timeline for submitted user prompts, assistant messages, thoughts,
+  tools, plans, permissions, file changes, terminal tasks, background tasks,
+  MCP calls, memory events, hooks, plugin events, session events, lifecycle
+  events, raw-debug events, and errors.
 - Timeline search, category filters, follow-stream controls, selected-entry
   persistence, and scroll-anchor restoration.
 - Right inspector rail for the selected timeline item, including audit
