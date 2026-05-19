@@ -1073,6 +1073,23 @@ li {
   margin-top: 10px;
 }
 
+.grok-session-browser,
+.session-filter-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.session-filter-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 0.35fr);
+}
+
+.session-filter-grid label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .session-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1097,6 +1114,24 @@ li {
 .session-row small {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.grok-session-row {
+  align-items: start;
+}
+
+.metadata-grid {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 8px;
+}
+
+.metadata-grid dt,
+.metadata-grid dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
 }
 
 .local-state-manager {
@@ -1678,6 +1713,11 @@ summary {
 
   .event-log-controls,
   .event-log li {
+    grid-template-columns: 1fr;
+  }
+
+  .session-filter-grid,
+  .session-row {
     grid-template-columns: 1fr;
   }
 }

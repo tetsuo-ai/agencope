@@ -1,18 +1,24 @@
 import type { AgentScopeState } from "../lib/events";
+import type { GrokSessionsApiSnapshot } from "../lib/grokSessions";
 import {
   LOCAL_STATE_SESSION_RENDER_LIMIT,
   type LocalStateApiSnapshot,
   type LocalStateSessionRecord
 } from "../lib/localState";
+import { GrokSessionBrowser } from "./GrokSessionBrowser";
 import { LocalStateManager } from "./LocalStateManager";
 import { SessionBrowser, type SessionUnsupportedAction } from "./SessionBrowser";
 
 interface SessionsPanelProps {
   state: AgentScopeState;
   localState: LocalStateApiSnapshot | null;
+  grokSessions?: GrokSessionsApiSnapshot | null;
   loading: boolean;
   error: string;
+  grokSessionsLoading?: boolean;
+  grokSessionsError?: string;
   onRefresh: () => void;
+  onRefreshGrokSessions?: () => void;
   onDelete: () => void;
   onLoadSession: (sessionId: string) => void;
   onUnsupportedSessionAction?: (action: SessionUnsupportedAction, session: LocalStateSessionRecord) => void;
@@ -21,9 +27,13 @@ interface SessionsPanelProps {
 export function SessionsPanel({
   state,
   localState,
+  grokSessions = null,
   loading,
   error,
+  grokSessionsLoading = false,
+  grokSessionsError = "",
   onRefresh,
+  onRefreshGrokSessions = onRefresh,
   onDelete,
   onLoadSession,
   onUnsupportedSessionAction
@@ -44,6 +54,14 @@ export function SessionsPanel({
         <dt>Worktrees</dt>
         <dd>Available only through explicit user action. Never automatic.</dd>
       </dl>
+      <GrokSessionBrowser
+        snapshot={grokSessions}
+        loading={grokSessionsLoading}
+        error={grokSessionsError}
+        disabled={state.connection !== "connected"}
+        onRefresh={onRefreshGrokSessions}
+        onLoadSession={onLoadSession}
+      />
       <LocalStateManager
         localState={localState}
         loading={loading}

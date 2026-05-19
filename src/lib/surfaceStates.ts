@@ -49,6 +49,7 @@ const SURFACE_DESCRIPTORS: SurfaceDescriptor[] = [
   ["Event Log", "EventLog"],
   ["Export Dialog", "ExportDialog"],
   ["Extension Panel Host", "ExtensionPanelHost"],
+  ["Grok Session Browser", "GrokSessionBrowser"],
   ["Headless Lab", "HeadlessLab"],
   ["Hook Plugin Inspector", "HookPluginInspector"],
   ["Inspector Rail", "InspectorRail"],

@@ -162,6 +162,16 @@
       "expectedExports": ["AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION", "AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION", "AgentScopeLocalState", "AgentScopeLocalStateSnapshot", "LocalStateStore", "LocalStateApiSnapshot", "defaultLocalState", "normalizeLocalState", "validateLocalStateApiResponse", "validateDeleteLocalStateResponse", "fetchLocalStateSnapshot", "deleteLocalStateSnapshot"]
     },
     {
+      "id": "grok-session-summaries",
+      "versioned": true,
+      "sources": ["server/grokSessions.ts", "server/routes/health.ts", "src/lib/grokSessions.ts", "src/components/GrokSessionBrowser.tsx", "src/components/SessionsPanel.tsx"],
+      "consumers": ["src/App.tsx", "README.md", "docs/safety.md", "docs/architecture.md"],
+      "tests": ["tests/server/grokSessions.test.ts", "tests/server/routes.test.ts", "tests/frontend/grokSessions.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "migrations": "Grok session summary responses carry AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION. Future fields must preserve metadata-only discovery from bounded summary.json/signals.json files, keep transcript/update logs out of the summary API, redact display strings, validate browser payloads before rendering, and update server, route, component, app, docs, and schema tests together.",
+      "validation": "Grok session reader tests, HTTP route tests, frontend schema tests, component/app tests, docs drift checks, and schema contract checks.",
+      "expectedExports": ["AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION", "GROK_SESSION_SUMMARY_MAX_BYTES", "GROK_SESSION_SIGNALS_MAX_BYTES", "GROK_SESSION_DISCOVERY_LIMIT", "GROK_SESSION_DISK_ENTRY_LIMIT", "GROK_SESSION_RENDER_LIMIT", "GrokSessionSummary", "GrokSessionsApiSnapshot", "inspectGrokSessions", "validateGrokSessionsApiResponse", "fetchGrokSessionsSnapshot"]
+    },
+    {
       "id": "browser-storage",
       "versioned": true,
       "sources": ["src/lib/browserStorage.ts", "src/lib/timeline.ts"],

@@ -12,6 +12,7 @@ import { EventLog } from "../../src/components/EventLog";
 import { EventInspector } from "../../src/components/EventInspector";
 import { ExportDialog } from "../../src/components/ExportDialog";
 import { ExtensionPanelHost } from "../../src/components/ExtensionPanelHost";
+import { GrokSessionBrowser } from "../../src/components/GrokSessionBrowser";
 import { HeadlessLab } from "../../src/components/HeadlessLab";
 import { HookPluginInspector } from "../../src/components/HookPluginInspector";
 import { InspectorRail } from "../../src/components/InspectorRail";
@@ -1051,6 +1052,108 @@ describe("dashboard components", () => {
 
     rerender(<SessionBrowser sessions={[]} disabled={false} onLoadSession={onLoadSession} />);
     expect(screen.getByText(/No recent session rows/i)).toBeInTheDocument();
+  });
+
+  it("renders and filters Grok session summaries with full metadata", () => {
+    const onRefresh = vi.fn();
+    const onLoadSession = vi.fn();
+    const { rerender } = render(
+      <GrokSessionBrowser
+        snapshot={null}
+        loading={true}
+        error=""
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText("Loading Grok session summaries.")).toBeInTheDocument();
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={null}
+        loading={false}
+        error="Grok sessions failed."
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText("Grok sessions failed.")).toBeInTheDocument();
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={grokSessionsPayload({ sessions: [], warnings: ["No directory."] })}
+        loading={false}
+        error=""
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText("No directory.")).toBeInTheDocument();
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={grokSessionsPayload({ sessions: [], warnings: [] })}
+        loading={false}
+        error=""
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getByText("No Grok sessions discovered.")).toBeInTheDocument();
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={grokSessionsPayload()}
+        loading={false}
+        error=""
+        disabled={false}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    const list = screen.getByLabelText("Grok session summaries");
+    expect(within(list).getByText("Repo audit")).toBeInTheDocument();
+    expect(within(list).getAllByText("grok-build")).toHaveLength(2);
+    expect(within(list).getByText("parent-1")).toBeInTheDocument();
+    expect(within(list).getByText("10 input, 20 output, 30 total")).toBeInTheDocument();
+    expect(within(list).getByText("1.0 KB")).toBeInTheDocument();
+    expect(within(list).getByText("2.0 MB")).toBeInTheDocument();
+    expect(within(list).getByText("missing plan.json")).toBeInTheDocument();
+    expect(screen.getByText("Root warning.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /refresh grok sessions/i }));
+    fireEvent.click(within(list).getAllByRole("button", { name: /^load$/i })[0]);
+    expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onLoadSession).toHaveBeenCalledWith("session-1");
+
+    fireEvent.change(screen.getByLabelText("Filter Grok sessions by workspace, title, model, date, status, or parent"), {
+      target: { value: "nope" }
+    });
+    fireEvent.change(screen.getByLabelText("Filter Grok sessions by status"), {
+      target: { value: "warning" }
+    });
+    expect(screen.getByText("No Grok sessions match current filters.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Filter Grok sessions by workspace, title, model, date, status, or parent"), {
+      target: { value: "" }
+    });
+    fireEvent.change(screen.getByLabelText("Filter Grok sessions by status"), {
+      target: { value: "all" }
+    });
+
+    rerender(
+      <GrokSessionBrowser
+        snapshot={grokSessionsPayload()}
+        loading={false}
+        error=""
+        disabled={true}
+        onRefresh={onRefresh}
+        onLoadSession={onLoadSession}
+      />
+    );
+    expect(screen.getAllByRole("button", { name: /^load$/i })[0]).toBeDisabled();
   });
 
   it("contains render failures inside error boundaries", () => {
@@ -3475,7 +3578,7 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
 
 function localStatePayload(overrides: Record<string, unknown> = {}) {
   return {
-    schemaVersion: 1,
+    schemaVersion: 1 as const,
     updatedAt: "2026-05-18T00:00:00.000Z",
     retention: {
       maxRecentSessions: 50,
@@ -3502,6 +3605,65 @@ function localStatePayload(overrides: Record<string, unknown> = {}) {
         event: { text: "safe" }
       }
     ],
+    ...overrides
+  };
+}
+
+function grokSessionsPayload(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: 1 as const,
+    root: "~/.grok/sessions",
+    sessions: [
+      {
+        sessionId: "session-1",
+        workspace: "~/repo",
+        encodedWorkspace: "%2Frepo",
+        title: "Repo audit",
+        model: "grok-build",
+        createdAt: "2026-05-18T00:00:00.000Z",
+        updatedAt: "2026-05-18T00:10:00.000Z",
+        messageCount: 4,
+        parentSessionId: "parent-1",
+        turnCount: 2,
+        tokenUsage: { input: 10, output: 20, total: 30 },
+        diskBytes: 1024,
+        status: "ready" as const,
+        warnings: ["missing plan.json"]
+      },
+      {
+        sessionId: "session-2",
+        workspace: "~/other",
+        encodedWorkspace: "%2Fother",
+        title: "Other session",
+        model: "unknown",
+        createdAt: "not-a-date",
+        updatedAt: "not-a-date",
+        messageCount: null,
+        parentSessionId: null,
+        turnCount: null,
+        tokenUsage: null,
+        diskBytes: 32,
+        status: "warning" as const,
+        warnings: []
+      },
+      {
+        sessionId: "session-3",
+        workspace: "~/archive",
+        encodedWorkspace: "%2Farchive",
+        title: "Archived session",
+        model: "grok-build",
+        createdAt: "2026-05-18T00:00:00.000Z",
+        updatedAt: "2026-05-18T00:20:00.000Z",
+        messageCount: 1,
+        parentSessionId: null,
+        turnCount: 1,
+        tokenUsage: {},
+        diskBytes: 2 * 1024 * 1024,
+        status: "ready" as const,
+        warnings: []
+      }
+    ],
+    warnings: ["Root warning."],
     ...overrides
   };
 }

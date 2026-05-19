@@ -101,6 +101,10 @@ All notable changes to AgentScope will be documented in this file.
 - Added a validated browser local-state client plus Sessions panel controls for
   local-state refresh, safe deletion, replay counts, warnings, and loading
   persisted recent sessions.
+- Added read-only Grok session summary discovery from `~/.grok/sessions/`,
+  browser-validated `/api/grok-sessions` loading, cross-workspace filters, and
+  Sessions panel metadata for titles, models, timestamps, parent sessions,
+  message/turn counts, token usage, warnings, and disk footprint.
 - Added a versioned Setup Doctor contract shared by `npm run doctor`,
   `/api/doctor`, and the React panel, with remediation metadata for Grok,
   workspace, safety, MCP, local-state, platform, Playwright, and validation

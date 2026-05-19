@@ -94,6 +94,10 @@ import {
   type PerformanceSnapshot
 } from "./lib/performance";
 import {
+  fetchGrokSessionsSnapshot,
+  type GrokSessionsApiSnapshot
+} from "./lib/grokSessions";
+import {
   deleteLocalStateSnapshot,
   fetchLocalStateSnapshot,
   type LocalStateApiSnapshot,
@@ -224,6 +228,9 @@ export function App() {
   const [localStateSnapshot, setLocalStateSnapshot] = useState<LocalStateApiSnapshot | null>(null);
   const [localStateLoading, setLocalStateLoading] = useState(false);
   const [localStateError, setLocalStateError] = useState("");
+  const [grokSessionsSnapshot, setGrokSessionsSnapshot] = useState<GrokSessionsApiSnapshot | null>(null);
+  const [grokSessionsLoading, setGrokSessionsLoading] = useState(false);
+  const [grokSessionsError, setGrokSessionsError] = useState("");
   const [diagnosticsSnapshot, setDiagnosticsSnapshot] = useState<AgentScopeDiagnosticsSnapshot | null>(null);
   const [diagnosticsLoading, setDiagnosticsLoading] = useState(false);
   const [diagnosticsError, setDiagnosticsError] = useState("");
@@ -383,6 +390,18 @@ export function App() {
       setLocalStateError(error instanceof Error ? error.message : "Local state could not be loaded.");
     } finally {
       setLocalStateLoading(false);
+    }
+  };
+
+  const loadGrokSessions = async () => {
+    setGrokSessionsLoading(true);
+    setGrokSessionsError("");
+    try {
+      setGrokSessionsSnapshot(await fetchGrokSessionsSnapshot());
+    } catch (error) {
+      setGrokSessionsError(error instanceof Error ? error.message : "Grok sessions could not be loaded.");
+    } finally {
+      setGrokSessionsLoading(false);
     }
   };
 
@@ -708,6 +727,7 @@ export function App() {
   useEffect(() => {
     void loadDoctor();
     void loadLocalState();
+    void loadGrokSessions();
     void loadDiagnostics();
     void loadMcpServers();
     void loadConfigOverview();
@@ -728,6 +748,7 @@ export function App() {
     if (sessionId) {
       commitBrowserStorage(addRecentSession(browserStorageRef.current, sessionId));
       void loadLocalState();
+      void loadGrokSessions();
     }
   }, [state.server.session.sessionId]);
 
@@ -1057,9 +1078,13 @@ export function App() {
             <SessionsPanel
               state={state.server}
               localState={localStateSnapshot}
+              grokSessions={grokSessionsSnapshot}
               loading={localStateLoading}
               error={localStateError}
+              grokSessionsLoading={grokSessionsLoading}
+              grokSessionsError={grokSessionsError}
               onRefresh={() => void loadLocalState()}
+              onRefreshGrokSessions={() => void loadGrokSessions()}
               onDelete={() => void clearLocalState()}
               onLoadSession={loadSessionFromUi}
               onUnsupportedSessionAction={blockUnsupportedSessionAction}

@@ -180,6 +180,18 @@ Browser-state reset is intentionally scoped to `localStorage` data owned by
 AgentScope. It does not delete `.agentscope/`, Grok sessions, workspace files,
 or user/project configuration.
 
+## Grok Sessions
+
+The Grok sessions view is metadata-only. `/api/grok-sessions` reads bounded
+`summary.json` and `signals.json` files under `~/.grok/sessions/`, computes a
+bounded disk footprint from directory stats, and redacts display strings before
+returning them to the browser. The summary view does not read `updates.jsonl`,
+`chat_history.jsonl`, plans, rewind points, or other transcript-bearing files.
+
+Malformed, oversized, undecodable, missing, and truncated session metadata is
+reported as recoverable warnings in the Sessions panel. The browser validates
+the versioned response before rendering filters, metadata, or load controls.
+
 ## Memory
 
 Grok memory can contain private project and session context. AgentScope inspects

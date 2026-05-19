@@ -356,6 +356,58 @@ describe("routes", () => {
     }
   });
 
+  it("exposes read-only Grok session summaries through the HTTP route", async () => {
+    const root = mkdtempSync(join(tmpdir(), "agentscope-route-grok-sessions-"));
+    const home = join(root, "home");
+    const workspace = join(home, "repo-token=route-secret");
+    const sessionDir = join(home, ".grok", "sessions", encodeURIComponent(workspace), "route-session");
+    mkdirSync(sessionDir, { recursive: true });
+    writeFileSync(join(sessionDir, "summary.json"), JSON.stringify({
+      title: "Route token=title-secret",
+      model: "grok-build",
+      updated_at: "2026-05-04T10:00:00.000Z",
+      message_count: 3
+    }));
+    writeFileSync(join(sessionDir, "signals.json"), JSON.stringify({
+      turn_count: 2,
+      token_usage: { input: 4, output: 5, total: 9 }
+    }));
+    writeFileSync(join(sessionDir, "updates.jsonl"), "password=raw-secret");
+    const created = createApp(loadConfig({
+      HOME: home,
+      AGENTSCOPE_GROK_BIN: process.execPath,
+      AGENTSCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
+    }, process.cwd()));
+    await new Promise<void>((resolve) => created.server.listen(0, "127.0.0.1", resolve));
+    const address = created.server.address() as AddressInfo;
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    try {
+      const snapshot = await fetchJson(`${baseUrl}/api/grok-sessions`);
+      expect(snapshot).toMatchObject({
+        schemaVersion: 1,
+        root: "~/.grok/sessions",
+        sessions: [{
+          sessionId: "route-session",
+          workspace: "~/repo-[redacted]",
+          title: "Route [redacted]",
+          model: "grok-build",
+          messageCount: 3,
+          turnCount: 2,
+          tokenUsage: { input: 4, output: 5, total: 9 }
+        }]
+      });
+      expect(JSON.stringify(snapshot)).not.toContain("route-secret");
+      expect(JSON.stringify(snapshot)).not.toContain("title-secret");
+      expect(JSON.stringify(snapshot)).not.toContain("raw-secret");
+    } finally {
+      created.runtime.dispose();
+      created.server.closeAllConnections();
+      await new Promise<void>((resolve) => created.server.close(() => resolve()));
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("serves redacted skill previews and rejects malformed preview requests", async () => {
     const root = mkdtempSync(join(tmpdir(), "agentscope-route-skills-"));
     const home = join(root, "home");

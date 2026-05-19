@@ -89,8 +89,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts", "tests/frontend/localState.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
-      "manualVerification": ["Verify session create/load/replay/export/recovery flows plus local-state refresh, safe delete, disabled state, warning display, and browser-side schema rejection."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/server/grokSessions.test.ts", "tests/frontend/grokSessions.test.ts", "tests/frontend/localState.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/app.test.tsx"],
+      "manualVerification": ["Verify session create/load/replay/export/recovery flows plus Grok session summary refresh, cross-workspace filters, metadata rendering, local-state refresh, safe delete, disabled state, warning display, and browser-side schema rejection."]
     },
     {
       "section": "Prompt, Slash Commands, And Command Palette",

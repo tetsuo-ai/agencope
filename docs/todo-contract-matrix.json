@@ -592,8 +592,11 @@
       "targetFiles": [
         "server/runtime.ts",
         "server/localState.ts",
+        "server/grokSessions.ts",
         "server/routes/health.ts",
         "src/lib/localState.ts",
+        "src/lib/grokSessions.ts",
+        "src/components/GrokSessionBrowser.tsx",
         "src/components/SessionsPanel.tsx",
         "src/lib/dashboardState.ts",
         "src/App.tsx"
@@ -601,8 +604,10 @@
       "testFiles": [
         "tests/server/runtime.test.ts",
         "tests/server/localState.test.ts",
+        "tests/server/grokSessions.test.ts",
         "tests/server/routes.test.ts",
         "tests/integration/backend.test.ts",
+        "tests/frontend/grokSessions.test.ts",
         "tests/frontend/localState.test.ts",
         "tests/frontend/components.test.tsx",
         "tests/frontend/app.test.tsx"
@@ -612,9 +617,9 @@
         "docs/safety.md"
       ],
       "manualVerification": [
-        "Create, load, refresh, replay, export, corrupt, recover, and delete sessions/local state without exposing secrets; verify browser-side schema rejection before rendering local-state data."
+        "Create, load, refresh, filter, replay, export, corrupt, recover, and delete sessions/local state without exposing secrets; verify Grok session summary rows across workspaces, workspace/title/model/date/status/parent filters, required metadata, bounded file warnings, and browser-side schema rejection before rendering local-state or Grok session-summary data."
       ],
-      "notes": "Session lifecycle, local-state replay metadata, migration, retention, corruption backup, safe deletion, browser-validated recent-session controls, and privacy controls.",
+      "notes": "Session lifecycle, metadata-only Grok session summary discovery, cross-workspace filtering, local-state replay metadata, migration, retention, corruption backup, safe deletion, browser-validated recent-session controls, and privacy controls.",
       "edgeCases": {
         "malformedInput": "Sessions And Replay rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Sessions And Replay covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

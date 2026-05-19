@@ -596,6 +596,9 @@ describe("App", () => {
       if (String(input) === "/api/local-state") {
         return Promise.resolve(jsonResponse(localStateApiResponse({ deleted })));
       }
+      if (String(input) === "/api/grok-sessions") {
+        return Promise.resolve(jsonResponse(grokSessionsApiResponse()));
+      }
       return Promise.resolve(new Response("not found", { status: 404 }));
     });
 
@@ -603,7 +606,11 @@ describe("App", () => {
     emitState(connectedState());
 
     const sessionList = await screen.findByLabelText("Recent persisted sessions");
+    const grokSessionList = await screen.findByLabelText("Grok session summaries");
     const localStatePanel = sessionList.closest("section") as HTMLElement;
+    expect(within(grokSessionList).getByText("Repo audit")).toBeInTheDocument();
+    fireEvent.click(within(grokSessionList).getAllByRole("button", { name: /^load$/i })[0]);
+    expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "grok-session-1" });
     expect(within(sessionList).getByText("session-2")).toBeInTheDocument();
     fireEvent.click(within(sessionList).getAllByRole("button", { name: /^load$/i })[0]);
     expect(client.send).toHaveBeenCalledWith({ type: "loadSession", sessionId: "session-1" });
@@ -1389,6 +1396,32 @@ function localStateApiResponse({ deleted = false }: { deleted?: boolean } = {}) 
             }
           ]
     },
+    warnings: []
+  };
+}
+
+function grokSessionsApiResponse() {
+  return {
+    schemaVersion: 1,
+    root: "~/.grok/sessions",
+    sessions: [
+      {
+        sessionId: "grok-session-1",
+        workspace: "~/repo",
+        encodedWorkspace: "%2Frepo",
+        title: "Repo audit",
+        model: "grok-build",
+        createdAt: "2026-05-18T00:00:00.000Z",
+        updatedAt: "2026-05-18T00:10:00.000Z",
+        messageCount: 4,
+        parentSessionId: "parent-1",
+        turnCount: 2,
+        tokenUsage: { input: 10, output: 20, total: 30 },
+        diskBytes: 1024,
+        status: "ready",
+        warnings: []
+      }
+    ],
     warnings: []
   };
 }

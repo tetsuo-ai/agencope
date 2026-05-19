@@ -348,11 +348,15 @@ are in [Demo and screenshots](docs/demo.md).
 - Setup diagnostics: `server/setupDoctor.ts`, `src/lib/setupDoctor.ts`,
   `/api/doctor`, `scripts/doctor.ts`, and `src/components/SetupDoctor.tsx`
   share one versioned report schema.
-- Local state and sessions: `server/localState.ts`, `/api/local-state`,
-  `src/lib/localState.ts`, `src/components/LocalStateManager.tsx`, and
+- Local state and sessions: `server/localState.ts`, `server/grokSessions.ts`,
+  `/api/local-state`, `/api/grok-sessions`, `src/lib/localState.ts`,
+  `src/lib/grokSessions.ts`, `src/components/LocalStateManager.tsx`,
+  `src/components/GrokSessionBrowser.tsx`, and
   `src/components/SessionBrowser.tsx` expose validated, schema-versioned
-  recent-session and replay metadata with refresh, delete, load, and fail-closed
-  share/rename controls.
+  recent-session, Grok session-summary, and replay metadata with refresh,
+  filter, delete, load, and fail-closed share/rename controls. Grok summary
+  discovery reads only bounded `summary.json` and `signals.json` metadata plus
+  directory stats; it does not read transcript or update logs for this view.
 - Extension metadata: `server/hooksPlugins.ts`, `/api/hooks-plugins`,
   `src/lib/hooksPlugins.ts`, and `src/components/HookPluginInspector.tsx`
   expose validated, metadata-only hook/plugin discovery with trust labels,

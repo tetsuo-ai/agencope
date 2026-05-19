@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import type { AgentScopeConfig } from "../config";
 import { inspectConfigOverview } from "../configOverview";
+import { inspectGrokSessions } from "../grokSessions";
 import { runHeadlessCommand, validateHeadlessRunRequest } from "../headlessRun";
 import { inspectHooksPlugins } from "../hooksPlugins";
 import { inspectMemory, previewMemoryContent } from "../memory";
@@ -133,6 +134,10 @@ export function registerHealthRoutes(
       state: snapshot.state,
       warnings: snapshot.warnings
     });
+  });
+
+  app.get("/api/grok-sessions", (_request, response) => {
+    response.json(inspectGrokSessions(config));
   });
 
   app.get("/api/doctor", async (_request, response) => {
