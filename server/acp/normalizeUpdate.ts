@@ -27,6 +27,10 @@ import type {
   UnsupportedRequestEvent
 } from "../../src/lib/events";
 import { makeEventId } from "../../src/lib/events";
+import {
+  normalizePermissionOperation,
+  normalizePermissionScopeSupport
+} from "../../src/lib/permissionModel";
 import { redactSecrets, sanitizeForDisplay } from "../config";
 import type { JsonRpcNotification, JsonRpcRequest } from "./AcpTypes";
 import { routeGrokExtensionMethod } from "./ExtensionRouter";
@@ -353,6 +357,21 @@ function permissionRequested(
       permission.summary ??
       permission.message
   );
+  const scopeSupport = normalizePermissionScopeSupport(
+    update.scopeSupport ??
+      update.supportedScopes ??
+      update.scopes ??
+      request.scopeSupport ??
+      request.supportedScopes ??
+      request.scopes ??
+      permission.scopeSupport ??
+      permission.supportedScopes ??
+      permission.scopes
+  );
+  const operation = normalizePermissionOperation(
+    update.operation ?? request.operation ?? permission.operation,
+    method
+  );
 
   return {
     id: makeEventId("permission"),
@@ -370,6 +389,8 @@ function permissionRequested(
     ),
     method,
     status: permissionStatus(update.status ?? update.state ?? request.status ?? permission.status),
+    operation,
+    scopeSupport,
     summary: redactEventText(
       explicitSummary ?? `Grok requested permission for ${method}. Review before choosing approve or deny.`
     ),

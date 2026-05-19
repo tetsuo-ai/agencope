@@ -7,6 +7,11 @@ import type {
   SessionReadyEvent
 } from "../../src/lib/events";
 import { makeEventId } from "../../src/lib/events";
+import {
+  normalizePermissionOperation,
+  normalizePermissionScopeSupport,
+  unsupportedPermissionScopeSupport
+} from "../../src/lib/permissionModel";
 import { redactSecrets, sanitizeForDisplay, type AgentScopeConfig } from "../config";
 import type {
   AcpSession,
@@ -285,6 +290,8 @@ export class AcpClient {
       requestId: request.id,
       method: request.method,
       status: "unsupported",
+      operation: normalizePermissionOperation(undefined, request.method),
+      scopeSupport: unsupportedPermissionScopeSupport(),
       summary: unsupported.summary,
       workspace: this.options.config.workspace,
       risk: unsupported.risk,
@@ -309,6 +316,7 @@ export class AcpClient {
       : {};
     const toolName = redactSecrets(String(params.toolName ?? params.tool ?? params.method ?? request.method));
     const route = routeGrokExtensionMethod(toolName);
+    const methodText = `${request.method} ${toolName}`;
     return {
       id: makeEventId("permission"),
       type: "permission_requested",
@@ -316,6 +324,10 @@ export class AcpClient {
       requestId: request.id,
       method: request.method,
       status: "pending",
+      operation: normalizePermissionOperation(params.operation, methodText),
+      scopeSupport: normalizePermissionScopeSupport(
+        params.scopeSupport ?? params.supportedScopes ?? params.scopes
+      ),
       summary: `Grok requested permission for ${toolName}. Review before choosing approve or deny.`,
       workspace: this.options.config.workspace,
       risk: route.risk === "unknown" ? classifyToolRisk(toolName) : route.risk,

@@ -15,6 +15,33 @@ export type PromptStatus = "idle" | "running" | "complete" | "error";
 
 export type ToolRisk = "unknown" | "read" | "write" | "execute" | "network";
 
+export type PermissionOperation =
+  | "read"
+  | "write"
+  | "execute"
+  | "network"
+  | "mcp"
+  | "terminal"
+  | "filesystem"
+  | "git"
+  | "worktree"
+  | "memory"
+  | "hook"
+  | "plugin"
+  | "unknown";
+
+export type PermissionDecisionScope =
+  | "one-time"
+  | "session"
+  | "workspace"
+  | "time-bounded";
+
+export interface PermissionScopeSupport {
+  scope: PermissionDecisionScope;
+  supported: boolean;
+  reason?: string;
+}
+
 export type GrokExtensionCategory =
   | "filesystem"
   | "git"
@@ -286,6 +313,8 @@ export interface PermissionRequestedEvent extends BaseAgentScopeEvent {
   requestId: string | number | null;
   method: string;
   status: PermissionStatus;
+  operation?: PermissionOperation;
+  scopeSupport?: PermissionScopeSupport[];
   summary: string;
   workspace: string;
   risk: ToolRisk;
@@ -800,11 +829,13 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
         Array.isArray(value.entries) &&
         value.entries.every(isPlanEntry);
     case "permission_requested":
-      return hasOnlyEventKeys(value, ["sessionId", "requestId", "method", "status", "summary", "workspace", "risk", "extensionCategory", "reason"]) &&
+      return hasOnlyEventKeys(value, ["sessionId", "requestId", "method", "status", "operation", "scopeSupport", "summary", "workspace", "risk", "extensionCategory", "reason"]) &&
         isOptionalString(value.sessionId) &&
         isRequestId(value.requestId) &&
         typeof value.method === "string" &&
         isPermissionStatus(value.status) &&
+        isOptionalPermissionOperation(value.operation) &&
+        isOptionalPermissionScopeSupport(value.scopeSupport) &&
         typeof value.summary === "string" &&
         typeof value.workspace === "string" &&
         isToolRisk(value.risk) &&
@@ -1036,6 +1067,38 @@ function isProcessLifecyclePhase(value: unknown): value is ProcessLifecyclePhase
 
 function isPermissionStatus(value: unknown): value is PermissionStatus {
   return ["pending", "blocked", "approved", "denied", "expired", "unsupported"].includes(String(value));
+}
+
+function isOptionalPermissionOperation(value: unknown): value is PermissionOperation | undefined {
+  return value === undefined || [
+    "read",
+    "write",
+    "execute",
+    "network",
+    "mcp",
+    "terminal",
+    "filesystem",
+    "git",
+    "worktree",
+    "memory",
+    "hook",
+    "plugin",
+    "unknown"
+  ].includes(String(value));
+}
+
+function isOptionalPermissionScopeSupport(value: unknown): value is PermissionScopeSupport[] | undefined {
+  return value === undefined ||
+    (Array.isArray(value) && value.every(isPermissionScopeSupport));
+}
+
+function isPermissionScopeSupport(value: unknown): value is PermissionScopeSupport {
+  return Boolean(value) &&
+    typeof value === "object" &&
+    hasOnlyKeys(value as Record<string, unknown>, ["scope", "supported", "reason"]) &&
+    ["one-time", "session", "workspace", "time-bounded"].includes(String((value as PermissionScopeSupport).scope)) &&
+    typeof (value as PermissionScopeSupport).supported === "boolean" &&
+    isOptionalString((value as PermissionScopeSupport).reason);
 }
 
 function isPromptResultStatus(value: unknown): value is PromptResultStatus {

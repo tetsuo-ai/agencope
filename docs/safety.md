@@ -76,6 +76,12 @@ action path.
 
 Never auto-approve permission requests.
 
+Permission requests carry both a risk label and an operation classification.
+Risk remains limited to read, write, execute, network, and unknown. Operation
+classification covers read, write, execute, network, MCP, terminal, filesystem,
+git, worktree, memory, hook, plugin, and unknown so forks can route policy
+display without parsing raw ACP payloads.
+
 Permission approve and deny actions emit `safety_audit` events with execute
 risk. Unsupported and blocked controls stay visible in the timeline and Event
 Log so the denial can be reviewed without exposing an unsafe action path.
@@ -85,7 +91,11 @@ Tool argument/result copy actions and raw payload copy actions use the same
 redaction checks before placing text on the clipboard.
 When Grok launch arguments include CLI permission rules, AgentScope displays
 redacted `--allow` and `--deny` values in the permission panel so reviewers can
-see active policy context without exposing secret-looking text.
+see active policy context without exposing secret-looking text. Deny rules are
+shown as taking precedence. Policy editing, session-scoped approvals,
+workspace-scoped approvals, and time-bounded approvals render as blocked unless
+the underlying Grok permission request advertises safe support; the current ACP
+bridge only sends one-time approve or deny decisions.
 
 ## MCP
 

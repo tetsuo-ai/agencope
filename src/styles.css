@@ -760,6 +760,20 @@ kbd {
   padding-left: 18px;
 }
 
+.permission-policy-editor {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+}
+
+.permission-policy-editor label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
 .permission-cockpit {
   min-width: 0;
 }

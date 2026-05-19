@@ -314,13 +314,13 @@ describe("App", () => {
       workspace: "/repo",
       risk: "read"
     });
-    fireEvent.click(screen.getByRole("button", { name: /approve/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^approve$/i }));
     expect(client.send).toHaveBeenCalledWith({
       type: "permission",
       requestId: "request-1",
       decision: "approved"
     });
-    fireEvent.click(screen.getByRole("button", { name: /deny/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^deny$/i }));
     expect(client.send).toHaveBeenCalledWith({
       type: "permission",
       requestId: "request-1",

@@ -579,7 +579,8 @@ describe("normalizeUpdate", () => {
             requestId: "perm-1",
             toolName: "x.ai/fs/write_file",
             reason: "token=secret",
-            status: "pending"
+            status: "pending",
+            supportedScopes: ["one-time", "session"]
           }
         }
       },
@@ -628,6 +629,21 @@ describe("normalizeUpdate", () => {
       method: "x.ai/fs/write_file",
       status: "pending",
       risk: "write",
+      operation: "filesystem",
+      scopeSupport: [
+        { scope: "one-time", supported: true },
+        { scope: "session", supported: true },
+        {
+          scope: "workspace",
+          supported: false,
+          reason: "Current ACP permission bridge only supports one-time approve or deny decisions."
+        },
+        {
+          scope: "time-bounded",
+          supported: false,
+          reason: "Current ACP permission bridge only supports one-time approve or deny decisions."
+        }
+      ],
       reason: "[redacted]"
     });
     expect(error).toMatchObject({

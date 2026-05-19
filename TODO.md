@@ -491,16 +491,16 @@ side panels explain, steer, and audit the timeline.
 
 ## Permissions, Safety, And Sandbox
 
-- [ ] Build a complete permission request model for read, write, execute,
+- [x] Build a complete permission request model for read, write, execute,
   network, MCP, terminal, filesystem, git, worktree, memory, hook, plugin, and
   unknown operations.
 - [x] Render risk labels with icon, text, and color.
 - [x] Approve/deny supported permission requests.
 - [x] Fail closed on unsupported permission requests.
 - [x] Record every permission request and decision in an audit trail.
-- [ ] Add permission policy editor for allow/deny rules when Grok exposes safe
+- [x] Add permission policy editor for allow/deny rules when Grok exposes safe
   support; otherwise render policy editing as unsupported and blocked.
-- [ ] Support one-time, session-scoped, workspace-scoped, and time-bounded
+- [x] Support one-time, session-scoped, workspace-scoped, and time-bounded
   approvals only when the underlying permission model supports them.
 - [x] Export the permission audit trail with redaction and correlation IDs.
 - [x] Show permission rules from `--allow` and `--deny` when available.
@@ -510,7 +510,7 @@ side panels explain, steer, and audit the timeline.
   restrictions, platform support, and event log status.
 - [x] Read sandbox events from `~/.grok/sandbox-events.jsonl` when present.
 - [x] Show custom sandbox profile summaries from sandbox config without secrets.
-- [ ] Add tests for unsupported requests, deny precedence, redaction, yolo
+- [x] Add tests for unsupported requests, deny precedence, redaction, yolo
   warnings, sandbox unavailable state, and sandbox violations.
 
 ## Tools, Terminal, Background Tasks, And Scheduler

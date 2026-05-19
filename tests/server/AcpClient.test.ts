@@ -313,6 +313,25 @@ describe("AcpClient", () => {
     expect(events[0]).toMatchObject({
       type: "permission_requested",
       method: "session/request_permission",
+      operation: "unknown",
+      scopeSupport: [
+        { scope: "one-time", supported: true },
+        {
+          scope: "session",
+          supported: false,
+          reason: "Current ACP permission bridge only supports one-time approve or deny decisions."
+        },
+        {
+          scope: "workspace",
+          supported: false,
+          reason: "Current ACP permission bridge only supports one-time approve or deny decisions."
+        },
+        {
+          scope: "time-bounded",
+          supported: false,
+          reason: "Current ACP permission bridge only supports one-time approve or deny decisions."
+        }
+      ],
       raw: expect.any(Object)
     });
     expect(events[1]).toMatchObject({
@@ -379,6 +398,14 @@ describe("AcpClient", () => {
     expect(events[2]).toMatchObject({
       type: "permission_requested",
       extensionCategory: "terminal",
+      operation: "terminal",
+      scopeSupport: expect.arrayContaining([
+        {
+          scope: "one-time",
+          supported: false,
+          reason: "Unsupported permission request blocked by AgentScope fail-closed policy."
+        }
+      ]),
       raw: { params: { API_KEY: "[redacted]" } }
     });
   });

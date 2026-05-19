@@ -107,8 +107,8 @@
       "playwrightProjects": ["chromium", "Mobile Chrome", "raw-debug-chromium"],
       "viewports": ["desktop", "tablet", "mobile"],
       "coverageTypes": ["workflow", "state", "accessibility", "visual", "performance", "security"],
-      "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts"],
-      "manualVerification": ["Verify allow/deny, unsupported, raw-debug, sandbox, and yolo warning paths."]
+      "tests": ["tests/smoke/app.spec.ts", "tests/smoke-raw/raw-debug.spec.ts", "tests/frontend/permissionModel.test.ts", "tests/frontend/components.test.tsx", "tests/frontend/events.test.ts", "tests/server/AcpClient.test.ts", "tests/server/normalizeUpdate.test.ts", "tests/server/config.test.ts", "tests/server/configOverview.test.ts", "tests/server/setupDoctor.test.ts"],
+      "manualVerification": ["Verify allow/deny, unsupported, raw-debug, sandbox, yolo warning, permission operation classification, deny precedence, disabled policy editor, and scope-support paths."]
     },
     {
       "section": "Tools, Terminal, Background Tasks, And Scheduler",

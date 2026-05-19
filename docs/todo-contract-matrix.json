@@ -709,22 +709,28 @@
       "targetFiles": [
         "server/acp/AcpClient.ts",
         "server/acp/normalizeUpdate.ts",
+        "src/lib/permissionModel.ts",
         "src/components/PermissionPanel.tsx",
         "src/components/SafetyBanner.tsx"
       ],
       "testFiles": [
         "tests/server/AcpClient.test.ts",
         "tests/server/normalizeUpdate.test.ts",
+        "tests/frontend/permissionModel.test.ts",
+        "tests/frontend/events.test.ts",
         "tests/frontend/components.test.tsx",
+        "tests/server/config.test.ts",
+        "tests/server/configOverview.test.ts",
+        "tests/server/setupDoctor.test.ts",
         "tests/smoke/app.spec.ts"
       ],
       "docs": [
         "docs/safety.md"
       ],
       "manualVerification": [
-        "Trigger supported and unsupported permission requests, verify unsupported requests expose no approve/deny action path, raw debug off/on, deny paths, yolo warnings, and sandbox unavailable states."
+        "Trigger supported and unsupported permission requests, verify unsupported requests expose no approve/deny action path, raw debug off/on, deny precedence, redaction, yolo warnings, sandbox unavailable states, sandbox violations, permission operation labels, disabled policy editing, and blocked scoped approvals."
       ],
-      "notes": "Fail-closed permission model, unsupported request blocking in the UI, audit trail, sandbox display, and safety warnings.",
+      "notes": "Fail-closed permission model, typed permission operations, one-time-only scope support unless Grok advertises more, disabled policy editor, unsupported request blocking in the UI, audit trail, sandbox display, and safety warnings.",
       "edgeCases": {
         "malformedInput": "Permissions, Safety, And Sandbox rejects malformed request, config, event, document, or matrix inputs through mapped tests before completion.",
         "hugeInput": "Permissions, Safety, And Sandbox covers oversized payloads, long streams, large documents, or high-volume local data without UI overflow or unbounded growth.",

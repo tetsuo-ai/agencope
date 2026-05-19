@@ -2183,13 +2183,18 @@ describe("dashboard components", () => {
     expect(within(permissionRules).getByText("Read(**)")).toBeInTheDocument();
     expect(within(permissionRules).getByText(/\[redacted]/)).toBeInTheDocument();
     expect(within(permissionRules).getByText("Bash(sudo *)")).toBeInTheDocument();
+    expect(within(permissionRules).getByText(/Deny rules take precedence/i)).toBeInTheDocument();
     expect(within(permissionRules).getByText("Source: CLI flags")).toBeInTheDocument();
+    expect(screen.getByLabelText(/permission policy editor/i)).toHaveTextContent(/Policy editing is blocked/i);
+    expect(screen.getByRole("button", { name: /add deny rule/i })).toBeDisabled();
     expect(screen.getByText(/fails closed/i)).toBeInTheDocument();
     expect(screen.getByLabelText("unknown risk label")).toHaveTextContent("unknown");
+    expect(screen.getByText("terminal")).toBeInTheDocument();
+    expect(screen.getByText(/session: blocked/i)).toBeInTheDocument();
     expect(document.querySelector("[data-icon-role='risk-unknown']")).toBeTruthy();
     expect(screen.getByText(/Blocked by AgentScope fail-closed policy/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /approve/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /deny/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^approve$/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^deny$/i })).toBeDisabled();
   });
 
   it("renders PermissionCockpit around the permission panel surface", () => {
@@ -2230,13 +2235,13 @@ describe("dashboard components", () => {
       />
     );
 
-    fireEvent.click(screen.getAllByRole("button", { name: /approve/i })[0]);
-    fireEvent.click(screen.getAllByRole("button", { name: /deny/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^approve$/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^deny$/i })[0]);
 
     expect(onDecision).toHaveBeenCalledWith("req-1", "approved");
     expect(onDecision).toHaveBeenCalledWith("req-1", "denied");
     expect(screen.getByText(/npm test/)).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /deny/i })[1]).toBeDisabled();
+    expect(screen.getAllByRole("button", { name: /^deny$/i })[1]).toBeDisabled();
   });
 
   it("renders expanded feature panels", () => {
@@ -3689,6 +3694,13 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
     summary: "Permission request fails closed until mapped.",
     workspace: "/repo",
     risk: "unknown",
+    operation: "terminal",
+    scopeSupport: [
+      { scope: "one-time", supported: status === "pending" },
+      { scope: "session", supported: false, reason: "Current ACP permission bridge only supports one-time approve or deny decisions." },
+      { scope: "workspace", supported: false, reason: "Current ACP permission bridge only supports one-time approve or deny decisions." },
+      { scope: "time-bounded", supported: false, reason: "Current ACP permission bridge only supports one-time approve or deny decisions." }
+    ],
     reason: status === "unsupported" ? "Blocked by AgentScope fail-closed policy." : undefined
   };
 }

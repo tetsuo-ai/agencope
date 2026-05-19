@@ -429,7 +429,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   reject, background pollers are cleared, and the Grok child process is
   terminated.
 - Unknown host request: blocked and rendered as unsupported permission/request
-  state.
+  state with a typed permission operation, fail-closed scope support, and
+  unsupported-request audit metadata.
+- Permission scope support: current ACP approve/deny decisions are one-time.
+  Session-scoped, workspace-scoped, time-bounded, and policy-edit controls stay
+  visibly blocked until Grok exposes a safe permission policy mutation contract.
 
 ## Session Lifecycle
 

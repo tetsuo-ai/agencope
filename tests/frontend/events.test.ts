@@ -309,6 +309,24 @@ describe("message and event schema contracts", () => {
         summary: "Write",
         workspace: "/repo",
         risk: "write",
+        operation: "danger"
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write",
+        scopeSupport: [{ scope: "session", supported: "yes" }]
+      }),
+      baseEvent("permission_requested", {
+        requestId: "req-1",
+        method: "fs.write",
+        status: "pending",
+        summary: "Write",
+        workspace: "/repo",
+        risk: "write",
         extensionCategory: "danger",
         reason: "requires approval"
       }),
@@ -520,6 +538,11 @@ function validEvents(): AgentScopeEvent[] {
       summary: "Write file",
       workspace: "/repo",
       risk: "write",
+      operation: "filesystem",
+      scopeSupport: [
+        { scope: "one-time", supported: true },
+        { scope: "session", supported: false, reason: "Unsupported" }
+      ],
       extensionCategory: "filesystem",
       reason: "requires approval"
     }),

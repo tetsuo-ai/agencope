@@ -225,9 +225,13 @@ deletion.
 Permission request and decision audit events are included in Markdown and JSON
 exports with correlation IDs preserved and secret-looking text redacted.
 The permission panel also shows redacted CLI `--allow` and `--deny` rules from
-the config overview when Grok args report them, and the top-level
-`PermissionCockpit.tsx` composes the permission request and rule surface used by
-the dashboard.
+the config overview when Grok args report them, calls out deny-rule precedence,
+classifies permission operations across read, write, execute, network, MCP,
+terminal, filesystem, git, worktree, memory, hook, plugin, and unknown
+operations, and renders session/workspace/time-bounded policy editing as
+blocked until Grok exposes a safe mutation contract. The top-level
+`PermissionCockpit.tsx` composes the permission request, scope support, policy
+editor, and rule surface used by the dashboard.
 
 Performance diagnostics are visible in the cockpit. AgentScope defines shared
 dashboard retention limits and performance budgets, uses those limits for
