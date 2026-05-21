@@ -23,6 +23,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className={`app-frame density-${density} theme-${theme}`}>
+      <div className="brand-layer" aria-hidden="true" />
       <header className="top-bar">{header}</header>
       <div className="cockpit-grid">
         <nav className="left-rail" aria-label="AgenCope navigation and setup">
@@ -39,8 +40,8 @@ export function AppShell({
             </div>
           </details>
         </aside>
+        {promptDock}
       </div>
-      {promptDock}
       <footer className="status-row">{status}</footer>
     </div>
   );

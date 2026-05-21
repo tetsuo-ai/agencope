@@ -143,10 +143,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   const semanticColorIssues = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
     const expectedHues = [
-      ["--accent", [175, 195]],
+      ["--accent", [270, 285]],
       ["--success", [135, 160]],
-      ["--warning", [35, 50]],
-      ["--danger", [350, 360]],
+      ["--warning", [10, 25]],
+      ["--danger", [345, 360]],
       ["--unknown", [245, 270]]
     ] as const;
     const issues: string[] = [];
@@ -463,14 +463,20 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   expect(lightThemeIssues).toEqual([]);
   const visualDisciplineIssues = await page.evaluate(() => {
     const issues: string[] = [];
-    const cssText = [...document.styleSheets].flatMap((sheet) => {
+    const cssRules = [...document.styleSheets].flatMap((sheet) => {
       try {
         return [...sheet.cssRules].map((rule) => rule.cssText);
       } catch {
         return [];
       }
-    }).join("\n");
-    if (/(linear|radial|conic)-gradient|decorative blob|decorative orb/i.test(cssText)) {
+    });
+    const decorativeGradientRules = cssRules.filter((rule) => {
+      if (!/(linear|radial|conic)-gradient|decorative blob|decorative orb/i.test(rule)) {
+        return false;
+      }
+      return !/--brand-gradient|\.brand-layer/.test(rule);
+    });
+    if (decorativeGradientRules.length > 0) {
       issues.push("decorative gradient/blob/orb CSS detected");
     }
 
@@ -520,7 +526,10 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
       const pixelValues = [...shadow.matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
       const blur = pixelValues[2] ?? 0;
       const spread = pixelValues[3] ?? 0;
-      if (blur > 32 || spread > 0) {
+      const allowedGlow = element.matches(
+        ".rail-nav-button.active, .template-quick-action.active, .nav-item.active, .tpl-card.active, .timeline-item.selected, .chip.active, .btn-primary, button.primary"
+      );
+      if (allowedGlow ? blur > 58 || spread > 2 : blur > 32 || spread > 0) {
         issues.push(`${element.className || element.tagName} shadow is not restrained`);
       }
     }

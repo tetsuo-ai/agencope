@@ -1,0 +1,206 @@
+/*
+ * AgenC design tokens — mirrors tetsuo-ai/agenc-services-storefront DESIGN.md
+ * (the source of truth) and tetsuo-ai/agenc-one-web/tokens.css.
+ *
+ * Single primary hue: electric purple (#ba63ef).
+ * Single secondary hue: warm orange (#ff6a2f).
+ * All neutrals are white-with-alpha over the dark canvas.
+ * Depth is GLOW, not drop-shadow.
+ */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("fonts/SpaceGrotesk-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/GeistMono-Regular.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ===== Canvas ===== */
+  --bg:        #101116;   /* default body */
+  --bg-deep:   #0b0c10;   /* footer, modal scrim */
+  --bg-soft:   rgba(255, 255, 255, 0.055);
+  --surface:   rgba(255, 255, 255, 0.045);
+  --surface-2: rgba(255, 255, 255, 0.070);
+
+  /* ===== Ink (white-with-alpha ladder) ===== */
+  --text:    #f8f7ff;
+  --text-2:  rgba(248, 247, 255, 0.82);
+  --muted:   rgba(248, 247, 255, 0.62);
+  --muted-2: rgba(248, 247, 255, 0.40);
+  --muted-3: rgba(248, 247, 255, 0.22);
+
+  /* ===== Lines ===== */
+  --line:        rgba(255, 255, 255, 0.165);
+  --line-soft:   rgba(255, 255, 255, 0.090);
+  --line-strong: rgba(255, 255, 255, 0.260);
+
+  /* ===== Brand — electric purple primary ===== */
+  --accent:       #ba63ef;
+  --accent-2:     #8a5be0;
+  --accent-deep:  #6d2fb0;
+  --accent-wash:  rgba(186, 99, 239, 0.14);
+  --accent-ring:  rgba(186, 99, 239, 0.28);
+  --accent-glow:  rgba(186, 99, 239, 0.35);
+
+  /* ===== Brand — warm orange secondary ===== */
+  --warm-accent:      #ff6a2f;
+  --warm-accent-soft: rgba(255, 106, 47, 0.14);
+  --warm-accent-glow: rgba(255, 106, 47, 0.30);
+
+  /* ===== Status (FILLS only — never text-on-surface) ===== */
+  --good: #4ade80;
+  --warn: #ff4d6d;
+
+  /* ===== Brand atmospheric gradient ===== */
+  --brand-gradient:
+    linear-gradient(90deg,
+      #111217 0%, #111217 38%, #2e223f 50%, #8d53c6 67%, #ff6a2f 100%);
+  --brand-gradient-scrim-horiz:
+    linear-gradient(90deg,
+      rgba(0,0,0,0) 48%, rgba(0,0,0,0.14) 64%,
+      rgba(0,0,0,0.28) 82%, rgba(0,0,0,0.42) 100%);
+  --brand-gradient-scrim-vert:
+    linear-gradient(180deg,
+      rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.0) 40%,
+      rgba(0,0,0,0.0) 70%, rgba(0,0,0,0.40) 100%);
+
+  /* ===== Layout ===== */
+  --max-w:       1200px;
+  --content-pad: 24px;
+  --header-h:    72px;
+  --grid-gap:    18px;
+
+  /* ===== Radii ===== */
+  --radius-xs:   0px;
+  --radius-sm:   2px;
+  --radius-md:   4px;   /* default cards */
+  --radius-lg:   6px;
+  --radius-xl:   14px;  /* modals only */
+  --radius-pill: 999px; /* every horizontal tap target */
+
+  /* ===== Elevation (glows, not drop-shadows) ===== */
+  --shadow-sm:    0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-md:    0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-lg:    0 32px 80px rgba(0, 0, 0, 0.55);
+  --glow-soft:    0 0 12px 2px rgba(186, 99, 239, 0.35);
+  --glow-primary: 0 0 0 1px rgba(255, 255, 255, 0.08),
+                  inset 0 0 54px rgba(186, 99, 239, 0.26),
+                  0 0 30px rgba(186, 99, 239, 0.20);
+  --glow-warm:    0 0 0 1px rgba(255, 255, 255, 0.14),
+                  inset 0 0 58px rgba(255, 106, 47, 0.26),
+                  0 0 34px rgba(255, 106, 47, 0.30);
+
+  /* ===== Motion ===== */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 180ms;
+  --mid:  260ms;
+  --slow: 420ms;
+
+  /* ===== Type families ===== */
+  --font-display: "Space Grotesk", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Space Grotesk", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:    "Geist Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* ===== Type scale (semantic) ===== */
+  --t-display-size:    clamp(2rem, 5vw + 1rem, 5.4rem);
+  --t-display-weight:  500;
+  --t-display-lh:      1.02;
+  --t-display-track:   -0.035em;
+
+  --t-h1-size:   clamp(2.2rem, 3vw + 1rem, 3.4rem);
+  --t-h1-weight: 600;
+  --t-h1-track:  -0.03em;
+
+  --t-h2-size:   clamp(1.6rem, 1.6vw + 1rem, 2.2rem);
+  --t-h2-weight: 600;
+  --t-h2-track:  -0.025em;
+
+  --t-h3-size:   1.25rem;
+  --t-h3-weight: 600;
+  --t-h3-track:  -0.015em;
+
+  --t-lede-size: clamp(15px, 0.7vw + 13px, 18px);
+  --t-lede-lh:   1.55;
+
+  --t-body-size: clamp(15px, 0.9rem + 0.25vw, 16px);
+  --t-body-lh:   1.5;
+  --t-body-track:-0.005em;
+
+  --t-eyebrow-size:    11px;
+  --t-eyebrow-weight:  500;
+  --t-eyebrow-track:   0.16em;
+
+  --t-mono-size:  12.5px;
+  --t-mono-track: -0.005em;
+}
+
+/* ===== Semantic helpers (use as classes when not styling natively) ===== */
+.t-display {
+  font-family: var(--font-display);
+  font-size: var(--t-display-size);
+  font-weight: var(--t-display-weight);
+  line-height: var(--t-display-lh);
+  letter-spacing: var(--t-display-track);
+  color: var(--text);
+}
+.t-h1 {
+  font-family: var(--font-display);
+  font-size: var(--t-h1-size);
+  font-weight: var(--t-h1-weight);
+  line-height: 1.05;
+  letter-spacing: var(--t-h1-track);
+  color: var(--text);
+}
+.t-h2 {
+  font-family: var(--font-display);
+  font-size: var(--t-h2-size);
+  font-weight: var(--t-h2-weight);
+  line-height: 1.1;
+  letter-spacing: var(--t-h2-track);
+  color: var(--text);
+}
+.t-h3 {
+  font-family: var(--font-display);
+  font-size: var(--t-h3-size);
+  font-weight: var(--t-h3-weight);
+  line-height: 1.25;
+  letter-spacing: var(--t-h3-track);
+  color: var(--text);
+}
+.t-lede {
+  font-family: var(--font-body);
+  font-size: var(--t-lede-size);
+  line-height: var(--t-lede-lh);
+  color: var(--muted);
+}
+.t-body {
+  font-family: var(--font-body);
+  font-size: var(--t-body-size);
+  line-height: var(--t-body-lh);
+  letter-spacing: var(--t-body-track);
+  color: var(--text-2);
+}
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--t-eyebrow-size);
+  font-weight: var(--t-eyebrow-weight);
+  letter-spacing: var(--t-eyebrow-track);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.t-mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono-size);
+  letter-spacing: var(--t-mono-track);
+  color: var(--text-2);
+}

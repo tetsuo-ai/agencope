@@ -10,7 +10,7 @@ interface InspectorRailProps {
 
 export function InspectorRail({ entry, entries = [], debugRaw, onCopy }: InspectorRailProps) {
   return (
-    <section className="inspector-panel">
+    <section className="inspector-panel cp-inspector">
       <EventInspector entry={entry} entries={entries} debugRaw={debugRaw} onCopy={onCopy} />
     </section>
   );

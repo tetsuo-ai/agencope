@@ -1,4 +1,4 @@
-import { ListFilter, Pause, Play, Search } from "lucide-react";
+import { List, Pause, Play, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, type UIEvent } from "react";
 import type { AgenCopeEvent } from "../lib/events";
 import { PERFORMANCE_LIMITS } from "../lib/performance";
@@ -46,6 +46,10 @@ export function RunTimeline({
     () => filterTimelineEntries(entries, query, filters),
     [entries, query, filters]
   );
+  const visibleSections = useMemo(
+    () => timelineSectionsFromEntries(visibleEntries),
+    [visibleEntries]
+  );
 
   useEffect(() => {
     if (followStream) {
@@ -74,20 +78,20 @@ export function RunTimeline({
   };
 
   return (
-    <section className="run-timeline">
-      <div className="timeline-toolbar">
+    <section className="run-timeline cp-main">
+      <div className="timeline-toolbar cp-toolbar">
         <div>
           <p className="eyebrow">Live Run</p>
           <h2>Timeline</h2>
         </div>
         <span className="badge">
-          <ListFilter size={14} />
+          <List size={14} strokeWidth={1.8} />
           {visibleEntries.length} of {entries.length}
         </span>
       </div>
       <div className="timeline-controls">
         <label className="timeline-search">
-          <Search size={15} aria-hidden="true" />
+          <Search size={15} strokeWidth={1.8} aria-hidden="true" />
           <span className="sr-only">Search timeline</span>
           <input
             value={query}
@@ -101,7 +105,7 @@ export function RunTimeline({
           aria-pressed={followStream}
           onClick={() => onFollowStreamChange(!followStream)}
         >
-          {followStream ? <Play size={15} /> : <Pause size={15} />}
+          {followStream ? <Play size={15} strokeWidth={1.8} /> : <Pause size={15} strokeWidth={1.8} />}
           Follow stream
         </button>
         <div className="timeline-filter-grid" aria-label="Timeline filters">
@@ -128,21 +132,77 @@ export function RunTimeline({
           <p>Adjust filters or search to restore timeline entries.</p>
         </div>
       ) : (
-        <ol className="run-timeline-list" ref={listRef} onScroll={handleScroll}>
-          {visibleEntries.map((entry) => (
-            <TimelineItem
-              key={entry.id}
-              entry={entry}
-              selected={entry.id === selectedId}
-              debugRaw={debugRaw}
-              onSelect={onSelect}
-            />
+        <ol className="run-timeline-list cp-timeline tl-rail" ref={listRef} onScroll={handleScroll}>
+          {visibleSections.map((section, sectionIndex) => (
+            <li key={`${section.id}-${sectionIndex}`} className="timeline-section-group">
+              <div className="tl-section" aria-hidden="true">
+                <span className="num">{section.num}</span>
+                <span className="label">{section.label}</span>
+                <span className="line" />
+              </div>
+              <ol className="timeline-section-events">
+                {section.entries.map((entry) => (
+                  <TimelineItem
+                    key={entry.id}
+                    entry={entry}
+                    selected={entry.id === selectedId}
+                    debugRaw={debugRaw}
+                    onSelect={onSelect}
+                  />
+                ))}
+              </ol>
+            </li>
           ))}
           <li ref={endRef} className="timeline-end" aria-hidden="true" />
         </ol>
       )}
     </section>
   );
+}
+
+interface TimelineSection {
+  id: string;
+  num: string;
+  label: string;
+  entries: TimelineEntry[];
+}
+
+function timelineSectionsFromEntries(entries: TimelineEntry[]): TimelineSection[] {
+  const sections: TimelineSection[] = [];
+  for (const entry of entries) {
+    const section = sectionForEntry(entry);
+    const last = sections.at(-1);
+    if (!last || last.id !== section.id) {
+      sections.push({ ...section, entries: [entry] });
+      continue;
+    }
+    last.entries.push(entry);
+  }
+  return sections;
+}
+
+function sectionForEntry(entry: TimelineEntry): Omit<TimelineSection, "entries"> {
+  if (entry.type.includes("plan")) {
+    return { id: "plan", num: "02", label: "Plan" };
+  }
+  if (
+    entry.type.includes("tool") ||
+    entry.type.includes("runtime") ||
+    entry.type.includes("permission") ||
+    entry.type.includes("audit") ||
+    entry.type.includes("unsupported")
+  ) {
+    return { id: "execute", num: "03", label: "Execute" };
+  }
+  if (
+    entry.type.includes("message") ||
+    entry.type.includes("thought") ||
+    entry.type.includes("result") ||
+    entry.type.includes("error")
+  ) {
+    return { id: "summarize", num: "04", label: "Summarize" };
+  }
+  return { id: "initialize", num: "01", label: "Initialize" };
 }
 
 export function timelineEntriesFromEvents(events: AgenCopeEvent[]): TimelineEntry[] {

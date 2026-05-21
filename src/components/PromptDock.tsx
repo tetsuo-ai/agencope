@@ -1,4 +1,4 @@
-import { RotateCcw, ShieldCheck } from "lucide-react";
+import { RotateCw, Shield } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AgenCopeState } from "../lib/events";
 
@@ -9,10 +9,10 @@ interface PromptDockProps {
 
 export function PromptDock({ state, children }: PromptDockProps) {
   return (
-    <section className="prompt-dock" aria-label="Prompt dock">
+    <section className="prompt-dock cp-dock" aria-label="Prompt dock">
       <div className="prompt-dock-meta">
         <span className="badge good">
-          <ShieldCheck size={14} aria-hidden="true" />
+          <Shield size={14} strokeWidth={1.8} aria-hidden="true" />
           {state.localOnly ? "local bridge" : "review bind"}
         </span>
         <span className={`badge ${state.debugRaw ? "warn" : ""}`}>
@@ -22,7 +22,7 @@ export function PromptDock({ state, children }: PromptDockProps) {
           {state.yoloWarning ? "--yolo configured" : "no yolo"}
         </span>
         <span className="badge">
-          <RotateCcw size={14} aria-hidden="true" data-icon-role="retry" />
+          <RotateCw size={14} strokeWidth={1.8} aria-hidden="true" data-icon-role="retry" />
           stop/retry ready
         </span>
         <span className="badge">

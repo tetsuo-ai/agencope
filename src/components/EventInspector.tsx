@@ -1,4 +1,4 @@
-import { Clipboard, PanelRight } from "lucide-react";
+import { Copy, List } from "lucide-react";
 import { PERFORMANCE_LIMITS, truncatePreviewText } from "../lib/performance";
 import { extractPayloadFileChanges } from "../lib/toolPresentation";
 import { DiffViewer, type DiffFileChange } from "./DiffViewer";
@@ -21,7 +21,7 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
     <>
       <div className="panel-title">
         <div className="title-with-icon">
-          <PanelRight size={16} />
+          <List size={16} strokeWidth={1.8} />
           <h2>Inspector</h2>
         </div>
         <button
@@ -32,32 +32,30 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
           disabled={!entry}
           onClick={() => onCopy(visiblePayload)}
         >
-          <Clipboard size={15} />
+          <Copy size={15} strokeWidth={1.8} />
         </button>
       </div>
       {entry ? (
         <div className="inspector-content">
-          <p className="eyebrow">{entry.type}</p>
-          <h3>{entry.title}</h3>
-          <p>{entry.summary}</p>
-          <dl className="inspector-meta">
-            <div>
-              <dt>Event ID</dt>
-              <dd>{entry.id}</dd>
-            </div>
-            <div>
-              <dt>Time</dt>
-              <dd>{new Date(entry.timestamp).toLocaleString()}</dd>
-            </div>
+          <div className="insp-head">
+            <p className="eyebrow">Inspector · {entry.type}</p>
+            <h3>{entry.title}</h3>
+            <p>{entry.summary}</p>
+          </div>
+          <dl className="inspector-meta kv">
+            <dt>Event ID</dt>
+            <dd>{entry.id}</dd>
+            <dt>Time</dt>
+            <dd>{new Date(entry.timestamp).toLocaleString()}</dd>
             {audit.map(([label, value]) => (
-              <div key={label}>
+              <div key={label} className="kv-pair">
                 <dt>{label}</dt>
                 <dd>{String(value)}</dd>
               </div>
             ))}
           </dl>
           {related.length > 0 && (
-            <div className="related-events">
+            <div className="related-events insp-block">
               <p className="eyebrow">Related events</p>
               <ul className="stack-list compact-list">
                 {related.map((relatedEntry) => (
@@ -69,9 +67,16 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
               </ul>
             </div>
           )}
-          {diffFiles.length > 0 && <DiffViewer files={diffFiles} />}
-          <p className="eyebrow">{debugRaw ? "Raw debug JSON" : "Redacted event JSON"}</p>
-          <pre className="json-preview">{visiblePayload}</pre>
+          {diffFiles.length > 0 && (
+            <div className="insp-block">
+              <p className="eyebrow">File preview</p>
+              <DiffViewer files={diffFiles} />
+            </div>
+          )}
+          <div className="insp-block">
+            <p className="eyebrow">{debugRaw ? "Raw debug JSON" : "Redacted event JSON"}</p>
+            <pre className="json-preview json-block">{visiblePayload}</pre>
+          </div>
           {!debugRaw && (
             <p className="empty-state">Raw ACP fields are hidden. Enable AGENCOPE_DEBUG_RAW=1 to inspect raw payloads.</p>
           )}

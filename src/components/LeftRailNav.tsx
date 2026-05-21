@@ -1,12 +1,14 @@
 import {
+  Bookmark,
   Command,
-  FileClock,
-  FolderGit2,
+  Folder,
   History,
-  LayoutDashboard,
+  Layers,
   Play,
+  Settings,
   Stethoscope,
-  Tags
+  Wrench,
+  type LucideIcon
 } from "lucide-react";
 import type { AgenCopeState } from "../lib/events";
 import type { BrowserRecentWorkspace, BrowserSelectedPanel } from "../lib/browserStorage";
@@ -29,7 +31,7 @@ interface NavItem {
   label: string;
   detail: string;
   count?: number;
-  icon: typeof LayoutDashboard;
+  icon: LucideIcon;
 }
 
 export function LeftRailNav({
@@ -48,7 +50,7 @@ export function LeftRailNav({
       id: "timeline",
       label: "Timeline",
       detail: `${state.connection} / prompt ${state.promptStatus}`,
-      icon: LayoutDashboard
+      icon: Layers
     },
     {
       id: "sessions",
@@ -62,7 +64,7 @@ export function LeftRailNav({
       label: "Templates",
       detail: "Read-only starts",
       count: templates.length,
-      icon: Tags
+      icon: Play
     },
     {
       id: "command-palette",
@@ -76,7 +78,7 @@ export function LeftRailNav({
       label: "Saved runs",
       detail: "Replay and exports",
       count: savedRunCount,
-      icon: FileClock
+      icon: Bookmark
     },
     {
       id: "setup-doctor",
@@ -88,41 +90,35 @@ export function LeftRailNav({
 
   return (
     <section className="panel left-nav-panel" data-panel-target="workspace" tabIndex={-1}>
-      <div className="panel-title">
-        <div className="title-with-icon">
-          <FolderGit2 size={16} aria-hidden="true" />
-          <h2>Workspace</h2>
+      <div className="template-quick-list" data-panel-target="templates" tabIndex={-1}>
+        <div className="rail-section-title rail-eyebrow">
+          <span>Prompt templates</span>
+          <span>{templates.length}</span>
         </div>
-        <span className={`badge ${state.localOnly ? "good" : "warn"}`}>
-          {state.localOnly ? "local" : "public"}
-        </span>
+        {templates.slice(0, 5).map((template) => (
+          <button
+            key={template.id}
+            type="button"
+            className="template-quick-action tpl-card"
+            onClick={() => onRunTemplate(template)}
+          >
+            <span className="play" aria-hidden="true">
+              <Play size={9} strokeWidth={1.8} />
+            </span>
+            <span>
+              <strong>{template.label}</strong>
+              <small>{template.readOnly ? "read-only" : "custom"}</small>
+            </span>
+          </button>
+        ))}
       </div>
 
-      <dl className="meta-list compact-meta">
-        <dt>Path</dt>
-        <dd title={state.session.workspace}>{compactPath(state.session.workspace)}</dd>
-        <dt>Session</dt>
-        <dd>{state.session.sessionId ?? "none"}</dd>
-      </dl>
-
-      {recentWorkspaces.length > 0 && (
-        <div className="recent-workspace-list" aria-label="Recent workspaces">
-          <div className="rail-section-title">
-            <span>Recent workspaces</span>
-            <span>{recentWorkspaces.length}</span>
-          </div>
-          {recentWorkspaces.slice(0, 3).map((workspace) => (
-            <div key={workspace.path} className="recent-workspace-item" title={workspace.path}>
-              <strong>{compactPath(workspace.path)}</strong>
-              <small>{workspace.lastSessionId ?? "no session"}</small>
-            </div>
-          ))}
-        </div>
-      )}
-
       <nav className="rail-nav" aria-label="Primary cockpit navigation">
-        {navItems.map((item) => {
-          const Icon = item.icon;
+        <div className="rail-section-title rail-eyebrow">
+          <span>Cockpit</span>
+        </div>
+        {navItems.map((item, index) => {
+          const Icon = item.id === "setup-doctor" ? Wrench : item.id === "command-palette" ? Settings : item.icon;
           const accessibleName = [
             item.label,
             item.detail,
@@ -132,42 +128,49 @@ export function LeftRailNav({
             <button
               key={item.id}
               type="button"
-              className="rail-nav-button"
+              className={`rail-nav-button nav-item ${index === 0 ? "active" : ""}`}
               aria-label={accessibleName}
               onClick={() => onNavigate(item.id)}
             >
-              <Icon size={15} aria-hidden="true" />
+              <Icon size={15} strokeWidth={1.8} aria-hidden="true" className="icon" />
               <span>
                 <strong>{item.label}</strong>
                 <small>{item.detail}</small>
               </span>
               {typeof item.count === "number" ? (
-                <span className="rail-nav-count">{item.count}</span>
+                <span className="rail-nav-count badge">{item.count}</span>
               ) : null}
             </button>
           );
         })}
       </nav>
 
-      <div className="template-quick-list" data-panel-target="templates" tabIndex={-1}>
-        <div className="rail-section-title">
-          <span>Prompt templates</span>
-          <span>{templates.length}</span>
+      <div className="workspace-card">
+        <div className="label">
+          <Folder size={13} strokeWidth={1.8} aria-hidden="true" />
+          Workspace
         </div>
-        {templates.slice(0, 5).map((template) => (
-          <button
-            key={template.id}
-            type="button"
-            className="template-quick-action"
-            onClick={() => onRunTemplate(template)}
-          >
-            <Play size={14} aria-hidden="true" />
-            <span>
-              <strong>{template.label}</strong>
-              <small>{template.readOnly ? "read-only" : "custom"}</small>
-            </span>
-          </button>
-        ))}
+        <div className="path" title={state.session.workspace}>{compactPath(state.session.workspace)}</div>
+        <dl className="meta-list compact-meta">
+          <dt>Session</dt>
+          <dd>{state.session.sessionId ?? "none"}</dd>
+          <dt>Bind</dt>
+          <dd className={state.localOnly ? "ok" : "warn"}>{state.localOnly ? "local" : "public"}</dd>
+        </dl>
+        {recentWorkspaces.length > 0 && (
+          <div className="recent-workspace-list" aria-label="Recent workspaces">
+            <div className="rail-section-title">
+              <span>Recent workspaces</span>
+              <span>{recentWorkspaces.length}</span>
+            </div>
+            {recentWorkspaces.slice(0, 3).map((workspace) => (
+              <div key={workspace.path} className="recent-workspace-item" title={workspace.path}>
+                <strong>{compactPath(workspace.path)}</strong>
+                <small>{workspace.lastSessionId ?? "no session"}</small>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

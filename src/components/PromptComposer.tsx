@@ -1,4 +1,4 @@
-import { CircleStop, Eraser, ListChecks, Paperclip, RotateCcw, Send, ShieldCheck } from "lucide-react";
+import { Bookmark, List, Paperclip, RotateCw, Send, Shield, Square, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PROMPT_DRAFT_MAX_CHARS, type BrowserPromptHistoryEntry } from "../lib/browserStorage";
 import type { PromptTemplate } from "../lib/promptTemplates";
@@ -134,211 +134,227 @@ export function PromptComposer({
 
   return (
     <section className="panel prompt-panel">
-      <div className="panel-title">
-        <h2>Prompt</h2>
-        {selected?.readOnly && <span className="badge good">Read-only prompt recommended</span>}
-      </div>
-      <select
-        aria-label="Prompt template"
-        value={templateId}
-        onChange={(event) => {
-          const next = templates.find((template) => template.id === event.target.value);
-          setTemplateId(event.target.value);
-          const nextText = next?.body ?? "";
-          setText(nextText);
-          updateDraft(event.target.value, nextText);
-        }}
-      >
-        {templates.map((template) => (
-          <option key={template.id} value={template.id}>
-            {template.label}
-          </option>
-        ))}
-      </select>
-      <div className="prompt-mode-controls" aria-label="Prompt mode controls">
-        <button
-          type="button"
-          className={planFirst ? "active" : ""}
-          aria-pressed={planFirst}
-          onClick={() => setPlanFirst(!planFirst)}
-        >
-          <ListChecks size={16} aria-hidden="true" />
-          Plan first
-        </button>
-        <button
-          type="button"
-          className={readOnlyProfile ? "active" : ""}
-          aria-pressed={readOnlyProfile}
-          onClick={() => setReadOnlyProfile(!readOnlyProfile)}
-        >
-          <ShieldCheck size={16} aria-hidden="true" />
-          Read-only profile
-        </button>
-        {selected && (
-          <button
-            type="button"
-            onClick={() => {
-              const planTemplate = templates.find((template) => template.id.includes("plan")) ?? selected;
-              setTemplateId(planTemplate.id);
-              setText(planTemplate.body);
-              setPlanFirst(true);
-              updateDraft(planTemplate.id, planTemplate.body);
-            }}
-          >
-            <ListChecks size={16} aria-hidden="true" />
-            Load plan
-          </button>
-        )}
-      </div>
-      <textarea
-        ref={textareaRef}
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-          updateDraft(templateId, event.target.value);
-        }}
-        onPaste={(event) => {
-          const pasted = event.clipboardData.getData("text");
-          if (pasted.length === 0) {
-            return;
-          }
-          const start = event.currentTarget.selectionStart;
-          const end = event.currentTarget.selectionEnd;
-          const selectedChars = Math.max(0, end - start);
-          const available = PROMPT_DRAFT_MAX_CHARS - (text.length - selectedChars);
-          if (available >= pasted.length) {
-            setPasteWarning("");
-            return;
-          }
-          event.preventDefault();
-          const inserted = pasted.slice(0, Math.max(0, available));
-          const nextText = `${text.slice(0, start)}${inserted}${text.slice(end)}`;
-          setText(nextText);
-          updateDraft(templateId, nextText);
-          setPasteWarning(`Large paste truncated to ${PROMPT_DRAFT_MAX_CHARS} characters for safe draft autosave.`);
-        }}
-        onKeyDown={(event) => {
-          if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-            event.preventDefault();
-            submitCurrentPrompt();
-          }
-        }}
-        rows={7}
-        aria-label="Prompt text"
-      />
-      {slashHints.length > 0 && (
-        <div className="slash-hints" role="listbox" aria-label="Slash command suggestions">
-          {slashHints.map((command) => (
-            <button
-              key={command.name}
-              type="button"
-              role="option"
-              onClick={() => {
-                setText(command.usage);
-                updateDraft(templateId, command.usage);
-              }}
-            >
-              <strong>{command.usage}</strong>
-              <span>{command.description}</span>
-              <small>{command.argumentHint}</small>
-              <small>{command.sourceLabel}</small>
-              {command.conflict && <small className="inline-error">{command.conflict}</small>}
-            </button>
-          ))}
-        </div>
-      )}
-      {promptHistory.length > 0 && (
-        <div className="history-row">
-          <label>
-            <span className="sr-only">Prompt history</span>
+      <div className="dock-body">
+        <div className="composer">
+          <div className="composer-head">
+            <div className="panel-title">
+              <h2>Prompt</h2>
+              {selected?.readOnly && <span className="badge good">Read-only prompt recommended</span>}
+            </div>
             <select
-              aria-label="Prompt history"
-              value=""
+              aria-label="Prompt template"
+              value={templateId}
               onChange={(event) => {
-                const entry = promptHistory[Number(event.target.value)];
-                if (!entry) {
-                  return;
-                }
-                setTemplateId(entry.templateId);
-                setText(entry.text);
-                updateDraft(entry.templateId, entry.text);
-                textareaRef.current?.focus();
+                const next = templates.find((template) => template.id === event.target.value);
+                setTemplateId(event.target.value);
+                const nextText = next?.body ?? "";
+                setText(nextText);
+                updateDraft(event.target.value, nextText);
               }}
             >
-              <option value="">Recent prompts</option>
-              {promptHistory.map((entry, index) => (
-                <option key={`${entry.submittedAt}-${index}`} value={index}>
-                  {formatPromptHistoryLabel(entry)}
+              {templates.map((template) => (
+                <option key={template.id} value={template.id}>
+                  {template.label}
                 </option>
               ))}
             </select>
-          </label>
-        </div>
-      )}
-      <div className="file-reference-row" aria-label="File reference controls">
-        <label>
-          <span className="sr-only">File reference path</span>
-          <input
-            value={fileReference}
-            onChange={(event) => setFileReference(event.target.value)}
-            placeholder="src/App.tsx"
+          </div>
+
+          <div className="prompt-mode-controls dock-chips" aria-label="Prompt mode controls">
+            <button
+              type="button"
+              className={`chip ${planFirst ? "active" : ""}`}
+              aria-pressed={planFirst}
+              onClick={() => setPlanFirst(!planFirst)}
+            >
+              <List size={16} strokeWidth={1.8} aria-hidden="true" />
+              Plan first
+            </button>
+            <button
+              type="button"
+              className={`chip ${readOnlyProfile ? "active" : ""}`}
+              aria-pressed={readOnlyProfile}
+              onClick={() => setReadOnlyProfile(!readOnlyProfile)}
+            >
+              <Shield size={16} strokeWidth={1.8} aria-hidden="true" />
+              Read-only profile
+            </button>
+            {selected && (
+              <button
+                type="button"
+                className="chip"
+                onClick={() => {
+                  const planTemplate = templates.find((template) => template.id.includes("plan")) ?? selected;
+                  setTemplateId(planTemplate.id);
+                  setText(planTemplate.body);
+                  setPlanFirst(true);
+                  updateDraft(planTemplate.id, planTemplate.body);
+                }}
+              >
+                <Bookmark size={16} strokeWidth={1.8} aria-hidden="true" />
+                Load plan
+              </button>
+            )}
+          </div>
+
+          <div className="file-reference-row composer-ref-row" aria-label="File reference controls">
+            <Paperclip size={14} strokeWidth={1.8} aria-hidden="true" />
+            <label>
+              <span className="sr-only">File reference path</span>
+              <input
+                value={fileReference}
+                onChange={(event) => setFileReference(event.target.value)}
+                placeholder="src/App.tsx"
+              />
+            </label>
+            <button type="button" className="btn subtle" onClick={addFileReference}>
+              Add @file
+            </button>
+            <span className="muted">Text reference only</span>
+          </div>
+
+          <textarea
+            ref={textareaRef}
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+              updateDraft(templateId, event.target.value);
+            }}
+            onPaste={(event) => {
+              const pasted = event.clipboardData.getData("text");
+              if (pasted.length === 0) {
+                return;
+              }
+              const start = event.currentTarget.selectionStart;
+              const end = event.currentTarget.selectionEnd;
+              const selectedChars = Math.max(0, end - start);
+              const available = PROMPT_DRAFT_MAX_CHARS - (text.length - selectedChars);
+              if (available >= pasted.length) {
+                setPasteWarning("");
+                return;
+              }
+              event.preventDefault();
+              const inserted = pasted.slice(0, Math.max(0, available));
+              const nextText = `${text.slice(0, start)}${inserted}${text.slice(end)}`;
+              setText(nextText);
+              updateDraft(templateId, nextText);
+              setPasteWarning(`Large paste truncated to ${PROMPT_DRAFT_MAX_CHARS} characters for safe draft autosave.`);
+            }}
+            onKeyDown={(event) => {
+              if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                event.preventDefault();
+                submitCurrentPrompt();
+              }
+            }}
+            rows={7}
+            aria-label="Prompt text"
           />
-        </label>
-        <button type="button" onClick={addFileReference}>
-          <Paperclip size={16} aria-hidden="true" />
-          Add @file
-        </button>
-        <span className="muted">Text reference only</span>
-      </div>
-      {fileReferenceWarning && <p className="inline-error">{fileReferenceWarning}</p>}
-      {draftPersistenceWarning && <p className="inline-error">{draftPersistenceWarning}</p>}
-      {pasteWarning && <p className="inline-error">{pasteWarning}</p>}
-      <div className="safety-preview" aria-label="Prompt safety preview">
-        <span>Workspace: {safetyContext.workspace || "unknown"}</span>
-        <span>Mode: {safetyContext.localOnly ? "local bridge" : "review bind"}</span>
-        <span>Raw debug: {safetyContext.debugRaw ? "on" : "off"}</span>
-        <span>Yolo: {safetyContext.yoloWarning ? "configured" : "off"}</span>
-        <span>Likely risk: {readOnlyProfile && selected?.readOnly ? "read" : "write/tool caution"}</span>
-        <span>
-          Policy: {readOnlyProfile && selected?.readOnly
-            ? "read-only guidance, not enforced"
-            : "guarded local default, not enforced"}
-        </span>
-      </div>
-      <div className="button-row">
-        <button
-          className="primary"
-          type="button"
-          disabled={!canSubmit}
-          onClick={submitCurrentPrompt}
-        >
-          <Send size={16} aria-hidden="true" />
-          Send prompt
-        </button>
-        <button
-          type="button"
-          disabled={!running}
-          onClick={onCancel}
-        >
-          <CircleStop size={16} aria-hidden="true" data-icon-role="stop" />
-          Stop
-        </button>
-        <button
-          type="button"
-          disabled={disabled || running || !lastPrompt || !onRetry}
-          onClick={onRetry}
-        >
-          <RotateCcw size={16} aria-hidden="true" data-icon-role="retry" />
-          Retry
-        </button>
-        <button type="button" disabled={text.length === 0} onClick={clearDraft}>
-          <Eraser size={16} aria-hidden="true" />
-          Clear draft
-        </button>
-        <button type="button" disabled={restorableDraft.length === 0 || restorableDraft === text} onClick={restoreDraft}>
-          <RotateCcw size={16} aria-hidden="true" />
-          Restore draft
-        </button>
+
+          {slashHints.length > 0 && (
+            <div className="slash-hints" role="listbox" aria-label="Slash command suggestions">
+              {slashHints.map((command) => (
+                <button
+                  key={command.name}
+                  type="button"
+                  role="option"
+                  onClick={() => {
+                    setText(command.usage);
+                    updateDraft(templateId, command.usage);
+                  }}
+                >
+                  <strong>{command.usage}</strong>
+                  <span>{command.description}</span>
+                  <small>{command.argumentHint}</small>
+                  <small>{command.sourceLabel}</small>
+                  {command.conflict && <small className="inline-error">{command.conflict}</small>}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {promptHistory.length > 0 && (
+            <div className="history-row">
+              <label>
+                <span className="sr-only">Prompt history</span>
+                <select
+                  aria-label="Prompt history"
+                  value=""
+                  onChange={(event) => {
+                    const entry = promptHistory[Number(event.target.value)];
+                    if (!entry) {
+                      return;
+                    }
+                    setTemplateId(entry.templateId);
+                    setText(entry.text);
+                    updateDraft(entry.templateId, entry.text);
+                    textareaRef.current?.focus();
+                  }}
+                >
+                  <option value="">Recent prompts</option>
+                  {promptHistory.map((entry, index) => (
+                    <option key={`${entry.submittedAt}-${index}`} value={index}>
+                      {formatPromptHistoryLabel(entry)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+
+          {fileReferenceWarning && <p className="inline-error">{fileReferenceWarning}</p>}
+          {draftPersistenceWarning && <p className="inline-error">{draftPersistenceWarning}</p>}
+          {pasteWarning && <p className="inline-error">{pasteWarning}</p>}
+          <div className="safety-preview composer-foot" aria-label="Prompt safety preview">
+            <span>Workspace: {safetyContext.workspace || "unknown"}</span>
+            <span>Mode: {safetyContext.localOnly ? "local bridge" : "review bind"}</span>
+            <span>Raw debug: {safetyContext.debugRaw ? "on" : "off"}</span>
+            <span>Yolo: {safetyContext.yoloWarning ? "configured" : "off"}</span>
+            <span>Likely risk: {readOnlyProfile && selected?.readOnly ? "read" : "write/tool caution"}</span>
+            <span>
+              Policy: {readOnlyProfile && selected?.readOnly
+                ? "read-only guidance, not enforced"
+                : "guarded local default, not enforced"}
+            </span>
+          </div>
+        </div>
+
+        <div className="button-row dock-actions">
+          <button
+            className="primary btn btn-primary"
+            type="button"
+            disabled={!canSubmit}
+            onClick={submitCurrentPrompt}
+          >
+            <Send size={16} strokeWidth={1.8} aria-hidden="true" className="ico" />
+            Send prompt
+          </button>
+          <button
+            className={running ? "btn btn-stop" : "btn"}
+            type="button"
+            disabled={!running}
+            onClick={onCancel}
+          >
+            <Square size={16} strokeWidth={1.8} aria-hidden="true" data-icon-role="stop" />
+            Stop
+          </button>
+          <button
+            className="btn subtle"
+            type="button"
+            disabled={disabled || running || !lastPrompt || !onRetry}
+            onClick={onRetry}
+          >
+            <RotateCw size={16} strokeWidth={1.8} aria-hidden="true" data-icon-role="retry" />
+            Retry
+          </button>
+          <button className="btn subtle" type="button" disabled={text.length === 0} onClick={clearDraft}>
+            <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+            Clear draft
+          </button>
+          <button className="btn subtle" type="button" disabled={restorableDraft.length === 0 || restorableDraft === text} onClick={restoreDraft}>
+            <RotateCw size={16} strokeWidth={1.8} aria-hidden="true" />
+            Restore draft
+          </button>
+        </div>
       </div>
     </section>
   );

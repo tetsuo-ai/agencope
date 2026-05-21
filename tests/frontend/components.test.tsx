@@ -932,6 +932,11 @@ describe("dashboard components", () => {
       target: { value: "missing" }
     });
     expect(screen.getByText(/No matching commands/i)).toBeInTheDocument();
+    fireEvent.click(document.querySelector(".palette-scrim-dismiss") as HTMLElement);
+    expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(screen.getByRole("dialog", { name: /command palette/i })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
 
@@ -3773,17 +3778,25 @@ describe("dashboard components", () => {
     expect(screen.getByRole("button", { name: /^new$/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^copy$/i })).toBeDisabled();
 
+    const onPaletteTrigger = vi.fn();
     render(
-      <SessionHeader
-        state={{
-          ...riskyState,
-          connection: "connected",
-          session: { sessionId: "s1", workspace: "/repo", model: "grok-build" }
-        }}
-        copied={true}
-        onCopySession={onCopy}
-      />
+      <>
+        <button type="button" className="palette-trigger" onClick={onPaletteTrigger}>
+          Palette target
+        </button>
+        <SessionHeader
+          state={{
+            ...riskyState,
+            connection: "connected",
+            session: { sessionId: "s1", workspace: "/repo", model: "grok-build" }
+          }}
+          copied={true}
+          onCopySession={onCopy}
+        />
+      </>
     );
+    fireEvent.click(screen.getByRole("button", { name: /open command palette/i }));
+    expect(onPaletteTrigger).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: /copy session id/i }));
     expect(onCopy).toHaveBeenCalled();
     expect(screen.getByText("prompt running")).toBeInTheDocument();

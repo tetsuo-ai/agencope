@@ -45,6 +45,9 @@ All notable changes to AgenCope will be documented in this file.
 - Added responsive cockpit breakpoints for tablet collapsed navigation,
   inspector drawer behavior, mobile timeline-first ordering, secondary mobile
   panels, a full-width inspector sheet, and compact sticky prompt dock.
+- Reskinned the cockpit with AgenC brand assets, Space Grotesk and Geist Mono
+  fonts, electric-purple/warm-orange tokens, glow elevation, sectioned timeline
+  cards, a viewport-level command palette, and refreshed visual baselines.
 - Added one-shot browser reconnect restoration for the last safe stored session
   when the server reconnects without an active session.
 - Added heading-level Grok documentation inventory snapshots and feature matrix

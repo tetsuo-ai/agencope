@@ -1,5 +1,6 @@
 import { Command, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import type { BrowserCommandHistoryEntry } from "../lib/browserStorage";
 import type { CommandPaletteItem } from "../lib/commandRegistry";
 
@@ -35,6 +36,72 @@ export function CommandPalette({
     item.onRun();
     setOpen(false);
   };
+  const paletteDialog = open ? (
+    <div className="palette-scrim">
+      <button
+        type="button"
+        className="palette-scrim-dismiss"
+        aria-hidden="true"
+        tabIndex={-1}
+        onClick={() => setOpen(false)}
+      />
+      <div
+        className="palette-popover palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        aria-describedby="command-palette-description"
+        ref={dialogRef}
+      >
+        <div className="palette-input">
+          <Command size={16} strokeWidth={1.8} className="icon" aria-hidden="true" />
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close command palette"
+            title="Close command palette"
+            onClick={() => setOpen(false)}
+          >
+            <X size={15} strokeWidth={1.8} />
+          </button>
+          <p id="command-palette-description" className="sr-only">
+            Search and run AgenCope commands with keyboard or pointer controls.
+          </p>
+          <label>
+            <span className="sr-only">Command search</span>
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={focusCommandFromSearch}
+              placeholder="Search commands, sessions, panels"
+            />
+          </label>
+        </div>
+        <div className="palette-list">
+          {visibleItems.length === 0 ? (
+            <p className="empty-state">No matching commands.</p>
+          ) : (
+            <>
+              {query.trim().length === 0 && recentItems.length > 0 && (
+                <>
+                  <p className="command-history-title palette-group">Recent commands</p>
+                  <CommandList items={recentItems} onRun={runItem} />
+                </>
+              )}
+              <CommandGroups items={visibleItems} onRun={runItem} />
+            </>
+          )}
+        </div>
+        <div className="palette-foot">
+          <span><span className="kbd">↑</span> <span className="kbd">↓</span> navigate</span>
+          <span><span className="kbd">Enter</span> run</span>
+          <span className="spacer" />
+          <span>Esc closes</span>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -73,64 +140,41 @@ export function CommandPalette({
     <section className="panel command-panel">
       <div className="panel-title">
         <div className="title-with-icon">
-          <Command size={16} />
+          <Command size={16} strokeWidth={1.8} />
           <h2>Command Palette</h2>
         </div>
         <span className="badge">Ctrl K</span>
       </div>
       <button type="button" className="palette-trigger" onClick={() => setOpen(true)}>
-        <Search size={15} />
+        <Search size={15} strokeWidth={1.8} />
         Search commands
       </button>
-      {open && (
-        <div
-          className="palette-popover"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command palette"
-          aria-describedby="command-palette-description"
-          ref={dialogRef}
-        >
-          <div className="panel-title compact-title">
-            <p id="command-palette-description" className="sr-only">
-              Search and run AgenCope commands with keyboard or pointer controls.
-            </p>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Close command palette"
-              title="Close command palette"
-              onClick={() => setOpen(false)}
-            >
-              <X size={15} />
-            </button>
-          </div>
-          <label>
-            <span className="sr-only">Command search</span>
-            <input
-              autoFocus
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={focusCommandFromSearch}
-              placeholder="Filter commands"
-            />
-          </label>
-          {visibleItems.length === 0 ? (
-            <p className="empty-state">No matching commands.</p>
-          ) : (
-            <>
-              {query.trim().length === 0 && recentItems.length > 0 && (
-                <>
-                  <p className="command-history-title">Recent commands</p>
-                  <CommandList items={recentItems} onRun={runItem} />
-                </>
-              )}
-              <CommandList items={visibleItems} onRun={runItem} />
-            </>
-          )}
-        </div>
-      )}
+      {paletteDialog ? createPortal(paletteDialog, document.body) : null}
     </section>
+  );
+}
+
+function CommandGroups({
+  items,
+  onRun
+}: {
+  items: CommandPaletteItem[];
+  onRun: (item: CommandPaletteItem) => void;
+}) {
+  const groups = new Map<string, CommandPaletteItem[]>();
+  for (const item of items) {
+    const key = item.source ?? "AgenCope";
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  return (
+    <>
+      {Array.from(groups.entries()).map(([group, groupItems]) => (
+        <div key={group} className="palette-command-group">
+          <p className="palette-group">{group}</p>
+          <CommandList items={groupItems} onRun={onRun} />
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -147,9 +191,11 @@ function CommandList({
         <li key={item.id}>
           <button
             type="button"
+            className="palette-item"
             onClick={() => onRun(item)}
             onKeyDown={(event) => navigateCommandButtons(event, index, items.length)}
           >
+            <Command size={15} strokeWidth={1.8} className="icon" aria-hidden="true" />
             <span>
               <strong>{item.label}</strong>
               <small>{item.description}</small>

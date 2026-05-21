@@ -48,8 +48,9 @@ ID from `DOCTOR_CHECK_IDS` through the browser panel.
 The smoke flow also checks visual-system invariants that are easier to assert
 directly than compare by pixels, including the 8px maximum radius for cards and
 panels, the required semantic CSS tokens for surfaces, text, status, and risk
-colors, and semantic hue roles for cyan live/streaming, green read/safe, amber
-caution/write, red destructive/blocked, and violet unknown/system states.
+colors, and semantic hue roles for electric-purple live/streaming, green
+read/safe, warm-orange caution/write, red destructive/blocked, and violet
+unknown/system states.
 It verifies the app shell is a neutral dark cockpit instead of a brown panel
 grid by checking responsive cockpit columns and surface background hue/lightness.
 Light-theme coverage verifies GrokDay/light theme metadata maps onto the shell

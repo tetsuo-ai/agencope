@@ -1,4 +1,12 @@
-import { AlertTriangle, Brain, CheckSquare, Circle, FileText, Shield, Terminal, Wrench } from "lucide-react";
+import {
+  Box,
+  Brain,
+  CheckSquare,
+  MessageSquare,
+  Shield,
+  ShieldOff,
+  Wrench
+} from "lucide-react";
 import type { AgenCopeEvent, ToolCallAnnotation } from "../lib/events";
 import { getTimelineRenderers } from "../lib/extensions";
 import type { ToolRisk } from "../lib/events";
@@ -32,12 +40,12 @@ export function TimelineItem({ entry, selected, debugRaw = false, onSelect }: Ti
     <li data-timeline-entry-id={entry.id}>
       <button
         type="button"
-        className={`timeline-item ${selected ? "selected" : ""}`}
+        className={`timeline-item event ${kindClassForType(entry.type)} ${selected ? "selected" : ""}`}
         onClick={() => onSelect(entry)}
         aria-pressed={selected}
       >
         <span className="timeline-icon" aria-hidden="true">
-          <Icon size={16} />
+          <Icon size={16} strokeWidth={1.8} />
         </span>
         <span className="timeline-body">
           <span className="timeline-headline">
@@ -133,13 +141,32 @@ function iconForType(type: string) {
     return CheckSquare;
   }
   if (type.includes("process")) {
-    return Terminal;
+    return Wrench;
   }
   if (type.includes("error") || type.includes("unsupported")) {
-    return AlertTriangle;
+    return ShieldOff;
   }
   if (type.includes("message") || type.includes("prompt")) {
-    return FileText;
+    return MessageSquare;
   }
-  return Circle;
+  return Box;
+}
+
+function kindClassForType(type: string): string {
+  if (type.includes("tool") || type.includes("runtime") || type.includes("extension")) {
+    return "k-tool";
+  }
+  if (type.includes("plan")) {
+    return "k-plan";
+  }
+  if (type.includes("permission") || type.includes("unsupported") || type.includes("audit")) {
+    return "k-permission";
+  }
+  if (type.includes("result") || type.includes("session_ready")) {
+    return "k-result";
+  }
+  if (type.includes("message") || type.includes("thought") || type.includes("prompt")) {
+    return "k-message";
+  }
+  return "k-event";
 }
