@@ -6,6 +6,17 @@ It is a free and open-source React + Node reference app for embedding Grok
 Build through `grok agent stdio`, streaming ACP activity into a browser UI, and
 forking the pieces into custom agent products.
 
+<p align="center">
+  <a href="docs/media/agencope-promo.mp4">
+    <img src="docs/media/agencope-promo-poster.webp" alt="AgenCope · Grok Build ACP cockpit — 30s overview" width="320" />
+  </a>
+  <br/>
+  <em><a href="docs/media/agencope-promo.mp4">30-second overview (MP4, 1080×1920)</a></em>
+</p>
+
+<!-- GitHub renders this player when README.md is viewed on github.com -->
+<video src="docs/media/agencope-promo.mp4" poster="docs/media/agencope-promo-poster.webp" controls playsinline width="320"></video>
+
 ## What You Can Build
 
 - Internal code review consoles.
