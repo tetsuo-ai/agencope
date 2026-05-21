@@ -15,3 +15,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .DS_Store
+
+# Local AI/agent coding assistant state and caches (personal scratch data, never commit)
+.claude/
+.serena/
+.cursor/
+.windsurf/
+.roo/
+.aider/
