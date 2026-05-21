@@ -31,7 +31,7 @@ export const SCOPED_PERMISSION_UNSUPPORTED_REASON =
   "Current ACP permission bridge only supports one-time approve or deny decisions.";
 
 export const UNSUPPORTED_PERMISSION_REQUEST_REASON =
-  "Unsupported permission request blocked by AgentScope fail-closed policy.";
+  "Unsupported permission request blocked by AgenCope fail-closed policy.";
 
 export function classifyPermissionOperation(value: string): PermissionOperation {
   const normalized = value.toLowerCase();

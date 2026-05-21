@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-  agentScopePackageVersion,
+  agenCopePackageVersion,
   buildModeFromEnv,
   createReleaseMetadata
 } from "../../server/release";
-import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AcpConnectionMetadata } from "../../src/lib/events";
+import { AGENCOPE_RELEASE_SCHEMA_VERSION, type AcpConnectionMetadata } from "../../src/lib/events";
 import { loadConfig } from "../../server/config";
 import packageJson from "../../package.json";
 
 describe("release metadata", () => {
   it("reads the package version", () => {
-    expect(agentScopePackageVersion()).toBe(packageJson.version);
+    expect(agenCopePackageVersion()).toBe(packageJson.version);
   });
 
   it("classifies build modes from NODE_ENV", () => {
@@ -28,9 +28,9 @@ describe("release metadata", () => {
       warnings: []
     };
 
-    expect(createReleaseMetadata(loadConfig({ AGENTSCOPE_DEBUG_RAW: "1" }, process.cwd()), acp, { NODE_ENV: "test" })).toEqual({
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+    expect(createReleaseMetadata(loadConfig({ AGENCOPE_DEBUG_RAW: "1" }, process.cwd()), acp, { NODE_ENV: "test" })).toEqual({
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: packageJson.version,
       buildMode: "test",
       debugRaw: true,

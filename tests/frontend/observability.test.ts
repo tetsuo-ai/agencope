@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
-  AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+  AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
+  AGENCOPE_TRANSCRIPT_SCHEMA_VERSION,
   OBSERVABILITY_IMPORT_MAX_BYTES,
   OBSERVABILITY_EXPORT_EVENT_LIMIT,
   buildEventLogEntries,
@@ -19,7 +19,7 @@ import {
   validateReplayBundle
 } from "../../src/lib/observability";
 import { defaultTimelineFilters } from "../../src/lib/timeline";
-import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
+import { AGENCOPE_RELEASE_SCHEMA_VERSION, type AgenCopeEvent, type AgenCopeState } from "../../src/lib/events";
 
 describe("observability and replay exports", () => {
   it("builds searchable event log entries with severity, duration, and metadata", () => {
@@ -138,7 +138,7 @@ describe("observability and replay exports", () => {
       "storage disabled",
       "2026-01-01T00:00:00.000Z"
     )).toEqual({
-      schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
       generatedAt: "2026-01-01T00:00:00.000Z",
       eventBacklog: deterministicReplayFixture().length,
       selectedEventId: "message",
@@ -155,7 +155,7 @@ describe("observability and replay exports", () => {
       type: "agent_message_chunk",
       timestamp: "2026-01-01T00:00:00.000Z",
       text: index === OBSERVABILITY_EXPORT_EVENT_LIMIT ? "Bearer token" : "ok"
-    } satisfies AgentScopeEvent));
+    } satisfies AgenCopeEvent));
     const bundle = createReplayBundle(manyEvents, state(), true, "2026-01-01T00:00:00.000Z");
     const markdown = createMarkdownTranscript([
       ...deterministicReplayFixture(),
@@ -198,8 +198,8 @@ describe("observability and replay exports", () => {
     ], state());
     const transcript = createMarkdownTranscriptExport(deterministicReplayFixture(), state(), "2026-01-01T00:00:00.000Z");
 
-    expect(bundle.schemaVersion).toBe(AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION);
-    expect(transcript.schemaVersion).toBe(AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION);
+    expect(bundle.schemaVersion).toBe(AGENCOPE_OBSERVABILITY_SCHEMA_VERSION);
+    expect(transcript.schemaVersion).toBe(AGENCOPE_TRANSCRIPT_SCHEMA_VERSION);
     expect(transcript.eventSchemaVersion).toBe(1);
     expect(transcript.markdown).toContain("- Transcript schema: 1");
     expect(transcript.markdown).toContain("- Event schema: 1");
@@ -208,7 +208,7 @@ describe("observability and replay exports", () => {
     expect(bundle.redaction.rawPayloads).toBe("redacted");
     expect(bundle.warnings[0]).toContain("most recent");
     expect(JSON.stringify(bundle)).not.toContain("Bearer token");
-    expect(markdown).toContain("# AgentScope Transcript");
+    expect(markdown).toContain("# AgenCope Transcript");
     expect(markdown).toContain("- Transcript schema: 1");
     expect(markdown).toContain("Session fixture");
     expect(markdown).toContain("[unknown] No status");
@@ -217,7 +217,7 @@ describe("observability and replay exports", () => {
   });
 
   it("exports permission audit trails with redaction and correlation metadata", () => {
-    const events: AgentScopeEvent[] = [
+    const events: AgenCopeEvent[] = [
       {
         id: "audit-denied",
         type: "permission_audit",
@@ -275,7 +275,7 @@ describe("observability and replay exports", () => {
       const staticReplay = createStaticReplayHtml(validated.bundle);
       expect(replayEventsFromBundle(validated.bundle)).toEqual(validated.bundle.events);
       expect(replayEventsFromBundle(validated.bundle)).not.toBe(validated.bundle.events);
-      expect(staticReplay).toContain("AgentScope Transcript");
+      expect(staticReplay).toContain("AgenCope Transcript");
       expect(staticReplay).toContain("class=\"static-replay\"");
       expect(staticReplay).toContain("class=\"markdown-transcript transcript-export\"");
       expect(staticReplay).toContain("@media print");
@@ -334,7 +334,7 @@ describe("observability and replay exports", () => {
     })).toMatchObject({
       ok: true,
       bundle: {
-        schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+        schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
         eventSchemaVersion: 1,
         session: { sessionId: null, workspace: "unknown" },
         events: [expect.objectContaining({ schemaVersion: 1 })]
@@ -379,7 +379,7 @@ describe("observability and replay exports", () => {
     expect(validateMarkdownTranscriptExport(transcript)).toMatchObject({
       ok: true,
       transcript: {
-        schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+        schemaVersion: AGENCOPE_TRANSCRIPT_SCHEMA_VERSION,
         eventSchemaVersion: 1,
         exportedAt: "2026-01-01T00:00:00.000Z"
       },
@@ -388,7 +388,7 @@ describe("observability and replay exports", () => {
     expect(validateMarkdownTranscriptExport("# Legacy transcript\n")).toMatchObject({
       ok: true,
       transcript: {
-        schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
+        schemaVersion: AGENCOPE_TRANSCRIPT_SCHEMA_VERSION,
         eventSchemaVersion: 1,
         session: { sessionId: null, workspace: "unknown" },
         markdown: "# Legacy transcript\n"
@@ -472,14 +472,14 @@ describe("observability and replay exports", () => {
   });
 });
 
-function state(): AgentScopeState {
+function state(): AgenCopeState {
   return {
     connection: "connected",
     promptStatus: "idle",
     session: { sessionId: "fixture", workspace: "/repo" },
     release: {
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: "0.0.0",
       buildMode: "test",
       debugRaw: false,

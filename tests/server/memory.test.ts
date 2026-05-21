@@ -30,7 +30,7 @@ describe("memory metadata inspection", () => {
   });
 
   it("discovers memory metadata without reading memory contents", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-memory-"));
     const home = join(root, "home");
     const workspace = join(root, "repo", "app");
     const memoryRoot = join(home, ".grok", "memory");
@@ -55,8 +55,8 @@ describe("memory metadata inspection", () => {
         {
           HOME: home,
           GROK_MEMORY: "1",
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio --experimental-memory"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio --experimental-memory"
         },
         workspace
       );
@@ -140,7 +140,7 @@ describe("memory metadata inspection", () => {
   });
 
   it("uses nested project memory config paths and keeps contents hidden", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-nested-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-memory-nested-"));
     const home = join(root, "home");
     const repo = join(root, "repo");
     const workspace = join(repo, "packages", "app");
@@ -154,8 +154,8 @@ describe("memory metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         workspace
       );
@@ -199,7 +199,7 @@ describe("memory metadata inspection", () => {
   it("surfaces disabled and missing-home states", () => {
     const config = loadConfig(
       {
-        AGENTSCOPE_GROK_ARGS: "agent stdio --no-memory"
+        AGENCOPE_GROK_ARGS: "agent stdio --no-memory"
       },
       process.cwd()
     );
@@ -222,7 +222,7 @@ describe("memory metadata inspection", () => {
   });
 
   it("detects memory enablement from true/false env values and config disablement", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-enable-sources-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-memory-enable-sources-"));
     const home = join(root, "home");
     const workspace = join(root, "repo");
     mkdirSync(join(home, ".grok"), { recursive: true });
@@ -233,8 +233,8 @@ describe("memory metadata inspection", () => {
       const baseConfig = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         workspace
       );
@@ -282,7 +282,7 @@ describe("memory metadata inspection", () => {
   });
 
   it("falls back when a workspace has no git root", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-no-git-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-memory-no-git-"));
     const home = join(root, "home");
     const workspace = join(root, "workspace", "child");
     mkdirSync(home, { recursive: true });
@@ -292,8 +292,8 @@ describe("memory metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         workspace
       );
@@ -312,7 +312,7 @@ describe("memory metadata inspection", () => {
   });
 
   it("survives a memory root that is not a directory", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-file-root-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-memory-file-root-"));
     const home = join(root, "home");
     mkdirSync(join(home, ".grok"), { recursive: true });
     writeFileSync(join(home, ".grok", "memory"), "not a directory");
@@ -321,7 +321,7 @@ describe("memory metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         process.cwd()
       );
@@ -337,7 +337,7 @@ describe("memory metadata inspection", () => {
   });
 
   it("surfaces an unknown state when no memory source is enabled", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-missing-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-memory-missing-"));
     const home = join(root, "home");
     mkdirSync(home, { recursive: true });
 
@@ -345,7 +345,7 @@ describe("memory metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         process.cwd()
       );
@@ -367,7 +367,7 @@ describe("memory metadata inspection", () => {
   });
 
   it("returns null when a redacted preview file cannot be opened", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-memory-read-failure-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-memory-read-failure-"));
     const home = join(root, "home");
     const workspace = join(root, "repo");
     const memoryPath = join(home, ".grok", "memory", "MEMORY.md");
@@ -380,8 +380,8 @@ describe("memory metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         workspace
       );

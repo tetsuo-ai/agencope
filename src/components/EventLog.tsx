@@ -1,6 +1,6 @@
 import { Clipboard, Search } from "lucide-react";
 import { useMemo, useState, type KeyboardEvent } from "react";
-import type { AgentScopeEvent, AgentScopeState, ToolRisk } from "../lib/events";
+import type { AgenCopeEvent, AgenCopeState, ToolRisk } from "../lib/events";
 import {
   buildEventLogEntries,
   filterEventLogEntries,
@@ -20,11 +20,11 @@ export function EventLog({
   onClearRun,
   onAudit
 }: {
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   debugRaw: boolean;
-  state: AgentScopeState;
+  state: AgenCopeState;
   onCopyExport?: (label: string, value: string) => void;
-  onReplayImport?: (events: AgentScopeEvent[]) => void;
+  onReplayImport?: (events: AgenCopeEvent[]) => void;
   onClearRun?: () => void;
   onAudit?: (
     action: SafetyAuditAction,
@@ -51,7 +51,7 @@ export function EventLog({
           <ConfirmedActionButton
             label="Clear run"
             disabled={events.length === 0}
-            warning="Clearing the run removes the current browser timeline; AgentScope cannot restore it unless you import a replay."
+            warning="Clearing the run removes the current browser timeline; AgenCope cannot restore it unless you import a replay."
             onConfirm={onClearRun}
           />
         )}
@@ -134,7 +134,7 @@ export function EventLog({
   );
 }
 
-function eventLogPayload(event: AgentScopeEvent, debugRaw: boolean): string {
+function eventLogPayload(event: AgenCopeEvent, debugRaw: boolean): string {
   const payload = debugRaw ? event : { ...event, raw: undefined };
   return truncatePreviewText(
     JSON.stringify(payload, null, 2) as string,

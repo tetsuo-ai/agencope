@@ -1,6 +1,6 @@
-# AgentScope Scope
+# AgenCope Scope
 
-AgentScope is the product name and the scope. It is not framed as a separate
+AgenCope is the product name and the scope. It is not framed as a separate
 minimal label.
 
 ## Core Dashboard
@@ -29,7 +29,7 @@ minimal label.
   profile, send, stop, retry, and plan-template actions.
 - Command palette.
 - Prompt slash-command suggestions and local command routing for supported
-  AgentScope commands.
+  AgenCope commands.
 - Message stream.
 - Thought stream.
 - Tool timeline.

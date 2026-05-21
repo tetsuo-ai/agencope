@@ -8,7 +8,7 @@ import { WebSocket } from "ws";
 import { createApp, handleServerError, shutdownServer, startServer, app, runtime } from "../../server/index";
 import { loadConfig } from "../../server/config";
 import { canSendWebSocket, parseWebSocketClientId, webSocketRequestUrl } from "../../server/routes/websocket";
-import { AGENTSCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
+import { AGENCOPE_CONTENT_SECURITY_POLICY } from "../../src/lib/security";
 import { PERFORMANCE_LIMITS } from "../../src/lib/performance";
 import packageJson from "../../package.json";
 import { defaultHeadlessOptions } from "../../src/lib/headlessLab";
@@ -45,15 +45,15 @@ describe("routes", () => {
     const response = await fetchFromApp("/health");
     const body = await response.json();
 
-    expect(body.name).toBe("AgentScope");
+    expect(body.name).toBe("AgenCope");
     expect(body.schemaVersion).toBe(1);
     expect(body.release).toMatchObject({
-      name: "AgentScope",
+      name: "AgenCope",
       version: packageJson.version,
       buildMode: "test",
       debugRaw: false
     });
-    expect(response.headers.get("content-security-policy")).toBe(AGENTSCOPE_CONTENT_SECURITY_POLICY);
+    expect(response.headers.get("content-security-policy")).toBe(AGENCOPE_CONTENT_SECURITY_POLICY);
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(body.localOnly).toBe(true);
@@ -85,18 +85,18 @@ describe("routes", () => {
       headers: { origin: "https://example.com" }
     });
     expect(rejected.status).toBe(403);
-    expect(rejected.headers.get("content-security-policy")).toBe(AGENTSCOPE_CONTENT_SECURITY_POLICY);
+    expect(rejected.headers.get("content-security-policy")).toBe(AGENCOPE_CONTENT_SECURITY_POLICY);
     await expect(rejected.json()).resolves.toMatchObject({
       schemaVersion: 1,
       error: {
         code: "HTTP_ORIGIN_FORBIDDEN",
-        message: "Only localhost browser origins may call the AgentScope bridge."
+        message: "Only localhost browser origins may call the AgenCope bridge."
       }
     });
   });
 
   it("returns MCP metadata and loads sessions through HTTP routes", async () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-routes-memory-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-routes-memory-"));
     const home = join(root, "home");
     mkdirSync(join(home, ".grok", "memory"), { recursive: true });
     writeFileSync(join(home, ".grok", "memory", "MEMORY.md"), "token=route-secret");
@@ -104,9 +104,9 @@ describe("routes", () => {
       {
         HOME: home,
         GROK_MEMORY: "1",
-        AGENTSCOPE_GROK_BIN: process.execPath,
-        AGENTSCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs",
-        AGENTSCOPE_MCP_SERVERS_JSON: JSON.stringify([{ name: "local", command: "node" }])
+        AGENCOPE_GROK_BIN: process.execPath,
+        AGENCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs",
+        AGENCOPE_MCP_SERVERS_JSON: JSON.stringify([{ name: "local", command: "node" }])
       },
       process.cwd()
     );
@@ -274,7 +274,7 @@ describe("routes", () => {
   });
 
   it("runs only safe structured headless requests through the HTTP route", async () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-routes-headless-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-routes-headless-"));
     const fakeGrok = join(root, "fake-grok.mjs");
     writeFileSync(fakeGrok, [
       "#!/usr/bin/env node",
@@ -282,8 +282,8 @@ describe("routes", () => {
     ].join("\n"));
     chmodSync(fakeGrok, 0o755);
     const created = createApp(loadConfig({
-      AGENTSCOPE_WORKSPACE: root,
-      AGENTSCOPE_GROK_BIN: fakeGrok
+      AGENCOPE_WORKSPACE: root,
+      AGENCOPE_GROK_BIN: fakeGrok
     }, root));
     await new Promise<void>((resolve) => created.server.listen(0, "127.0.0.1", resolve));
     const address = created.server.address() as AddressInfo;
@@ -334,13 +334,13 @@ describe("routes", () => {
   });
 
   it("exposes and deletes enabled local state through HTTP routes", async () => {
-    const workspace = mkdtempSync(join(tmpdir(), "agentscope-route-local-state-"));
+    const workspace = mkdtempSync(join(tmpdir(), "agencope-route-local-state-"));
     const config = loadConfig(
       {
-        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
-        AGENTSCOPE_WORKSPACE: workspace,
-        AGENTSCOPE_GROK_BIN: process.execPath,
-        AGENTSCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
+        AGENCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENCOPE_WORKSPACE: workspace,
+        AGENCOPE_GROK_BIN: process.execPath,
+        AGENCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
       },
       process.cwd()
     );
@@ -368,7 +368,7 @@ describe("routes", () => {
           },
           privacy: {
             scope: "workspace",
-            stateDirectory: ".agentscope",
+            stateDirectory: ".agencope",
             rawPayloads: "disabled"
           },
           replayEvents: expect.any(Array)
@@ -390,14 +390,14 @@ describe("routes", () => {
         },
         warnings: []
       });
-      expect(existsSync(join(workspace, ".agentscope"))).toBe(true);
+      expect(existsSync(join(workspace, ".agencope"))).toBe(true);
 
       const deleted = await fetch(`${baseUrl}/api/local-state`, { method: "DELETE" });
       await expect(deleted.json()).resolves.toEqual({
         schemaVersion: 1,
         ok: true
       });
-      expect(existsSync(join(workspace, ".agentscope"))).toBe(false);
+      expect(existsSync(join(workspace, ".agencope"))).toBe(false);
     } finally {
       created.runtime.dispose();
       created.server.closeAllConnections();
@@ -407,7 +407,7 @@ describe("routes", () => {
   });
 
   it("exposes read-only Grok session summaries through the HTTP route", async () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-route-grok-sessions-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-route-grok-sessions-"));
     const home = join(root, "home");
     const workspace = join(home, "repo-token=route-secret");
     const sessionDir = join(home, ".grok", "sessions", encodeURIComponent(workspace), "route-session");
@@ -437,8 +437,8 @@ describe("routes", () => {
     }));
     const created = createApp(loadConfig({
       HOME: home,
-      AGENTSCOPE_GROK_BIN: process.execPath,
-      AGENTSCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
+      AGENCOPE_GROK_BIN: process.execPath,
+      AGENCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
     }, process.cwd()));
     await new Promise<void>((resolve) => created.server.listen(0, "127.0.0.1", resolve));
     const address = created.server.address() as AddressInfo;
@@ -504,7 +504,7 @@ describe("routes", () => {
   });
 
   it("serves redacted skill previews and rejects malformed preview requests", async () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-route-skills-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-route-skills-"));
     const home = join(root, "home");
     const workspace = join(root, "repo");
     mkdirSync(join(workspace, ".git"), { recursive: true });
@@ -519,9 +519,9 @@ Token sk-secret in ${workspace}
     const config = loadConfig(
       {
         HOME: home,
-        AGENTSCOPE_WORKSPACE: workspace,
-        AGENTSCOPE_GROK_BIN: process.execPath,
-        AGENTSCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
+        AGENCOPE_WORKSPACE: workspace,
+        AGENCOPE_GROK_BIN: process.execPath,
+        AGENCOPE_GROK_ARGS: join(process.cwd(), "tests/fixtures/mock-grok-agent.mjs")
       },
       process.cwd()
     );
@@ -632,7 +632,7 @@ Token sk-secret in ${workspace}
 
     await expect(socketClosed).resolves.toEqual({
       code: 1001,
-      reason: "AgentScope is shutting down."
+      reason: "AgenCope is shutting down."
     });
     await expect(exitCode).resolves.toBe(0);
     expect(created.server.listening).toBe(false);
@@ -659,9 +659,9 @@ Token sk-secret in ${workspace}
     });
     const created = startServer(createApp(loadConfig(
       {
-        AGENTSCOPE_PORT: String(port),
-        AGENTSCOPE_GROK_BIN: process.execPath,
-        AGENTSCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs"
+        AGENCOPE_PORT: String(port),
+        AGENCOPE_GROK_BIN: process.execPath,
+        AGENCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs"
       },
       process.cwd()
     )), signalTarget, ((code?: number) => {

@@ -1,7 +1,7 @@
 import { redactSecretText } from "./redaction";
 import { httpApiUrl } from "./client";
 
-export const AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION = 1;
+export const AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION = 1;
 
 export type HeadlessOutputFormat = "plain" | "json" | "streaming-json";
 export type HeadlessEffort = "low" | "medium" | "high";
@@ -27,7 +27,7 @@ export interface HeadlessCommandOptions {
 }
 
 export interface HeadlessCommandPreview {
-  schemaVersion: typeof AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION;
   args: string[];
   shellCommand: string;
   confirmationRequired: boolean;
@@ -64,7 +64,7 @@ export interface HeadlessExitSummary {
 }
 
 export interface HeadlessRunApiResponse {
-  schemaVersion: typeof AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION;
   ok: true;
   preview: HeadlessCommandPreview;
   exitCode: number;
@@ -83,7 +83,7 @@ export function defaultHeadlessOptions(): HeadlessCommandOptions {
     workspace: ".",
     outputFormat: "json",
     sessionMode: "new",
-    sessionId: "agentscope-demo",
+    sessionId: "agencope-demo",
     tools: "read_file,grep,list_dir",
     disallowedTools: "run_terminal_cmd,search_replace,write_file,Agent",
     maxTurns: 4,
@@ -137,7 +137,7 @@ export function buildHeadlessCommand(options: HeadlessCommandOptions): HeadlessC
         : "write";
   const shellCommand = args.map(shellQuote).join(" ");
   return {
-    schemaVersion: AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION,
     args,
     shellCommand,
     confirmationRequired,
@@ -245,7 +245,7 @@ export function summarizeHeadlessExit(
 export async function runSafeHeadlessCommand(
   options: HeadlessCommandOptions,
   fetchImpl: typeof fetch = globalThis.fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<HeadlessRunApiResponse> {
   const response = await fetchImpl(httpApiUrl("/api/headless/run", configuredWebSocketUrl), {
     method: "POST",
@@ -277,7 +277,7 @@ export function isHeadlessRunApiResponse(value: unknown): value is HeadlessRunAp
       "timedOut",
       "summary"
     ]) &&
-    value.schemaVersion === AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION &&
+    value.schemaVersion === AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION &&
     value.ok === true &&
     isHeadlessCommandPreview(value.preview) &&
     safeNumber(value.exitCode) &&
@@ -317,8 +317,8 @@ function requiresConfirmation(options: HeadlessCommandOptions): boolean {
 function headlessWarnings(options: HeadlessCommandOptions, confirmationRequired: boolean): string[] {
   return [
     options.executionMode === "run-safe"
-      ? "AgentScope only runs structured read-risk headless commands from the browser."
-      : "AgentScope does not execute this headless command from the browser; copy or dry-run only.",
+      ? "AgenCope only runs structured read-risk headless commands from the browser."
+      : "AgenCope does not execute this headless command from the browser; copy or dry-run only.",
     ...(options.yolo ? ["--yolo auto-approves file writes and command execution. Use disposable workspaces only."] : []),
     ...(confirmationRequired ? ["This command requires explicit confirmation before any future run workflow can execute it."] : [])
   ];
@@ -365,7 +365,7 @@ function isHeadlessCommandPreview(value: unknown): value is HeadlessCommandPrevi
       "ciExample",
       "outputExample"
     ]) &&
-    value.schemaVersion === AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION &&
+    value.schemaVersion === AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION &&
     stringArray(value.args) &&
     typeof value.shellCommand === "string" &&
     typeof value.confirmationRequired === "boolean" &&

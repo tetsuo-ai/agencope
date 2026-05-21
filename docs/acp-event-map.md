@@ -1,7 +1,7 @@
 # ACP Event Map
 
-AgentScope keeps raw ACP payloads out of React panels unless
-`AGENTSCOPE_DEBUG_RAW=1`. Debug raw payloads, normalized tool arguments, and
+AgenCope keeps raw ACP payloads out of React panels unless
+`AGENCOPE_DEBUG_RAW=1`. Debug raw payloads, normalized tool arguments, and
 tool output are redacted before display. Tool output also strips ANSI escape
 sequences, drops unsafe control characters, redacts binary-looking output, and
 truncates extremely long lines. Oversized values are replaced with truncation
@@ -10,7 +10,7 @@ metadata and a bounded preview instead of the full payload.
 ## Normalized Events
 
 ```ts
-type AgentScopeEvent =
+type AgenCopeEvent =
   | SessionReadyEvent
   | AgentMessageChunkEvent
   | AgentThoughtChunkEvent
@@ -27,8 +27,8 @@ type AgentScopeEvent =
   | SafetyAuditEvent;
 ```
 
-All WebSocket envelopes carry `AGENTSCOPE_MESSAGE_SCHEMA_VERSION`. Event
-payloads sent over the WebSocket carry `AGENTSCOPE_EVENT_SCHEMA_VERSION`.
+All WebSocket envelopes carry `AGENCOPE_MESSAGE_SCHEMA_VERSION`. Event
+payloads sent over the WebSocket carry `AGENCOPE_EVENT_SCHEMA_VERSION`.
 Unversioned browser messages remain readable for the initial compatibility
 window, but unsupported message or event versions fail closed at the boundary.
 Runtime fanout adds monotonic `sequence` values, `source` labels, and
@@ -44,7 +44,7 @@ raw-debug details only when debug raw mode is enabled.
 
 ## Mapping
 
-| ACP payload | AgentScope event | UI panel |
+| ACP payload | AgenCope event | UI panel |
 | --- | --- | --- |
 | `session/update` + `agent_message_chunk` | `AgentMessageChunkEvent` | Message stream |
 | `session/update` + `agent_thought_chunk` | `AgentThoughtChunkEvent` | Thought stream |
@@ -120,7 +120,7 @@ MCP `x.ai/mcp/search_tool` and `x.ai/mcp/use_tool` updates normalize to
 timeline, the selected-event inspector, and the tools panel with redacted
 arguments and sanitized results.
 
-Memory runtime updates normalize to `MemoryRuntimeEvent`. AgentScope recognizes
+Memory runtime updates normalize to `MemoryRuntimeEvent`. AgenCope recognizes
 runtime enablement toggles, first-turn injection, post-compaction memory search,
 `/flush`, and `/dream` updates. The Memory panel renders their status, result
 counts, and output paths without reading memory file bodies.
@@ -132,7 +132,7 @@ subagent events, model changes, compaction checkpoints, rewind points, share
 session updates, and telemetry/status updates into `kind`, `status`, `label`,
 `summary`, `risk`, optional `target`, optional `taskId`, and optional sanitized
 `details`. This keeps future Grok extension payloads renderable without
-exposing raw ACP payloads unless `AGENTSCOPE_DEBUG_RAW=1`.
+exposing raw ACP payloads unless `AGENCOPE_DEBUG_RAW=1`.
 
 Tool risk labels start with `unknown`, `read`, `write`, `execute`, and
 `network`. Classification is intentionally conservative and can be adapted by
@@ -144,7 +144,7 @@ documented Grok extension categories for filesystem, Git, Git worktree, search,
 terminal, code navigation, session, conversation/history, rewind, compaction,
 auth, feedback, telemetry, and share-session methods. Each route owns a method
 allowlist plus request, response, and error schema labels, and ACP initialize
-capabilities are summarized into `GrokExtensionCapability` rows. AgentScope
+capabilities are summarized into `GrokExtensionCapability` rows. AgenCope
 still blocks these host requests by default, but `ExtensionAuditEvent`,
 `UnsupportedRequestEvent`, and the companion fail-closed
 `PermissionRequestedEvent` carry `extensionCategory` so the timeline,
@@ -153,7 +153,7 @@ it.
 
 ### Extension Fail-Closed Contract
 
-AgentScope does not execute documented Grok host extension methods directly.
+AgenCope does not execute documented Grok host extension methods directly.
 Every method below is classified, surfaced with schema/risk metadata, audited,
 and blocked fail-closed unless a future version adds an explicit safe backend
 contract with tests and docs.
@@ -175,7 +175,7 @@ contract with tests and docs.
 | Feedback | `x.ai/feedback/send` |
 | Telemetry | `x.ai/telemetry/status`, `x.ai/status/report` |
 
-`SafetyAuditEvent` is emitted by browser-side AgentScope actions that affect
+`SafetyAuditEvent` is emitted by browser-side AgenCope actions that affect
 local trust or artifacts outside the live ACP stream. Initial actions cover
 permission decisions, session loads, replay imports, exports, fail-closed MCP,
 memory, hook/plugin, config, skill/subagent controls, Headless Lab command
@@ -198,13 +198,13 @@ as available command refreshes, turn completion, approval-required notices, task
 completion, retry state, diff review state, and auto-compaction notices. It
 stores `kind`, `severity`, `summary`, optional `sessionId`, and optional
 sanitized details. Raw notification payloads are still gated behind
-`AGENTSCOPE_DEBUG_RAW=1`.
+`AGENCOPE_DEBUG_RAW=1`.
 
 ## Replay And Export
 
 `src/lib/observability.ts` exports redacted Markdown transcripts,
 schema-versioned JSON replay bundles, and local static replay HTML from
-normalized AgentScope events. Replay bundles carry the observability schema
+normalized AgenCope events. Replay bundles carry the observability schema
 version, event schema version, session metadata, redaction policy, diagnostics,
 and warnings. Markdown transcript exports carry a transcript schema version and
 event schema version. Legacy replay bundles and legacy markdown transcripts are
@@ -216,7 +216,7 @@ Explicit Grok session replay uses `/api/grok-sessions/replay`, not the summary
 API. The server maps a browser-provided opaque `sessionKey` back to a local
 `~/.grok/sessions/<workspace>/<session>/` directory, bounds `updates.jsonl`
 reads, normalizes raw `session/update` rows through the same ACP mapper,
-migrates supported AgentScope event rows, assigns deterministic replay IDs,
+migrates supported AgenCope event rows, assigns deterministic replay IDs,
 redacts secrets, omits raw payloads, quarantines malformed or unsupported rows,
 and reports progress for huge or partial files. Replayed `compaction_checkpoint`
 rows become `RuntimeActivityEvent` entries with `kind: "compaction"`.

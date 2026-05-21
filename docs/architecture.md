@@ -1,6 +1,6 @@
 # Architecture
 
-AgentScope is a local React + Node app for building ACP-powered Grok Build
+AgenCope is a local React + Node app for building ACP-powered Grok Build
 agent apps.
 
 ```text
@@ -32,7 +32,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 
 - `server/config.ts`: environment parsing, local-only defaults, origin checks,
   secret redaction, display-size sanitization, and read-only MCP config
-  discovery from `AGENTSCOPE_MCP_SERVERS_JSON`, user/project Claude-compatible
+  discovery from `AGENCOPE_MCP_SERVERS_JSON`, user/project Claude-compatible
   JSON, project `.mcp.json`, global `~/.grok/config.toml`, and project
   `.grok/config.toml`. Native Grok TOML entries preserve documented source
   priority and expose redacted source, transport, timeout, and OAuth metadata.
@@ -55,14 +55,14 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   lifecycle events for spawn, ready, stderr, exit, crash, and shutdown, and
   session methods. New sessions send the documented workspace and sanitized MCP
   stdio launch descriptors, then capture ACP or configured model metadata in
-  the initial AgentScope session state.
-- `server/acp/normalizeUpdate.ts`: raw ACP update to AgentScope event mapping
+  the initial AgenCope session state.
+- `server/acp/normalizeUpdate.ts`: raw ACP update to AgenCope event mapping
   with redacted, size-limited raw/debug payloads, tool arguments, and sanitized
   tool output. Tool calls are classified into stable display categories and
   expose task IDs when terminal, background, scheduler, or task updates provide
   them. Documented session/update variants for messages, thoughts, tool calls,
   tool-call updates, runtime activity, plans, permission requests, errors,
-  session notifications, and unknown updates normalize into typed AgentScope
+  session notifications, and unknown updates normalize into typed AgenCope
   events before reaching React.
 - `server/acp/ExtensionRouter.ts`: typed classifier for documented Grok
   `x.ai/*` host extension methods. It categorizes filesystem, Git, worktree,
@@ -82,7 +82,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   summary list. Explicit replay requests use a stable opaque session key,
   rediscover the matching local session without exposing the encoded workspace
   directory, replay bounded `updates.jsonl` entries into deterministic
-  AgentScope events, migrate legacy AgentScope event rows, redact replayed
+  AgenCope events, migrate legacy AgenCope event rows, redact replayed
   content, quarantine malformed or unsupported lines, report progress for huge
   files, surface missing/corrupt/permission warnings, derive current plan state,
   show chat-history summaries, and expose rewind points as confirm-only
@@ -114,7 +114,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `server/routes/httpSchemas.ts`: versioned HTTP request/response envelopes,
   request validators, and JSON body parser error handling.
 - `server/release.ts`: release and compatibility metadata for health output and
-  WebSocket state, including AgentScope package version, build mode, raw-debug
+  WebSocket state, including AgenCope package version, build mode, raw-debug
   state, ACP protocol version, and Grok ACP server version.
 - `server/routes/websocket.ts`: local WebSocket bridge for prompt/session
   messages and streamed events. It accepts a stable local `clientId` query
@@ -139,11 +139,11 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   queue policy in state so reconnect and retry behavior stay visible.
   `runtime.diagnostics()` exposes versioned process, WebSocket, HTTP, and
   local-state counters through `/api/diagnostics` and health output.
-- `server/localState.ts`: optional `.agentscope/state.json` persistence for
+- `server/localState.ts`: optional `.agencope/state.json` persistence for
   redacted replay metadata and recent sessions. It owns schema migrations,
   retention limits, derived workspace session indexes, workspace-scoped privacy
   metadata, corrupt-state backups, JSON export, clear-history, and deletion of
-  only the workspace `.agentscope/` directory.
+  only the workspace `.agencope/` directory.
 - `src/lib/localState.ts`: browser-side validator and local API client for
   `/api/local-state` and `/api/local-state/history`. It rejects unsupported
   response schemas before recent sessions, session indexes, privacy metadata,
@@ -228,7 +228,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   security schema version, HTTP/WebSocket/replay byte limits, content security
   policy headers, byte counting, and safety-audit risk classification.
 - `src/lib/setupDoctor.ts`: shared browser/server setup doctor report types,
-  typed doctor check ID inventory, and `AGENTSCOPE_DOCTOR_SCHEMA_VERSION`.
+  typed doctor check ID inventory, and `AGENCOPE_DOCTOR_SCHEMA_VERSION`.
 
 ## Frontend Modules
 
@@ -247,7 +247,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   timeline first, then secondary navigation/panels, then a full-width inspector
   sheet with the prompt dock sticky at the bottom.
 - `src/components/RunTimeline.tsx` and `TimelineItem.tsx`: convert normalized
-  AgentScope events into bounded timeline entries for the latest run activity
+  AgenCope events into bounded timeline entries for the latest run activity
   with search, category filters, submitted user prompts, assistant messages,
   thoughts, tool calls, plans, permissions, file changes, terminal tasks,
   background tasks, MCP calls, memory events, hooks, plugin events, session
@@ -320,7 +320,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 - `src/components/LocalStateManager.tsx`: renders local-state status, replay
   event counts, retention summaries, workspace privacy scope, session-index
   summaries, warnings, refresh, confirm-only clear-history, and safe delete
-  controls for workspace `.agentscope/` metadata.
+  controls for workspace `.agencope/` metadata.
 - `src/components/ErrorBoundary.tsx`: contains failures in the app shell,
   system bar, rails, timeline, inspector, prompt dock, status areas, individual
   panels, and extension-rendered content so one bad surface cannot blank the app.
@@ -377,7 +377,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
   status labels, transport summaries, and fail-closed action state do not leak
   across the ACP wire boundary. Active model metadata comes from ACP session
   results, `--model`, `GROK_MODEL`, user Grok config, or the `grok-build`
-  fallback and remains in AgentScope session state rather than adding
+  fallback and remains in AgenCope session state rather than adding
   undocumented ACP request fields.
 - `src/components/MemoryBrowser.tsx`: renders the browser-validated memory
   metadata snapshot with enabled/disabled/unknown state, source settings,
@@ -446,7 +446,7 @@ Source basis: `Agent Mode`, lines 1-15 and 67-108 in the local Grok docs.
 
 ## Session Lifecycle
 
-AgentScope creates a fresh session by default. `AGENTSCOPE_SESSION_ID` loads an
+AgenCope creates a fresh session by default. `AGENCOPE_SESSION_ID` loads an
 existing session on startup, and the UI can load another session ID through the
 WebSocket bridge.
 
@@ -458,12 +458,12 @@ session list in versioned local storage so forks can build local navigation
 without server-side persistence. Secret-like or malformed stored values are
 dropped during normalization.
 
-When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope writes
-`.agentscope/state.json` under the active workspace. That file stores schema
+When `AGENCOPE_ENABLE_LOCAL_STATE=1`, AgenCope writes
+`.agencope/state.json` under the active workspace. That file stores schema
 version `2`, retention policy, a derived workspace session index, workspace
 privacy metadata, redacted replay event metadata, and recent ACP sessions.
 Schema versions `0` and `1` are migrated, unsupported versions reset to
-defaults, corrupt files are copied to `.agentscope/backups/` before reset,
+defaults, corrupt files are copied to `.agencope/backups/` before reset,
 `DELETE /api/local-state/history` clears recent sessions and replay metadata
 while preserving backups, and `DELETE /api/local-state` removes only the
-workspace `.agentscope/` directory.
+workspace `.agencope/` directory.

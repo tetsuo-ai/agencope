@@ -1,6 +1,6 @@
 # Governance
 
-AgentScope is a local-first open-source reference app for Grok Build ACP apps.
+AgenCope is a local-first open-source reference app for Grok Build ACP apps.
 Governance should keep the project forkable, conservative about local process
 access, and clear about what support the maintainers can and cannot provide.
 
@@ -36,7 +36,7 @@ Triage incoming issues into one of these categories:
 | UI or accessibility | Ask for viewport, browser, reduced-motion/forced-colors state, screenshots only after redaction, and the relevant Playwright project when possible. |
 | Docs or forkability | Link the stale file, expected behavior, and the corresponding `TODO.md` row or docs contract claim. |
 | Security or privacy | Move out of public issue flow and use the private security reporting path in `SECURITY.md`. |
-| Unsupported product scope | Close or redirect when the request asks AgentScope to become cloud multi-user auth, a remote Grok host, a full IDE, a destructive file manager, or a replacement Grok TUI unless `TODO.md` is intentionally updated first. |
+| Unsupported product scope | Close or redirect when the request asks AgenCope to become cloud multi-user auth, a remote Grok host, a full IDE, a destructive file manager, or a replacement Grok TUI unless `TODO.md` is intentionally updated first. |
 
 For issues with missing reproduction details, request the smallest redacted
 fixture or command output that proves the behavior. Do not ask users to attach
@@ -46,15 +46,15 @@ tokens.
 
 ## Support Boundaries
 
-AgentScope maintainers can support:
+AgenCope maintainers can support:
 
-- The local AgentScope bridge, browser UI, validation scripts, docs, examples,
+- The local AgenCope bridge, browser UI, validation scripts, docs, examples,
   and project templates.
 - Compatibility with documented Grok Build and ACP behavior that is available
   to the local development environment.
 - Safe fork guidance for local developer tools built from this reference app.
 
-AgentScope maintainers do not provide:
+AgenCope maintainers do not provide:
 
 - Emergency operations support for production systems built from forks.
 - Review of private repositories, private prompts, raw session logs, or

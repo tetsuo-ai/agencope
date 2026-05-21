@@ -1,6 +1,6 @@
 # Threat Model
 
-AgentScope is a local developer tool. The trusted boundary is the developer's
+AgenCope is a local developer tool. The trusted boundary is the developer's
 machine and the configured workspace. The browser UI, Node bridge, Grok process,
 Grok config files, MCP configuration, replay imports, and local state are all
 treated as local but potentially sensitive surfaces.
@@ -11,7 +11,7 @@ treated as local but potentially sensitive surfaces.
 - Grok auth state and local configuration metadata.
 - ACP session IDs, prompts, streamed output, tool arguments, and tool output.
 - MCP, hooks, plugins, memory, skills, and subagent metadata.
-- Browser storage, optional `.agentscope/` local state, replay bundles, and
+- Browser storage, optional `.agencope/` local state, replay bundles, and
   static replay HTML.
 - Screenshots, visual regression artifacts, logs, and copied/exported debug
   data.
@@ -21,9 +21,9 @@ treated as local but potentially sensitive surfaces.
 - The browser never starts `grok agent stdio`; only the Node bridge owns stdio.
 - HTTP and WebSocket access is local-only by default and rejects non-local
   browser origins.
-- AgentScope bridge APIs do not expose arbitrary shell or file read/write
+- AgenCope bridge APIs do not expose arbitrary shell or file read/write
   endpoints.
-- Raw ACP payload display is disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
+- Raw ACP payload display is disabled unless `AGENCOPE_DEBUG_RAW=1`.
 - Raw debug payloads, tool arguments, command output, exports, and replay data
   are redacted and bounded before display or copy actions.
 
@@ -40,6 +40,6 @@ treated as local but potentially sensitive surfaces.
 
 ## Non-Goals
 
-AgentScope is not a hosted multi-user service, not a remote control plane for
+AgenCope is not a hosted multi-user service, not a remote control plane for
 Grok, and not a replacement for Grok sandboxing or permission rules. Read-only
 prompts are convenience guidance, not enforcement.

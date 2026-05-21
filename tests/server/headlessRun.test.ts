@@ -31,8 +31,8 @@ describe("headless safe runs", () => {
   it("runs only read-risk structured headless commands in the configured workspace", async () => {
     const config = loadConfig(
       {
-        AGENTSCOPE_WORKSPACE: process.cwd(),
-        AGENTSCOPE_GROK_BIN: "grok-test"
+        AGENCOPE_WORKSPACE: process.cwd(),
+        AGENCOPE_GROK_BIN: "grok-test"
       },
       process.cwd()
     );
@@ -70,7 +70,7 @@ describe("headless safe runs", () => {
   });
 
   it("blocks non-run-safe, yolo, write-capable, and cross-workspace runs before spawn", async () => {
-    const config = loadConfig({ AGENTSCOPE_WORKSPACE: process.cwd() }, process.cwd());
+    const config = loadConfig({ AGENCOPE_WORKSPACE: process.cwd() }, process.cwd());
     const runner = vi.fn<HeadlessProcessRunner>();
 
     for (const options of [
@@ -101,7 +101,7 @@ describe("headless safe runs", () => {
       timedOut: false
     });
 
-    await expect(runHeadlessProcess("agentscope-missing-grok-bin", [], options)).resolves.toMatchObject({
+    await expect(runHeadlessProcess("agencope-missing-grok-bin", [], options)).resolves.toMatchObject({
       exitCode: 127,
       stdout: "",
       timedOut: false

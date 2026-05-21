@@ -1,6 +1,6 @@
-# Extending AgentScope
+# Extending AgenCope
 
-AgentScope is meant to be forked. The extension API keeps custom panels and
+AgenCope is meant to be forked. The extension API keeps custom panels and
 prompt workflows away from ACP process plumbing.
 
 ## Check API Compatibility
@@ -42,7 +42,7 @@ gets more specific.
 Registered panels render through `ExtensionPanelHost` and are contained by
 per-panel error boundaries. Registered timeline renderers also render behind
 inline boundaries, so a custom extension failure appears as a localized error
-instead of blanking AgentScope.
+instead of blanking AgenCope.
 
 ```tsx
 import { registerPanel } from "../src/lib/extensions";
@@ -68,7 +68,7 @@ registerCommandItem({
   label: "Open review",
   description: "Open the review workflow",
   onRun: () => {
-    window.dispatchEvent(new CustomEvent("agentscope:open-review"));
+    window.dispatchEvent(new CustomEvent("agencope:open-review"));
   }
 });
 ```
@@ -98,7 +98,7 @@ registerPromptTemplate({
 
 ## Add A Timeline Renderer
 
-Custom timeline renderers consume normalized `AgentScopeEvent` objects, not raw
+Custom timeline renderers consume normalized `AgenCopeEvent` objects, not raw
 ACP payloads. Higher priority renderers sort first; `*` is a fallback renderer.
 
 ```tsx
@@ -118,7 +118,7 @@ registerTimelineRenderer({
 
 ## Connect MCP Tools
 
-AgentScope discovers read-only MCP config from `AGENTSCOPE_MCP_SERVERS_JSON`,
+AgenCope discovers read-only MCP config from `AGENCOPE_MCP_SERVERS_JSON`,
 user/project Claude-compatible JSON, project `.mcp.json`, global
 `~/.grok/config.toml`, and project `.grok/config.toml`. The UI shows source,
 transport, enabled state, timeout/OAuth metadata, tools, tool schema summaries,
@@ -126,7 +126,7 @@ resources, prompts, capabilities, and redacted env/header counts through the
 browser validator in `src/lib/mcp.ts`. The ACP client sends only
 Grok-compatible minimal stdio launch descriptors during `session/new`; UI-only
 metadata and unsupported live-action state do not cross the ACP boundary. Keep
-MCP actions allowlist-oriented; AgentScope ships visible fail-closed controls
+MCP actions allowlist-oriented; AgenCope ships visible fail-closed controls
 for live enable/disable, status refresh, and tool execution until a fork
 deliberately implements and tests that trust workflow.
 
@@ -156,7 +156,7 @@ output.
 
 Use `/api/skills-agents`, `/api/skills-agents/skill-preview`,
 `src/lib/skillsAgents.ts`, and `SubagentsPanel.tsx` to render skill, agent,
-persona, and subagent task metadata. AgentScope discovers local, repo, user,
+persona, and subagent task metadata. AgenCope discovers local, repo, user,
 Claude-compatible, plugin, bundled, and extra skill locations; built-in/custom
 agents; personas; and subagent settings without invoking skills or spawning
 subagents. Skill content previews must stay opt-in, redacted, and bounded.
@@ -166,7 +166,7 @@ confirmation, audit logging, redaction, and tests.
 
 Use `/api/hooks-plugins`, `src/lib/hooksPlugins.ts`, and
 `HookPluginInspector.tsx` to render hook/plugin metadata and trust state.
-AgentScope discovers global/project hooks, Claude-compatible settings hooks,
+AgenCope discovers global/project hooks, Claude-compatible settings hooks,
 user/project/CLI/config plugin directories, installed plugins, and marketplace
 sources without reading hook script bodies or running plugin code. Do not
 execute, install, reload, remove, or trust hooks/plugins from the browser unless
@@ -175,7 +175,7 @@ confirmation, audit logging, and tests.
 
 ## Add Memory Workflows
 
-AgentScope only reads Grok memory metadata by default. The `/api/memory`
+AgenCope only reads Grok memory metadata by default. The `/api/memory`
 surface reports enablement sources, config settings, file stats, and session
 summary counts without reading memory file bodies. Keep open, edit, delete,
 import, and export workflows behind explicit trust controls with redaction,

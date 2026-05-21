@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_HTTP_SCHEMA_VERSION,
+  AGENCOPE_HTTP_SCHEMA_VERSION,
   httpError,
   jsonBodyErrorHandler,
   validateLoadSessionRequest
@@ -41,7 +41,7 @@ describe("HTTP schema validation", () => {
 
   it("returns versioned HTTP error envelopes", () => {
     expect(httpError("E_TEST", "Broken")).toEqual({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       error: {
         code: "E_TEST",
         message: "Broken"

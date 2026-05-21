@@ -1,10 +1,10 @@
 import type { ToolRisk } from "./events";
 
-export const AGENTSCOPE_SECURITY_SCHEMA_VERSION = 1;
-export const AGENTSCOPE_HTTP_JSON_LIMIT_BYTES = 128 * 1024;
-export const AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES = 128 * 1024;
-export const AGENTSCOPE_WS_MAX_PAYLOAD_BYTES = 512 * 1024;
-export const AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES = 512 * 1024;
+export const AGENCOPE_SECURITY_SCHEMA_VERSION = 1;
+export const AGENCOPE_HTTP_JSON_LIMIT_BYTES = 128 * 1024;
+export const AGENCOPE_WS_MESSAGE_LIMIT_BYTES = 128 * 1024;
+export const AGENCOPE_WS_MAX_PAYLOAD_BYTES = 512 * 1024;
+export const AGENCOPE_REPLAY_IMPORT_MAX_BYTES = 512 * 1024;
 
 export type SafetyAuditAction =
   | "permission_decision"
@@ -40,7 +40,7 @@ export interface SecurityHeaders {
   "X-Content-Type-Options": string;
 }
 
-export const AGENTSCOPE_CONTENT_SECURITY_POLICY = [
+export const AGENCOPE_CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
@@ -55,7 +55,7 @@ export const AGENTSCOPE_CONTENT_SECURITY_POLICY = [
 
 export function securityHeaders(): SecurityHeaders {
   return {
-    "Content-Security-Policy": AGENTSCOPE_CONTENT_SECURITY_POLICY,
+    "Content-Security-Policy": AGENCOPE_CONTENT_SECURITY_POLICY,
     "Cross-Origin-Opener-Policy": "same-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
     "Referrer-Policy": "no-referrer",

@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import type { AgentScopeConfig } from "./config";
+import type { AgenCopeConfig } from "./config";
 import { redactSecrets } from "./config";
 
-export const AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION = 1;
 
 export type HookPluginScope = "user" | "project" | "cli" | "installed" | "config" | "plugin";
 export type HookPluginTrust = "trusted" | "untrusted" | "unknown";
@@ -124,7 +124,7 @@ interface PluginDiscovery {
 }
 
 export function inspectHooksPlugins(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   env: NodeJS.ProcessEnv = process.env
 ): HookPluginApiSnapshot {
   const home = env.HOME || env.USERPROFILE || "";
@@ -146,7 +146,7 @@ export function inspectHooksPlugins(
   ];
 
   return {
-    schemaVersion: AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
     hooks,
     plugins,
     marketplaceSources: pluginConfig.marketplaceSources,
@@ -173,6 +173,35 @@ export function inspectHooksPlugins(
     },
     warnings: [...warnings, ...discoveries.flatMap((discovery) => discovery.warnings)]
   };
+}
+
+function applyPluginsAssignment(config: PluginConfig, key: string, parsed: unknown): void {
+  if (key === "paths" && Array.isArray(parsed)) {
+    config.paths.push(...parsed.filter((entry): entry is string => typeof entry === "string"));
+    return;
+  }
+  if (key === "disabled" && Array.isArray(parsed)) {
+    config.disabled.push(...parsed.filter((entry): entry is string => typeof entry === "string"));
+  }
+}
+
+function applyMarketplaceAssignment(
+  current: Partial<MarketplaceSourceMetadata>,
+  key: string,
+  parsed: unknown
+): void {
+  if (key === "name" && typeof parsed === "string") {
+    current.name = parsed;
+    return;
+  }
+  if ((key === "git" || key === "path") && typeof parsed === "string") {
+    current.type = key;
+    current.location = redactLocation(parsed);
+    return;
+  }
+  if (key === "auto_update" && typeof parsed === "boolean") {
+    current.autoUpdate = parsed;
+  }
 }
 
 export function parseHookPluginToml(
@@ -225,24 +254,9 @@ export function parseHookPluginToml(
     const [key, rawValue] = assignment;
     const parsed = parseTomlValue(rawValue);
     if (section === "plugins") {
-      if (key === "paths" && Array.isArray(parsed)) {
-        config.paths.push(...parsed.filter((entry): entry is string => typeof entry === "string"));
-      }
-      if (key === "disabled" && Array.isArray(parsed)) {
-        config.disabled.push(...parsed.filter((entry): entry is string => typeof entry === "string"));
-      }
-    }
-    if (section === "marketplace" && currentMarketplace) {
-      if (key === "name" && typeof parsed === "string") {
-        currentMarketplace.name = parsed;
-      }
-      if ((key === "git" || key === "path") && typeof parsed === "string") {
-        currentMarketplace.type = key;
-        currentMarketplace.location = redactLocation(parsed);
-      }
-      if (key === "auto_update" && typeof parsed === "boolean") {
-        currentMarketplace.autoUpdate = parsed;
-      }
+      applyPluginsAssignment(config, key, parsed);
+    } else if (section === "marketplace" && currentMarketplace) {
+      applyMarketplaceAssignment(currentMarketplace, key, parsed);
     }
   }
   flushMarketplace();
@@ -497,7 +511,7 @@ function hooksFromRecord(
           stdoutDecision: stdoutDecisionForHook(event),
           exitCodeBehavior: exitCodeBehaviorForHook(event),
           failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
-          reloadState: "manual reload available; AgentScope reload control fails closed",
+          reloadState: "manual reload available; AgenCope reload control fails closed",
           trustState: trusted ? "trusted" : "requires project trust"
         });
       }
@@ -611,63 +625,66 @@ function uniquePlugins(plugins: PluginMetadata[]): PluginMetadata[] {
   return [...byId.values()];
 }
 
-function marketplaceStatesFor(
-  sources: MarketplaceSourceMetadata[],
-  plugins: PluginMetadata[]
-): MarketplaceStateMetadata[] {
+function noSourcesState(sources: MarketplaceSourceMetadata[]): MarketplaceStateMetadata[] {
+  if (sources.length > 0) {
+    return [];
+  }
+  return [{
+    id: "marketplace-unavailable:none",
+    state: "unavailable",
+    severity: "warning",
+    summary: "No marketplace sources are configured.",
+    pluginName: null,
+    source: null
+  }];
+}
+
+function sourceStates(source: MarketplaceSourceMetadata): MarketplaceStateMetadata[] {
   const states: MarketplaceStateMetadata[] = [];
-  if (sources.length === 0) {
+  if (source.type === "unknown" || source.location.length === 0) {
     states.push({
-      id: "marketplace-unavailable:none",
+      id: `marketplace-unavailable:${source.name}`,
       state: "unavailable",
       severity: "warning",
-      summary: "No marketplace sources are configured.",
+      summary: `Marketplace source ${source.name} is unavailable or incomplete.`,
       pluginName: null,
-      source: null
+      source: source.name
     });
   }
-
-  for (const source of sources) {
-    if (source.type === "unknown" || source.location.length === 0) {
-      states.push({
-        id: `marketplace-unavailable:${source.name}`,
-        state: "unavailable",
-        severity: "warning",
-        summary: `Marketplace source ${source.name} is unavailable or incomplete.`,
-        pluginName: null,
-        source: source.name
-      });
-    }
-    if (source.type === "git") {
-      states.push({
-        id: `marketplace-offline:${source.name}`,
-        state: "offline",
-        severity: "info",
-        summary: `Marketplace source ${source.name} is remote; AgentScope keeps network refresh fail-closed in metadata mode.`,
-        pluginName: null,
-        source: source.name
-      });
-    }
+  if (source.type === "git") {
+    states.push({
+      id: `marketplace-offline:${source.name}`,
+      state: "offline",
+      severity: "info",
+      summary: `Marketplace source ${source.name} is remote; AgenCope keeps network refresh fail-closed in metadata mode.`,
+      pluginName: null,
+      source: source.name
+    });
   }
+  return states;
+}
 
-  for (const plugin of plugins) {
-    if (plugin.trustRequired && plugin.trust !== "trusted") {
-      states.push({
-        id: `unsigned-or-untrusted:${plugin.id}`,
-        state: "unsigned_or_untrusted",
-        severity: "blocked",
-        summary: `${plugin.name} has executable components and is not trusted.`,
-        pluginName: plugin.name,
-        source: plugin.source
-      });
-    }
+function untrustedPluginState(plugin: PluginMetadata): MarketplaceStateMetadata | null {
+  if (!plugin.trustRequired || plugin.trust === "trusted") {
+    return null;
   }
+  return {
+    id: `unsigned-or-untrusted:${plugin.id}`,
+    state: "unsigned_or_untrusted",
+    severity: "blocked",
+    summary: `${plugin.name} has executable components and is not trusted.`,
+    pluginName: plugin.name,
+    source: plugin.source
+  };
+}
 
+function duplicatePluginStates(plugins: PluginMetadata[]): MarketplaceStateMetadata[] {
   const byName = new Map<string, PluginMetadata[]>();
   for (const plugin of plugins) {
     const key = plugin.name.toLowerCase();
     byName.set(key, [...(byName.get(key) ?? []), plugin]);
   }
+  const states: MarketplaceStateMetadata[] = [];
   for (const duplicates of byName.values()) {
     if (duplicates.length < 2) {
       continue;
@@ -690,7 +707,6 @@ function marketplaceStatesFor(
       pluginName: first.name,
       source: locations
     });
-
     const versions = new Set(duplicates.map((plugin) => plugin.version).filter(Boolean));
     if (versions.size > 1) {
       states.push({
@@ -703,8 +719,19 @@ function marketplaceStatesFor(
       });
     }
   }
-
   return states;
+}
+
+function marketplaceStatesFor(
+  sources: MarketplaceSourceMetadata[],
+  plugins: PluginMetadata[]
+): MarketplaceStateMetadata[] {
+  return [
+    ...noSourcesState(sources),
+    ...sources.flatMap(sourceStates),
+    ...plugins.map(untrustedPluginState).filter((state): state is MarketplaceStateMetadata => state !== null),
+    ...duplicatePluginStates(plugins)
+  ];
 }
 
 function pluginDirsFromArgs(args: string[]): string[] {

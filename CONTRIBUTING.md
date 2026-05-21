@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve AgentScope.
+Thanks for helping improve AgenCope.
 
 ## Local Setup
 

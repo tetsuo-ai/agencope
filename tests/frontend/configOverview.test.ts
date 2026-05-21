@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
+  AGENCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
   fetchConfigOverviewSnapshot,
   validateConfigOverviewApiResponse
 } from "../../src/lib/configOverview";
@@ -158,7 +158,7 @@ describe("config overview browser API client", () => {
 
 function configOverviewResponse() {
   return {
-    schemaVersion: AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
     sources: [
       {
         id: "defaults",
@@ -295,7 +295,7 @@ function configOverviewResponse() {
       rawDebugVisible: false,
       defaultPanelLayout: "cockpit",
       localStateReset: "available",
-      source: "AgentScope browser defaults",
+      source: "AgenCope browser defaults",
       redacted: true
     },
     actions: {

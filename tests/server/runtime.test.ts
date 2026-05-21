@@ -1,30 +1,30 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { AgentScopeRuntime, setupErrorMessage } from "../../server/runtime";
+import { AgenCopeRuntime, setupErrorMessage } from "../../server/runtime";
 import { loadConfig } from "../../server/config";
-import type { AgentScopeEvent } from "../../src/lib/events";
+import type { AgenCopeEvent } from "../../src/lib/events";
 
 let previousMode: string | undefined;
 let capturedMode = false;
 
-describe("AgentScopeRuntime failure modes", () => {
-  const runtimes: AgentScopeRuntime[] = [];
+describe("AgenCopeRuntime failure modes", () => {
+  const runtimes: AgenCopeRuntime[] = [];
 
   afterEach(() => {
     for (const runtime of runtimes.splice(0)) {
       runtime.dispose();
     }
     if (previousMode === undefined) {
-      delete process.env.AGENTSCOPE_FAKE_GROK_MODE;
+      delete process.env.AGENCOPE_FAKE_GROK_MODE;
     } else {
-      process.env.AGENTSCOPE_FAKE_GROK_MODE = previousMode;
+      process.env.AGENCOPE_FAKE_GROK_MODE = previousMode;
     }
     capturedMode = false;
   });
 
   it("reports a missing workspace without starting Grok", async () => {
-    const runtime = new AgentScopeRuntime({
+    const runtime = new AgenCopeRuntime({
       ...testConfig(),
-      workspace: "/definitely/missing/agentscope",
+      workspace: "/definitely/missing/agencope",
       workspaceExists: false
     });
     runtimes.push(runtime);
@@ -38,7 +38,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("records yolo warnings during construction", () => {
-    const runtime = new AgentScopeRuntime({
+    const runtime = new AgenCopeRuntime({
       ...testConfig(),
       grokArgs: ["agent", "stdio", "--yolo"],
       yoloWarning: true
@@ -52,7 +52,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("reports missing Grok binaries as setup errors", async () => {
-    const runtime = new AgentScopeRuntime({
+    const runtime = new AgenCopeRuntime({
       ...testConfig(),
       grokBin: "/definitely/missing/grok",
       requestTimeoutMs: 25
@@ -145,7 +145,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("reports client actions before Grok is connected", async () => {
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
 
     await runtime.prompt("hello");
@@ -164,7 +164,7 @@ describe("AgentScopeRuntime failure modes", () => {
 
   it("reports running prompt status while a prompt is in flight", async () => {
     let finishPrompt: (() => void) | undefined;
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     (runtime as unknown as {
       acp: {
@@ -193,7 +193,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("normalizes prompt text parts and rejects empty prompt input", async () => {
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     const events: Array<{ type: string; code?: string }> = [];
     const userPrompts: Array<{
@@ -272,7 +272,7 @@ describe("AgentScopeRuntime failure modes", () => {
 
   it("prevents duplicate prompts and cancels the active prompt", async () => {
     let rejectPrompt: ((error: Error) => void) | undefined;
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     const events: Array<{ type: string; code?: string; targetClientId?: string }> = [];
     runtime.onEvent((event) => {
@@ -322,7 +322,7 @@ describe("AgentScopeRuntime failure modes", () => {
   it("disposes by cancelling active prompts and clearing background pollers", async () => {
     let rejectPrompt: ((error: Error) => void) | undefined;
     let cancelReason: string | undefined;
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     const poller = setInterval(() => undefined, 1_000);
     runtime.registerBackgroundPoller(poller);
@@ -366,7 +366,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("reports non-local runtime state when configured that way", () => {
-    const runtime = new AgentScopeRuntime({
+    const runtime = new AgenCopeRuntime({
       ...testConfig(),
       host: "0.0.0.0"
     });
@@ -376,7 +376,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("reports bounded runtime diagnostics for process, websocket, HTTP, and local state", () => {
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     const events: Array<{ type: string; phase?: string; source?: string; details?: unknown }> = [];
     const unsubscribe = runtime.onEvent((event) => events.push(event));
@@ -546,7 +546,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("preserves ACP-provided target and correlation metadata over action context", async () => {
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     const events: Array<{
       type: string;
@@ -617,7 +617,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("records reset and load failures from an active ACP client", async () => {
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     (runtime as unknown as {
       acp: {
@@ -647,7 +647,7 @@ describe("AgentScopeRuntime failure modes", () => {
   });
 
   it("records local state write failures without crashing runtime events", () => {
-    const runtime = new AgentScopeRuntime(testConfig());
+    const runtime = new AgenCopeRuntime(testConfig());
     runtimes.push(runtime);
     (runtime as unknown as {
       localState: {
@@ -709,7 +709,7 @@ describe("AgentScopeRuntime failure modes", () => {
   it("streams the deterministic all-event mock Grok fixture through runtime normalization", async () => {
     const runtime = runtimeWithFakeMode("all-events");
     runtimes.push(runtime);
-    const events: AgentScopeEvent[] = [];
+    const events: AgenCopeEvent[] = [];
     runtime.onEvent((event) => events.push(event));
 
     await runtime.start();
@@ -743,8 +743,8 @@ describe("AgentScopeRuntime failure modes", () => {
 });
 
 async function waitForRuntimeEvent(
-  events: AgentScopeEvent[],
-  predicate: (event: AgentScopeEvent) => boolean,
+  events: AgenCopeEvent[],
+  predicate: (event: AgenCopeEvent) => boolean,
   timeoutMs = 1_000
 ): Promise<void> {
   const started = Date.now();
@@ -759,21 +759,21 @@ async function waitForRuntimeEvent(
 function runtimeWithFakeMode(
   mode: string,
   overrides: Partial<ReturnType<typeof testConfig>> = {}
-): AgentScopeRuntime {
+): AgenCopeRuntime {
   if (!capturedMode) {
-    previousMode = process.env.AGENTSCOPE_FAKE_GROK_MODE;
+    previousMode = process.env.AGENCOPE_FAKE_GROK_MODE;
     capturedMode = true;
   }
-  process.env.AGENTSCOPE_FAKE_GROK_MODE = mode;
-  return new AgentScopeRuntime({ ...testConfig(), ...overrides });
+  process.env.AGENCOPE_FAKE_GROK_MODE = mode;
+  return new AgenCopeRuntime({ ...testConfig(), ...overrides });
 }
 
 function testConfig() {
   return loadConfig(
     {
-      AGENTSCOPE_GROK_BIN: process.execPath,
-      AGENTSCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs",
-      AGENTSCOPE_REQUEST_TIMEOUT_MS: "100"
+      AGENCOPE_GROK_BIN: process.execPath,
+      AGENCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs",
+      AGENCOPE_REQUEST_TIMEOUT_MS: "100"
     },
     process.cwd()
   );

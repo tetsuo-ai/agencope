@@ -9,14 +9,14 @@ import { createApp } from "../server/app";
 import { loadConfig } from "../server/config";
 import { inspectMemory } from "../server/memory";
 import { REAL_GROK_SMOKE_CHECKS, type RealGrokSmokeCheck } from "./real-grok-smoke-contract";
-import type { AgentScopeConfig } from "../server/config";
-import type { AgentScopeRuntime } from "../server/runtime";
-import type { AgentScopeEvent, AgentScopeServerMessage } from "../src/lib/events";
+import type { AgenCopeConfig } from "../server/config";
+import type { AgenCopeRuntime } from "../server/runtime";
+import type { AgenCopeEvent, AgenCopeServerMessage } from "../src/lib/events";
 
 const execFileAsync = promisify(execFile);
-const sentinel = "AGENTSCOPE_REAL_GROK_OK";
-const timeoutMs = Number(process.env.AGENTSCOPE_REAL_GROK_TIMEOUT_MS ?? 120_000);
-const messageBuffers = new WeakMap<WebSocket, AgentScopeServerMessage[]>();
+const sentinel = "AGENCOPE_REAL_GROK_OK";
+const timeoutMs = Number(process.env.AGENCOPE_REAL_GROK_TIMEOUT_MS ?? 120_000);
+const messageBuffers = new WeakMap<WebSocket, AgenCopeServerMessage[]>();
 
 interface Diagnostics {
   grokVersion?: string;
@@ -39,9 +39,9 @@ async function main(): Promise<void> {
   const config = loadConfig(
     {
       ...process.env,
-      AGENTSCOPE_GROK_ARGS: process.env.AGENTSCOPE_GROK_ARGS || "agent stdio",
-      AGENTSCOPE_DEBUG_RAW: "0",
-      AGENTSCOPE_SESSION_ID: ""
+      AGENCOPE_GROK_ARGS: process.env.AGENCOPE_GROK_ARGS || "agent stdio",
+      AGENCOPE_DEBUG_RAW: "0",
+      AGENCOPE_SESSION_ID: ""
     },
     process.cwd()
   );
@@ -132,7 +132,7 @@ async function grokVersion(grokBin: string): Promise<string> {
     return `${stdout}${stderr}`.trim();
   } catch (error) {
     throw new Error(
-      `Could not run "${grokBin} --version". Install Grok Build, ensure it is on PATH, or set AGENTSCOPE_GROK_BIN. ${(error as Error).message}`
+      `Could not run "${grokBin} --version". Install Grok Build, ensure it is on PATH, or set AGENCOPE_GROK_BIN. ${(error as Error).message}`
     );
   }
 }
@@ -165,9 +165,9 @@ async function verifyMcpStatus(httpUrl: string): Promise<void> {
   }
 }
 
-function verifyMemoryStates(config: AgentScopeConfig): void {
-  const tempHome = mkdtempSync(join(tmpdir(), "agentscope-real-grok-memory-home-"));
-  const tempWorkspace = mkdtempSync(join(tmpdir(), "agentscope-real-grok-memory-workspace-"));
+function verifyMemoryStates(config: AgenCopeConfig): void {
+  const tempHome = mkdtempSync(join(tmpdir(), "agencope-real-grok-memory-home-"));
+  const tempWorkspace = mkdtempSync(join(tmpdir(), "agencope-real-grok-memory-workspace-"));
   try {
     const disabled = inspectMemory({
       ...config,
@@ -192,7 +192,7 @@ function verifyMemoryStates(config: AgentScopeConfig): void {
   }
 }
 
-async function verifyReconnect(url: string, runtime: AgentScopeRuntime): Promise<WebSocket> {
+async function verifyReconnect(url: string, runtime: AgenCopeRuntime): Promise<WebSocket> {
   progress("opening first stable WebSocket");
   const first = await connect(url, "client-real-grok-smoke");
   progress("waiting for first stable WebSocket state");
@@ -257,10 +257,10 @@ async function verifyUnsupportedRequestFailClosed(ws: WebSocket): Promise<void> 
 async function connect(url: string, clientId?: string): Promise<WebSocket> {
   const targetUrl = clientId ? `${url}?clientId=${encodeURIComponent(clientId)}` : url;
   const ws = new WebSocket(targetUrl, { headers: { Origin: "http://127.0.0.1:5173" } });
-  const buffer: AgentScopeServerMessage[] = [];
+  const buffer: AgenCopeServerMessage[] = [];
   messageBuffers.set(ws, buffer);
   ws.on("message", (data) => {
-    buffer.push(JSON.parse(data.toString()) as AgentScopeServerMessage);
+    buffer.push(JSON.parse(data.toString()) as AgenCopeServerMessage);
   });
   await new Promise<void>((resolve, reject) => {
     ws.once("open", () => resolve());
@@ -299,8 +299,8 @@ function waitForSentinel(ws: WebSocket): Promise<void> {
 
 function waitForEvent(
   ws: WebSocket,
-  predicate: (event: AgentScopeEvent) => boolean
-): Promise<AgentScopeEvent> {
+  predicate: (event: AgenCopeEvent) => boolean
+): Promise<AgenCopeEvent> {
   return waitForMessage(
     ws,
     (message) => message.type === "event" && predicate(message.event)
@@ -314,8 +314,8 @@ function waitForEvent(
 
 function waitForMessage(
   ws: WebSocket,
-  predicate: (message: AgentScopeServerMessage) => boolean
-): Promise<AgentScopeServerMessage> {
+  predicate: (message: AgenCopeServerMessage) => boolean
+): Promise<AgenCopeServerMessage> {
   const buffer = messageBuffers.get(ws) ?? [];
   const existingIndex = buffer.findIndex(predicate);
   if (existingIndex >= 0) {
@@ -329,7 +329,7 @@ function waitForMessage(
       reject(new Error(`Timed out waiting for real Grok output: ${JSON.stringify(diagnostics)}`));
     }, timeoutMs);
     const onMessage = (data: WebSocket.RawData) => {
-      const message = JSON.parse(data.toString()) as AgentScopeServerMessage;
+      const message = JSON.parse(data.toString()) as AgenCopeServerMessage;
       if (!predicate(message)) {
         return;
       }

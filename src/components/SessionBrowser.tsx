@@ -58,7 +58,7 @@ export function SessionBrowser({
                   <ConfirmedActionButton
                     label="Rewind"
                     disabled={disabled}
-                    warning="Rewinding a session can discard newer conversation state and cannot be undone by AgentScope."
+                    warning="Rewinding a session can discard newer conversation state and cannot be undone by AgenCope."
                     onConfirm={() => onUnsupportedAction("rewind", session)}
                   />
                 </>

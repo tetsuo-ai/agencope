@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
+  AGENCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
   fetchHookPluginSnapshot,
   validateHookPluginApiResponse
 } from "../../src/lib/hooksPlugins";
@@ -168,7 +168,7 @@ describe("hooks/plugins browser API client", () => {
 
 function hookPluginResponse() {
   return {
-    schemaVersion: AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
     hooks: [
       {
         id: "hook-1",
@@ -191,7 +191,7 @@ function hookPluginResponse() {
         stdoutDecision: "stdout JSON allow/deny decision is respected",
         exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
         failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
-        reloadState: "manual reload available; AgentScope reload control fails closed",
+        reloadState: "manual reload available; AgenCope reload control fails closed",
         trustState: "requires project trust"
       }
     ],

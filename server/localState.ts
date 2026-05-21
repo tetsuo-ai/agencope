@@ -7,13 +7,13 @@ import {
   writeFileSync
 } from "node:fs";
 import { join } from "node:path";
-import type { AgentScopeEvent, SessionMetadata } from "../src/lib/events";
+import type { AgenCopeEvent, SessionMetadata } from "../src/lib/events";
 import { sanitizeForDisplay } from "./config";
 
-export const AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION = 2;
-export const AGENTSCOPE_LOCAL_STATE_DIR = ".agentscope";
-export const AGENTSCOPE_LOCAL_STATE_FILE = "state.json";
-export const AGENTSCOPE_LOCAL_STATE_BACKUP_DIR = "backups";
+export const AGENCOPE_LOCAL_STATE_SCHEMA_VERSION = 2;
+export const AGENCOPE_LOCAL_STATE_DIR = ".agencope";
+export const AGENCOPE_LOCAL_STATE_FILE = "state.json";
+export const AGENCOPE_LOCAL_STATE_BACKUP_DIR = "backups";
 export const LOCAL_STATE_RECENT_SESSION_LIMIT = 50;
 export const LOCAL_STATE_REPLAY_EVENT_LIMIT = 500;
 
@@ -62,7 +62,7 @@ export interface LocalStateReplayEvent {
   event: unknown;
 }
 
-export interface AgentScopeLocalState {
+export interface AgenCopeLocalState {
   schemaVersion: number;
   updatedAt: string;
   retention: LocalStateRetentionPolicy;
@@ -73,7 +73,7 @@ export interface AgentScopeLocalState {
 }
 
 export interface LocalStateResult {
-  state: AgentScopeLocalState;
+  state: AgenCopeLocalState;
   warnings: string[];
   backupPath?: string;
 }
@@ -96,11 +96,11 @@ export class LocalStateStore {
   }
 
   paths(): { dir: string; file: string; backups: string } {
-    const dir = join(this.options.workspace, AGENTSCOPE_LOCAL_STATE_DIR);
+    const dir = join(this.options.workspace, AGENCOPE_LOCAL_STATE_DIR);
     return {
       dir,
-      file: join(dir, AGENTSCOPE_LOCAL_STATE_FILE),
-      backups: join(dir, AGENTSCOPE_LOCAL_STATE_BACKUP_DIR)
+      file: join(dir, AGENCOPE_LOCAL_STATE_FILE),
+      backups: join(dir, AGENCOPE_LOCAL_STATE_BACKUP_DIR)
     };
   }
 
@@ -122,13 +122,13 @@ export class LocalStateStore {
       this.save(state);
       return {
         state,
-        warnings: ["Local AgentScope state was corrupt and has been reset."],
+        warnings: ["Local AgenCope state was corrupt and has been reset."],
         backupPath
       };
     }
   }
 
-  save(state: AgentScopeLocalState): LocalStateResult {
+  save(state: AgenCopeLocalState): LocalStateResult {
     const normalized = normalizeLocalState(state, this.now());
     const timestamp = this.now();
     const nextState = withDerivedLocalState({
@@ -157,7 +157,7 @@ export class LocalStateStore {
     });
   }
 
-  recordEvent(event: AgentScopeEvent): LocalStateResult {
+  recordEvent(event: AgenCopeEvent): LocalStateResult {
     const loaded = this.load();
     return this.save({
       ...loaded.state,
@@ -215,9 +215,9 @@ export class LocalStateStore {
   }
 }
 
-export function defaultLocalState(now = new Date().toISOString()): AgentScopeLocalState {
+export function defaultLocalState(now = new Date().toISOString()): AgenCopeLocalState {
   return withDerivedLocalState({
-    schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
     updatedAt: now,
     retention: {
       maxRecentSessions: LOCAL_STATE_RECENT_SESSION_LIMIT,
@@ -232,7 +232,7 @@ export function normalizeLocalState(value: unknown, now = new Date().toISOString
   if (!isRecord(value)) {
     return {
       state: defaultLocalState(now),
-      warnings: ["Local AgentScope state was not an object."]
+      warnings: ["Local AgenCope state was not an object."]
     };
   }
 
@@ -244,17 +244,17 @@ export function normalizeLocalState(value: unknown, now = new Date().toISOString
     return migrateVersionOneState(value, now);
   }
 
-  if (value.schemaVersion !== AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_LOCAL_STATE_SCHEMA_VERSION) {
     return {
       state: defaultLocalState(now),
-      warnings: ["Local AgentScope state schema is unsupported."]
+      warnings: ["Local AgenCope state schema is unsupported."]
     };
   }
 
   const retention = retentionPolicy(value.retention);
   return {
     state: withDerivedLocalState({
-      schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
       updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : now,
       retention,
       recentSessions: retainSessions(normalizeSessions(value.recentSessions, now), retention.maxRecentSessions),
@@ -282,7 +282,7 @@ function migrateLegacyState(value: Record<string, unknown>, now: string): LocalS
       recentSessions: retainSessions(sessions, retention.maxRecentSessions),
       replayEvents: retainEvents(normalizeEvents(value.events), retention.maxReplayEvents)
     }),
-    warnings: ["Local AgentScope state was migrated from schema version 0."]
+    warnings: ["Local AgenCope state was migrated from schema version 0."]
   };
 }
 
@@ -290,13 +290,13 @@ function migrateVersionOneState(value: Record<string, unknown>, now: string): Lo
   const retention = retentionPolicy(value.retention);
   return {
     state: withDerivedLocalState({
-      schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
       updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : now,
       retention,
       recentSessions: retainSessions(normalizeSessions(value.recentSessions, now), retention.maxRecentSessions),
       replayEvents: retainEvents(normalizeEvents(value.replayEvents), retention.maxReplayEvents)
     }),
-    warnings: ["Local AgentScope state was migrated from schema version 1."]
+    warnings: ["Local AgenCope state was migrated from schema version 1."]
   };
 }
 
@@ -310,7 +310,7 @@ function sessionRecord(session: SessionMetadata, now: string): LocalStateSession
   };
 }
 
-function eventRecord(event: AgentScopeEvent): LocalStateReplayEvent {
+function eventRecord(event: AgenCopeEvent): LocalStateReplayEvent {
   return {
     id: event.id,
     type: event.type,
@@ -404,15 +404,15 @@ function retainEvents(events: LocalStateReplayEvent[], limit: number): LocalStat
 }
 
 function withDerivedLocalState(
-  state: Omit<AgentScopeLocalState, "sessionIndex" | "privacy">
-): AgentScopeLocalState {
+  state: Omit<AgenCopeLocalState, "sessionIndex" | "privacy">
+): AgenCopeLocalState {
   return {
     ...state,
-    schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
     sessionIndex: buildSessionIndex(state.recentSessions, state.updatedAt),
     privacy: {
       scope: "workspace",
-      stateDirectory: AGENTSCOPE_LOCAL_STATE_DIR,
+      stateDirectory: AGENCOPE_LOCAL_STATE_DIR,
       rawPayloads: "disabled",
       clearHistory: "recent-sessions-and-replay-events"
     }

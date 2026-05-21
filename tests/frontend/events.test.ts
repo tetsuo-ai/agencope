@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  AGENTSCOPE_EVENT_SCHEMA_VERSION,
-  AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
-  AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-  migrateAgentScopeEvent,
+  AGENCOPE_EVENT_SCHEMA_VERSION,
+  AGENCOPE_MESSAGE_SCHEMA_VERSION,
+  AGENCOPE_RELEASE_SCHEMA_VERSION,
+  migrateAgenCopeEvent,
   parseClientMessageJson,
   parseServerMessageJson,
   serializeClientMessage,
@@ -11,26 +11,26 @@ import {
   serverStateMessage,
   validateClientMessage,
   validateServerMessage,
-  versionAgentScopeEvent,
-  type AgentScopeEvent,
-  type AgentScopeState
+  versionAgenCopeEvent,
+  type AgenCopeEvent,
+  type AgenCopeState
 } from "../../src/lib/events";
-import { AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES } from "../../src/lib/security";
+import { AGENCOPE_WS_MESSAGE_LIMIT_BYTES } from "../../src/lib/security";
 
 describe("message and event schema contracts", () => {
   it("serializes client messages and server envelopes with current schema versions", () => {
     expect(JSON.parse(serializeClientMessage({ type: "prompt", text: "hello" }))).toEqual({
-      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
       type: "prompt",
       text: "hello"
     });
     expect(JSON.parse(serializeClientMessage({ schemaVersion: 99, type: "resetSession" }))).toEqual({
-      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
       type: "resetSession"
     });
 
     expect(serverStateMessage(connectedState())).toEqual({
-      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
       type: "state",
       state: connectedState()
     });
@@ -44,18 +44,18 @@ describe("message and event schema contracts", () => {
       targetClientId: "client-1",
       raw: { redacted: true }
     });
-    expect(versionAgentScopeEvent(event).schemaVersion).toBe(AGENTSCOPE_EVENT_SCHEMA_VERSION);
+    expect(versionAgenCopeEvent(event).schemaVersion).toBe(AGENCOPE_EVENT_SCHEMA_VERSION);
     expect(serverEventMessage(event)).toMatchObject({
-      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
       type: "event",
-      event: { schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION, text: "hello" }
+      event: { schemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION, text: "hello" }
     });
-    expect(migrateAgentScopeEvent({ ...event, schemaVersion: 0 })).toMatchObject({
-      schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+    expect(migrateAgenCopeEvent({ ...event, schemaVersion: 0 })).toMatchObject({
+      schemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
       type: "agent_message_chunk"
     });
-    expect(migrateAgentScopeEvent({ ...event, schemaVersion: 2 })).toBeNull();
-    expect(migrateAgentScopeEvent(null)).toBeNull();
+    expect(migrateAgenCopeEvent({ ...event, schemaVersion: 2 })).toBeNull();
+    expect(migrateAgenCopeEvent(null)).toBeNull();
   });
 
   it("accepts valid client messages and preserves legacy unversioned clients", () => {
@@ -136,7 +136,7 @@ describe("message and event schema contracts", () => {
       ok: false,
       error: "Invalid WebSocket JSON message."
     });
-    expect(parseClientMessageJson("x".repeat(AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES + 1))).toEqual({
+    expect(parseClientMessageJson("x".repeat(AGENCOPE_WS_MESSAGE_LIMIT_BYTES + 1))).toEqual({
       ok: false,
       error: "WebSocket message is too large."
     });
@@ -148,7 +148,7 @@ describe("message and event schema contracts", () => {
   it("parses valid server state and event messages", () => {
     const state = connectedState();
     expect(parseServerMessageJson(JSON.stringify(serverStateMessage(state)))).toEqual({
-      schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
       type: "state",
       state
     });
@@ -156,10 +156,10 @@ describe("message and event schema contracts", () => {
     for (const event of validEvents()) {
       const parsed = parseServerMessageJson(JSON.stringify(serverEventMessage(event)));
       expect(parsed).toMatchObject({
-        schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+        schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
         type: "event",
         event: {
-          schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+          schemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
           type: event.type
         }
       });
@@ -413,7 +413,7 @@ describe("message and event schema contracts", () => {
   });
 });
 
-function connectedState(): AgentScopeState {
+function connectedState(): AgenCopeState {
   return {
     connection: "connected",
     promptStatus: "idle",
@@ -434,8 +434,8 @@ function connectedState(): AgentScopeState {
       warnings: []
     },
     release: {
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: "0.0.0",
       buildMode: "test",
       debugRaw: false,
@@ -455,16 +455,16 @@ function connectedState(): AgentScopeState {
   };
 }
 
-function baseEvent(type: string, overrides: Record<string, unknown> = {}): AgentScopeEvent {
+function baseEvent(type: string, overrides: Record<string, unknown> = {}): AgenCopeEvent {
   return {
     id: `${type}-1`,
     type,
     timestamp: "2026-05-18T00:00:00.000Z",
     ...overrides
-  } as AgentScopeEvent;
+  } as AgenCopeEvent;
 }
 
-function validEvents(): AgentScopeEvent[] {
+function validEvents(): AgenCopeEvent[] {
   return [
     baseEvent("session_ready", {
       session: {

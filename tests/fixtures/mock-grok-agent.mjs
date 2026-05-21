@@ -7,7 +7,7 @@ const rl = readline.createInterface({
 });
 
 const sessionId = "mock-session-001";
-const mode = process.env.AGENTSCOPE_FAKE_GROK_MODE ?? "normal";
+const mode = process.env.AGENCOPE_FAKE_GROK_MODE ?? "normal";
 
 if (mode === "exit") {
   process.exit(42);
@@ -161,7 +161,7 @@ rl.on("line", (line) => {
       });
       emitUpdate("agent_message_chunk", {
         content: {
-          text: "AgentScope is wired to stream mocked Grok Build ACP events."
+          text: "AgenCope is wired to stream mocked Grok Build ACP events."
         }
       });
       respond(message.id, { ok: true });

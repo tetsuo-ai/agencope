@@ -5,21 +5,21 @@ import {
   parseClientMessageJson,
   serverEventMessage,
   serverStateMessage,
-  type AgentScopeServerMessage
+  type AgenCopeServerMessage
 } from "../../src/lib/events";
-import { isAllowedOrigin, type AgentScopeConfig } from "../config";
-import type { AgentScopeRuntime } from "../runtime";
-import { AGENTSCOPE_WS_MAX_PAYLOAD_BYTES } from "../../src/lib/security";
+import { isAllowedOrigin, type AgenCopeConfig } from "../config";
+import type { AgenCopeRuntime } from "../runtime";
+import { AGENCOPE_WS_MAX_PAYLOAD_BYTES } from "../../src/lib/security";
 import { PERFORMANCE_LIMITS } from "../../src/lib/performance";
 
 export function registerWebSocket(
   server: Server,
-  runtime: AgentScopeRuntime,
-  config: AgentScopeConfig
+  runtime: AgenCopeRuntime,
+  config: AgenCopeConfig
 ): WebSocketServer {
   const wss = new WebSocketServer({
     noServer: true,
-    maxPayload: AGENTSCOPE_WS_MAX_PAYLOAD_BYTES
+    maxPayload: AGENCOPE_WS_MAX_PAYLOAD_BYTES
   });
 
   server.on("upgrade", (request, socket, head) => {
@@ -116,7 +116,7 @@ export function canSendWebSocket(ws: Pick<WebSocket, "readyState" | "OPEN" | "bu
   return ws.readyState === ws.OPEN && ws.bufferedAmount <= PERFORMANCE_LIMITS.websocketBackpressureBytes;
 }
 
-function send(ws: WebSocket, message: AgentScopeServerMessage): boolean {
+function send(ws: WebSocket, message: AgenCopeServerMessage): boolean {
   if (canSendWebSocket(ws)) {
     ws.send(JSON.stringify(message));
     return true;

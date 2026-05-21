@@ -44,7 +44,7 @@ afterEach(() => {
 
 describe("server coverage edge cases", () => {
   it("covers terminal brand fallbacks and sandbox detail edge states", () => {
-    const root = tempDir("agentscope-config-edges-");
+    const root = tempDir("agencope-config-edges-");
     const home = join(root, "home");
     const repo = join(root, "repo");
     mkdirSync(join(home, ".grok"), { recursive: true });
@@ -70,8 +70,8 @@ describe("server coverage edge cases", () => {
 
     const config = loadConfig({
       HOME: home,
-      AGENTSCOPE_WORKSPACE: repo,
-      AGENTSCOPE_GROK_ARGS: "agent stdio --sandbox strict"
+      AGENCOPE_WORKSPACE: repo,
+      AGENCOPE_GROK_ARGS: "agent stdio --sandbox strict"
     }, repo);
     const sshSnapshot = inspectConfigOverview(config, {
       HOME: home,
@@ -164,7 +164,7 @@ describe("server coverage edge cases", () => {
   });
 
   it("covers memory metadata, stale index states, missing homes, and preview read failures", () => {
-    const root = tempDir("agentscope-memory-edges-");
+    const root = tempDir("agencope-memory-edges-");
     const home = join(root, "home");
     const workspace = join(root, "repo");
     const memoryRoot = join(home, ".grok", "memory");
@@ -176,8 +176,8 @@ describe("server coverage edge cases", () => {
     utimesSync(join(memoryRoot, "memory.sqlite"), new Date("2026-01-01T00:00:00.000Z"), new Date("2026-01-01T00:00:00.000Z"));
     const config = loadConfig({
       HOME: home,
-      AGENTSCOPE_WORKSPACE: workspace,
-      AGENTSCOPE_GROK_ARGS: "agent stdio --experimental-memory"
+      AGENCOPE_WORKSPACE: workspace,
+      AGENCOPE_GROK_ARGS: "agent stdio --experimental-memory"
     }, workspace);
 
     expect(previewMemoryContent(config, "global-memory", {})).toBeNull();
@@ -206,7 +206,7 @@ describe("server coverage edge cases", () => {
   });
 
   it("covers Grok session replay quarantines and plan fallbacks", () => {
-    const home = tempDir("agentscope-session-edges-");
+    const home = tempDir("agencope-session-edges-");
     const workspace = join(home, "repo");
     const encodedWorkspace = encodeURIComponent(workspace);
     const sessionDir = join(home, ".grok", "sessions", encodedWorkspace, "edge-session");
@@ -255,8 +255,8 @@ describe("server coverage edge cases", () => {
 
   it("covers setup doctor ACP root extensions and reported method shapes", async () => {
     const root = scaffoldProject();
-    const home = tempDir("agentscope-doctor-edge-home-");
-    const binDir = tempDir("agentscope-doctor-edge-bin-");
+    const home = tempDir("agencope-doctor-edge-home-");
+    const binDir = tempDir("agencope-doctor-edge-bin-");
     writeDoctorGrok(join(binDir, "grok"));
 
     const report = await runDoctor(
@@ -363,8 +363,8 @@ describe("server coverage edge cases", () => {
           }
         }
       }));
-      const { AgentScopeRuntime } = await import("../../server/runtime");
-      runtime = new AgentScopeRuntime(loadConfig({}, process.cwd()));
+      const { AgenCopeRuntime } = await import("../../server/runtime");
+      runtime = new AgenCopeRuntime(loadConfig({}, process.cwd()));
 
       await runtime.start();
 
@@ -373,8 +373,8 @@ describe("server coverage edge cases", () => {
 
     vi.resetModules();
     vi.doUnmock("../../server/acp/AcpClient");
-    const { AgentScopeRuntime } = await import("../../server/runtime");
-    const promptRuntime = new AgentScopeRuntime(loadConfig({}, process.cwd()));
+    const { AgenCopeRuntime } = await import("../../server/runtime");
+    const promptRuntime = new AgenCopeRuntime(loadConfig({}, process.cwd()));
     const events: Array<{ type: string; summary?: string; attachmentCount?: number }> = [];
     promptRuntime.onEvent((event) => {
       if (event.type === "user_prompt") {
@@ -437,13 +437,13 @@ describe("server coverage edge cases", () => {
     });
     promptRuntime.dispose();
 
-    const disposedRuntime = new AgentScopeRuntime(loadConfig({}, process.cwd()));
+    const disposedRuntime = new AgenCopeRuntime(loadConfig({}, process.cwd()));
     disposedRuntime.dispose();
     const poller = setInterval(() => undefined, 1_000);
     const unregister = disposedRuntime.registerBackgroundPoller(poller);
     expect(unregister()).toBeUndefined();
 
-    const activeRuntime = new AgentScopeRuntime(loadConfig({}, process.cwd()));
+    const activeRuntime = new AgenCopeRuntime(loadConfig({}, process.cwd()));
     const activePoller = setInterval(() => undefined, 1_000);
     const unregisterActive = activeRuntime.registerBackgroundPoller(activePoller);
     expect(unregisterActive()).toBeUndefined();
@@ -487,7 +487,7 @@ describe("server coverage edge cases", () => {
       { dispose: vi.fn() },
       { webSocketServer: webSocketServer as never, timeoutMs: 10 }
     );
-    expect(openClient.close).toHaveBeenCalledWith(1001, "AgentScope is shutting down.");
+    expect(openClient.close).toHaveBeenCalledWith(1001, "AgenCope is shutting down.");
     expect(terminatingClient.terminate).toHaveBeenCalledOnce();
     await vi.advanceTimersByTimeAsync(10);
     expect(server.closeAllConnections).toHaveBeenCalledOnce();
@@ -532,7 +532,7 @@ describe("server coverage edge cases", () => {
       { timeoutMs: 100 }
     );
     await vi.waitFor(() => {
-      expect(errorSpy).toHaveBeenCalledWith("AgentScope shutdown failed: shutdown failed");
+      expect(errorSpy).toHaveBeenCalledWith("AgenCope shutdown failed: shutdown failed");
     });
     expect(exitCodes).toEqual([1]);
 
@@ -551,7 +551,7 @@ describe("server coverage edge cases", () => {
       server: listenServer,
       webSocketServer: undefined as never,
       runtime: runtimeLike as never,
-      config: loadConfig({ AGENTSCOPE_PORT: String(freePort) }, process.cwd())
+      config: loadConfig({ AGENCOPE_PORT: String(freePort) }, process.cwd())
     }, {
       on: ((signal: string, handler: (...args: unknown[]) => void) => {
         signalHandlers.set(signal, () => handler(signal));
@@ -570,7 +570,7 @@ describe("server coverage edge cases", () => {
   });
 
   it("covers memory preview route validation and unavailable previews", async () => {
-    const root = tempDir("agentscope-route-memory-preview-");
+    const root = tempDir("agencope-route-memory-preview-");
     const home = join(root, "home");
     mkdirSync(join(home, ".grok", "memory"), { recursive: true });
     const created = createApp(loadConfig({ HOME: home }, process.cwd()));
@@ -606,7 +606,7 @@ describe("server coverage edge cases", () => {
   });
 
   it("persists local state through the store with derived workspace indexes", () => {
-    const workspace = tempDir("agentscope-local-state-store-");
+    const workspace = tempDir("agencope-local-state-store-");
     const store = new LocalStateStore({
       workspace,
       enabled: true,
@@ -674,22 +674,22 @@ function tempDir(prefix: string): string {
 }
 
 function scaffoldProject(): string {
-  const root = tempDir("agentscope-doctor-project-");
+  const root = tempDir("agencope-doctor-project-");
   mkdirSync(join(root, "node_modules"), { recursive: true });
-  writeFileSync(join(root, "TODO.md"), "# AgentScope TODO: Complete Product Build\n");
+  writeFileSync(join(root, "TODO.md"), "# AgenCope TODO: Complete Product Build\n");
   writeFileSync(join(root, "playwright.config.ts"), "export default { projects: [{ name: 'chromium' }, { name: 'mobile-chromium' }] };\n");
   writeFileSync(join(root, "package.json"), JSON.stringify({
-    name: "agentscope-fixture",
+    name: "agencope-fixture",
     version: "0.0.0",
     engines: { node: ">=20" },
     scripts: { doctor: "tsx scripts/doctor.ts", "test:all": "npm test" },
     devDependencies: { "@playwright/test": "1.0.0" }
   }));
   writeFileSync(join(root, "package-lock.json"), JSON.stringify({
-    name: "agentscope-fixture",
+    name: "agencope-fixture",
     version: "0.0.0",
     lockfileVersion: 3,
-    packages: { "": { name: "agentscope-fixture", version: "0.0.0" } }
+    packages: { "": { name: "agencope-fixture", version: "0.0.0" } }
   }));
   return root;
 }

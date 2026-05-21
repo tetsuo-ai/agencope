@@ -1,20 +1,20 @@
 import {
-  AGENTSCOPE_EVENT_SCHEMA_VERSION,
-  AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-  migrateAgentScopeEvent,
-  type AgentScopeEvent,
-  type AgentScopeState,
+  AGENCOPE_EVENT_SCHEMA_VERSION,
+  AGENCOPE_RELEASE_SCHEMA_VERSION,
+  migrateAgenCopeEvent,
+  type AgenCopeEvent,
+  type AgenCopeState,
   type SessionMetadata
 } from "./events";
 import { httpApiUrl } from "./client";
 import { isSecretLikeKey, redactSecretText } from "./redaction";
-import { AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES, encodedBytes } from "./security";
+import { AGENCOPE_REPLAY_IMPORT_MAX_BYTES, encodedBytes } from "./security";
 import type { TimelineFilterState } from "./timeline";
 
-export const AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION = 1;
-export const AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION = 1;
+export const AGENCOPE_OBSERVABILITY_SCHEMA_VERSION = 1;
+export const AGENCOPE_TRANSCRIPT_SCHEMA_VERSION = 1;
 export const OBSERVABILITY_EXPORT_EVENT_LIMIT = 200;
-export const OBSERVABILITY_IMPORT_MAX_BYTES = AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES;
+export const OBSERVABILITY_IMPORT_MAX_BYTES = AGENCOPE_REPLAY_IMPORT_MAX_BYTES;
 export const OBSERVABILITY_TEXT_LIMIT = 4_000;
 
 export type ObservabilitySeverity = "info" | "warning" | "error";
@@ -30,11 +30,11 @@ export interface EventLogEntry {
   severity: ObservabilitySeverity;
   correlationId: string | null;
   rawAvailable: boolean;
-  payload: AgentScopeEvent;
+  payload: AgenCopeEvent;
 }
 
 export interface ClientDiagnosticsSnapshot {
-  schemaVersion: typeof AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_OBSERVABILITY_SCHEMA_VERSION;
   generatedAt: string;
   eventBacklog: number;
   selectedEventId: string | null;
@@ -44,13 +44,13 @@ export interface ClientDiagnosticsSnapshot {
   storageWarning: string | null;
 }
 
-export interface AgentScopeDiagnosticsSnapshot {
-  schemaVersion: typeof AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION;
+export interface AgenCopeDiagnosticsSnapshot {
+  schemaVersion: typeof AGENCOPE_OBSERVABILITY_SCHEMA_VERSION;
   generatedAt: string;
   startedAt: string;
   process: {
-    connection: AgentScopeState["connection"];
-    promptStatus: AgentScopeState["promptStatus"];
+    connection: AgenCopeState["connection"];
+    promptStatus: AgenCopeState["promptStatus"];
     sessionId: string | null;
     eventSequence: number;
     errorCount: number;
@@ -72,11 +72,11 @@ export interface AgentScopeDiagnosticsSnapshot {
 }
 
 export interface ReplayBundle {
-  schemaVersion: typeof AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION;
-  eventSchemaVersion: typeof AGENTSCOPE_EVENT_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_OBSERVABILITY_SCHEMA_VERSION;
+  eventSchemaVersion: typeof AGENCOPE_EVENT_SCHEMA_VERSION;
   exportedAt: string;
   session: SessionMetadata;
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   diagnostics: {
     eventCount: number;
     exportedEventCount: number;
@@ -90,8 +90,8 @@ export interface ReplayBundle {
 }
 
 export interface MarkdownTranscriptExport {
-  schemaVersion: typeof AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION;
-  eventSchemaVersion: typeof AGENTSCOPE_EVENT_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_TRANSCRIPT_SCHEMA_VERSION;
+  eventSchemaVersion: typeof AGENCOPE_EVENT_SCHEMA_VERSION;
   exportedAt: string;
   session: SessionMetadata;
   markdown: string;
@@ -111,13 +111,13 @@ export type TranscriptExportValidationResult =
   | { ok: false; error: string };
 
 export type DiagnosticsApiResult =
-  | { ok: true; snapshot: AgentScopeDiagnosticsSnapshot }
+  | { ok: true; snapshot: AgenCopeDiagnosticsSnapshot }
   | { ok: false; error: string };
 
 export async function fetchDiagnosticsSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
-): Promise<AgentScopeDiagnosticsSnapshot> {
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
+): Promise<AgenCopeDiagnosticsSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/diagnostics", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
   });
@@ -144,7 +144,7 @@ export function validateDiagnosticsSnapshot(value: unknown): DiagnosticsApiResul
   ])) {
     return { ok: false, error: "Diagnostics response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_OBSERVABILITY_SCHEMA_VERSION) {
     return { ok: false, error: "Diagnostics response schema is unsupported." };
   }
   if (
@@ -159,11 +159,11 @@ export function validateDiagnosticsSnapshot(value: unknown): DiagnosticsApiResul
   }
   return {
     ok: true,
-    snapshot: value as unknown as AgentScopeDiagnosticsSnapshot
+    snapshot: value as unknown as AgenCopeDiagnosticsSnapshot
   };
 }
 
-export function buildEventLogEntries(events: AgentScopeEvent[]): EventLogEntry[] {
+export function buildEventLogEntries(events: AgenCopeEvent[]): EventLogEntry[] {
   return events.map((event, index) => {
     const previous = index > 0 ? events[index - 1] : null;
     return {
@@ -206,7 +206,7 @@ export function filterEventLogEntries(
 }
 
 export function createClientDiagnostics(
-  events: AgentScopeEvent[],
+  events: AgenCopeEvent[],
   selectedEventId: string | null,
   query: string,
   filters: TimelineFilterState,
@@ -215,7 +215,7 @@ export function createClientDiagnostics(
   now = new Date().toISOString()
 ): ClientDiagnosticsSnapshot {
   return {
-    schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
     generatedAt: now,
     eventBacklog: events.length,
     selectedEventId,
@@ -228,12 +228,12 @@ export function createClientDiagnostics(
   };
 }
 
-export function createMarkdownTranscript(events: AgentScopeEvent[], state: AgentScopeState): string {
+export function createMarkdownTranscript(events: AgenCopeEvent[], state: AgenCopeState): string {
   const lines = [
-    "# AgentScope Transcript",
+    "# AgenCope Transcript",
     "",
-    `- Transcript schema: ${AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION}`,
-    `- Event schema: ${AGENTSCOPE_EVENT_SCHEMA_VERSION}`,
+    `- Transcript schema: ${AGENCOPE_TRANSCRIPT_SCHEMA_VERSION}`,
+    `- Event schema: ${AGENCOPE_EVENT_SCHEMA_VERSION}`,
     `- Session: ${state.session.sessionId ?? "none"}`,
     `- Workspace: ${safeText(state.session.workspace)}`,
     `- Connection: ${state.connection}`,
@@ -259,13 +259,13 @@ export function createMarkdownTranscript(events: AgentScopeEvent[], state: Agent
 }
 
 export function createMarkdownTranscriptExport(
-  events: AgentScopeEvent[],
-  state: AgentScopeState,
+  events: AgenCopeEvent[],
+  state: AgenCopeState,
   now = new Date().toISOString()
 ): MarkdownTranscriptExport {
   return {
-    schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
-    eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_TRANSCRIPT_SCHEMA_VERSION,
+    eventSchemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
     exportedAt: now,
     session: {
       ...state.session,
@@ -281,8 +281,8 @@ export function createMarkdownTranscriptExport(
 }
 
 export function createReplayBundle(
-  events: AgentScopeEvent[],
-  state: AgentScopeState,
+  events: AgenCopeEvent[],
+  state: AgenCopeState,
   includeRaw = false,
   now = new Date().toISOString()
 ): ReplayBundle {
@@ -291,8 +291,8 @@ export function createReplayBundle(
     .slice(-OBSERVABILITY_EXPORT_EVENT_LIMIT)
     .map((event) => redactEventForExport(event, includeRaw));
   return {
-    schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
-    eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
+    eventSchemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
     exportedAt: now,
     session: {
       ...state.session,
@@ -332,10 +332,10 @@ export function validateReplayBundle(value: unknown): ReplayValidationResult {
   if (value.schemaVersion === undefined || value.schemaVersion === 0) {
     return migrateLegacyReplayBundle(value);
   }
-  if (value.schemaVersion !== AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_OBSERVABILITY_SCHEMA_VERSION) {
     return { ok: false, error: "Unsupported replay bundle schema version." };
   }
-  if (value.eventSchemaVersion !== AGENTSCOPE_EVENT_SCHEMA_VERSION) {
+  if (value.eventSchemaVersion !== AGENCOPE_EVENT_SCHEMA_VERSION) {
     return { ok: false, error: "Unsupported replay event schema version." };
   }
   if (!isSession(value.session)) {
@@ -357,8 +357,8 @@ export function validateReplayBundle(value: unknown): ReplayValidationResult {
   return {
     ok: true,
     bundle: {
-      schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
-      eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
+      eventSchemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
       exportedAt: typeof value.exportedAt === "string" ? value.exportedAt : "",
       session: value.session,
       events,
@@ -386,10 +386,10 @@ export function validateMarkdownTranscriptExport(value: unknown): TranscriptExpo
       ? migrateLegacyMarkdownTranscript(value.markdown)
       : { ok: false, error: "Legacy transcript export markdown is malformed." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_TRANSCRIPT_SCHEMA_VERSION) {
     return { ok: false, error: "Unsupported transcript export schema version." };
   }
-  if (value.eventSchemaVersion !== AGENTSCOPE_EVENT_SCHEMA_VERSION) {
+  if (value.eventSchemaVersion !== AGENCOPE_EVENT_SCHEMA_VERSION) {
     return { ok: false, error: "Unsupported transcript event schema version." };
   }
   if (!isSession(value.session)) {
@@ -404,8 +404,8 @@ export function validateMarkdownTranscriptExport(value: unknown): TranscriptExpo
   return {
     ok: true,
     transcript: {
-      schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
-      eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_TRANSCRIPT_SCHEMA_VERSION,
+      eventSchemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
       exportedAt: typeof value.exportedAt === "string" ? value.exportedAt : "",
       session: value.session,
       markdown: value.markdown,
@@ -429,8 +429,8 @@ function migrateLegacyReplayBundle(value: Record<string, unknown>): ReplayValida
   return {
     ok: true,
     bundle: {
-      schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
-      eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
+      eventSchemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
       exportedAt: typeof value.exportedAt === "string" ? value.exportedAt : "",
       session: isSession(value.session) ? value.session : { sessionId: null, workspace: "unknown" },
       events,
@@ -449,8 +449,8 @@ function migrateLegacyMarkdownTranscript(markdown: string): TranscriptExportVali
   return {
     ok: true,
     transcript: {
-      schemaVersion: AGENTSCOPE_TRANSCRIPT_SCHEMA_VERSION,
-      eventSchemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_TRANSCRIPT_SCHEMA_VERSION,
+      eventSchemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION,
       exportedAt: "",
       session: { sessionId: null, workspace: "unknown" },
       markdown,
@@ -461,10 +461,10 @@ function migrateLegacyMarkdownTranscript(markdown: string): TranscriptExportVali
   };
 }
 
-function validateReplayEvents(events: unknown[]): { ok: true; events: AgentScopeEvent[] } | { ok: false; error: string } {
-  const parsedEvents: AgentScopeEvent[] = [];
+function validateReplayEvents(events: unknown[]): { ok: true; events: AgenCopeEvent[] } | { ok: false; error: string } {
+  const parsedEvents: AgenCopeEvent[] = [];
   for (const event of events) {
-    const migrated = migrateAgentScopeEvent(event);
+    const migrated = migrateAgenCopeEvent(event);
     if (!migrated) {
       return { ok: false, error: "Replay bundle contains an invalid event." };
     }
@@ -473,7 +473,7 @@ function validateReplayEvents(events: unknown[]): { ok: true; events: AgentScope
   return { ok: true, events: parsedEvents };
 }
 
-export function replayEventsFromBundle(bundle: ReplayBundle): AgentScopeEvent[] {
+export function replayEventsFromBundle(bundle: ReplayBundle): AgenCopeEvent[] {
   return bundle.events.map((event) => ({ ...event }));
 }
 
@@ -483,8 +483,8 @@ export function createStaticReplayHtml(bundle: ReplayBundle): string {
     promptStatus: "idle",
     session: bundle.session,
     release: {
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: "0.0.0",
       buildMode: "test",
       debugRaw: false,
@@ -501,12 +501,12 @@ export function createStaticReplayHtml(bundle: ReplayBundle): string {
     "<html lang=\"en\">",
     "<meta charset=\"utf-8\">",
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
-    "<title>AgentScope Replay</title>",
+    "<title>AgenCope Replay</title>",
     "<style>",
     staticReplayStyles(),
     "</style>",
     "<body class=\"static-replay\">",
-    "<main class=\"static-replay-shell\" aria-label=\"AgentScope static replay\">",
+    "<main class=\"static-replay-shell\" aria-label=\"AgenCope static replay\">",
     "<pre class=\"markdown-transcript transcript-export\">",
     escapeHtml(transcript),
     "</pre>",
@@ -527,7 +527,7 @@ function staticReplayStyles(): string {
   ].join("");
 }
 
-export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): AgentScopeEvent[] {
+export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): AgenCopeEvent[] {
   return [
     { id: "session", type: "session_ready", timestamp: now, session: { sessionId: "fixture", workspace: "/repo" } },
     { id: "user-prompt", type: "user_prompt", timestamp: now, sessionId: "fixture", text: "Summarize this repository.", summary: "Submitted 1 prompt part: Summarize this repository.", partCount: 1, attachmentCount: 0 },
@@ -551,11 +551,11 @@ export function deterministicReplayFixture(now = "2026-01-01T00:00:00.000Z"): Ag
   ];
 }
 
-export function redactEventForExport(event: AgentScopeEvent, includeRaw: boolean): AgentScopeEvent {
-  return redactValue(includeRaw ? event : { ...event, raw: undefined }, "event") as AgentScopeEvent;
+export function redactEventForExport(event: AgenCopeEvent, includeRaw: boolean): AgenCopeEvent {
+  return redactValue(includeRaw ? event : { ...event, raw: undefined }, "event") as AgenCopeEvent;
 }
 
-function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
+function eventSeverity(event: AgenCopeEvent): ObservabilitySeverity {
   if (event.type === "error") {
     return "error";
   }
@@ -582,7 +582,7 @@ function eventSeverity(event: AgentScopeEvent): ObservabilitySeverity {
   return "info";
 }
 
-function eventLabel(event: AgentScopeEvent): string {
+function eventLabel(event: AgenCopeEvent): string {
   if (event.type === "process_lifecycle") {
     return `${event.type}:${event.phase}`;
   }
@@ -607,7 +607,7 @@ function eventLabel(event: AgentScopeEvent): string {
   return event.type;
 }
 
-function markdownBody(event: AgentScopeEvent): string {
+function markdownBody(event: AgenCopeEvent): string {
   switch (event.type) {
     case "user_prompt":
       return safeText(event.text);
@@ -692,7 +692,7 @@ function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {
   return Object.keys(value).every((key) => keys.includes(key));
 }
 
-function diagnosticProcess(value: unknown): value is AgentScopeDiagnosticsSnapshot["process"] {
+function diagnosticProcess(value: unknown): value is AgenCopeDiagnosticsSnapshot["process"] {
   return isRecord(value) &&
     typeof value.connection === "string" &&
     typeof value.promptStatus === "string" &&
@@ -702,7 +702,7 @@ function diagnosticProcess(value: unknown): value is AgentScopeDiagnosticsSnapsh
     typeof value.reconnectAttempts === "number";
 }
 
-function diagnosticWebSocket(value: unknown): value is AgentScopeDiagnosticsSnapshot["websocket"] {
+function diagnosticWebSocket(value: unknown): value is AgenCopeDiagnosticsSnapshot["websocket"] {
   return isRecord(value) &&
     typeof value.activeClients === "number" &&
     typeof value.listenerCount === "number" &&
@@ -710,13 +710,13 @@ function diagnosticWebSocket(value: unknown): value is AgentScopeDiagnosticsSnap
     typeof value.droppedMessages === "number";
 }
 
-function diagnosticHttp(value: unknown): value is AgentScopeDiagnosticsSnapshot["http"] {
+function diagnosticHttp(value: unknown): value is AgenCopeDiagnosticsSnapshot["http"] {
   return isRecord(value) &&
     typeof value.localOnly === "boolean" &&
     typeof value.debugRaw === "boolean";
 }
 
-function diagnosticLocalState(value: unknown): value is AgentScopeDiagnosticsSnapshot["localState"] {
+function diagnosticLocalState(value: unknown): value is AgenCopeDiagnosticsSnapshot["localState"] {
   return isRecord(value) &&
     typeof value.enabled === "boolean";
 }

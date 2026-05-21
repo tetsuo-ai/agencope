@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to AgentScope will be documented in this file.
+All notable changes to AgenCope will be documented in this file.
 
 ## Unreleased
 
-- Added the AgentScope project foundation, ACP bridge, dashboard panels, docs,
+- Added the AgenCope project foundation, ACP bridge, dashboard panels, docs,
   tests, and mocked demo smoke path.
 - Fixed real Grok ACP streaming compatibility for unknown JSON-RPC responses,
   documented `sessionUpdate` payloads, and long-running prompt turns.
@@ -15,7 +15,7 @@ All notable changes to AgentScope will be documented in this file.
   mobile browser e2e coverage, raw-debug browser coverage, and port-conflict
   regression tests.
 - Added deterministic mock Grok all-event/error fixture coverage and an
-  exhaustive replay fixture check for every normalized AgentScope event type.
+  exhaustive replay fixture check for every normalized AgenCope event type.
 - Expanded the real Grok smoke gate to cover setup, prompt streaming,
   permission decisions, session load, reconnect, MCP status, memory state
   probes, and fail-closed unsupported browser requests.
@@ -23,7 +23,7 @@ All notable changes to AgentScope will be documented in this file.
   locally without writing stray JSON-RPC responses to Grok.
 - Added an executable documented Grok extension method contract so every
   `x.ai/*` host extension remains classified, schema-labelled, documented, and
-  fail-closed until AgentScope owns a safe implementation.
+  fail-closed until AgenCope owns a safe implementation.
 - Added executable TODO, Grok-doc, E2E coverage, schema, docs, and setup doctor
   contract gates for the completion system.
 - Added CI completion evidence that keeps the hosted workflow aligned with the
@@ -51,10 +51,10 @@ All notable changes to AgentScope will be documented in this file.
   validation, plus a CI snapshot freshness check for vendored Grok docs.
 - Tightened Grok documentation coverage so local source hash drift, heading
   additions/removals, and generic UI/server mappings fail the coverage gate.
-- Added versioned WebSocket message and AgentScope event envelopes with shared
+- Added versioned WebSocket message and AgenCope event envelopes with shared
   client/server boundary validators.
 - Added explicit event, replay bundle, and markdown transcript migration helpers
-  so legacy replay/export data upgrades into current AgentScope schemas.
+  so legacy replay/export data upgrades into current AgenCope schemas.
 - Added a typed frontend command registry and versioned extension API with
   capability negotiation, duplicate-registration conflicts, deprecation
   warnings, and custom timeline renderer registration.
@@ -110,7 +110,7 @@ All notable changes to AgentScope will be documented in this file.
   smoke tests.
 - Added schema-versioned browser storage for safe prompt drafts, UI
   preferences, selected panel state, demo fixture state, and recent sessions.
-- Added optional schema-versioned `.agentscope/` local state with redacted replay
+- Added optional schema-versioned `.agencope/` local state with redacted replay
   metadata, retention limits, legacy migration, corruption backups, export, and
   safe deletion through the local API.
 - Added a validated browser local-state client plus Sessions panel controls for
@@ -118,7 +118,7 @@ All notable changes to AgentScope will be documented in this file.
   persisted recent sessions.
 - Added local-state session indexing, workspace-scoped privacy metadata, and a
   confirm-only clear-history flow that removes recent sessions/replay metadata
-  without deleting `.agentscope/backups/`.
+  without deleting `.agencope/backups/`.
 - Added read-only Grok session summary discovery from `~/.grok/sessions/`,
   browser-validated `/api/grok-sessions` loading, cross-workspace filters, and
   Sessions panel metadata for titles, models, timestamps, parent sessions,
@@ -264,7 +264,7 @@ All notable changes to AgentScope will be documented in this file.
   replay import into the live timeline, static replay HTML, and deterministic
   event fixtures.
 - Reconciled completed Performance, Reliability, And Local Data TODO coverage
-  for shared performance budgets and `.agentscope/` corruption recovery,
+  for shared performance budgets and `.agencope/` corruption recovery,
   schema migration, unsupported-version fallback, and safe deletion.
 - Added bounded message/thought/tool retention, raw JSON and Grok replay-detail
   preview limits, WebSocket buffered-send backpressure, disabled/private/quota
@@ -325,7 +325,7 @@ All notable changes to AgentScope will be documented in this file.
   rendering for terminal, background, scheduler, and built-in tool activity.
 - Added a task queue panel that groups terminal, background, scheduler, and task
   tool events by task ID with event counts, next fire times, and output previews.
-- Added read-only MCP config discovery from `AGENTSCOPE_MCP_SERVERS_JSON`,
+- Added read-only MCP config discovery from `AGENCOPE_MCP_SERVERS_JSON`,
   user/project Claude-compatible JSON, workspace `.mcp.json`, global
   `~/.grok/config.toml`, and workspace `.grok/config.toml` with documented
   source priority, timeout/OAuth metadata, tool summaries, and credential
@@ -363,7 +363,7 @@ All notable changes to AgentScope will be documented in this file.
   replay-import payload limits, and `safety_audit` events for safety-sensitive
   browser actions.
 - Added release and compatibility metadata for health output and the cockpit
-  header, including AgentScope version, build mode, raw-debug state, ACP
+  header, including AgenCope version, build mode, raw-debug state, ACP
   protocol, and Grok ACP server version.
 - Added deterministic Playwright visual regression baselines for the cockpit
   and command palette across desktop, tablet, and mobile viewports.

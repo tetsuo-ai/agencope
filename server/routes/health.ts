@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import type { AgentScopeConfig } from "../config";
+import type { AgenCopeConfig } from "../config";
 import { inspectConfigOverview } from "../configOverview";
 import {
   inspectGrokSessionReplay,
@@ -9,26 +9,26 @@ import {
 import { runHeadlessCommand, validateHeadlessRunRequest } from "../headlessRun";
 import { inspectHooksPlugins } from "../hooksPlugins";
 import { inspectMemory, previewMemoryContent } from "../memory";
-import type { AgentScopeRuntime } from "../runtime";
+import type { AgenCopeRuntime } from "../runtime";
 import { runDoctor } from "../setupDoctor";
 import { inspectSkillsAgents, previewSkillContent } from "../skillsAgents";
 import {
-  AGENTSCOPE_HTTP_SCHEMA_VERSION,
+  AGENCOPE_HTTP_SCHEMA_VERSION,
   httpError,
   validateLoadSessionRequest
 } from "./httpSchemas";
 
 export function registerHealthRoutes(
   app: Express,
-  runtime: AgentScopeRuntime,
-  config: AgentScopeConfig
+  runtime: AgenCopeRuntime,
+  config: AgenCopeConfig
 ): void {
   app.get("/health", (_request, response) => {
     const state = runtime.state();
     response.json({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       ok: state.connection !== "error",
-      name: "AgentScope",
+      name: "AgenCope",
       connection: state.connection,
       grokConnected: state.connection === "connected",
       session: state.session,
@@ -43,14 +43,14 @@ export function registerHealthRoutes(
 
   app.get("/api/session", (_request, response) => {
     response.json({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       session: runtime.state().session
     });
   });
 
   app.get("/api/mcp", (_request, response) => {
     response.json({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       servers: runtime.mcpServers()
     });
   });
@@ -133,7 +133,7 @@ export function registerHealthRoutes(
   app.get("/api/local-state", (_request, response) => {
     const snapshot = runtime.localStateSnapshot();
     response.json({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       enabled: runtime.localStateEnabled(),
       state: snapshot.state,
       warnings: snapshot.warnings
@@ -177,7 +177,7 @@ export function registerHealthRoutes(
   app.delete("/api/local-state", (_request, response) => {
     runtime.deleteLocalState();
     response.json({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       ok: true
     });
   });
@@ -185,7 +185,7 @@ export function registerHealthRoutes(
   app.delete("/api/local-state/history", (_request, response) => {
     const snapshot = runtime.clearLocalStateHistory();
     response.json({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       ok: true,
       state: snapshot.state,
       warnings: snapshot.warnings
@@ -201,7 +201,7 @@ export function registerHealthRoutes(
 
     await runtime.loadSession(parsed.value.sessionId);
     response.json({
-      schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
       session: runtime.state().session
     });
   });

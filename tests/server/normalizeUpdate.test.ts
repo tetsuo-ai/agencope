@@ -1092,7 +1092,7 @@ describe("normalizeUpdate", () => {
       requestId: 7,
       risk: "execute",
       extensionCategory: "terminal",
-      summary: "Agent requested Grok terminal extension method \"x.ai/terminal/create\". AgentScope blocks unsupported host requests by default.",
+      summary: "Agent requested Grok terminal extension method \"x.ai/terminal/create\". AgenCope blocks unsupported host requests by default.",
       source: "acp",
       correlationId: "turn-2",
       parentId: "parent-2",

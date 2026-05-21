@@ -1,20 +1,20 @@
 import http from "node:http";
 import express, { type RequestHandler } from "express";
-import { isAllowedOrigin, loadConfig, type AgentScopeConfig } from "./config";
+import { isAllowedOrigin, loadConfig, type AgenCopeConfig } from "./config";
 import { registerHealthRoutes } from "./routes/health";
-import { AGENTSCOPE_HTTP_SCHEMA_VERSION, jsonBodyErrorHandler } from "./routes/httpSchemas";
+import { AGENCOPE_HTTP_SCHEMA_VERSION, jsonBodyErrorHandler } from "./routes/httpSchemas";
 import { registerWebSocket } from "./routes/websocket";
-import { AgentScopeRuntime } from "./runtime";
-import { AGENTSCOPE_HTTP_JSON_LIMIT_BYTES, securityHeaders } from "../src/lib/security";
+import { AgenCopeRuntime } from "./runtime";
+import { AGENCOPE_HTTP_JSON_LIMIT_BYTES, securityHeaders } from "../src/lib/security";
 
-export function createApp(config: AgentScopeConfig = loadConfig()) {
+export function createApp(config: AgenCopeConfig = loadConfig()) {
   const app = express();
   const server = http.createServer(app);
-  const runtime = new AgentScopeRuntime(config);
+  const runtime = new AgenCopeRuntime(config);
 
   app.use(localSecurityHeaders());
   app.use(localHttpCors(config));
-  app.use(express.json({ limit: AGENTSCOPE_HTTP_JSON_LIMIT_BYTES }));
+  app.use(express.json({ limit: AGENCOPE_HTTP_JSON_LIMIT_BYTES }));
   app.use(jsonBodyErrorHandler);
   registerHealthRoutes(app, runtime, config);
   const webSocketServer = registerWebSocket(server, runtime, config);
@@ -32,15 +32,15 @@ export function localSecurityHeaders(): RequestHandler {
   };
 }
 
-export function localHttpCors(config: AgentScopeConfig): RequestHandler {
+export function localHttpCors(config: AgenCopeConfig): RequestHandler {
   return (request, response, next) => {
     const origin = request.headers.origin;
     if (!isAllowedOrigin(origin, config.allowedOrigins)) {
       response.status(403).json({
-        schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+        schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
         error: {
           code: "HTTP_ORIGIN_FORBIDDEN",
-          message: "Only localhost browser origins may call the AgentScope bridge."
+          message: "Only localhost browser origins may call the AgenCope bridge."
         }
       });
       return;

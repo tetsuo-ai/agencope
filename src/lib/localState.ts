@@ -1,7 +1,7 @@
 import { httpApiUrl } from "./client";
 
-export const AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION = 1;
-export const AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION = 2;
+export const AGENCOPE_LOCAL_STATE_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_LOCAL_STATE_SCHEMA_VERSION = 2;
 export const LOCAL_STATE_SESSION_RENDER_LIMIT = 5;
 
 export interface LocalStateRetentionPolicy {
@@ -49,7 +49,7 @@ export interface LocalStateReplayEvent {
   event: unknown;
 }
 
-export interface AgentScopeLocalStateSnapshot {
+export interface AgenCopeLocalStateSnapshot {
   schemaVersion: number;
   updatedAt: string;
   retention: LocalStateRetentionPolicy;
@@ -62,12 +62,12 @@ export interface AgentScopeLocalStateSnapshot {
 export interface LocalStateApiSnapshot {
   schemaVersion: number;
   enabled: boolean;
-  state: AgentScopeLocalStateSnapshot;
+  state: AgenCopeLocalStateSnapshot;
   warnings: string[];
 }
 
 export interface ClearLocalStateHistorySnapshot {
-  state: AgentScopeLocalStateSnapshot;
+  state: AgenCopeLocalStateSnapshot;
   warnings: string[];
 }
 
@@ -84,12 +84,12 @@ type ClearLocalStateHistoryResult =
   | { ok: false; error: string };
 
 type LocalStateSnapshotResult =
-  | { ok: true; state: AgentScopeLocalStateSnapshot }
+  | { ok: true; state: AgenCopeLocalStateSnapshot }
   | { ok: false; error: string };
 
 export async function fetchLocalStateSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<LocalStateApiSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/local-state", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
@@ -107,7 +107,7 @@ export async function fetchLocalStateSnapshot(
 
 export async function deleteLocalStateSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<void> {
   const response = await fetchImpl(httpApiUrl("/api/local-state", configuredWebSocketUrl), {
     method: "DELETE",
@@ -125,7 +125,7 @@ export async function deleteLocalStateSnapshot(
 
 export async function clearLocalStateHistory(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<ClearLocalStateHistorySnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/local-state/history", configuredWebSocketUrl), {
     method: "DELETE",
@@ -146,7 +146,7 @@ export function validateLocalStateApiResponse(value: unknown): LocalStateApiResu
   if (!isRecord(value) || !hasOnlyKeys(value, ["schemaVersion", "enabled", "state", "warnings"])) {
     return { ok: false, error: "Local state response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_LOCAL_STATE_API_SCHEMA_VERSION) {
     return { ok: false, error: "Local state response schema is unsupported." };
   }
   if (typeof value.enabled !== "boolean" || !stringArray(value.warnings)) {
@@ -161,7 +161,7 @@ export function validateLocalStateApiResponse(value: unknown): LocalStateApiResu
   return {
     ok: true,
     snapshot: {
-      schemaVersion: AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_LOCAL_STATE_API_SCHEMA_VERSION,
       enabled: value.enabled,
       state: state.state,
       warnings: value.warnings
@@ -173,7 +173,7 @@ export function validateDeleteLocalStateResponse(value: unknown): DeleteLocalSta
   if (!isRecord(value) || !hasOnlyKeys(value, ["schemaVersion", "ok"])) {
     return { ok: false, error: "Local state delete response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_LOCAL_STATE_API_SCHEMA_VERSION) {
     return { ok: false, error: "Local state delete response schema is unsupported." };
   }
   return value.ok === true
@@ -185,7 +185,7 @@ export function validateClearLocalStateHistoryResponse(value: unknown): ClearLoc
   if (!isRecord(value) || !hasOnlyKeys(value, ["schemaVersion", "ok", "state", "warnings"])) {
     return { ok: false, error: "Local state history clear response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_LOCAL_STATE_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_LOCAL_STATE_API_SCHEMA_VERSION) {
     return { ok: false, error: "Local state history clear response schema is unsupported." };
   }
   if (value.ok !== true || !stringArray(value.warnings)) {
@@ -216,7 +216,7 @@ function validateLocalStateSnapshot(value: unknown): LocalStateSnapshotResult {
   ])) {
     return { ok: false, error: "Local state payload has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_LOCAL_STATE_SCHEMA_VERSION) {
     return { ok: false, error: "Local state payload schema is unsupported." };
   }
   if (typeof value.updatedAt !== "string") {
@@ -247,7 +247,7 @@ function validateLocalStateSnapshot(value: unknown): LocalStateSnapshotResult {
   return {
     ok: true,
     state: {
-      schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
       updatedAt: value.updatedAt,
       retention,
       sessionIndex: index,

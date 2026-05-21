@@ -34,7 +34,7 @@ export function McpExplorer({
       ) : error ? (
         <p className="inline-error">{error}</p>
       ) : servers.length === 0 ? (
-        <p className="empty-state">No MCP servers configured. AgentScope starts with an empty allowlist.</p>
+        <p className="empty-state">No MCP servers configured. AgenCope starts with an empty allowlist.</p>
       ) : (
         <ul className="stack-list">
           {servers.map((server) => (

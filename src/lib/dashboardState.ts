@@ -1,8 +1,8 @@
-import { AGENTSCOPE_RELEASE_SCHEMA_VERSION } from "./events";
+import { AGENCOPE_RELEASE_SCHEMA_VERSION } from "./events";
 import type {
   AgentMessageChunkEvent,
-  AgentScopeEvent,
-  AgentScopeState,
+  AgenCopeEvent,
+  AgenCopeState,
   AgentThoughtChunkEvent,
   ErrorEvent,
   PermissionAuditEvent,
@@ -15,7 +15,7 @@ import type {
 import { PERFORMANCE_LIMITS, appendBoundedEvents } from "./performance";
 
 export interface DashboardState {
-  server: AgentScopeState;
+  server: AgenCopeState;
   messages: AgentMessageChunkEvent[];
   thoughts: AgentThoughtChunkEvent[];
   tools: ToolCallEvent[];
@@ -23,11 +23,11 @@ export interface DashboardState {
   permissions: PermissionRequestedEvent[];
   audit: Array<PermissionAuditEvent | SafetyAuditEvent>;
   process: ProcessLifecycleEvent[];
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   errors: ErrorEvent[];
 }
 
-export const initialServerState: AgentScopeState = {
+export const initialServerState: AgenCopeState = {
   connection: "idle",
   promptStatus: "idle",
   session: {
@@ -35,8 +35,8 @@ export const initialServerState: AgentScopeState = {
     workspace: "unknown"
   },
   release: {
-    schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-    name: "AgentScope",
+    schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+    name: "AgenCope",
     version: "0.0.0",
     buildMode: "test",
     debugRaw: false,
@@ -62,7 +62,7 @@ export const initialDashboardState: DashboardState = {
   errors: []
 };
 
-export function reduceEvent(state: DashboardState, event: AgentScopeEvent): DashboardState {
+export function reduceEvent(state: DashboardState, event: AgenCopeEvent): DashboardState {
   const events = appendBoundedEvents(state.events, event, PERFORMANCE_LIMITS.dashboardEvents);
 
   switch (event.type) {

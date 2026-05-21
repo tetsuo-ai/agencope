@@ -42,7 +42,7 @@ interface GrokDocsInventory {
 
 const PLACEHOLDER_SURFACE_PATTERNS = [
   /\bmapped in TODO contract\b/i,
-  /\brelevant AgentScope\b/i,
+  /\brelevant AgenCope\b/i,
   /\bbefore completion\b/i,
   /\bplaceholder\b/i,
   /\btbd\b/i

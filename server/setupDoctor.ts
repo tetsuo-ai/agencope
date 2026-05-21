@@ -14,9 +14,9 @@ import {
 } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 import { homedir } from "node:os";
-import { loadConfig, type AgentScopeConfig } from "./config";
+import { loadConfig, type AgenCopeConfig } from "./config";
 import {
-  AGENTSCOPE_DOCTOR_SCHEMA_VERSION,
+  AGENCOPE_DOCTOR_SCHEMA_VERSION,
   type DoctorCheck,
   type DoctorReport
 } from "../src/lib/setupDoctor";
@@ -41,7 +41,7 @@ interface PackageLockJson {
 
 export interface DoctorOptions {
   cwd?: string;
-  config?: AgentScopeConfig;
+  config?: AgenCopeConfig;
   generatedAt?: string;
   nodeVersion?: string;
   npmVersion?: string;
@@ -110,7 +110,7 @@ export async function runDoctor(
     checkGrokAuthFreshness(home, options.nowMs ?? Date.now()),
     checkRawDebug(config),
     checkYolo(config),
-    checkMcpJson(env.AGENTSCOPE_MCP_SERVERS_JSON),
+    checkMcpJson(env.AGENCOPE_MCP_SERVERS_JSON),
     checkEnvrc(cwd),
     checkPlatform(options.platform ?? process.platform),
     checkSandboxAvailability(options.platform ?? process.platform, home),
@@ -122,11 +122,11 @@ export async function runDoctor(
 
   if (options.checkServerPort === true) {
     checks.push(await checkServerPort(config));
-    checks.push(await checkVitePort(options.vitePort ?? Number(env.AGENTSCOPE_VITE_PORT ?? 5173)));
+    checks.push(await checkVitePort(options.vitePort ?? Number(env.AGENCOPE_VITE_PORT ?? 5173)));
   }
 
   return {
-    schemaVersion: AGENTSCOPE_DOCTOR_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_DOCTOR_SCHEMA_VERSION,
     ok: checks.every((check) => check.ok || check.severity !== "error"),
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     checks
@@ -139,7 +139,7 @@ function checkNodeVersion(version: string): DoctorCheck {
     id: "node-version",
     ok: major >= 20,
     severity: "error",
-    message: `Node ${version}; AgentScope requires Node 20 LTS or newer.`,
+    message: `Node ${version}; AgenCope requires Node 20 LTS or newer.`,
     remediation: {
       label: "Install Node 20 LTS or newer.",
       docs: "README.md#prerequisites"
@@ -157,7 +157,7 @@ function checkNpmRuntime(userAgent: string | undefined): DoctorCheck {
       ? "npm is the expected package manager for this repository."
       : `Package manager user agent is ${userAgent}.`,
     remediation: {
-      label: "Run AgentScope commands through npm.",
+      label: "Run AgenCope commands through npm.",
       command: "npm run test:all",
       docs: "README.md#validation"
     }
@@ -172,10 +172,10 @@ function checkNpmVersion(version: string | null): DoctorCheck {
     ok,
     severity: "warning",
     message: version
-      ? `npm ${version}; AgentScope expects npm ${MIN_NPM_VERSION} or newer.`
+      ? `npm ${version}; AgenCope expects npm ${MIN_NPM_VERSION} or newer.`
       : "npm version could not be detected from the npm user agent.",
     remediation: {
-      label: "Run AgentScope through npm 10 or newer.",
+      label: "Run AgenCope through npm 10 or newer.",
       command: "npm --version",
       docs: "README.md#prerequisites"
     }
@@ -190,7 +190,7 @@ function checkPackageInstall(cwd: string): DoctorCheck {
     severity: "error",
     message: ok ? "node_modules is present." : "node_modules is missing.",
     remediation: {
-      label: "Install dependencies before running AgentScope.",
+      label: "Install dependencies before running AgenCope.",
       command: "npm install",
       docs: "README.md#quick-start"
     }
@@ -250,7 +250,7 @@ function checkNodeEngine(pkg: PackageJson): DoctorCheck {
   });
 }
 
-function checkWorkspace(config: AgentScopeConfig): DoctorCheck {
+function checkWorkspace(config: AgenCopeConfig): DoctorCheck {
   return doctorCheck({
     id: "workspace",
     ok: config.workspaceExists,
@@ -259,7 +259,7 @@ function checkWorkspace(config: AgentScopeConfig): DoctorCheck {
       ? `Workspace exists: ${config.workspace}`
       : `Workspace does not exist: ${config.workspace}`,
     remediation: {
-      label: "Set AGENTSCOPE_WORKSPACE to an existing local directory.",
+      label: "Set AGENCOPE_WORKSPACE to an existing local directory.",
       docs: ".env.example"
     }
   });
@@ -275,7 +275,7 @@ function checkFilesystemPermissions(cwd: string): DoctorCheck {
       ? `Project directory is readable and writable: ${cwd}`
       : `Project directory is not readable and writable: ${cwd}`,
     remediation: {
-      label: "Run AgentScope from a readable and writable local checkout.",
+      label: "Run AgenCope from a readable and writable local checkout.",
       docs: "README.md#quick-start"
     }
   });
@@ -298,7 +298,7 @@ function checkDiskSpace(cwd: string): DoctorCheck {
   });
 }
 
-function checkWorkspaceReadable(config: AgentScopeConfig): DoctorCheck {
+function checkWorkspaceReadable(config: AgenCopeConfig): DoctorCheck {
   const ok = canAccess(config.workspace, constants.R_OK);
   return doctorCheck({
     id: "workspace-readable",
@@ -314,17 +314,17 @@ function checkWorkspaceReadable(config: AgentScopeConfig): DoctorCheck {
   });
 }
 
-function checkLocalStateWritable(config: AgentScopeConfig): DoctorCheck {
+function checkLocalStateWritable(config: AgenCopeConfig): DoctorCheck {
   if (!config.enableLocalState) {
     return doctorCheck({
       id: "local-state-writable",
       ok: true,
       severity: "info",
-      message: "Local state is disabled; .agentscope writability is not required."
+      message: "Local state is disabled; .agencope writability is not required."
     });
   }
 
-  const stateDir = join(config.workspace, ".agentscope");
+  const stateDir = join(config.workspace, ".agencope");
   const probePath = join(stateDir, ".doctor-write-test");
   const ok = canWriteProbe(stateDir, probePath);
   return doctorCheck({
@@ -332,16 +332,16 @@ function checkLocalStateWritable(config: AgentScopeConfig): DoctorCheck {
     ok,
     severity: "error",
     message: ok
-      ? `.agentscope is writable for local state: ${stateDir}`
-      : `.agentscope is not writable for local state: ${stateDir}`,
+      ? `.agencope is writable for local state: ${stateDir}`
+      : `.agencope is not writable for local state: ${stateDir}`,
     remediation: {
-      label: "Fix workspace permissions or disable AGENTSCOPE_ENABLE_LOCAL_STATE.",
+      label: "Fix workspace permissions or disable AGENCOPE_ENABLE_LOCAL_STATE.",
       docs: "docs/safety.md#local-state-and-privacy"
     }
   });
 }
 
-function checkLocalBind(config: AgentScopeConfig): DoctorCheck {
+function checkLocalBind(config: AgenCopeConfig): DoctorCheck {
   return doctorCheck({
     id: "local-bind",
     ok: config.host === "127.0.0.1",
@@ -354,7 +354,7 @@ function checkLocalBind(config: AgentScopeConfig): DoctorCheck {
   });
 }
 
-function checkGrokCommand(config: AgentScopeConfig): DoctorCheck {
+function checkGrokCommand(config: AgenCopeConfig): DoctorCheck {
   const command = `${config.grokBin} ${config.grokArgs.join(" ")}`.trim();
   const ok = config.grokBin.length > 0 && config.grokArgs.join(" ") === "agent stdio";
   return doctorCheck({
@@ -364,14 +364,14 @@ function checkGrokCommand(config: AgentScopeConfig): DoctorCheck {
     message: `Grok command: ${command}`,
     remediation: {
       label: "Use grok agent stdio for the ACP bridge.",
-      command: "AGENTSCOPE_GROK_ARGS=\"agent stdio\" npm run dev",
+      command: "AGENCOPE_GROK_ARGS=\"agent stdio\" npm run dev",
       docs: "README.md#configuration"
     }
   });
 }
 
 function checkGrokBinary(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   foundPath: string | null
 ): DoctorCheck {
   return doctorCheck({
@@ -382,7 +382,7 @@ function checkGrokBinary(
       ? `Grok binary is available at ${foundPath}.`
       : `Grok binary was not found: ${config.grokBin}`,
     remediation: {
-      label: "Install Grok Build or set AGENTSCOPE_GROK_BIN.",
+      label: "Install Grok Build or set AGENCOPE_GROK_BIN.",
       command: GROK_INSTALL_COMMAND,
       docs: "~/.grok/README.md#installation"
     }
@@ -397,7 +397,7 @@ function checkGrokVersion(probe: ProcessProbeResult | null): DoctorCheck {
     ok,
     severity: "warning",
     message: version
-      ? `Grok version ${version}; AgentScope expects ${MIN_GROK_VERSION} or newer.`
+      ? `Grok version ${version}; AgenCope expects ${MIN_GROK_VERSION} or newer.`
       : `Grok version could not be detected${probe?.versionError ? `: ${probe.versionError}` : "."}`,
     remediation: {
       label: "Install or update Grok Build.",
@@ -461,7 +461,7 @@ function checkGrokExtensionMethods(
     message: metadata
       ? mismatches.length > 0
         ? `Grok extension method mismatches: ${mismatches.join("; ")}.`
-        : "Grok extension method inventory matches AgentScope's fail-closed router allowlists or was not reported."
+        : "Grok extension method inventory matches AgenCope's fail-closed router allowlists or was not reported."
       : `Grok extension methods could not be verified${probe?.acpError ? `: ${probe.acpError}` : "."}`,
     remediation: {
       label: "Update Grok Build or keep mismatched extension methods fail-closed.",
@@ -508,7 +508,7 @@ function checkGrokAuthFreshness(homeDir: string, nowMs: number): DoctorCheck {
   });
 }
 
-function checkRawDebug(config: AgentScopeConfig): DoctorCheck {
+function checkRawDebug(config: AgenCopeConfig): DoctorCheck {
   return doctorCheck({
     id: "raw-debug",
     ok: !config.debugRaw,
@@ -517,20 +517,20 @@ function checkRawDebug(config: AgentScopeConfig): DoctorCheck {
       ? "Raw ACP payload debug mode is enabled."
       : "Raw ACP payload debug mode is disabled.",
     remediation: {
-      label: "Unset AGENTSCOPE_DEBUG_RAW unless actively debugging.",
+      label: "Unset AGENCOPE_DEBUG_RAW unless actively debugging.",
       docs: "docs/safety.md#raw-payloads"
     }
   });
 }
 
-function checkYolo(config: AgentScopeConfig): DoctorCheck {
+function checkYolo(config: AgenCopeConfig): DoctorCheck {
   return doctorCheck({
     id: "yolo",
     ok: !config.yoloWarning,
     severity: "error",
     message: config.yoloWarning ? "`--yolo` is configured." : "`--yolo` is not configured.",
     remediation: {
-      label: "Remove --yolo from AGENTSCOPE_GROK_ARGS.",
+      label: "Remove --yolo from AGENCOPE_GROK_ARGS.",
       docs: "docs/safety.md#permission-and-sandboxing"
     }
   });
@@ -542,7 +542,7 @@ function checkMcpJson(value: string | undefined): DoctorCheck {
       id: "mcp-json",
       ok: true,
       severity: "info",
-      message: "No AGENTSCOPE_MCP_SERVERS_JSON value configured."
+      message: "No AGENCOPE_MCP_SERVERS_JSON value configured."
     });
   }
 
@@ -554,8 +554,8 @@ function checkMcpJson(value: string | undefined): DoctorCheck {
       ok,
       severity: "error",
       message: ok
-        ? "AGENTSCOPE_MCP_SERVERS_JSON contains a JSON array."
-        : "AGENTSCOPE_MCP_SERVERS_JSON must be a JSON array.",
+        ? "AGENCOPE_MCP_SERVERS_JSON contains a JSON array."
+        : "AGENCOPE_MCP_SERVERS_JSON must be a JSON array.",
       remediation: {
         label: "Use a JSON array of MCP server descriptors.",
         docs: ".env.example"
@@ -566,9 +566,9 @@ function checkMcpJson(value: string | undefined): DoctorCheck {
       id: "mcp-json",
       ok: false,
       severity: "error",
-      message: "AGENTSCOPE_MCP_SERVERS_JSON is not valid JSON.",
+      message: "AGENCOPE_MCP_SERVERS_JSON is not valid JSON.",
       remediation: {
-        label: "Fix or unset AGENTSCOPE_MCP_SERVERS_JSON.",
+        label: "Fix or unset AGENCOPE_MCP_SERVERS_JSON.",
         docs: ".env.example"
       }
     });
@@ -577,12 +577,12 @@ function checkMcpJson(value: string | undefined): DoctorCheck {
 
 function checkEnvVars(env: NodeJS.ProcessEnv): DoctorCheck {
   const invalid = [
-    invalidPositivePort("AGENTSCOPE_PORT", env.AGENTSCOPE_PORT),
-    invalidPositivePort("AGENTSCOPE_VITE_PORT", env.AGENTSCOPE_VITE_PORT),
-    invalidBoolean("AGENTSCOPE_DEBUG_RAW", env.AGENTSCOPE_DEBUG_RAW),
-    invalidBoolean("AGENTSCOPE_READ_ONLY_PROMPT", env.AGENTSCOPE_READ_ONLY_PROMPT),
-    invalidBoolean("AGENTSCOPE_ENABLE_LOCAL_STATE", env.AGENTSCOPE_ENABLE_LOCAL_STATE),
-    invalidBoolean("AGENTSCOPE_ENABLE_DAD_PANEL", env.AGENTSCOPE_ENABLE_DAD_PANEL)
+    invalidPositivePort("AGENCOPE_PORT", env.AGENCOPE_PORT),
+    invalidPositivePort("AGENCOPE_VITE_PORT", env.AGENCOPE_VITE_PORT),
+    invalidBoolean("AGENCOPE_DEBUG_RAW", env.AGENCOPE_DEBUG_RAW),
+    invalidBoolean("AGENCOPE_READ_ONLY_PROMPT", env.AGENCOPE_READ_ONLY_PROMPT),
+    invalidBoolean("AGENCOPE_ENABLE_LOCAL_STATE", env.AGENCOPE_ENABLE_LOCAL_STATE),
+    invalidBoolean("AGENCOPE_ENABLE_DAD_PANEL", env.AGENCOPE_ENABLE_DAD_PANEL)
   ].filter((entry): entry is string => Boolean(entry));
   const ok = invalid.length === 0;
   return doctorCheck({
@@ -590,10 +590,10 @@ function checkEnvVars(env: NodeJS.ProcessEnv): DoctorCheck {
     ok,
     severity: "error",
     message: ok
-      ? "AgentScope environment variables are parseable."
-      : `Invalid AgentScope environment variables: ${invalid.join(", ")}.`,
+      ? "AgenCope environment variables are parseable."
+      : `Invalid AgenCope environment variables: ${invalid.join(", ")}.`,
     remediation: {
-      label: "Fix or unset invalid AgentScope environment values.",
+      label: "Fix or unset invalid AgenCope environment values.",
       docs: ".env.example"
     }
   });
@@ -601,7 +601,7 @@ function checkEnvVars(env: NodeJS.ProcessEnv): DoctorCheck {
 
 function checkSecretConfigValues(env: NodeJS.ProcessEnv): DoctorCheck {
   const unsafeKeys = Object.entries(env)
-    .filter(([key, value]) => key.startsWith("AGENTSCOPE_") && secretLike(value ?? ""))
+    .filter(([key, value]) => key.startsWith("AGENCOPE_") && secretLike(value ?? ""))
     .map(([key]) => key);
   const ok = unsafeKeys.length === 0;
   return doctorCheck({
@@ -609,21 +609,21 @@ function checkSecretConfigValues(env: NodeJS.ProcessEnv): DoctorCheck {
     ok,
     severity: "error",
     message: ok
-      ? "Displayable AgentScope config does not contain obvious secret-looking values."
+      ? "Displayable AgenCope config does not contain obvious secret-looking values."
       : `Secret-looking values detected in displayable config keys: ${unsafeKeys.join(", ")}.`,
     remediation: {
-      label: "Remove secrets from AgentScope displayable environment variables.",
+      label: "Remove secrets from AgenCope displayable environment variables.",
       docs: "docs/safety.md#secrets"
     }
   });
 }
 
 function checkPublicHostnames(env: NodeJS.ProcessEnv): DoctorCheck {
-  const host = env.AGENTSCOPE_HOST;
-  const wsUrl = env.VITE_AGENTSCOPE_WS_URL;
+  const host = env.AGENCOPE_HOST;
+  const wsUrl = env.VITE_AGENCOPE_WS_URL;
   const unsafe = [
-    host && !isLocalHostname(host) ? "AGENTSCOPE_HOST" : "",
-    wsUrl && !isLocalUrl(wsUrl) ? "VITE_AGENTSCOPE_WS_URL" : ""
+    host && !isLocalHostname(host) ? "AGENCOPE_HOST" : "",
+    wsUrl && !isLocalUrl(wsUrl) ? "VITE_AGENCOPE_WS_URL" : ""
   ].filter(Boolean);
   const ok = unsafe.length === 0;
   return doctorCheck({
@@ -632,9 +632,9 @@ function checkPublicHostnames(env: NodeJS.ProcessEnv): DoctorCheck {
     severity: "error",
     message: ok
       ? "Configured browser/server hostnames are local-only."
-      : `Public hostnames are not allowed for AgentScope: ${unsafe.join(", ")}.`,
+      : `Public hostnames are not allowed for AgenCope: ${unsafe.join(", ")}.`,
     remediation: {
-      label: "Use localhost or 127.0.0.1 for AgentScope browser and bridge URLs.",
+      label: "Use localhost or 127.0.0.1 for AgenCope browser and bridge URLs.",
       docs: "docs/safety.md#defaults"
     }
   });
@@ -663,7 +663,7 @@ function checkPlatform(platform: string): DoctorCheck {
     severity: "warning",
     message: ok
       ? `Platform ${platform} is supported for local development.`
-      : `Platform ${platform} has not been validated for AgentScope.`,
+      : `Platform ${platform} has not been validated for AgenCope.`,
     remediation: {
       label: "Use Linux, macOS, or Windows for the supported local workflow.",
       docs: "README.md#prerequisites"
@@ -725,7 +725,7 @@ function checkPlaywrightInstall(pkg: PackageJson, cacheDir: string): DoctorCheck
 }
 
 function checkTodoSource(todoPath: string): DoctorCheck {
-  const ok = readText(todoPath).includes("AgentScope TODO: Complete Product Build");
+  const ok = readText(todoPath).includes("AgenCope TODO: Complete Product Build");
   return doctorCheck({
     id: "todo-source",
     ok,
@@ -734,7 +734,7 @@ function checkTodoSource(todoPath: string): DoctorCheck {
       ? "TODO.md source-of-truth header is present."
       : "TODO.md source-of-truth header is missing.",
     remediation: {
-      label: "Restore TODO.md as the AgentScope source of truth.",
+      label: "Restore TODO.md as the AgenCope source of truth.",
       docs: "TODO.md"
     }
   });
@@ -757,7 +757,7 @@ function checkCiRuntimeParity(pkg: PackageJson): DoctorCheck {
   });
 }
 
-async function checkServerPort(config: AgentScopeConfig): Promise<DoctorCheck> {
+async function checkServerPort(config: AgenCopeConfig): Promise<DoctorCheck> {
   const ok = await canBindPort(config.host, config.port);
   return doctorCheck({
     id: "server-port",
@@ -767,8 +767,8 @@ async function checkServerPort(config: AgentScopeConfig): Promise<DoctorCheck> {
       ? `Bridge port ${config.port} is available on ${config.host}.`
       : `Bridge port ${config.port} is already in use on ${config.host}.`,
     remediation: {
-      label: "Stop the conflicting process or set AGENTSCOPE_PORT.",
-      command: `AGENTSCOPE_PORT=${config.port + 1} npm run dev`,
+      label: "Stop the conflicting process or set AGENCOPE_PORT.",
+      command: `AGENCOPE_PORT=${config.port + 1} npm run dev`,
       docs: ".env.example"
     }
   });
@@ -880,7 +880,7 @@ interface ProcessProbeResult {
 }
 
 async function probeGrokProcess(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   timeoutMs: number,
   grokBinary: string | null
 ): Promise<ProcessProbeResult> {
@@ -974,6 +974,38 @@ interface AcpProbeResult {
   error: string | null;
 }
 
+const ACP_INITIALIZE_REQUEST_ID = "agencope-doctor-initialize";
+
+const ACP_INITIALIZE_REQUEST = {
+  jsonrpc: "2.0",
+  id: ACP_INITIALIZE_REQUEST_ID,
+  method: "initialize",
+  params: {
+    protocolVersion: "1",
+    clientInfo: {
+      name: "AgenCope Doctor",
+      version: "0.0.0"
+    },
+    capabilities: {
+      session: true,
+      streaming: true,
+      permissions: true
+    }
+  }
+} as const;
+
+function tryConsumeInitResponse(line: string, finish: (result: AcpProbeResult) => void): void {
+  const parsed = parseJsonLine(line);
+  if (!parsed || parsed.id !== ACP_INITIALIZE_REQUEST_ID) {
+    return;
+  }
+  if (parsed.error) {
+    finish({ metadata: null, error: formatJsonRpcError(parsed.error) });
+    return;
+  }
+  finish({ metadata: parseAcpMetadata(parsed.result), error: null });
+}
+
 function runAcpInitializeProbe(
   command: string,
   args: string[],
@@ -994,16 +1026,10 @@ function runAcpInitializeProbe(
       child.kill("SIGTERM");
       resolveProbe(result);
     };
-
+    const finishError = (error: Error) => finish({ metadata: null, error: error.message });
     const timeout = setTimeout(() => {
-      finish({
-        metadata: null,
-        error: `ACP initialize timed out after ${timeoutMs}ms.`
-      });
+      finish({ metadata: null, error: `ACP initialize timed out after ${timeoutMs}ms.` });
     }, timeoutMs);
-    const finishError = (error: Error) => {
-      finish({ metadata: null, error: error.message });
-    };
 
     child.stdin.on("error", finishError);
     child.stdout.on("data", (chunk: Buffer) => {
@@ -1011,19 +1037,7 @@ function runAcpInitializeProbe(
       const lines = pending.split(/\r?\n/);
       pending = lines.pop() as string;
       for (const line of lines) {
-        const parsed = parseJsonLine(line);
-        if (!parsed || parsed.id !== "agentscope-doctor-initialize") {
-          continue;
-        }
-        if (parsed.error) {
-          finish({
-            metadata: null,
-            error: formatJsonRpcError(parsed.error)
-          });
-          return;
-        }
-        finish({ metadata: parseAcpMetadata(parsed.result), error: null });
-        return;
+        tryConsumeInitResponse(line, finish);
       }
     });
     child.stderr.resume();
@@ -1035,25 +1049,7 @@ function runAcpInitializeProbe(
       });
     });
 
-    const request = {
-      jsonrpc: "2.0",
-      id: "agentscope-doctor-initialize",
-      method: "initialize",
-      params: {
-        protocolVersion: "1",
-        clientInfo: {
-          name: "AgentScope Doctor",
-          version: "0.0.0"
-        },
-        capabilities: {
-          session: true,
-          streaming: true,
-          permissions: true
-        }
-      }
-    };
-
-    child.stdin.write(`${JSON.stringify(request)}\n`);
+    child.stdin.write(`${JSON.stringify(ACP_INITIALIZE_REQUEST)}\n`);
   });
 }
 

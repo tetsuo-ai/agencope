@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_EXTENSION_API_VERSION,
+  AGENCOPE_EXTENSION_API_VERSION,
   clearExtensionRegistryForTests,
   dispatchRegisteredEventHandlers,
   getExtensionApiInfo,
@@ -23,7 +23,7 @@ function ExamplePanel() {
 describe("extension registry", () => {
   it("negotiates extension API capabilities fail-closed", () => {
     expect(getExtensionApiInfo()).toMatchObject({
-      version: AGENTSCOPE_EXTENSION_API_VERSION,
+      version: AGENCOPE_EXTENSION_API_VERSION,
       capabilities: expect.arrayContaining(["panels", "promptTemplates", "eventHandlers", "timelineRenderers"])
     });
     expect(negotiateExtensionCapabilities({
@@ -31,19 +31,19 @@ describe("extension registry", () => {
       capabilities: ["panels", "timelineRenderers"]
     })).toEqual({
       ok: true,
-      version: AGENTSCOPE_EXTENSION_API_VERSION,
+      version: AGENCOPE_EXTENSION_API_VERSION,
       capabilities: ["panels", "timelineRenderers"],
       warnings: []
     });
     expect(negotiateExtensionCapabilities({ id: "default-capabilities" })).toEqual({
       ok: true,
-      version: AGENTSCOPE_EXTENSION_API_VERSION,
+      version: AGENCOPE_EXTENSION_API_VERSION,
       capabilities: ["panels", "promptTemplates", "eventHandlers", "timelineRenderers"],
       warnings: []
     });
     expect(negotiateExtensionCapabilities({
       id: "future",
-      minApiVersion: AGENTSCOPE_EXTENSION_API_VERSION + 1
+      minApiVersion: AGENCOPE_EXTENSION_API_VERSION + 1
     })).toMatchObject({
       ok: false,
       unsupportedCapabilities: []

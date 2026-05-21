@@ -55,7 +55,7 @@ const qualityRequirements: QualityRequirement[] = [
   {
     requirement: "security",
     implementation: [
-      { path: "src/lib/security.ts", snippets: ["Content-Security-Policy", "AGENTSCOPE_HTTP_JSON_LIMIT_BYTES", "safetyAuditRisk"] },
+      { path: "src/lib/security.ts", snippets: ["Content-Security-Policy", "AGENCOPE_HTTP_JSON_LIMIT_BYTES", "safetyAuditRisk"] },
       { path: "server/app.ts", snippets: ["localSecurityHeaders", "localHttpCors", "HTTP_ORIGIN_FORBIDDEN"] }
     ],
     tests: [
@@ -84,8 +84,8 @@ const qualityRequirements: QualityRequirement[] = [
   {
     requirement: "release",
     implementation: [
-      { path: "server/release.ts", snippets: ["createReleaseMetadata", "agentScopePackageVersion"] },
-      { path: "src/components/SessionHeader.tsx", snippets: ["AgentScope v", "build", "Grok"] },
+      { path: "server/release.ts", snippets: ["createReleaseMetadata", "agenCopePackageVersion"] },
+      { path: "src/components/SessionHeader.tsx", snippets: ["AgenCope v", "build", "Grok"] },
       { path: "docs/release.md", snippets: ["Release", "v0.1.0"] }
     ],
     tests: [

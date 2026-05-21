@@ -6,14 +6,14 @@ import { normalizeUpdate } from "../../server/acp/normalizeUpdate";
 import { loadConfig, parseMcpServers, sanitizeForDisplay } from "../../server/config";
 import { inspectConfigOverview } from "../../server/configOverview";
 import { inspectMemory } from "../../server/memory";
-import { AgentScopeRuntime } from "../../server/runtime";
+import { AgenCopeRuntime } from "../../server/runtime";
 import {
   createMarkdownTranscript,
   createReplayBundle,
   createStaticReplayHtml,
   deterministicReplayFixture
 } from "../../src/lib/observability";
-import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
+import { AGENCOPE_RELEASE_SCHEMA_VERSION, type AgenCopeEvent, type AgenCopeState } from "../../src/lib/events";
 import {
   parseHeadlessJsonOutput,
   parseStreamingHeadlessOutput,
@@ -84,7 +84,7 @@ describe("redaction surface contract", () => {
   });
 
   it("redacts MCP config, auth state, memory previews, logs, and runtime errors", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-redaction-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-redaction-"));
     const home = join(root, "home");
     const workspace = join(root, "repo");
     mkdirSync(join(home, ".grok", "memory", "workspace-contract"), { recursive: true });
@@ -106,8 +106,8 @@ describe("redaction surface contract", () => {
       ]));
       const config = loadConfig({
         HOME: home,
-        AGENTSCOPE_WORKSPACE: workspace,
-        AGENTSCOPE_GROK_ARGS: "agent stdio --api-key sk-contract-secret",
+        AGENCOPE_WORKSPACE: workspace,
+        AGENCOPE_GROK_ARGS: "agent stdio --api-key sk-contract-secret",
         XAI_API_KEY: "xai-contract-secret"
       }, workspace);
       const configOverview = inspectConfigOverview(config, {
@@ -115,8 +115,8 @@ describe("redaction surface contract", () => {
         XAI_API_KEY: "xai-contract-secret"
       });
       const memory = inspectMemory(config, { HOME: home });
-      const runtime = new AgentScopeRuntime(config);
-      const runtimeEvents: AgentScopeEvent[] = [];
+      const runtime = new AgenCopeRuntime(config);
+      const runtimeEvents: AgenCopeEvent[] = [];
       runtime.onEvent((event) => runtimeEvents.push(event));
       runtime.reportClientError("Runtime failed with token=contract-secret");
       const logDisplay = sanitizeForDisplay("Grok stderr password=contract-secret");
@@ -129,7 +129,7 @@ describe("redaction surface contract", () => {
   });
 
   it("redacts exports, headless command output, fixtures, and screenshots", () => {
-    const events: AgentScopeEvent[] = [
+    const events: AgenCopeEvent[] = [
       ...deterministicReplayFixture(),
       {
         id: "message-secret",
@@ -191,14 +191,14 @@ function expectNoSecrets(value: unknown): void {
   }
 }
 
-function state(): AgentScopeState {
+function state(): AgenCopeState {
   return {
     connection: "connected",
     promptStatus: "idle",
     session: { sessionId: "fixture", workspace: "/repo" },
     release: {
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: "0.0.0",
       buildMode: "test",
       debugRaw: false,

@@ -1,9 +1,9 @@
-import type { AgentScopeEvent } from "./events";
+import type { AgenCopeEvent } from "./events";
 import type { BrowserStorageState } from "./browserStorage";
 import type { LocalStateApiSnapshot } from "./localState";
-import type { AgentScopeDiagnosticsSnapshot } from "./observability";
+import type { AgenCopeDiagnosticsSnapshot } from "./observability";
 
-export const AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION = 1;
+export const AGENCOPE_PERFORMANCE_SCHEMA_VERSION = 1;
 
 export const PERFORMANCE_BUDGETS = {
   firstPaintMs: 1500,
@@ -39,7 +39,7 @@ export const PERFORMANCE_LIMITS = {
 export type RenderStrategy = "standard" | "bounded" | "virtualized-recommended";
 
 export interface PerformanceSnapshot {
-  schemaVersion: typeof AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_PERFORMANCE_SCHEMA_VERSION;
   generatedAt: string;
   budgets: typeof PERFORMANCE_BUDGETS;
   limits: typeof PERFORMANCE_LIMITS;
@@ -73,10 +73,10 @@ export interface PerformanceSnapshot {
 }
 
 interface PerformanceSnapshotInput {
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   localState: LocalStateApiSnapshot | null;
   browserStorage: BrowserStorageState;
-  diagnostics: AgentScopeDiagnosticsSnapshot | null;
+  diagnostics: AgenCopeDiagnosticsSnapshot | null;
   storageWarning: string | null;
   now?: string;
 }
@@ -103,7 +103,7 @@ export function createPerformanceSnapshot({
   ];
 
   return {
-    schemaVersion: AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_PERFORMANCE_SCHEMA_VERSION,
     generatedAt: now,
     budgets: PERFORMANCE_BUDGETS,
     limits: PERFORMANCE_LIMITS,

@@ -1,6 +1,6 @@
 import { createApp } from "./app";
-import type { AgentScopeConfig } from "./config";
-import type { AgentScopeRuntime } from "./runtime";
+import type { AgenCopeConfig } from "./config";
+import type { AgenCopeRuntime } from "./runtime";
 import type { WebSocketServer, WebSocket } from "ws";
 
 type CreatedApp = ReturnType<typeof createApp>;
@@ -14,13 +14,13 @@ interface ShutdownOptions {
 
 export function handleServerError(
   error: NodeJS.ErrnoException,
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   exit: ExitFn = process.exit
 ): void {
   if (error.code === "EADDRINUSE") {
     console.error(
-      `AgentScope server could not bind http://${config.host}:${config.port}. ` +
-        "Another process is already using that port. Stop it or set AGENTSCOPE_PORT."
+      `AgenCope server could not bind http://${config.host}:${config.port}. ` +
+        "Another process is already using that port. Stop it or set AGENCOPE_PORT."
     );
     exit(1);
   }
@@ -30,21 +30,21 @@ export function handleServerError(
 
 export function shutdownServer(
   server: CreatedApp["server"],
-  runtime: AgentScopeRuntime,
+  runtime: AgenCopeRuntime,
   exit: ExitFn = process.exit,
   options: ShutdownOptions = {}
 ): void {
   void gracefulShutdownServer(server, runtime, options)
     .then(() => exit(0))
     .catch((error) => {
-      console.error(`AgentScope shutdown failed: ${(error as Error).message}`);
+      console.error(`AgenCope shutdown failed: ${(error as Error).message}`);
       exit(1);
     });
 }
 
 export async function gracefulShutdownServer(
   server: CreatedApp["server"],
-  runtime: Pick<AgentScopeRuntime, "dispose">,
+  runtime: Pick<AgenCopeRuntime, "dispose">,
   options: ShutdownOptions = {}
 ): Promise<void> {
   const timeoutMs = options.timeoutMs ?? 5_000;
@@ -80,7 +80,7 @@ export function startServer(
 
   server.listen(config.port, config.host, () => {
     console.log(
-      `AgentScope server listening on http://${config.host}:${config.port}`
+      `AgenCope server listening on http://${config.host}:${config.port}`
     );
     void runtime.start();
   });
@@ -131,7 +131,7 @@ function closeWebSocketServer(webSocketServer: WebSocketServer | undefined): Pro
 
 function closeWebSocketClient(client: WebSocket): void {
   if (client.readyState === client.OPEN) {
-    client.close(1001, "AgentScope is shutting down.");
+    client.close(1001, "AgenCope is shutting down.");
     return;
   }
   if (client.readyState !== client.CLOSED) {

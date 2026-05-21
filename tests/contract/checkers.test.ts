@@ -48,7 +48,7 @@ describe("completion contract checkers", () => {
     });
     expect(rows.every((row) => row.id.startsWith("todo-"))).toBe(true);
 
-    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-todo-parser-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "agencope-todo-parser-"));
     try {
       const todo = join(tempDir, "TODO.md");
       writeFileSync(todo, "## Section\n\n- [ ] Open row\n- [x] Done row\n  with continuation\n");
@@ -84,7 +84,7 @@ describe("completion contract checkers", () => {
 
   it("rejects incomplete TODO completion evidence", () => {
     const cwd = process.cwd();
-    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-todo-contract-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "agencope-todo-contract-"));
     const writeMatrix = (overrides: Record<string, unknown> = {}) => {
       const section = {
         section: "Demo Surface",
@@ -166,7 +166,7 @@ describe("completion contract checkers", () => {
 
   it("rejects incomplete E2E workflow and state evidence", () => {
     const cwd = process.cwd();
-    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-e2e-contract-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "agencope-e2e-contract-"));
     const workflowEntries = requiredE2EWorkflowCoverage.map((name) => coverageEntry(name));
     const stateEntries = requiredE2EStateCoverage.map((name) => coverageEntry(name));
     const writeMatrix = (overrides: Record<string, unknown> = {}) => {
@@ -234,7 +234,7 @@ describe("completion contract checkers", () => {
 
   it("rejects stale or placeholder Grok doc coverage", () => {
     const cwd = process.cwd();
-    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-grok-doc-contract-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "agencope-grok-doc-contract-"));
     const localDoc = join(tempDir, "local-grok-doc.md");
     const sourceName = "~/.grok/demo.md";
     const writeGrokCoverage = (options: {
@@ -335,7 +335,7 @@ describe("completion contract checkers", () => {
 
   it("rejects stale docs commands, paths, package script paths, and event names", () => {
     const cwd = process.cwd();
-    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-docs-contract-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "agencope-docs-contract-"));
     try {
       mkdirSync(join(tempDir, "docs"), { recursive: true });
       mkdirSync(join(tempDir, "scripts"), { recursive: true });
@@ -386,7 +386,7 @@ describe("completion contract checkers", () => {
       expect(message).toContain("markdown link references missing path 'missing.md'");
       expect(message).toContain("inline path references missing path 'src/missing.ts'");
       expect(message).toContain("package script 'broken' references missing path 'scripts/missing.ts'");
-      expect(message).toContain("missing AgentScope event 'removed_event'");
+      expect(message).toContain("missing AgenCope event 'removed_event'");
     } finally {
       process.chdir(cwd);
       rmSync(tempDir, { recursive: true, force: true });
@@ -396,7 +396,7 @@ describe("completion contract checkers", () => {
   it("rejects skipped or focused tests", () => {
     expect(findSkippedOrFocusedTests()).toEqual([]);
 
-    const tempDir = mkdtempSync(join(tmpdir(), "agentscope-test-policy-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "agencope-test-policy-"));
     try {
       const focused = join(tempDir, "focused.test.ts");
       const skipped = join(tempDir, "skipped.test.ts");

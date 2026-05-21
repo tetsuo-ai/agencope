@@ -25,8 +25,8 @@ afterEach(() => {
 describe("setup doctor", () => {
   it("reports safe defaults and optional warnings without reading auth contents", async () => {
     const root = scaffoldProject();
-    const home = mkdirTemp("agentscope-doctor-home-");
-    const binDir = mkdirTemp("agentscope-doctor-bin-");
+    const home = mkdirTemp("agencope-doctor-home-");
+    const binDir = mkdirTemp("agencope-doctor-bin-");
     const grok = join(binDir, "grok");
     writeFileSync(grok, "#!/bin/sh\nexit 0\n");
     chmodSync(grok, 0o755);
@@ -77,22 +77,22 @@ describe("setup doctor", () => {
 
     const report = await runDoctor(
       {
-        AGENTSCOPE_DEBUG_RAW: "1",
-        AGENTSCOPE_ENABLE_DAD_PANEL: "maybe",
-        AGENTSCOPE_GROK_ARGS: "agent stdio --yolo",
-        AGENTSCOPE_HOST: "0.0.0.0",
-        AGENTSCOPE_MCP_SERVERS_JSON: "{",
-        AGENTSCOPE_OPTIONAL_VALUE: undefined,
-        AGENTSCOPE_SESSION_ID: "token=secret",
-        AGENTSCOPE_VITE_PORT: "not-a-port",
-        AGENTSCOPE_WORKSPACE: root,
-        VITE_AGENTSCOPE_WS_URL: "https://example.com/ws",
+        AGENCOPE_DEBUG_RAW: "1",
+        AGENCOPE_ENABLE_DAD_PANEL: "maybe",
+        AGENCOPE_GROK_ARGS: "agent stdio --yolo",
+        AGENCOPE_HOST: "0.0.0.0",
+        AGENCOPE_MCP_SERVERS_JSON: "{",
+        AGENCOPE_OPTIONAL_VALUE: undefined,
+        AGENCOPE_SESSION_ID: "token=secret",
+        AGENCOPE_VITE_PORT: "not-a-port",
+        AGENCOPE_WORKSPACE: root,
+        VITE_AGENCOPE_WS_URL: "https://example.com/ws",
         PATH: "",
         npm_config_user_agent: "pnpm/9"
       },
       {
         cwd: root,
-        homeDir: mkdirTemp("agentscope-doctor-no-auth-"),
+        homeDir: mkdirTemp("agencope-doctor-no-auth-"),
         nodeVersion: "18.19.0",
         platform: "sunos"
       }
@@ -109,15 +109,15 @@ describe("setup doctor", () => {
     });
     expect(check(report, "env-vars")).toMatchObject({
       ok: false,
-      message: expect.stringContaining("AGENTSCOPE_VITE_PORT")
+      message: expect.stringContaining("AGENCOPE_VITE_PORT")
     });
     expect(check(report, "secret-config-values")).toMatchObject({
       ok: false,
-      message: expect.stringContaining("AGENTSCOPE_SESSION_ID")
+      message: expect.stringContaining("AGENCOPE_SESSION_ID")
     });
     expect(check(report, "public-hostnames")).toMatchObject({
       ok: false,
-      message: expect.stringContaining("VITE_AGENTSCOPE_WS_URL")
+      message: expect.stringContaining("VITE_AGENCOPE_WS_URL")
     });
     expect(check(report, "package-install")).toMatchObject({ ok: true });
     expect(check(report, "package-manager")).toMatchObject({ ok: false });
@@ -134,7 +134,7 @@ describe("setup doctor", () => {
     expect(check(report, "yolo")).toMatchObject({ ok: false });
     expect(check(report, "mcp-json")).toMatchObject({
       ok: false,
-      message: "AGENTSCOPE_MCP_SERVERS_JSON is not valid JSON."
+      message: "AGENCOPE_MCP_SERVERS_JSON is not valid JSON."
     });
     expect(check(report, "platform")).toMatchObject({ ok: false, severity: "warning" });
     expect(check(report, "sandbox-availability")).toMatchObject({ ok: false });
@@ -151,20 +151,20 @@ describe("setup doctor", () => {
 
     const publicConfig = loadConfig(
       {
-        AGENTSCOPE_WORKSPACE: missingWorkspace,
-        AGENTSCOPE_GROK_BIN: process.execPath,
-        AGENTSCOPE_GROK_ARGS: "agent stdio",
-        AGENTSCOPE_MCP_SERVERS_JSON: JSON.stringify({ name: "not-array" })
+        AGENCOPE_WORKSPACE: missingWorkspace,
+        AGENCOPE_GROK_BIN: process.execPath,
+        AGENCOPE_GROK_ARGS: "agent stdio",
+        AGENCOPE_MCP_SERVERS_JSON: JSON.stringify({ name: "not-array" })
       },
       root
     );
 
     const report = await runDoctor(
-      { AGENTSCOPE_MCP_SERVERS_JSON: JSON.stringify({ name: "not-array" }) },
+      { AGENCOPE_MCP_SERVERS_JSON: JSON.stringify({ name: "not-array" }) },
       {
         config: { ...publicConfig, host: "0.0.0.0" },
         cwd: root,
-        homeDir: mkdirTemp("agentscope-doctor-home-missing-"),
+        homeDir: mkdirTemp("agencope-doctor-home-missing-"),
         pathEnv: ""
       }
     );
@@ -173,7 +173,7 @@ describe("setup doctor", () => {
     expect(check(report, "workspace-readable")).toMatchObject({ ok: false });
     expect(check(report, "local-state-writable")).toMatchObject({
       ok: true,
-      message: "Local state is disabled; .agentscope writability is not required."
+      message: "Local state is disabled; .agencope writability is not required."
     });
     expect(check(report, "local-bind")).toMatchObject({ ok: false });
     expect(check(report, "grok-command")).toMatchObject({ ok: true });
@@ -183,7 +183,7 @@ describe("setup doctor", () => {
     });
     expect(check(report, "mcp-json")).toMatchObject({
       ok: false,
-      message: "AGENTSCOPE_MCP_SERVERS_JSON must be a JSON array."
+      message: "AGENCOPE_MCP_SERVERS_JSON must be a JSON array."
     });
     expect(check(report, "envrc")).toMatchObject({ ok: false });
   });
@@ -192,13 +192,13 @@ describe("setup doctor", () => {
     const root = scaffoldProject();
     const okReport = await runDoctor(
       {
-        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
-        AGENTSCOPE_MCP_SERVERS_JSON: "[]",
-        AGENTSCOPE_GROK_BIN: process.execPath
+        AGENCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENCOPE_MCP_SERVERS_JSON: "[]",
+        AGENCOPE_GROK_BIN: process.execPath
       },
       {
         cwd: root,
-        homeDir: mkdirTemp("agentscope-doctor-local-state-home-"),
+        homeDir: mkdirTemp("agencope-doctor-local-state-home-"),
         pathEnv: ""
       }
     );
@@ -206,20 +206,20 @@ describe("setup doctor", () => {
     expect(check(okReport, "local-state-writable")).toMatchObject({ ok: true });
     expect(check(okReport, "mcp-json")).toMatchObject({
       ok: true,
-      message: "AGENTSCOPE_MCP_SERVERS_JSON contains a JSON array."
+      message: "AGENCOPE_MCP_SERVERS_JSON contains a JSON array."
     });
 
     const fileWorkspace = join(root, "workspace-file");
     writeFileSync(fileWorkspace, "not a directory");
     const failedReport = await runDoctor(
       {
-        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
-        AGENTSCOPE_WORKSPACE: fileWorkspace,
-        AGENTSCOPE_GROK_BIN: process.execPath
+        AGENCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENCOPE_WORKSPACE: fileWorkspace,
+        AGENCOPE_GROK_BIN: process.execPath
       },
       {
         cwd: root,
-        homeDir: mkdirTemp("agentscope-doctor-local-state-fail-home-"),
+        homeDir: mkdirTemp("agencope-doctor-local-state-fail-home-"),
         pathEnv: ""
       }
     );
@@ -231,14 +231,14 @@ describe("setup doctor", () => {
 
   it("checks Grok version, ACP startup, capabilities, and stale auth without token reads", async () => {
     const root = scaffoldProject();
-    const home = mkdirTemp("agentscope-doctor-process-home-");
+    const home = mkdirTemp("agencope-doctor-process-home-");
     const authDir = join(home, ".grok");
     mkdirSync(authDir, { recursive: true });
     const authPath = join(authDir, "auth.json");
     writeFileSync(authPath, "xai-secret-token");
     const fresh = new Date("2026-05-18T00:00:00.000Z");
     utimesSync(authPath, fresh, fresh);
-    const binDir = mkdirTemp("agentscope-doctor-process-bin-");
+    const binDir = mkdirTemp("agencope-doctor-process-bin-");
     writeFakeGrok(join(binDir, "grok"), {
       version: "0.1.0",
       protocolVersion: 1,
@@ -329,7 +329,7 @@ describe("setup doctor", () => {
     const root = scaffoldProject();
     const fileWorkspace = join(root, "workspace-file");
     writeFileSync(fileWorkspace, "not a directory");
-    const binDir = mkdirTemp("agentscope-doctor-file-workspace-bin-");
+    const binDir = mkdirTemp("agencope-doctor-file-workspace-bin-");
     writeFakeGrok(join(binDir, "grok"), {
       version: "0.2.0",
       protocolVersion: "1",
@@ -338,14 +338,14 @@ describe("setup doctor", () => {
 
     const report = await runDoctor(
       {
-        AGENTSCOPE_WORKSPACE: fileWorkspace,
+        AGENCOPE_WORKSPACE: fileWorkspace,
         PATH: binDir,
         npm_config_user_agent: "npm/10.1.0 node/v20"
       },
       {
         checkProcess: true,
         cwd: root,
-        homeDir: mkdirTemp("agentscope-doctor-file-workspace-home-"),
+        homeDir: mkdirTemp("agencope-doctor-file-workspace-home-"),
         nodeVersion: "20.11.1",
         npmVersion: "10.1.0"
       }
@@ -363,8 +363,8 @@ describe("setup doctor", () => {
 
   it("surfaces contained process probe failures and parser edge cases", async () => {
     const root = scaffoldProject();
-    const home = mkdirTemp("agentscope-doctor-probe-fail-home-");
-    const binDir = mkdirTemp("agentscope-doctor-probe-fail-bin-");
+    const home = mkdirTemp("agencope-doctor-probe-fail-home-");
+    const binDir = mkdirTemp("agencope-doctor-probe-fail-bin-");
     const grok = join(binDir, "grok");
 
     const noBinaryReport = await runDoctor(
@@ -390,7 +390,7 @@ describe("setup doctor", () => {
     });
     const missingWorkspaceReport = await runDoctor(
       {
-        AGENTSCOPE_WORKSPACE: missingWorkspace,
+        AGENCOPE_WORKSPACE: missingWorkspace,
         PATH: binDir,
         npm_config_user_agent: "npm/10.1.0 node/v20"
       },
@@ -411,7 +411,7 @@ describe("setup doctor", () => {
     mkdirSync(directoryBinary);
     const directoryBinaryReport = await runDoctor(
       {
-        AGENTSCOPE_GROK_BIN: directoryBinary,
+        AGENCOPE_GROK_BIN: directoryBinary,
         PATH: binDir,
         npm_config_user_agent: "npm/10.1.0 node/v20"
       },
@@ -628,19 +628,19 @@ describe("setup doctor", () => {
   });
 
   it("reports project filesystem and disk failures without crashing", async () => {
-    const root = mkdirTemp("agentscope-doctor-missing-project-parent-");
+    const root = mkdirTemp("agencope-doctor-missing-project-parent-");
     const missingProject = join(root, "missing-project");
 
     const report = await runDoctor(
       {
-        AGENTSCOPE_WORKSPACE: missingProject,
-        AGENTSCOPE_GROK_BIN: join(root, "missing-grok"),
-        VITE_AGENTSCOPE_WS_URL: "not a url",
+        AGENCOPE_WORKSPACE: missingProject,
+        AGENCOPE_GROK_BIN: join(root, "missing-grok"),
+        VITE_AGENCOPE_WS_URL: "not a url",
         npm_config_user_agent: "npm/10.1.0 node/v20"
       },
       {
         cwd: missingProject,
-        homeDir: mkdirTemp("agentscope-doctor-missing-project-home-"),
+        homeDir: mkdirTemp("agencope-doctor-missing-project-home-"),
         nodeVersion: "20.11.1",
         npmVersion: "10.1.0"
       }
@@ -650,7 +650,7 @@ describe("setup doctor", () => {
     expect(check(report, "disk-space")).toMatchObject({ ok: false });
     expect(check(report, "public-hostnames")).toMatchObject({
       ok: false,
-      message: expect.stringContaining("VITE_AGENTSCOPE_WS_URL")
+      message: expect.stringContaining("VITE_AGENCOPE_WS_URL")
     });
   });
 
@@ -660,14 +660,14 @@ describe("setup doctor", () => {
     const freeVitePort = await reserveFreePort();
     const freeReport = await runDoctor(
       {
-        AGENTSCOPE_PORT: String(freePort),
-        AGENTSCOPE_VITE_PORT: String(freeVitePort),
-        AGENTSCOPE_GROK_BIN: process.execPath
+        AGENCOPE_PORT: String(freePort),
+        AGENCOPE_VITE_PORT: String(freeVitePort),
+        AGENCOPE_GROK_BIN: process.execPath
       },
       {
         cwd: root,
         checkServerPort: true,
-        homeDir: mkdirTemp("agentscope-doctor-port-home-"),
+        homeDir: mkdirTemp("agencope-doctor-port-home-"),
         pathEnv: ""
       }
     );
@@ -677,13 +677,13 @@ describe("setup doctor", () => {
 
     const defaultViteReport = await runDoctor(
       {
-        AGENTSCOPE_PORT: String(await reserveFreePort()),
-        AGENTSCOPE_GROK_BIN: process.execPath
+        AGENCOPE_PORT: String(await reserveFreePort()),
+        AGENCOPE_GROK_BIN: process.execPath
       },
       {
         cwd: root,
         checkServerPort: true,
-        homeDir: mkdirTemp("agentscope-doctor-default-vite-home-"),
+        homeDir: mkdirTemp("agencope-doctor-default-vite-home-"),
         pathEnv: ""
       }
     );
@@ -695,13 +695,13 @@ describe("setup doctor", () => {
     try {
       const blockedReport = await runDoctor(
         {
-          AGENTSCOPE_PORT: String(port),
-          AGENTSCOPE_GROK_BIN: process.execPath
+          AGENCOPE_PORT: String(port),
+          AGENCOPE_GROK_BIN: process.execPath
         },
         {
           cwd: root,
           checkServerPort: true,
-          homeDir: mkdirTemp("agentscope-doctor-blocked-port-home-"),
+          homeDir: mkdirTemp("agencope-doctor-blocked-port-home-"),
           pathEnv: "",
           vitePort: port
         }
@@ -715,16 +715,16 @@ describe("setup doctor", () => {
   });
 
   it("falls back cleanly when package metadata is absent", async () => {
-    const root = mkdirTemp("agentscope-doctor-empty-");
+    const root = mkdirTemp("agencope-doctor-empty-");
 
     const report = await runDoctor(
       {
-        AGENTSCOPE_WORKSPACE: root,
-        AGENTSCOPE_GROK_BIN: join(root, "missing-grok")
+        AGENCOPE_WORKSPACE: root,
+        AGENCOPE_GROK_BIN: join(root, "missing-grok")
       },
       {
         cwd: root,
-        homeDir: mkdirTemp("agentscope-doctor-empty-home-")
+        homeDir: mkdirTemp("agencope-doctor-empty-home-")
       }
     );
 
@@ -743,9 +743,9 @@ describe("setup doctor", () => {
 
   it("covers every doctor outcome with passing and failing unit scenarios", async () => {
     const goodRoot = scaffoldProject();
-    const goodHome = mkdirTemp("agentscope-doctor-good-home-");
-    const goodBin = mkdirTemp("agentscope-doctor-good-bin-");
-    const browserCache = mkdirTemp("agentscope-doctor-browser-cache-");
+    const goodHome = mkdirTemp("agencope-doctor-good-home-");
+    const goodBin = mkdirTemp("agencope-doctor-good-bin-");
+    const browserCache = mkdirTemp("agencope-doctor-browser-cache-");
     mkdirSync(join(browserCache, "chromium-001"), { recursive: true });
     mkdirSync(join(goodHome, ".grok"), { recursive: true });
     const authPath = join(goodHome, ".grok", "auth.json");
@@ -760,10 +760,10 @@ describe("setup doctor", () => {
     const goodReport = await runDoctor(
       {
         PATH: goodBin,
-        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
-        AGENTSCOPE_MCP_SERVERS_JSON: "[]",
-        AGENTSCOPE_PORT: String(await reserveFreePort()),
-        AGENTSCOPE_VITE_PORT: String(await reserveFreePort()),
+        AGENCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENCOPE_MCP_SERVERS_JSON: "[]",
+        AGENCOPE_PORT: String(await reserveFreePort()),
+        AGENCOPE_VITE_PORT: String(await reserveFreePort()),
         npm_config_user_agent: "npm/10.1.0 node/v20"
       },
       {
@@ -786,20 +786,20 @@ describe("setup doctor", () => {
     writeFileSync(join(unsafeRoot, ".envrc"), "export UNSAFE=1\n");
     const unsafeReport = await runDoctor(
       {
-        AGENTSCOPE_DEBUG_RAW: "1",
-        AGENTSCOPE_ENABLE_DAD_PANEL: "maybe",
-        AGENTSCOPE_GROK_ARGS: "agent stdio --yolo",
-        AGENTSCOPE_HOST: "0.0.0.0",
-        AGENTSCOPE_MCP_SERVERS_JSON: "{",
-        AGENTSCOPE_SESSION_ID: "token=secret",
-        AGENTSCOPE_VITE_PORT: "not-a-port",
-        VITE_AGENTSCOPE_WS_URL: "https://example.com/ws",
+        AGENCOPE_DEBUG_RAW: "1",
+        AGENCOPE_ENABLE_DAD_PANEL: "maybe",
+        AGENCOPE_GROK_ARGS: "agent stdio --yolo",
+        AGENCOPE_HOST: "0.0.0.0",
+        AGENCOPE_MCP_SERVERS_JSON: "{",
+        AGENCOPE_SESSION_ID: "token=secret",
+        AGENCOPE_VITE_PORT: "not-a-port",
+        VITE_AGENCOPE_WS_URL: "https://example.com/ws",
         PATH: "",
         npm_config_user_agent: "pnpm/9"
       },
       {
         cwd: unsafeRoot,
-        homeDir: mkdirTemp("agentscope-doctor-unsafe-home-"),
+        homeDir: mkdirTemp("agencope-doctor-unsafe-home-"),
         nodeVersion: "18.19.0",
         platform: "sunos"
       }
@@ -807,8 +807,8 @@ describe("setup doctor", () => {
 
     const hostOverrideConfig = loadConfig(
       {
-        AGENTSCOPE_WORKSPACE: unsafeRoot,
-        AGENTSCOPE_GROK_BIN: process.execPath
+        AGENCOPE_WORKSPACE: unsafeRoot,
+        AGENCOPE_GROK_BIN: process.execPath
       },
       unsafeRoot
     );
@@ -817,22 +817,22 @@ describe("setup doctor", () => {
       {
         config: { ...hostOverrideConfig, host: "0.0.0.0" },
         cwd: unsafeRoot,
-        homeDir: mkdirTemp("agentscope-doctor-host-override-home-"),
+        homeDir: mkdirTemp("agencope-doctor-host-override-home-"),
         pathEnv: ""
       }
     );
 
-    const missingRoot = mkdirTemp("agentscope-doctor-missing-parent-");
+    const missingRoot = mkdirTemp("agencope-doctor-missing-parent-");
     const missingReport = await runDoctor(
       {
-        AGENTSCOPE_WORKSPACE: join(missingRoot, "missing-workspace"),
-        AGENTSCOPE_GROK_BIN: join(missingRoot, "missing-grok"),
-        VITE_AGENTSCOPE_WS_URL: "not a url",
+        AGENCOPE_WORKSPACE: join(missingRoot, "missing-workspace"),
+        AGENCOPE_GROK_BIN: join(missingRoot, "missing-grok"),
+        VITE_AGENCOPE_WS_URL: "not a url",
         npm_config_user_agent: "npm/10.1.0 node/v20"
       },
       {
         cwd: join(missingRoot, "missing-project"),
-        homeDir: mkdirTemp("agentscope-doctor-missing-home-"),
+        homeDir: mkdirTemp("agencope-doctor-missing-home-"),
         nodeVersion: "20.11.1",
         npmVersion: "10.1.0"
       }
@@ -842,19 +842,19 @@ describe("setup doctor", () => {
     writeFileSync(fileWorkspace, "not a directory");
     const localStateReport = await runDoctor(
       {
-        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
-        AGENTSCOPE_WORKSPACE: fileWorkspace,
-        AGENTSCOPE_GROK_BIN: process.execPath,
+        AGENCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENCOPE_WORKSPACE: fileWorkspace,
+        AGENCOPE_GROK_BIN: process.execPath,
         npm_config_user_agent: "npm/10.1.0 node/v20"
       },
       {
         cwd: goodRoot,
-        homeDir: mkdirTemp("agentscope-doctor-local-state-outcome-home-"),
+        homeDir: mkdirTemp("agencope-doctor-local-state-outcome-home-"),
         pathEnv: ""
       }
     );
 
-    const staleHome = mkdirTemp("agentscope-doctor-stale-home-");
+    const staleHome = mkdirTemp("agencope-doctor-stale-home-");
     mkdirSync(join(staleHome, ".grok"), { recursive: true });
     const staleAuth = join(staleHome, ".grok", "auth.json");
     writeFileSync(staleAuth, "stale-secret-body");
@@ -886,15 +886,15 @@ describe("setup doctor", () => {
       }
     );
 
-    const emptyRoot = mkdirTemp("agentscope-doctor-empty-outcomes-");
+    const emptyRoot = mkdirTemp("agencope-doctor-empty-outcomes-");
     const emptyReport = await runDoctor(
       {
-        AGENTSCOPE_WORKSPACE: emptyRoot,
-        AGENTSCOPE_GROK_BIN: join(emptyRoot, "missing-grok")
+        AGENCOPE_WORKSPACE: emptyRoot,
+        AGENCOPE_GROK_BIN: join(emptyRoot, "missing-grok")
       },
       {
         cwd: emptyRoot,
-        homeDir: mkdirTemp("agentscope-doctor-empty-outcomes-home-")
+        homeDir: mkdirTemp("agencope-doctor-empty-outcomes-home-")
       }
     );
 
@@ -905,13 +905,13 @@ describe("setup doctor", () => {
     try {
       blockedPortReport = await runDoctor(
         {
-          AGENTSCOPE_PORT: String(blockedPort),
-          AGENTSCOPE_GROK_BIN: process.execPath
+          AGENCOPE_PORT: String(blockedPort),
+          AGENCOPE_GROK_BIN: process.execPath
         },
         {
           checkServerPort: true,
           cwd: goodRoot,
-          homeDir: mkdirTemp("agentscope-doctor-blocked-outcomes-home-"),
+          homeDir: mkdirTemp("agencope-doctor-blocked-outcomes-home-"),
           pathEnv: "",
           vitePort: blockedPort
         }
@@ -1002,14 +1002,14 @@ function scaffoldProject(options: {
   playwright?: boolean;
   scripts?: boolean;
 } = {}): string {
-  const root = mkdirTemp("agentscope-doctor-project-");
+  const root = mkdirTemp("agencope-doctor-project-");
   const scripts = options.scripts === false ? {} : { doctor: "tsx scripts/doctor.ts", "test:all": "npm test" };
   const devDependencies = options.playwright === false ? {} : { "@playwright/test": "1.0.0" };
   mkdirSync(join(root, "node_modules"), { recursive: true });
   writeFileSync(
     join(root, "package.json"),
     JSON.stringify({
-      name: "agentscope-fixture",
+      name: "agencope-fixture",
       version: "0.0.0",
       engines: { node: ">=20" },
       scripts,
@@ -1020,12 +1020,12 @@ function scaffoldProject(options: {
     writeFileSync(
       join(root, "package-lock.json"),
       JSON.stringify({
-        name: "agentscope-fixture",
+        name: "agencope-fixture",
         version: "0.0.0",
         lockfileVersion: 3,
         packages: {
           "": {
-            name: "agentscope-fixture",
+            name: "agencope-fixture",
             version: "0.0.0"
           }
         }
@@ -1033,7 +1033,7 @@ function scaffoldProject(options: {
     );
   }
   if (options.todo !== false) {
-    writeFileSync(join(root, "TODO.md"), "# AgentScope TODO: Complete Product Build\n");
+    writeFileSync(join(root, "TODO.md"), "# AgenCope TODO: Complete Product Build\n");
   }
   if (options.playwright !== false) {
     writeFileSync(

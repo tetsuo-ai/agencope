@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SkillMetadata } from "../../server/skillsAgents";
-import type { AgentScopeEvent } from "../../src/lib/events";
+import type { AgenCopeEvent } from "../../src/lib/events";
 import {
-  AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+  AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
   BROWSER_STORAGE_WRITE_WARNING,
   PROMPT_DRAFT_MAX_CHARS,
   defaultBrowserStorageState,
@@ -32,7 +32,7 @@ import {
 describe("frontend library uncovered edge cases", () => {
   it("normalizes malformed browser storage history and workspace entries", () => {
     const normalized = normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptHistory: [
         null,
         { templateId: "repo" },
@@ -179,7 +179,7 @@ describe("frontend library uncovered edge cases", () => {
   });
 
   it("marks error session notifications as error severity", () => {
-    const events: AgentScopeEvent[] = [{
+    const events: AgenCopeEvent[] = [{
       id: "session-error",
       type: "session_notification",
       timestamp: "2026-05-19T00:00:00.000Z",
@@ -243,10 +243,10 @@ describe("frontend library uncovered edge cases", () => {
       })
     ]);
     expect(slashCommandHints("/new", commands)).toEqual([
-      expect.objectContaining({ name: "new", source: "agentscope" }),
+      expect.objectContaining({ name: "new", source: "agencope" }),
       expect.objectContaining({
         name: "new",
-        conflict: expect.stringContaining("a built-in AgentScope command")
+        conflict: expect.stringContaining("a built-in AgenCope command")
       })
     ]);
     expect(parsePromptInput("/deploy", commands)).toMatchObject({
@@ -333,7 +333,7 @@ function localStatePayload(overrides: Record<string, unknown> = {}) {
     },
     privacy: {
       scope: "workspace",
-      stateDirectory: ".agentscope",
+      stateDirectory: ".agencope",
       rawPayloads: "disabled",
       clearHistory: "recent-sessions-and-replay-events"
     },

@@ -1,6 +1,6 @@
 import { Clipboard, FileJson, FileText, RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { AgentScopeEvent, AgentScopeState, ToolRisk } from "../lib/events";
+import type { AgenCopeEvent, AgenCopeState, ToolRisk } from "../lib/events";
 import {
   createMarkdownTranscriptExport,
   createReplayBundle,
@@ -12,11 +12,11 @@ import type { SafetyAuditAction, SafetyAuditStatus } from "../lib/security";
 import { ConfirmedActionButton } from "./ConfirmedActionButton";
 
 interface ExportDialogProps {
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   debugRaw: boolean;
-  state: AgentScopeState;
+  state: AgenCopeState;
   onCopyExport?: (label: string, value: string) => void;
-  onReplayImport?: (events: AgentScopeEvent[]) => void;
+  onReplayImport?: (events: AgenCopeEvent[]) => void;
   onAudit?: (
     action: SafetyAuditAction,
     target: string,
@@ -96,7 +96,7 @@ export function ExportDialog({
         id="replay-import"
         value={importText}
         onChange={(event) => setImportText(event.target.value)}
-        placeholder="Paste AgentScope replay JSON"
+        placeholder="Paste AgenCope replay JSON"
       />
       <div className="button-row">
         <button type="button" onClick={validateImport}>Import replay</button>

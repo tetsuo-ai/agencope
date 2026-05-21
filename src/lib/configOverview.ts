@@ -15,7 +15,7 @@ import type {
 } from "../../server/configOverview";
 import { httpApiUrl } from "./client";
 
-export const AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION = 1;
 
 type ConfigOverviewApiResult =
   | { ok: true; snapshot: ConfigOverviewSnapshot }
@@ -23,7 +23,7 @@ type ConfigOverviewApiResult =
 
 export async function fetchConfigOverviewSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<ConfigOverviewSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/config-overview", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
@@ -57,7 +57,7 @@ export function validateConfigOverviewApiResponse(value: unknown): ConfigOvervie
   ])) {
     return { ok: false, error: "Config overview response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION) {
     return { ok: false, error: "Config overview response schema is unsupported." };
   }
 
@@ -93,7 +93,7 @@ export function validateConfigOverviewApiResponse(value: unknown): ConfigOvervie
   return {
     ok: true,
     snapshot: {
-      schemaVersion: AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
       sources,
       effectiveSettings: settings,
       auth,

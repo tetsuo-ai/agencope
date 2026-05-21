@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_BROWSER_STORAGE_KEY,
-  AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS,
-  AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+  AGENCOPE_BROWSER_STORAGE_KEY,
+  AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS,
+  AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
   BROWSER_STORAGE_QUOTA_WARNING,
   BROWSER_STORAGE_UNAVAILABLE_WARNING,
   BROWSER_STORAGE_WRITE_WARNING,
@@ -41,16 +41,16 @@ describe("browser storage policy", () => {
       warnings: []
     });
 
-    storage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, "{}");
+    storage.setItem(AGENCOPE_BROWSER_STORAGE_KEY, "{}");
     deleteBrowserStorage(storage);
-    expect(storage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(AGENCOPE_BROWSER_STORAGE_KEY)).toBeNull();
     expect(() => deleteBrowserStorage(throwingStorage("removeItem"))).not.toThrow();
   });
 
   it("saves, loads, normalizes, and bounds safe browser state", () => {
     const storage = memoryStorage();
     const state = {
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: {
         templateId: "repo",
         text: "Summarize this repo.",
@@ -196,7 +196,7 @@ describe("browser storage policy", () => {
       warnings: ["Browser storage schema is unsupported."]
     });
     expect(normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: { text: "missing template" },
       ui: { density: "wide", selectedPanel: "unknown" },
       recentSessions: "bad",
@@ -211,7 +211,7 @@ describe("browser storage policy", () => {
       warnings: ["Prompt draft was ignored because it is malformed."]
     });
     expect(normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: {
         templateId: "repo",
         text: "x".repeat(PROMPT_DRAFT_MAX_CHARS + 1),
@@ -222,7 +222,7 @@ describe("browser storage policy", () => {
       warnings: ["Prompt draft was not saved because it is too large."]
     });
     expect(normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: {
         templateId: "repo",
         text: "Authorization: Bearer secret",
@@ -236,7 +236,7 @@ describe("browser storage policy", () => {
 
   it("migrates legacy browser state and normalizes timeline controls", () => {
     const storage = memoryStorage();
-    storage.setItem(AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS[0], JSON.stringify({
+    storage.setItem(AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS[0], JSON.stringify({
       schemaVersion: 1,
       promptDraft: {
         templateId: "repo",
@@ -252,7 +252,7 @@ describe("browser storage policy", () => {
     }));
 
     expect(loadBrowserStorage(storage).state).toMatchObject({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: { text: "Legacy draft." },
       ui: {
         density: "compact",
@@ -263,7 +263,7 @@ describe("browser storage policy", () => {
       demoFixtures: true
     });
     deleteBrowserStorage(storage);
-    expect(storage.getItem(AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS[0])).toBeNull();
+    expect(storage.getItem(AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS[0])).toBeNull();
 
     expect(normalizeBrowserStorage({
       schemaVersion: 1,
@@ -282,26 +282,26 @@ describe("browser storage policy", () => {
       timeline: defaultTimelineControlsState()
     });
     expect(normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       ui: {
         selectedPanel: "mcp"
       }
     }).state.ui.selectedPanel).toBe("mcps");
     expect(normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       ui: {
         selectedPanel: "terminal-setup"
       }
     }).state.ui.selectedPanel).toBe("terminal-setup");
     expect(normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       ui: {
         selectedPanel: "setup-doctor"
       }
     }).state.ui.selectedPanel).toBe("setup-doctor");
 
     const normalized = normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: null,
       ui: {
         timeline: {
@@ -325,7 +325,7 @@ describe("browser storage policy", () => {
 
   it("handles read and write failures without exposing stored data", () => {
     const badJson = memoryStorage();
-    badJson.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, "{");
+    badJson.setItem(AGENCOPE_BROWSER_STORAGE_KEY, "{");
 
     expect(loadBrowserStorage(badJson)).toEqual({
       state: defaultBrowserStorageState(),
@@ -349,7 +349,7 @@ describe("browser storage policy", () => {
     expect(isSecretLikeText("password=secret")).toBe(true);
     expect(isSecretLikeText("ordinary prompt")).toBe(false);
     expect(normalizeBrowserStorage({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: {
         templateId: "repo",
         text: "safe"

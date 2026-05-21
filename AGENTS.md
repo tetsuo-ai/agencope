@@ -1,4 +1,4 @@
-# AgentScope Agent Instructions
+# AgenCope Agent Instructions
 
 These instructions apply to the entire repository.
 
@@ -17,11 +17,11 @@ These instructions apply to the entire repository.
 ## Source Of Truth
 
 - Read `TODO.md` before implementation work.
-- Treat `TODO.md` as the source of truth for product decisions, AgentScope
+- Treat `TODO.md` as the source of truth for product decisions, AgenCope
   scope, implementation phases, safety requirements, documentation
   requirements, tests, and definition of done.
-- Keep work aligned with the AgentScope work matrix in `TODO.md`.
-- Do not reframe the product with alternate release labels; call it AgentScope
+- Keep work aligned with the AgenCope work matrix in `TODO.md`.
+- Do not reframe the product with alternate release labels; call it AgenCope
   and use the scope language from `TODO.md`.
 - If code, docs, and `TODO.md` disagree, stop and reconcile the mismatch before
   expanding implementation scope.
@@ -30,7 +30,7 @@ These instructions apply to the entire repository.
 
 ## What We Are Building
 
-AgentScope is a free, open-source starter kit for building ACP-powered Grok
+AgenCope is a free, open-source starter kit for building ACP-powered Grok
 Build agent apps.
 
 The project is a forkable React + Node reference app that:
@@ -65,13 +65,13 @@ Primary value:
 - Test runner: Vitest through `vite.config.ts`.
 - Browser smoke tests: Playwright.
 - Default workspace: server process cwd, overridable with
-  `AGENTSCOPE_WORKSPACE`.
+  `AGENCOPE_WORKSPACE`.
 - Grok launch command: `grok agent stdio`.
 - Do not use `--yolo` by default.
 - Bind local-only by default.
 - Refuse non-localhost browser origins by default.
-- Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
-- AgentScope supports creating a new session and loading an existing session ID.
+- Raw ACP payloads are disabled unless `AGENCOPE_DEBUG_RAW=1`.
+- AgenCope supports creating a new session and loading an existing session ID.
 - Unsupported ACP permission/request messages must fail closed and appear in the
   UI.
 
@@ -98,7 +98,7 @@ server/
     AcpClient.ts            # ACP lifecycle, sessions, prompts, host requests
     AcpTypes.ts             # JSON-RPC and ACP support types
     JsonRpcStream.ts        # child process stdio JSON-RPC transport
-    normalizeUpdate.ts      # raw ACP update -> AgentScopeEvent
+    normalizeUpdate.ts      # raw ACP update -> AgenCopeEvent
   routes/
     health.ts               # /health, /api/session, /api/diagnostics, /api/mcp, /api/config-overview, /api/headless/run, /api/memory, /api/hooks-plugins, /api/skills-agents, session load
     websocket.ts            # /ws browser bridge
@@ -158,7 +158,7 @@ with real backend/store data when implementing those features.
   requests, initialize negotiation metadata, compatibility warnings, and
   fail-closed host request handling.
 - `normalizeUpdate.ts` owns conversion from raw ACP notifications/requests to
-  `AgentScopeEvent` values.
+  `AgenCopeEvent` values.
 - `runtime.ts` owns connection state, current session metadata, prompt running
   state, shutdown cancellation, background poller cleanup, recoverable setup
   errors, event fanout, and bounded diagnostics for
@@ -177,15 +177,15 @@ with real backend/store data when implementing those features.
   `/api/hooks-plugins`, `/api/skills-agents`,
   `POST /api/skills-agents/skill-preview`, `/api/local-state`, `/api/doctor`,
   `DELETE /api/local-state`, and `POST /api/session/load`. HTTP responses carry
-  `AGENTSCOPE_HTTP_SCHEMA_VERSION`; load-session and skill-preview bodies are
+  `AGENCOPE_HTTP_SCHEMA_VERSION`; load-session and skill-preview bodies are
   validated and reject unsupported shapes, unknown fields, malformed JSON, and
   oversized JSON bodies.
 - Current WebSocket client messages are `prompt`, `cancelPrompt`,
   `resetSession`, `loadSession`, and `permission`. Add new browser commands
   through typed messages in `src/lib/events.ts`, then update the WebSocket
   route, runtime, and tests.
-- WebSocket envelopes must carry `AGENTSCOPE_MESSAGE_SCHEMA_VERSION`; streamed
-  event payloads must carry `AGENTSCOPE_EVENT_SCHEMA_VERSION`. Unsupported
+- WebSocket envelopes must carry `AGENCOPE_MESSAGE_SCHEMA_VERSION`; streamed
+  event payloads must carry `AGENCOPE_EVENT_SCHEMA_VERSION`. Unsupported
   schema versions fail closed at the shared validators in `src/lib/events.ts`.
 
 ## Event Model
@@ -272,7 +272,7 @@ errors; update tests before changing those caps.
 
 ## Safety Rules
 
-- Treat AgentScope as a local developer tool, not a hosted multi-user service.
+- Treat AgenCope as a local developer tool, not a hosted multi-user service.
 - Keep the server bound to `127.0.0.1` by default.
 - WebSocket origin checks currently allow missing origin plus `localhost` and
   `127.0.0.1` hostnames. Do not broaden this casually.
@@ -282,8 +282,8 @@ errors; update tests before changing those caps.
 - Keep shared payload limits in `src/lib/security.ts`; do not parse oversized
   HTTP JSON bodies, WebSocket messages, WebSocket frames, or replay imports.
 - Do not add arbitrary shell command endpoints.
-- Do not add arbitrary file read/write endpoints in AgentScope's own bridge API.
-- Keep `.agentscope/` runtime data out of git.
+- Do not add arbitrary file read/write endpoints in AgenCope's own bridge API.
+- Keep `.agencope/` runtime data out of git.
 - Show the active workspace prominently in the UI.
 - Detect unsupported ACP permission/request messages, fail closed, and surface a
   useful UI error.
@@ -309,7 +309,7 @@ errors; update tests before changing those caps.
   raw payloads, exports, screenshots, and test fixtures as potentially
   secret-bearing. Use `sanitizeForDisplay`, `redactSecrets`, or an equivalent
   before display/logging.
-- MCP config discovery covers AgentScope env JSON, user/project
+- MCP config discovery covers AgenCope env JSON, user/project
   Claude-compatible JSON, project `.mcp.json`, global `~/.grok/config.toml`,
   and project `.grok/config.toml`. Preserve native Grok TOML source priority,
   show timeout/OAuth/tool schema/resource/prompt/capability metadata, and never
@@ -327,7 +327,7 @@ errors; update tests before changing those caps.
   reaches React state. Persisted UI state includes timeline search, category
   filters, follow-stream state, selected entries, and scroll anchors. Do not
   persist secret-looking or oversized prompt drafts.
-- `.agentscope/` local state must stay disabled by default, schema-versioned,
+- `.agencope/` local state must stay disabled by default, schema-versioned,
   redacted before persistence, bounded by retention limits, recoverable from
   corruption with backups, and deletable only within the active workspace.
   Browser code must validate `/api/local-state` responses through
@@ -344,11 +344,11 @@ errors; update tests before changing those caps.
   left rail navigation, 8px-or-less panel/card radius, no decorative
   blobs/gradients, no overflow, and no overlapping text.
 - Browser code should use `src/lib/client.ts` and typed
-  `AgentScopeClientMessage` values rather than parsing ACP directly.
+  `AgenCopeClientMessage` values rather than parsing ACP directly.
 - Prompt slash commands must route through `src/lib/slashCommands.ts`; do not
   send unsupported slash commands to Grok. Unsupported commands must surface as
   visible recoverable errors.
-- `VITE_AGENTSCOPE_WS_URL` overrides the default WebSocket URL; local Vite
+- `VITE_AGENCOPE_WS_URL` overrides the default WebSocket URL; local Vite
   development connects to backend port `5179` by default.
 - `src/lib/extensions.tsx` currently supports `registerPanel`,
   `registerEventHandler`, and `registerPromptTemplate`, but only prompt
@@ -458,7 +458,7 @@ Current scripts:
 - `npm run test:e2e`: Playwright smoke tests with mock Grok on ports
   `6179/6173`.
 - `npm run test:e2e:raw`: Playwright raw-debug smoke tests with
-  `AGENTSCOPE_DEBUG_RAW=1` on ports `6279/6273`.
+  `AGENCOPE_DEBUG_RAW=1` on ports `6279/6273`.
 - `npm run build`: typecheck and Vite production build.
 - `npm run test:real-grok`: local-only real Grok smoke test requiring installed
   and authenticated Grok Build.
@@ -488,7 +488,7 @@ Manual checks when relevant:
 - prompt streaming
 - new session and load session flows
 - unsupported permission/request visibly fails closed
-- raw payloads absent by default and visible only with `AGENTSCOPE_DEBUG_RAW=1`
+- raw payloads absent by default and visible only with `AGENCOPE_DEBUG_RAW=1`
 - `git status --short` before and after safe demo prompts to confirm no demo
   file edits
 
@@ -501,7 +501,7 @@ Manual checks when relevant:
 - Add tests with behavior changes.
 - Update docs with product-visible, safety-relevant, or public API changes.
 - Keep examples in `examples/prompts/` read-only and safe by default.
-- Avoid adding abstractions before AgentScope needs them.
+- Avoid adding abstractions before AgenCope needs them.
 
 ## Non-Goals
 
@@ -513,14 +513,14 @@ Do not implement these unless `TODO.md` is updated first:
 - Destructive git/file operations from the UI.
 - Replacement for the Grok TUI.
 
-AgentScope full scope does include the extension API, permission control
+AgenCope full scope does include the extension API, permission control
 surface, MCP explorer, sessions/workspaces/worktrees, memory browser,
 hook/plugin inspector, optional DAD panel/example, and shareable demo polish
 listed in `TODO.md`.
 
 ## Definition Of Done
 
-A completed AgentScope section needs:
+A completed AgenCope section needs:
 
 - Implementation aligned with `TODO.md`.
 - Tests covering behavior, failure modes, redaction, and safety defaults.
@@ -532,6 +532,6 @@ A completed AgentScope section needs:
 - Work committed locally to `main` with a conventional commit message and no
   attribution.
 
-AgentScope core is not complete until the full definition of done in `TODO.md`
+AgenCope core is not complete until the full definition of done in `TODO.md`
 is satisfied, including CI, real Grok smoke coverage, conservative safety docs,
 safe demo prompt verification, and `docs/release.md` readiness.

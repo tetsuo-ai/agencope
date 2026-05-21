@@ -44,7 +44,7 @@ describe("hook and plugin metadata inspection", () => {
   });
 
   it("discovers project hooks, plugins, installed plugins, CLI paths, and marketplace metadata", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-hooks-plugins-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-hooks-plugins-"));
     const home = join(root, "home");
     const workspace = join(root, "repo", "app");
     const projectPlugin = join(workspace, ".grok", "plugins", "guard");
@@ -129,8 +129,8 @@ describe("hook and plugin metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: `agent stdio --plugin-dir ${cliPlugin}`
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: `agent stdio --plugin-dir ${cliPlugin}`
         },
         workspace
       );
@@ -188,7 +188,7 @@ describe("hook and plugin metadata inspection", () => {
           stdoutDecision: "stdout JSON allow/deny decision is respected",
           exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
           failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
-          reloadState: "manual reload available; AgentScope reload control fails closed",
+          reloadState: "manual reload available; AgenCope reload control fails closed",
           trustState: "requires project trust"
         }),
         expect.objectContaining({
@@ -224,7 +224,7 @@ describe("hook and plugin metadata inspection", () => {
   });
 
   it("surfaces malformed metadata and missing home safely", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-hooks-plugins-bad-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-hooks-plugins-bad-"));
     const workspace = join(root, "repo");
     mkdirSync(join(workspace, ".git"), { recursive: true });
     mkdirSync(join(workspace, ".grok", "hooks"), { recursive: true });
@@ -233,8 +233,8 @@ describe("hook and plugin metadata inspection", () => {
     try {
       const config = loadConfig(
         {
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio --plugin-dir /missing"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio --plugin-dir /missing"
         },
         workspace
       );
@@ -250,7 +250,7 @@ describe("hook and plugin metadata inspection", () => {
   });
 
   it("covers fallback branches for malformed config, hooks, and plugin containers", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-hooks-plugins-fallback-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-hooks-plugins-fallback-"));
     const home = join(root, "home");
     const repo = join(root, "repo");
     const workspace = join(repo, "packages", "app");
@@ -305,8 +305,8 @@ describe("hook and plugin metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         workspace
       );
@@ -353,7 +353,7 @@ describe("hook and plugin metadata inspection", () => {
       rmSync(root, { recursive: true, force: true });
     }
 
-    const noGitRoot = mkdtempSync(join(tmpdir(), "agentscope-hooks-plugins-no-git-"));
+    const noGitRoot = mkdtempSync(join(tmpdir(), "agencope-hooks-plugins-no-git-"));
     const noGitHome = join(noGitRoot, "home");
     const noGitWorkspace = join(noGitRoot, "workspace", "child");
     mkdirSync(join(noGitHome, ".grok", "config.toml"), { recursive: true });
@@ -372,8 +372,8 @@ describe("hook and plugin metadata inspection", () => {
       const config = loadConfig(
         {
           HOME: noGitHome,
-          AGENTSCOPE_WORKSPACE: noGitWorkspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: noGitWorkspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         noGitWorkspace
       );

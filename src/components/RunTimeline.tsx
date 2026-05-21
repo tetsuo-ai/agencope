@@ -1,6 +1,6 @@
 import { ListFilter, Pause, Play, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, type UIEvent } from "react";
-import type { AgentScopeEvent } from "../lib/events";
+import type { AgenCopeEvent } from "../lib/events";
 import { PERFORMANCE_LIMITS } from "../lib/performance";
 import {
   TIMELINE_FILTER_KEYS,
@@ -11,7 +11,7 @@ import {
 import { TimelineItem, type TimelineEntry } from "./TimelineItem";
 
 interface RunTimelineProps {
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   selectedId: string | null;
   query: string;
   filters: TimelineFilterState;
@@ -145,7 +145,7 @@ export function RunTimeline({
   );
 }
 
-export function timelineEntriesFromEvents(events: AgentScopeEvent[]): TimelineEntry[] {
+export function timelineEntriesFromEvents(events: AgenCopeEvent[]): TimelineEntry[] {
   return events.slice(-PERFORMANCE_LIMITS.renderedTimelineItems).map((event) => ({
     id: event.id,
     type: event.type,
@@ -159,7 +159,7 @@ export function timelineEntriesFromEvents(events: AgentScopeEvent[]): TimelineEn
   }));
 }
 
-function eventTitle(event: AgentScopeEvent): string {
+function eventTitle(event: AgenCopeEvent): string {
   switch (event.type) {
     case "user_prompt":
       return "User prompt";
@@ -202,7 +202,7 @@ function eventTitle(event: AgentScopeEvent): string {
   }
 }
 
-function eventSummary(event: AgentScopeEvent): string {
+function eventSummary(event: AgenCopeEvent): string {
   switch (event.type) {
     case "user_prompt":
       return compact(event.text);
@@ -238,7 +238,7 @@ function eventSummary(event: AgentScopeEvent): string {
   }
 }
 
-function eventStatus(event: AgentScopeEvent): string | undefined {
+function eventStatus(event: AgenCopeEvent): string | undefined {
   if (event.type === "session_notification") {
     return event.severity;
   }

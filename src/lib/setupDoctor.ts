@@ -1,4 +1,4 @@
-export const AGENTSCOPE_DOCTOR_SCHEMA_VERSION = 1;
+export const AGENCOPE_DOCTOR_SCHEMA_VERSION = 1;
 
 export const DOCTOR_BASE_CHECK_IDS = [
   "node-version",
@@ -66,7 +66,7 @@ export interface DoctorCheck {
 }
 
 export interface DoctorReport {
-  schemaVersion: typeof AGENTSCOPE_DOCTOR_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_DOCTOR_SCHEMA_VERSION;
   ok: boolean;
   generatedAt: string;
   checks: DoctorCheck[];

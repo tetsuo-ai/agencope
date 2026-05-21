@@ -19,12 +19,12 @@ import {
 } from "../../src/lib/browserStorage";
 import { initialServerState } from "../../src/lib/dashboardState";
 import {
-  AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-  type AgentScopeEvent,
-  type AgentScopeState
+  AGENCOPE_RELEASE_SCHEMA_VERSION,
+  type AgenCopeEvent,
+  type AgenCopeState
 } from "../../src/lib/events";
 import { buildHeadlessCommand, defaultHeadlessOptions } from "../../src/lib/headlessLab";
-import { type AgentScopeClientHandlers } from "../../src/lib/client";
+import { type AgenCopeClientHandlers } from "../../src/lib/client";
 import type { DoctorReport } from "../../src/lib/setupDoctor";
 import type { ConfigOverviewSnapshot, ProjectRuleMetadata } from "../../server/configOverview";
 import type { HookPluginApiSnapshot } from "../../server/hooksPlugins";
@@ -32,13 +32,13 @@ import type { MemoryApiSnapshot, MemoryPreviewApiResponse } from "../../server/m
 import type { LocalStateApiSnapshot } from "../../src/lib/localState";
 
 const client = vi.hoisted(() => ({
-  handlers: undefined as AgentScopeClientHandlers | undefined,
+  handlers: undefined as AgenCopeClientHandlers | undefined,
   send: vi.fn(),
   close: vi.fn()
 }));
 
 vi.mock("../../src/lib/client", () => ({
-  connectAgentScope: vi.fn((handlers: AgentScopeClientHandlers) => {
+  connectAgenCope: vi.fn((handlers: AgenCopeClientHandlers) => {
     client.handlers = handlers;
     return {
       send: client.send,
@@ -187,7 +187,7 @@ describe("frontend component coverage gaps", () => {
 
   it("copies event log payloads and handles non-navigation keys", () => {
     const onCopyExport = vi.fn();
-    const events: AgentScopeEvent[] = [
+    const events: AgenCopeEvent[] = [
       {
         id: "one",
         type: "agent_message_chunk",
@@ -937,15 +937,15 @@ describe("frontend component coverage gaps", () => {
 
 });
 
-function emitState(state: AgentScopeState): void {
+function emitState(state: AgenCopeState): void {
   act(() => client.handlers?.onState(state));
 }
 
-function emitEvent(event: AgentScopeEvent): void {
+function emitEvent(event: AgenCopeEvent): void {
   act(() => client.handlers?.onEvent(event));
 }
 
-function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeState {
+function connectedState(overrides: Partial<AgenCopeState> = {}): AgenCopeState {
   return {
     connection: "connected",
     promptStatus: "idle",
@@ -955,8 +955,8 @@ function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeSta
       createdAt: "2026-05-18T00:00:00.000Z"
     },
     release: {
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: "0.0.0",
       buildMode: "test",
       debugRaw: false,
@@ -1121,7 +1121,7 @@ function localStateSnapshot({
       },
       privacy: {
         scope: "workspace",
-        stateDirectory: ".agentscope",
+        stateDirectory: ".agencope",
         rawPayloads: "disabled",
         clearHistory: "recent-sessions-and-replay-events"
       },
@@ -1344,7 +1344,7 @@ function configSnapshot(overrides: Partial<ConfigOverviewSnapshot> = {}): Config
       rawDebugVisible: false,
       defaultPanelLayout: "cockpit",
       localStateReset: "available",
-      source: "AgentScope browser defaults",
+      source: "AgenCope browser defaults",
       redacted: true
     },
     actions: {

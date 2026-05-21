@@ -1,7 +1,7 @@
 import type {
-  AgentScopeEvent,
-  AgentScopeEventSource,
-  AgentScopeState,
+  AgenCopeEvent,
+  AgenCopeEventSource,
+  AgenCopeState,
   ClientPromptAttachmentReference,
   ErrorEvent,
   ProcessLifecycleEvent,
@@ -10,19 +10,19 @@ import type {
 } from "../src/lib/events";
 import { makeEventId } from "../src/lib/events";
 import {
-  AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
-  type AgentScopeDiagnosticsSnapshot
+  AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
+  type AgenCopeDiagnosticsSnapshot
 } from "../src/lib/observability";
 import { AcpClient } from "./acp/AcpClient";
 import type { AcpPromptPart, AcpPromptResult, McpServerConfig } from "./acp/AcpTypes";
-import type { AgentScopeConfig } from "./config";
+import type { AgenCopeConfig } from "./config";
 import { redactSecrets, sanitizeForDisplay } from "./config";
 import { LocalStateStore, type LocalStateResult } from "./localState";
 import { createReleaseMetadata } from "./release";
 
-type RuntimeListener = (event: AgentScopeEvent) => void;
+type RuntimeListener = (event: AgenCopeEvent) => void;
 
-const PROMPT_QUEUE_POLICY: AgentScopeState["promptQueuePolicy"] = {
+const PROMPT_QUEUE_POLICY: AgenCopeState["promptQueuePolicy"] = {
   mode: "reject-while-running",
   maxInFlight: 1,
   retry: "manual",
@@ -50,13 +50,13 @@ interface NormalizedRuntimePromptInput {
   attachments?: ClientPromptAttachmentReference[];
 }
 
-export class AgentScopeRuntime {
+export class AgenCopeRuntime {
   private acp: AcpClient | null = null;
   private listeners = new Set<RuntimeListener>();
   private errors: string[] = [];
   private session: SessionMetadata;
-  private promptStatus: AgentScopeState["promptStatus"] = "idle";
-  private connection: AgentScopeState["connection"] = "idle";
+  private promptStatus: AgenCopeState["promptStatus"] = "idle";
+  private connection: AgenCopeState["connection"] = "idle";
   private eventSequence = 0;
   private activeActionContext: RuntimeActionContext | null = null;
   private readonly localState: LocalStateStore;
@@ -69,7 +69,7 @@ export class AgentScopeRuntime {
   private disposed = false;
   private readonly backgroundPollers = new Set<NodeJS.Timeout>();
 
-  constructor(private readonly config: AgentScopeConfig) {
+  constructor(private readonly config: AgenCopeConfig) {
     this.localState = new LocalStateStore({
       workspace: config.workspace,
       enabled: config.enableLocalState && config.workspaceExists
@@ -90,14 +90,14 @@ export class AgentScopeRuntime {
 
     if (config.yoloWarning) {
       this.recordError(
-        "`--yolo` was found in AGENTSCOPE_GROK_ARGS. AgentScope does not enable it by default.",
+        "`--yolo` was found in AGENCOPE_GROK_ARGS. AgenCope does not enable it by default.",
         "YOLO_WARNING",
         true
       );
     }
   }
 
-  state(): AgentScopeState {
+  state(): AgenCopeState {
     const acp = this.acp?.negotiation() ?? null;
     return {
       connection: this.connection,
@@ -189,7 +189,7 @@ export class AgentScopeRuntime {
     if ((input.attachments?.length ?? 0) > 0) {
       this.promptStatus = "error";
       this.recordError(
-        "Prompt attachments are not uploaded by AgentScope yet. Add @file references as prompt text instead.",
+        "Prompt attachments are not uploaded by AgenCope yet. Add @file references as prompt text instead.",
         "PROMPT_ATTACHMENTS_UNSUPPORTED",
         true,
         context
@@ -303,10 +303,10 @@ export class AgentScopeRuntime {
     return this.config.mcpServers;
   }
 
-  diagnostics(): AgentScopeDiagnosticsSnapshot {
+  diagnostics(): AgenCopeDiagnosticsSnapshot {
     const state = this.state();
     return {
-      schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
       generatedAt: new Date().toISOString(),
       startedAt: this.startedAt,
       process: {
@@ -404,7 +404,7 @@ export class AgentScopeRuntime {
     this.connection = "disconnected";
   }
 
-  private handleAcpEvent(event: AgentScopeEvent): void {
+  private handleAcpEvent(event: AgenCopeEvent): void {
     const enriched = this.enrichEvent(event, "acp");
     if (enriched.type === "session_ready") {
       this.session = enriched.session;
@@ -502,7 +502,7 @@ export class AgentScopeRuntime {
     this.backgroundPollers.clear();
   }
 
-  private emit(event: AgentScopeEvent): void {
+  private emit(event: AgenCopeEvent): void {
     this.persistLocalEvent(event);
     for (const listener of this.listeners) {
       listener(event);
@@ -510,10 +510,10 @@ export class AgentScopeRuntime {
   }
 
   private enrichEvent(
-    event: AgentScopeEvent,
-    source: AgentScopeEventSource,
+    event: AgenCopeEvent,
+    source: AgenCopeEventSource,
     context: RuntimeActionContext = this.activeActionContext ?? {}
-  ): AgentScopeEvent {
+  ): AgenCopeEvent {
     return {
       ...event,
       sequence: this.nextSequence(),
@@ -550,7 +550,7 @@ export class AgentScopeRuntime {
     }
   }
 
-  private persistLocalEvent(event: AgentScopeEvent): void {
+  private persistLocalEvent(event: AgenCopeEvent): void {
     try {
       this.localState.recordEvent(event);
     } catch (error) {
@@ -618,10 +618,10 @@ function compactPromptText(text: string, maxChars: number): string {
 export function setupErrorMessage(error: unknown): string {
   const message = (error as Error).message;
   if (/ENOENT|not found|spawn/i.test(message)) {
-    return "Could not start Grok Build. Install Grok, ensure it is on PATH, or set AGENTSCOPE_GROK_BIN.";
+    return "Could not start Grok Build. Install Grok, ensure it is on PATH, or set AGENCOPE_GROK_BIN.";
   }
   if (/auth|unauthorized|login/i.test(message)) {
-    return "Grok authentication failed. Run Grok locally and complete authentication before starting AgentScope.";
+    return "Grok authentication failed. Run Grok locally and complete authentication before starting AgenCope.";
   }
   return message || "Could not start Grok Build.";
 }

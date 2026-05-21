@@ -1,8 +1,8 @@
-import { AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES, encodedBytes, type SafetyAuditAction, type SafetyAuditStatus } from "./security";
+import { AGENCOPE_WS_MESSAGE_LIMIT_BYTES, encodedBytes, type SafetyAuditAction, type SafetyAuditStatus } from "./security";
 
-export const AGENTSCOPE_EVENT_SCHEMA_VERSION = 1;
-export const AGENTSCOPE_MESSAGE_SCHEMA_VERSION = 1;
-export const AGENTSCOPE_RELEASE_SCHEMA_VERSION = 1;
+export const AGENCOPE_EVENT_SCHEMA_VERSION = 1;
+export const AGENCOPE_MESSAGE_SCHEMA_VERSION = 1;
+export const AGENCOPE_RELEASE_SCHEMA_VERSION = 1;
 
 export type ConnectionState =
   | "idle"
@@ -93,7 +93,7 @@ export type PermissionStatus =
   | "expired"
   | "unsupported";
 
-export type AgentScopeEventSource =
+export type AgenCopeEventSource =
   | "agent_scope"
   | "acp"
   | "client"
@@ -129,7 +129,7 @@ export interface GrokExtensionCapability {
   errorSchema: string;
 }
 
-export type AgentScopeBuildMode = "development" | "production" | "test";
+export type AgenCopeBuildMode = "development" | "production" | "test";
 
 export interface PromptQueuePolicy {
   mode: "reject-while-running";
@@ -138,22 +138,22 @@ export interface PromptQueuePolicy {
   reconnect: "restore-active-state";
 }
 
-export interface AgentScopeReleaseMetadata {
-  schemaVersion: typeof AGENTSCOPE_RELEASE_SCHEMA_VERSION;
-  name: "AgentScope";
+export interface AgenCopeReleaseMetadata {
+  schemaVersion: typeof AGENCOPE_RELEASE_SCHEMA_VERSION;
+  name: "AgenCope";
   version: string;
-  buildMode: AgentScopeBuildMode;
+  buildMode: AgenCopeBuildMode;
   debugRaw: boolean;
   acpProtocolVersion: string | null;
   grokVersion: string | null;
 }
 
-export interface AgentScopeState {
+export interface AgenCopeState {
   connection: ConnectionState;
   promptStatus: PromptStatus;
   session: SessionMetadata;
   acp?: AcpConnectionMetadata | null;
-  release: AgentScopeReleaseMetadata;
+  release: AgenCopeReleaseMetadata;
   promptQueuePolicy?: PromptQueuePolicy;
   debugRaw: boolean;
   localOnly: boolean;
@@ -161,7 +161,7 @@ export interface AgentScopeState {
   errors: string[];
 }
 
-export interface BaseAgentScopeEvent {
+export interface BaseAgenCopeEvent {
   schemaVersion?: number;
   id: string;
   type: string;
@@ -170,16 +170,16 @@ export interface BaseAgentScopeEvent {
   correlationId?: string;
   parentId?: string;
   targetClientId?: string;
-  source?: AgentScopeEventSource;
+  source?: AgenCopeEventSource;
   raw?: unknown;
 }
 
-export interface SessionReadyEvent extends BaseAgentScopeEvent {
+export interface SessionReadyEvent extends BaseAgenCopeEvent {
   type: "session_ready";
   session: SessionMetadata;
 }
 
-export interface UserPromptEvent extends BaseAgentScopeEvent {
+export interface UserPromptEvent extends BaseAgenCopeEvent {
   type: "user_prompt";
   sessionId: string;
   text: string;
@@ -188,19 +188,19 @@ export interface UserPromptEvent extends BaseAgentScopeEvent {
   attachmentCount: number;
 }
 
-export interface AgentMessageChunkEvent extends BaseAgentScopeEvent {
+export interface AgentMessageChunkEvent extends BaseAgenCopeEvent {
   type: "agent_message_chunk";
   sessionId?: string;
   text: string;
 }
 
-export interface AgentThoughtChunkEvent extends BaseAgentScopeEvent {
+export interface AgentThoughtChunkEvent extends BaseAgenCopeEvent {
   type: "agent_thought_chunk";
   sessionId?: string;
   text: string;
 }
 
-export interface ToolCallEvent extends BaseAgentScopeEvent {
+export interface ToolCallEvent extends BaseAgenCopeEvent {
   type: "tool_call";
   sessionId?: string;
   name: string;
@@ -220,7 +220,7 @@ export interface ToolCallAnnotation {
   output?: string;
 }
 
-export interface HookFailureEvent extends BaseAgentScopeEvent {
+export interface HookFailureEvent extends BaseAgenCopeEvent {
   type: "hook_failure";
   sessionId?: string;
   hookName?: string;
@@ -248,7 +248,7 @@ export type MemoryRuntimeEventStatus =
   | "failed"
   | "skipped";
 
-export interface MemoryRuntimeEvent extends BaseAgentScopeEvent {
+export interface MemoryRuntimeEvent extends BaseAgenCopeEvent {
   type: "memory_runtime";
   sessionId?: string;
   kind: MemoryRuntimeEventKind;
@@ -286,7 +286,7 @@ export type RuntimeActivityStatus =
   | "blocked"
   | "unknown";
 
-export interface RuntimeActivityEvent extends BaseAgentScopeEvent {
+export interface RuntimeActivityEvent extends BaseAgenCopeEvent {
   type: "runtime_activity";
   sessionId?: string;
   kind: RuntimeActivityKind;
@@ -305,13 +305,13 @@ export interface PlanEntry {
   status?: string;
 }
 
-export interface PlanUpdatedEvent extends BaseAgentScopeEvent {
+export interface PlanUpdatedEvent extends BaseAgenCopeEvent {
   type: "plan_updated";
   sessionId?: string;
   entries: PlanEntry[];
 }
 
-export interface PermissionRequestedEvent extends BaseAgentScopeEvent {
+export interface PermissionRequestedEvent extends BaseAgenCopeEvent {
   type: "permission_requested";
   sessionId?: string;
   requestId: string | number | null;
@@ -326,7 +326,7 @@ export interface PermissionRequestedEvent extends BaseAgentScopeEvent {
   reason?: string;
 }
 
-export interface UnsupportedRequestEvent extends BaseAgentScopeEvent {
+export interface UnsupportedRequestEvent extends BaseAgenCopeEvent {
   type: "unsupported_request";
   requestId: string | number | null;
   method: string;
@@ -338,7 +338,7 @@ export interface UnsupportedRequestEvent extends BaseAgentScopeEvent {
 
 export type ExtensionAuditStatus = "blocked" | "unsupported";
 
-export interface ExtensionAuditEvent extends BaseAgentScopeEvent {
+export interface ExtensionAuditEvent extends BaseAgenCopeEvent {
   type: "extension_audit";
   requestId: string | number | null;
   method: string;
@@ -348,7 +348,7 @@ export interface ExtensionAuditEvent extends BaseAgentScopeEvent {
   risk: ToolRisk;
 }
 
-export interface ErrorEvent extends BaseAgentScopeEvent {
+export interface ErrorEvent extends BaseAgenCopeEvent {
   type: "error";
   sessionId?: string;
   message: string;
@@ -356,14 +356,14 @@ export interface ErrorEvent extends BaseAgentScopeEvent {
   recoverable: boolean;
 }
 
-export interface ProcessLifecycleEvent extends BaseAgentScopeEvent {
+export interface ProcessLifecycleEvent extends BaseAgenCopeEvent {
   type: "process_lifecycle";
   phase: ProcessLifecyclePhase;
   summary: string;
   details?: unknown;
 }
 
-export interface RawAcpEvent extends BaseAgentScopeEvent {
+export interface RawAcpEvent extends BaseAgenCopeEvent {
   type: "raw_acp_event";
   sessionId?: string;
   method?: string;
@@ -386,7 +386,7 @@ export type SessionNotificationKind =
 
 export type SessionNotificationSeverity = "info" | "warning" | "error";
 
-export interface SessionNotificationEvent extends BaseAgentScopeEvent {
+export interface SessionNotificationEvent extends BaseAgenCopeEvent {
   type: "session_notification";
   sessionId?: string;
   kind: SessionNotificationKind;
@@ -395,7 +395,7 @@ export interface SessionNotificationEvent extends BaseAgentScopeEvent {
   details?: unknown;
 }
 
-export interface PermissionAuditEvent extends BaseAgentScopeEvent {
+export interface PermissionAuditEvent extends BaseAgenCopeEvent {
   type: "permission_audit";
   requestId: string | number | null;
   method: string;
@@ -405,7 +405,7 @@ export interface PermissionAuditEvent extends BaseAgentScopeEvent {
 
 export type PromptResultStatus = "complete" | "cancelled" | "error";
 
-export interface PromptResultEvent extends BaseAgentScopeEvent {
+export interface PromptResultEvent extends BaseAgenCopeEvent {
   type: "prompt_result";
   sessionId?: string;
   requestId?: string | number | null;
@@ -414,7 +414,7 @@ export interface PromptResultEvent extends BaseAgentScopeEvent {
   result?: unknown;
 }
 
-export interface SafetyAuditEvent extends BaseAgentScopeEvent {
+export interface SafetyAuditEvent extends BaseAgenCopeEvent {
   type: "safety_audit";
   action: SafetyAuditAction;
   target: string;
@@ -423,7 +423,7 @@ export interface SafetyAuditEvent extends BaseAgentScopeEvent {
   risk: ToolRisk;
 }
 
-export type AgentScopeEvent =
+export type AgenCopeEvent =
   | SessionReadyEvent
   | UserPromptEvent
   | AgentMessageChunkEvent
@@ -488,7 +488,7 @@ export interface ClientPermissionMessage {
   decision: "approved" | "denied";
 }
 
-export type AgentScopeClientMessage =
+export type AgenCopeClientMessage =
   | ClientPromptMessage
   | ClientResetSessionMessage
   | ClientLoadSessionMessage
@@ -498,16 +498,16 @@ export type AgentScopeClientMessage =
 export interface ServerStateMessage {
   schemaVersion?: number;
   type: "state";
-  state: AgentScopeState;
+  state: AgenCopeState;
 }
 
 export interface ServerEventMessage {
   schemaVersion?: number;
   type: "event";
-  event: AgentScopeEvent;
+  event: AgenCopeEvent;
 }
 
-export type AgentScopeServerMessage = ServerStateMessage | ServerEventMessage;
+export type AgenCopeServerMessage = ServerStateMessage | ServerEventMessage;
 
 export function makeEventId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random()
@@ -519,56 +519,56 @@ export type MessageValidationResult<T> =
   | { ok: true; message: T }
   | { ok: false; error: string };
 
-export function serializeClientMessage(message: AgentScopeClientMessage): string {
+export function serializeClientMessage(message: AgenCopeClientMessage): string {
   return JSON.stringify({
     ...message,
-    schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION
+    schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION
   });
 }
 
-export function versionAgentScopeEvent(event: AgentScopeEvent): AgentScopeEvent {
+export function versionAgenCopeEvent(event: AgenCopeEvent): AgenCopeEvent {
   return {
     ...event,
-    schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION
+    schemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION
   };
 }
 
-export function migrateAgentScopeEvent(value: unknown): AgentScopeEvent | null {
+export function migrateAgenCopeEvent(value: unknown): AgenCopeEvent | null {
   if (!isRecord(value)) {
     return null;
   }
   if (
     value.schemaVersion !== undefined &&
     value.schemaVersion !== 0 &&
-    value.schemaVersion !== AGENTSCOPE_EVENT_SCHEMA_VERSION
+    value.schemaVersion !== AGENCOPE_EVENT_SCHEMA_VERSION
   ) {
     return null;
   }
   const candidate = {
     ...value,
-    schemaVersion: AGENTSCOPE_EVENT_SCHEMA_VERSION
+    schemaVersion: AGENCOPE_EVENT_SCHEMA_VERSION
   };
-  return isAgentScopeEvent(candidate) ? candidate : null;
+  return isAgenCopeEvent(candidate) ? candidate : null;
 }
 
-export function serverStateMessage(state: AgentScopeState): ServerStateMessage {
+export function serverStateMessage(state: AgenCopeState): ServerStateMessage {
   return {
-    schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
     type: "state",
     state
   };
 }
 
-export function serverEventMessage(event: AgentScopeEvent): ServerEventMessage {
+export function serverEventMessage(event: AgenCopeEvent): ServerEventMessage {
   return {
-    schemaVersion: AGENTSCOPE_MESSAGE_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_MESSAGE_SCHEMA_VERSION,
     type: "event",
-    event: versionAgentScopeEvent(event)
+    event: versionAgenCopeEvent(event)
   };
 }
 
-export function parseClientMessageJson(value: string): MessageValidationResult<AgentScopeClientMessage> {
-  if (encodedBytes(value) > AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES) {
+export function parseClientMessageJson(value: string): MessageValidationResult<AgenCopeClientMessage> {
+  if (encodedBytes(value) > AGENCOPE_WS_MESSAGE_LIMIT_BYTES) {
     return { ok: false, error: "WebSocket message is too large." };
   }
   try {
@@ -578,7 +578,7 @@ export function parseClientMessageJson(value: string): MessageValidationResult<A
   }
 }
 
-export function parseServerMessageJson(value: unknown): AgentScopeServerMessage | null {
+export function parseServerMessageJson(value: unknown): AgenCopeServerMessage | null {
   if (typeof value !== "string") {
     return null;
   }
@@ -590,7 +590,7 @@ export function parseServerMessageJson(value: unknown): AgentScopeServerMessage 
   }
 }
 
-export function validateClientMessage(value: unknown): MessageValidationResult<AgentScopeClientMessage> {
+export function validateClientMessage(value: unknown): MessageValidationResult<AgenCopeClientMessage> {
   if (!isRecord(value)) {
     return { ok: false, error: "Invalid WebSocket message shape." };
   }
@@ -675,17 +675,17 @@ export function validateClientMessage(value: unknown): MessageValidationResult<A
   return { ok: false, error: "Unknown WebSocket message type." };
 }
 
-export function validateServerMessage(value: unknown): AgentScopeServerMessage | null {
+export function validateServerMessage(value: unknown): AgenCopeServerMessage | null {
   if (!isRecord(value) || !isSupportedSchemaVersion(value.schemaVersion)) {
     return null;
   }
   if (value.type === "state" && hasOnlyKeys(value, ["schemaVersion", "type", "state"])) {
-    return isAgentScopeState(value.state)
+    return isAgenCopeState(value.state)
       ? { type: "state", state: value.state, schemaVersion: schemaVersion(value) }
       : null;
   }
   if (value.type === "event" && hasOnlyKeys(value, ["schemaVersion", "type", "event"])) {
-    return isAgentScopeEvent(value.event)
+    return isAgenCopeEvent(value.event)
       ? { type: "event", event: value.event, schemaVersion: schemaVersion(value) }
       : null;
   }
@@ -697,24 +697,24 @@ function schemaVersion(value: Record<string, unknown>): number | undefined {
 }
 
 function isSupportedSchemaVersion(value: unknown): boolean {
-  return value === undefined || value === AGENTSCOPE_MESSAGE_SCHEMA_VERSION;
+  return value === undefined || value === AGENCOPE_MESSAGE_SCHEMA_VERSION;
 }
 
 function isSupportedEventSchemaVersion(value: unknown): boolean {
-  return value === undefined || value === AGENTSCOPE_EVENT_SCHEMA_VERSION;
+  return value === undefined || value === AGENCOPE_EVENT_SCHEMA_VERSION;
 }
 
 function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {
   return Object.keys(value).every((key) => keys.includes(key));
 }
 
-function isAgentScopeState(value: unknown): value is AgentScopeState {
+function isAgenCopeState(value: unknown): value is AgenCopeState {
   return isRecord(value) &&
     isConnectionState(value.connection) &&
     isPromptStatus(value.promptStatus) &&
     isSessionMetadata(value.session) &&
     isOptionalAcpConnectionMetadata(value.acp) &&
-    isAgentScopeReleaseMetadata(value.release) &&
+    isAgenCopeReleaseMetadata(value.release) &&
     isOptionalPromptQueuePolicy(value.promptQueuePolicy) &&
     typeof value.debugRaw === "boolean" &&
     typeof value.localOnly === "boolean" &&
@@ -735,11 +735,11 @@ function isOptionalPromptQueuePolicy(value: unknown): value is PromptQueuePolicy
     );
 }
 
-function isAgentScopeReleaseMetadata(value: unknown): value is AgentScopeReleaseMetadata {
+function isAgenCopeReleaseMetadata(value: unknown): value is AgenCopeReleaseMetadata {
   return isRecord(value) &&
     hasOnlyKeys(value, ["schemaVersion", "name", "version", "buildMode", "debugRaw", "acpProtocolVersion", "grokVersion"]) &&
-    value.schemaVersion === AGENTSCOPE_RELEASE_SCHEMA_VERSION &&
-    value.name === "AgentScope" &&
+    value.schemaVersion === AGENCOPE_RELEASE_SCHEMA_VERSION &&
+    value.name === "AgenCope" &&
     typeof value.version === "string" &&
     ["development", "production", "test"].includes(String(value.buildMode)) &&
     typeof value.debugRaw === "boolean" &&
@@ -771,8 +771,8 @@ function isSessionMetadata(value: unknown): value is SessionMetadata {
     isOptionalString(value.model);
 }
 
-function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
-  if (!isBaseAgentScopeEvent(value)) {
+function isAgenCopeEvent(value: unknown): value is AgenCopeEvent {
+  if (!isBaseAgenCopeEvent(value)) {
     return false;
   }
 
@@ -906,7 +906,7 @@ function isAgentScopeEvent(value: unknown): value is AgentScopeEvent {
   }
 }
 
-function isBaseAgentScopeEvent(value: unknown): value is Record<string, unknown> {
+function isBaseAgenCopeEvent(value: unknown): value is Record<string, unknown> {
   return isRecord(value) &&
     isSupportedEventSchemaVersion(value.schemaVersion) &&
     typeof value.id === "string" &&
@@ -973,7 +973,7 @@ function isNonNegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
-function isOptionalEventSource(value: unknown): value is AgentScopeEventSource | undefined {
+function isOptionalEventSource(value: unknown): value is AgenCopeEventSource | undefined {
   return value === undefined ||
     ["agent_scope", "acp", "client", "grok", "runtime"].includes(String(value));
 }

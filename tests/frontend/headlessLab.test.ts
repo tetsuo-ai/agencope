@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+  AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION,
   buildHeadlessCommand,
   defaultHeadlessOptions,
   isHeadlessRunApiResponse,
@@ -28,7 +28,7 @@ describe("headless lab command builder", () => {
       denyRules: "Bash(rm*)\nWrite(**)"
     });
 
-    expect(preview.schemaVersion).toBe(AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION);
+    expect(preview.schemaVersion).toBe(AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION);
     expect(preview.args).toEqual([
       "grok",
       "-p",
@@ -187,7 +187,7 @@ describe("headless lab command builder", () => {
   it("fetches and validates safe headless run responses", async () => {
     const preview = buildHeadlessCommand({ ...defaultHeadlessOptions(), executionMode: "run-safe" });
     const response = {
-      schemaVersion: AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION,
       ok: true,
       preview,
       exitCode: 0,

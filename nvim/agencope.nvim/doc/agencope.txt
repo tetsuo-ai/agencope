@@ -1,0 +1,68 @@
+*agencope.nvim* AgenCope local ACP runtime client for Neovim
+
+==============================================================================
+CONTENTS                                                     *agencope-contents*
+
+1. Overview                                      |agencope-overview|
+2. Commands                                      |agencope-commands|
+3. Configuration                                 |agencope-configuration|
+
+==============================================================================
+OVERVIEW                                                     *agencope-overview*
+
+AgenCope.nvim connects Neovim to the AgenCope local ACP runtime.
+
+AgenCope owns `grok agent stdio`, sessions, streaming events, tool calls,
+plans, permissions, errors, replay, and safety. This plugin renders those
+events in a Neovim split and sends prompt/session/permission commands back to
+the AgenCope bridge.
+
+==============================================================================
+COMMANDS                                                     *agencope-commands*
+
+                                                        *:AgenCopeOpen*
+:AgenCopeOpen
+        Open the AgenCope panel. Starts and connects by default.
+
+                                                        *:AgenCopeToggle*
+:AgenCopeToggle
+        Toggle the AgenCope panel.
+
+                                                        *:AgenCopePrompt*
+:AgenCopePrompt {text}
+        Send a prompt to Grok Build through AgenCope. Can be used with a
+        visual range to send selected text.
+
+                                                        *:AgenCopeReviewFile*
+:AgenCopeReviewFile
+        Ask Grok Build to review the current file.
+
+                                                        *:AgenCopeReviewDiff*
+:AgenCopeReviewDiff
+        Ask Grok Build to review the current git diff.
+
+                                                        *:AgenCopeCancel*
+:AgenCopeCancel
+        Cancel the running prompt.
+
+                                                        *:AgenCopeApprove*
+:AgenCopeApprove
+        Approve the newest pending permission request.
+
+                                                        *:AgenCopeDeny*
+:AgenCopeDeny
+        Deny the newest pending permission request.
+
+==============================================================================
+CONFIGURATION                                           *agencope-configuration*
+
+>
+  require("agencope").setup({
+    agencope_root = "/path/to/agencope",
+    workspace = vim.loop.cwd(),
+    port = 5179,
+    width = 58,
+  })
+<
+
+vim:tw=78:ts=8:noet:ft=help:norl:

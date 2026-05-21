@@ -1,6 +1,6 @@
 # Forking
 
-AgentScope is designed to be forked into custom Grok Build agent apps.
+AgenCope is designed to be forked into custom Grok Build agent apps.
 
 ## Rename The App
 
@@ -38,7 +38,7 @@ Add Markdown prompts under `examples/prompts/` and register UI templates through
 
 - Start from `examples/prompts/security-audit-readonly.md`.
 - Add panels for findings, affected files, and evidence while keeping raw ACP
-  payloads gated behind `AGENTSCOPE_DEBUG_RAW=1`.
+  payloads gated behind `AGENCOPE_DEBUG_RAW=1`.
 - Do not store secrets, raw logs, or screenshots without adding a matching
   threat-model update.
 

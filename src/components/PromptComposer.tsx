@@ -103,7 +103,7 @@ export function PromptComposer({
     setText(nextText);
     updateDraft(templateId, nextText);
     setFileReference("");
-    setFileReferenceWarning("Added text-only @file reference; AgentScope does not upload or read attachments yet.");
+    setFileReferenceWarning("Added text-only @file reference; AgenCope does not upload or read attachments yet.");
     textareaRef.current?.focus();
   };
 

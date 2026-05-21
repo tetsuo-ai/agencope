@@ -298,7 +298,7 @@ function localStateResponse(overrides: Record<string, unknown> = {}) {
       },
       privacy: {
         scope: "workspace",
-        stateDirectory: ".agentscope",
+        stateDirectory: ".agencope",
         rawPayloads: "disabled",
         clearHistory: "recent-sessions-and-replay-events"
       },

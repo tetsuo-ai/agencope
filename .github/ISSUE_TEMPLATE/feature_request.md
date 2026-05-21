@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an AgentScope feature
+about: Suggest an AgenCope feature
 title: "feat: "
 labels: enhancement
 ---
@@ -9,7 +9,7 @@ labels: enhancement
 
 ## Proposed Feature
 
-## AgentScope Area
+## AgenCope Area
 
 - [ ] ACP bridge
 - [ ] WebSocket bridge

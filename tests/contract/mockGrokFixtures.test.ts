@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { migrateAgentScopeEvent, type AgentScopeEvent } from "../../src/lib/events";
+import { migrateAgenCopeEvent, type AgenCopeEvent } from "../../src/lib/events";
 import { deterministicReplayFixture } from "../../src/lib/observability";
 
 const REQUIRED_NORMALIZED_EVENT_TYPES = [
@@ -23,10 +23,10 @@ const REQUIRED_NORMALIZED_EVENT_TYPES = [
   "process_lifecycle",
   "raw_acp_event",
   "error"
-] as const satisfies readonly AgentScopeEvent["type"][];
+] as const satisfies readonly AgenCopeEvent["type"][];
 
-type MissingEventTypes = Exclude<AgentScopeEvent["type"], typeof REQUIRED_NORMALIZED_EVENT_TYPES[number]>;
-type UnexpectedEventTypes = Exclude<typeof REQUIRED_NORMALIZED_EVENT_TYPES[number], AgentScopeEvent["type"]>;
+type MissingEventTypes = Exclude<AgenCopeEvent["type"], typeof REQUIRED_NORMALIZED_EVENT_TYPES[number]>;
+type UnexpectedEventTypes = Exclude<typeof REQUIRED_NORMALIZED_EVENT_TYPES[number], AgenCopeEvent["type"]>;
 const exhaustiveEventTypeCheck: Record<MissingEventTypes | UnexpectedEventTypes, never> = {};
 
 const MOCK_GROK_ERROR_MODES = [
@@ -61,7 +61,7 @@ describe("mock Grok deterministic fixtures", () => {
     const fixtureTypes = fixture.map((event) => event.type);
 
     expect(fixtureTypes).toEqual(REQUIRED_NORMALIZED_EVENT_TYPES);
-    expect(fixture.map((event) => migrateAgentScopeEvent(event)?.type)).toEqual(REQUIRED_NORMALIZED_EVENT_TYPES);
+    expect(fixture.map((event) => migrateAgenCopeEvent(event)?.type)).toEqual(REQUIRED_NORMALIZED_EVENT_TYPES);
   });
 
   it("keeps every mock Grok mode explicit and covered by tests", () => {

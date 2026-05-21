@@ -1,6 +1,6 @@
-# I built AgentScope: a starter kit for ACP-powered Grok Build agent apps
+# I built AgenCope: a starter kit for ACP-powered Grok Build agent apps
 
-`grok agent stdio` is powerful, but raw JSON-RPC is not a product. AgentScope
+`grok agent stdio` is powerful, but raw JSON-RPC is not a product. AgenCope
 turns the ACP stream into a forkable React + Node dashboard that developers can
 customize for review consoles, audit dashboards, migration assistants, release
 checklists, observability views, and evaluation harnesses.
@@ -25,7 +25,7 @@ grok agent stdio
 ```
 
 The browser never owns the local process. The Node bridge owns Grok Build,
-normalizes ACP updates, and streams AgentScope events to the UI.
+normalizes ACP updates, and streams AgenCope events to the UI.
 
 ## Live Demo
 
@@ -46,7 +46,7 @@ normalizes ACP updates, and streams AgentScope events to the UI.
 
 ## Safety Defaults
 
-AgentScope binds locally, refuses non-localhost origins, does not use `--yolo`
+AgenCope binds locally, refuses non-localhost origins, does not use `--yolo`
 by default, hides raw ACP payloads unless explicitly enabled, and blocks unknown
 host requests by default.
 

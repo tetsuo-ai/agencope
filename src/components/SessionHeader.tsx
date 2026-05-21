@@ -1,8 +1,8 @@
 import { Check, Clipboard, Database, LoaderCircle, Shield, WifiOff } from "lucide-react";
-import type { AgentScopeState } from "../lib/events";
+import type { AgenCopeState } from "../lib/events";
 
 interface SessionHeaderProps {
-  state: AgentScopeState;
+  state: AgenCopeState;
   copied: boolean;
   onCopySession: () => void;
 }
@@ -13,7 +13,7 @@ export function SessionHeader({ state, copied, onCopySession }: SessionHeaderPro
   return (
     <div className="session-header">
       <div>
-        <p className="eyebrow">AgentScope</p>
+        <p className="eyebrow">AgenCope</p>
         <h1>Grok Build ACP cockpit</h1>
       </div>
       <div className="header-meta">
@@ -37,7 +37,7 @@ export function SessionHeader({ state, copied, onCopySession }: SessionHeaderPro
           raw {state.debugRaw ? "on" : "off"}
         </span>
         <span className="badge">
-          AgentScope v{state.release.version}
+          AgenCope v{state.release.version}
         </span>
         <span className="badge">
           build {state.release.buildMode}

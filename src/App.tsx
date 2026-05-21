@@ -51,10 +51,10 @@ import { ThoughtPanel } from "./components/ThoughtPanel";
 import { ToolCallTimeline } from "./components/ToolCallTimeline";
 import type { TimelineEntry } from "./components/TimelineItem";
 import type { BackgroundTaskSummary } from "./lib/backgroundTasks";
-import { connectAgentScope, httpApiUrl, type AgentScopeConnection } from "./lib/client";
+import { connectAgenCope, httpApiUrl, type AgenCopeConnection } from "./lib/client";
 import {
-  AGENTSCOPE_BROWSER_STORAGE_KEY,
-  AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS,
+  AGENCOPE_BROWSER_STORAGE_KEY,
+  AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS,
   addCommandHistory,
   addPromptHistory,
   addRecentSession,
@@ -83,8 +83,8 @@ import { fetchHookPluginSnapshot } from "./lib/hooksPlugins";
 import { dispatchRegisteredEventHandlers, getPromptTemplates } from "./lib/extensions";
 import {
   makeEventId,
-  type AgentScopeEvent,
-  type AgentScopeState,
+  type AgenCopeEvent,
+  type AgenCopeState,
   type MemoryRuntimeEvent,
   type ToolRisk
 } from "./lib/events";
@@ -114,7 +114,7 @@ import { fetchMcpSnapshot, type McpApiSnapshot } from "./lib/mcp";
 import { fetchMemoryPreview, fetchMemorySnapshot } from "./lib/memory";
 import {
   fetchDiagnosticsSnapshot,
-  type AgentScopeDiagnosticsSnapshot
+  type AgenCopeDiagnosticsSnapshot
 } from "./lib/observability";
 import type { MemoryApiSnapshot, MemoryMetadataItem, MemoryPreviewApiResponse } from "../server/memory";
 import { createSlashCommandDefinitions, parsePromptInput } from "./lib/slashCommands";
@@ -138,8 +138,8 @@ import type { DoctorReport } from "./lib/setupDoctor";
 import { normalizeTimelineQuery, type TimelineFilterKey, type TimelineFilterState } from "./lib/timeline";
 
 type DashboardAction =
-  | { type: "state"; state: AgentScopeState }
-  | { type: "event"; event: AgentScopeEvent }
+  | { type: "state"; state: AgenCopeState }
+  | { type: "event"; event: AgenCopeEvent }
   | { type: "clearRun" };
 
 export function copySessionToClipboard(
@@ -219,7 +219,7 @@ function permissionRulesFromConfig(snapshot: ConfigOverviewSnapshot | null): Per
   };
 }
 
-function isMemoryRuntimeEvent(event: AgentScopeEvent): event is MemoryRuntimeEvent {
+function isMemoryRuntimeEvent(event: AgenCopeEvent): event is MemoryRuntimeEvent {
   return event.type === "memory_runtime";
 }
 
@@ -241,7 +241,7 @@ export function App() {
   const [grokSessionReplayLoadingKey, setGrokSessionReplayLoadingKey] = useState<string | null>(null);
   const [grokSessionsError, setGrokSessionsError] = useState("");
   const [grokSessionReplayError, setGrokSessionReplayError] = useState("");
-  const [diagnosticsSnapshot, setDiagnosticsSnapshot] = useState<AgentScopeDiagnosticsSnapshot | null>(null);
+  const [diagnosticsSnapshot, setDiagnosticsSnapshot] = useState<AgenCopeDiagnosticsSnapshot | null>(null);
   const [diagnosticsLoading, setDiagnosticsLoading] = useState(false);
   const [diagnosticsError, setDiagnosticsError] = useState("");
   const [mcpSnapshot, setMcpSnapshot] = useState<McpApiSnapshot | null>(null);
@@ -283,7 +283,7 @@ export function App() {
     browserStorageLoad.state.ui.timeline.scrollAnchorId
   );
   const browserStorageRef = useRef<BrowserStorageState>(browserStorageState);
-  const connectionRef = useRef<AgentScopeConnection | null>(null);
+  const connectionRef = useRef<AgenCopeConnection | null>(null);
   const diagnosticsRequestIdRef = useRef(0);
   const restoredSessionIdsRef = useRef<Set<string>>(new Set());
   const templates = useMemo(() => getPromptTemplates(), []);
@@ -340,7 +340,7 @@ export function App() {
     let reconnectTimer: number | undefined;
 
     const connect = () => {
-      connectionRef.current = connectAgentScope({
+      connectionRef.current = connectAgenCope({
         onState: (serverState) => dispatch({ type: "state", state: serverState }),
         onEvent: (event) => dispatch({ type: "event", event }),
         onClose: () => {
@@ -556,7 +556,7 @@ export function App() {
     toolName?: string
   ) => {
     const target = toolName ? `${serverName}/${toolName}` : serverName;
-    const summary = `MCP ${formatMcpAction(action)} is unsupported for ${target}. AgentScope keeps live MCP actions fail-closed until ACP exposes a safe control surface.`;
+    const summary = `MCP ${formatMcpAction(action)} is unsupported for ${target}. AgenCope keeps live MCP actions fail-closed until ACP exposes a safe control surface.`;
     dispatch({
       type: "event",
       event: {
@@ -575,7 +575,7 @@ export function App() {
     action: ConfigOverviewUnsupportedAction,
     target: ModelMetadata | ThemeMetadata
   ) => {
-    const summary = `Config ${formatConfigAction(action)} is unsupported for ${target.label}. AgentScope keeps model and theme mutation fail-closed until Grok exposes a safe control surface.`;
+    const summary = `Config ${formatConfigAction(action)} is unsupported for ${target.label}. AgenCope keeps model and theme mutation fail-closed until Grok exposes a safe control surface.`;
     dispatch({
       type: "event",
       event: {
@@ -594,7 +594,7 @@ export function App() {
     action: HeadlessLabUnsupportedAction,
     preview: HeadlessCommandPreview
   ) => {
-    const summary = `Headless ${formatHeadlessAction(action)} is unsupported for ${preview.executionMode}. AgentScope keeps browser-started headless commands fail-closed until a safe backend run contract exists.`;
+    const summary = `Headless ${formatHeadlessAction(action)} is unsupported for ${preview.executionMode}. AgenCope keeps browser-started headless commands fail-closed until a safe backend run contract exists.`;
     dispatch({
       type: "event",
       event: {
@@ -614,7 +614,7 @@ export function App() {
     action: MemoryUnsupportedAction
   ) => {
     const operation: ToolRisk = action === "open" ? "read" : "write";
-    const summary = `Memory ${action} is unsupported for ${item.title}. AgentScope requires explicit redacted open, edit, and delete workflows and keeps unsafe memory actions fail-closed until a safe trust workflow is implemented.`;
+    const summary = `Memory ${action} is unsupported for ${item.title}. AgenCope requires explicit redacted open, edit, and delete workflows and keeps unsafe memory actions fail-closed until a safe trust workflow is implemented.`;
     dispatch({
       type: "event",
       event: {
@@ -651,7 +651,7 @@ export function App() {
     target: PluginMetadata | HookMetadata | null
   ) => {
     const auditTarget = formatHookPluginTarget(target);
-    const summary = `Hook/plugin ${formatHookPluginAction(action)} is unsupported for ${auditTarget}. AgentScope keeps hook and plugin mutations fail-closed until a safe trust workflow is implemented.`;
+    const summary = `Hook/plugin ${formatHookPluginAction(action)} is unsupported for ${auditTarget}. AgenCope keeps hook and plugin mutations fail-closed until a safe trust workflow is implemented.`;
     dispatch({
       type: "event",
       event: {
@@ -671,7 +671,7 @@ export function App() {
     target: SkillMetadata | AgentRoleMetadata | PersonaMetadata | SubagentTaskNode | null
   ) => {
     const auditTarget = formatSkillsAgentsTarget(target);
-    const summary = `Skill/subagent ${formatSkillsAgentsAction(action)} is unsupported for ${auditTarget}. AgentScope keeps skill invocation, subagent spawning, and worktree mutation fail-closed until Grok exposes a safe control surface.`;
+    const summary = `Skill/subagent ${formatSkillsAgentsAction(action)} is unsupported for ${auditTarget}. AgenCope keeps skill invocation, subagent spawning, and worktree mutation fail-closed until Grok exposes a safe control surface.`;
     dispatch({
       type: "event",
       event: {
@@ -690,7 +690,7 @@ export function App() {
     action: SessionUnsupportedAction,
     session: LocalStateSessionRecord
   ) => {
-    const summary = `Session ${action} is unsupported for ${session.sessionId}. AgentScope keeps session ${action} fail-closed until Grok exposes a safe session extension method.`;
+    const summary = `Session ${action} is unsupported for ${session.sessionId}. AgenCope keeps session ${action} fail-closed until Grok exposes a safe session extension method.`;
     dispatch({
       type: "event",
       event: {
@@ -709,7 +709,7 @@ export function App() {
     point: GrokSessionRewindPoint,
     replay: GrokSessionReplaySnapshot
   ) => {
-    const summary = `Session rewind is unsupported for ${replay.sessionId} at replay line ${point.line}. AgentScope shows rewind points as destructive actions and keeps the mutation fail-closed until Grok exposes a safe rewind control surface.`;
+    const summary = `Session rewind is unsupported for ${replay.sessionId} at replay line ${point.line}. AgenCope shows rewind points as destructive actions and keeps the mutation fail-closed until Grok exposes a safe rewind control surface.`;
     dispatch({
       type: "event",
       event: {
@@ -729,7 +729,7 @@ export function App() {
     action: BackgroundTaskUnsupportedAction,
     task: BackgroundTaskSummary
   ) => {
-    const summary = `Task ${action.replace("-", " ")} is unsupported for ${task.taskId ?? task.id}. AgentScope keeps browser task controls fail-closed until Grok exposes a safe task control surface.`;
+    const summary = `Task ${action.replace("-", " ")} is unsupported for ${task.taskId ?? task.id}. AgenCope keeps browser task controls fail-closed until Grok exposes a safe task control surface.`;
     dispatch({
       type: "event",
       event: {
@@ -778,10 +778,10 @@ export function App() {
     try {
       await deleteLocalStateSnapshot();
       setLocalStateSnapshot(await fetchLocalStateSnapshot());
-      emitSafetyAudit("local_state_delete", ".agentscope", "deleted", "Deleted workspace AgentScope local state.");
+      emitSafetyAudit("local_state_delete", ".agencope", "deleted", "Deleted workspace AgenCope local state.");
     } catch (error) {
       setLocalStateError(error instanceof Error ? error.message : "Local state could not be deleted.");
-      emitSafetyAudit("local_state_delete", ".agentscope", "failed", "Local state deletion failed.");
+      emitSafetyAudit("local_state_delete", ".agencope", "failed", "Local state deletion failed.");
     } finally {
       setLocalStateLoading(false);
     }
@@ -800,15 +800,15 @@ export function App() {
       });
       emitSafetyAudit(
         "local_state_clear_history",
-        ".agentscope/history",
+        ".agencope/history",
         "deleted",
-        "Cleared current workspace AgentScope recent sessions and replay events."
+        "Cleared current workspace AgenCope recent sessions and replay events."
       );
     } catch (error) {
       setLocalStateError(error instanceof Error ? error.message : "Local state history could not be cleared.");
       emitSafetyAudit(
         "local_state_clear_history",
-        ".agentscope/history",
+        ".agencope/history",
         "failed",
         "Local state history clear failed."
       );
@@ -822,7 +822,7 @@ export function App() {
     const next = defaultBrowserStorageState();
     browserStorageRef.current = next;
     setBrowserStorageState(next);
-    setStorageWarning("Browser AgentScope state was reset.");
+    setStorageWarning("Browser AgenCope state was reset.");
     dispatch({ type: "clearRun" });
     setDoctorReport(null);
     setDoctorError("");
@@ -843,7 +843,7 @@ export function App() {
     setTimelineFilters(next.ui.timeline.filters);
     setFollowStream(next.ui.timeline.followStream);
     setScrollAnchorId(next.ui.timeline.scrollAnchorId);
-    emitSafetyAudit("browser_state_reset", "browser storage", "deleted", "Reset AgentScope browser state.");
+    emitSafetyAudit("browser_state_reset", "browser storage", "deleted", "Reset AgenCope browser state.");
   };
 
   useEffect(() => {
@@ -860,14 +860,14 @@ export function App() {
 
   useEffect(() => {
     const storageKeys = new Set([
-      AGENTSCOPE_BROWSER_STORAGE_KEY,
-      ...AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS
+      AGENCOPE_BROWSER_STORAGE_KEY,
+      ...AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS
     ]);
     const syncBrowserState = (event: StorageEvent) => {
       if (event.key && !storageKeys.has(event.key)) {
         return;
       }
-      applyLoadedBrowserStorage(loadBrowserStorage(), "Browser AgentScope state changed in another tab.");
+      applyLoadedBrowserStorage(loadBrowserStorage(), "Browser AgenCope state changed in another tab.");
     };
 
     window.addEventListener("storage", syncBrowserState);
@@ -1119,13 +1119,13 @@ export function App() {
     updateTimelineState({ scrollAnchorId: entryId });
   };
 
-  const importReplayEvents = (events: AgentScopeEvent[]) => {
+  const importReplayEvents = (events: AgenCopeEvent[]) => {
     if (events.length === 0) {
       return;
     }
 
     const batchId = makeEventId("replay-import");
-    const replayedEvents: AgentScopeEvent[] = events.map((event, index) => ({
+    const replayedEvents: AgenCopeEvent[] = events.map((event, index) => ({
       ...event,
       id: `${batchId}-${index}-${event.id}`
     }));

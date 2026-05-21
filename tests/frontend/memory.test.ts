@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+  AGENCOPE_MEMORY_API_SCHEMA_VERSION,
   fetchMemoryPreview,
   fetchMemorySnapshot,
   validateMemoryApiResponse,
@@ -128,7 +128,7 @@ describe("memory browser API", () => {
 
 function memorySnapshot() {
   return {
-    schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_MEMORY_API_SCHEMA_VERSION,
     enabled: true,
     status: "enabled",
     root: "~/.grok/memory",
@@ -185,7 +185,7 @@ function memorySnapshot() {
 
 function memoryPreview() {
   return {
-    schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_MEMORY_API_SCHEMA_VERSION,
     itemId: "global-memory",
     title: "Global MEMORY.md",
     sourcePath: "~/.grok/memory/MEMORY.md",

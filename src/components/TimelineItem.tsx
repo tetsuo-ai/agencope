@@ -1,5 +1,5 @@
 import { AlertTriangle, Brain, CheckSquare, Circle, FileText, Shield, Terminal, Wrench } from "lucide-react";
-import type { AgentScopeEvent, ToolCallAnnotation } from "../lib/events";
+import type { AgenCopeEvent, ToolCallAnnotation } from "../lib/events";
 import { getTimelineRenderers } from "../lib/extensions";
 import type { ToolRisk } from "../lib/events";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -98,15 +98,15 @@ function compactAnnotationOutput(value: string): string {
   return value.length > 80 ? `${value.slice(0, 77)}...` : value;
 }
 
-function eventFromPayload(payload: unknown): AgentScopeEvent | null {
+function eventFromPayload(payload: unknown): AgenCopeEvent | null {
   if (!payload || typeof payload !== "object") {
     return null;
   }
-  const candidate = payload as Partial<AgentScopeEvent>;
+  const candidate = payload as Partial<AgenCopeEvent>;
   return typeof candidate.id === "string" &&
     typeof candidate.type === "string" &&
     typeof candidate.timestamp === "string"
-    ? candidate as AgentScopeEvent
+    ? candidate as AgenCopeEvent
     : null;
 }
 

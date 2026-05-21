@@ -1,6 +1,6 @@
 # E2E Coverage
 
-AgentScope requires 100% end-to-end user-flow coverage before any user-facing
+AgenCope requires 100% end-to-end user-flow coverage before any user-facing
 TODO row can be called complete.
 
 The executable source is `docs/e2e-coverage-matrix.json`. Each TODO section is

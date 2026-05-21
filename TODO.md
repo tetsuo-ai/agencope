@@ -1,12 +1,12 @@
-# AgentScope TODO: Complete Product Build
+# AgenCope TODO: Complete Product Build
 
-AgentScope is a complete local Grok Build ACP cockpit and forkable reference app.
+AgenCope is a complete local Grok Build ACP cockpit and forkable reference app.
 It embeds Grok through `grok agent stdio`, streams ACP and Grok extension activity
 into a browser UI, and gives developers a polished surface for watching,
 steering, auditing, replaying, testing, and forking Grok-powered agent apps.
 
 This file is the source of truth for the full build. Do not describe the product
-as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgentScope.
+as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgenCope.
 
 ## Non-Negotiables
 
@@ -21,7 +21,7 @@ as an MVP, public alpha, demo shell, or roadmap-only prototype. Build AgentScope
 - [x] Keep local-only binding by default.
 - [x] Start Grok with `grok agent stdio`.
 - [x] Never enable `--yolo` by default.
-- [x] Keep raw ACP payloads disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] Keep raw ACP payloads disabled unless `AGENCOPE_DEBUG_RAW=1`.
 - [x] Fail closed on every unsupported ACP or Grok extension request and render
   the denial visibly in the UI.
 - [x] Keep 100% statements, branches, functions, and lines coverage thresholds.
@@ -64,7 +64,7 @@ verification, and contract coverage exist together.
 - [x] Create `scripts/check-e2e-coverage.ts`, add
   `npm run check:e2e-coverage`, and fail when any user-facing TODO row lacks
   end-to-end coverage or an explicit non-browser contract test.
-- [x] Create schema contract files for AgentScope events, WebSocket messages,
+- [x] Create schema contract files for AgenCope events, WebSocket messages,
   HTTP endpoints, export bundles, replay bundles, local state, and extension
   APIs.
 - [x] Create `scripts/check-schema-contract.ts`, add `npm run check:schemas`,
@@ -87,7 +87,7 @@ verification, and contract coverage exist together.
 
 ## Source Documentation Coverage
 
-Every documented Grok feature must map to an AgentScope surface, backend path,
+Every documented Grok feature must map to an AgenCope surface, backend path,
 test path, and user-facing documentation. The coverage matrix must be executable
 so new Grok docs cannot be ignored.
 
@@ -97,7 +97,7 @@ so new Grok docs cannot be ignored.
   `heading`, `requiredBehavior`, `uiSurface`, `serverSurface`, `tests`,
   `docs`, `status`, and `notes`.
 - [x] Create `scripts/check-grok-doc-coverage.ts` to fail when any source
-  heading has no mapped AgentScope behavior, tests, and docs.
+  heading has no mapped AgenCope behavior, tests, and docs.
 - [x] Add `npm run check:grok-docs` and include it in `npm run test:all`.
 - [x] Snapshot the local Grok docs inventory with file path, line count, hash,
   and Grok version when available.
@@ -107,7 +107,7 @@ so new Grok docs cannot be ignored.
   gains unmapped child headings, or maps only to placeholder UI.
 - [x] Record source availability and fallback behavior when local Grok docs are
   missing, partially installed, or from an unsupported Grok version.
-- [x] Keep a compatibility matrix for AgentScope version, Grok version, ACP
+- [x] Keep a compatibility matrix for AgenCope version, Grok version, ACP
   protocol version, Node version, browser targets, and supported OS families.
 
 ### Required Local Grok Sources
@@ -209,7 +209,7 @@ so new Grok docs cannot be ignored.
   extension guidance, logs, markers, and hook philosophy.
 - [x] Cover `~/.grok/bundled/agents/general-purpose.md`,
   `~/.grok/bundled/agents/explore.md`, and `~/.grok/bundled/agents/plan.md`:
-  built-in role descriptions, capabilities, and how they appear in AgentScope.
+  built-in role descriptions, capabilities, and how they appear in AgenCope.
 - [x] Cover `~/.grok/installed-plugins/dad-c158600c/README.md`: DAD install,
   commands, modes, runtime data, safety boundaries, doctor checks, validation,
   and evidence-gated supervision.
@@ -222,9 +222,9 @@ so new Grok docs cannot be ignored.
   redaction layer, diagnostics, and WebSocket API.
 - [x] Split frontend modules into normalized event store, timeline selectors,
   command registry, panel registry, fixture/demo mode, and UI components.
-- [x] Define a stable AgentScope event schema for all ACP and Grok extension
+- [x] Define a stable AgenCope event schema for all ACP and Grok extension
   events.
-- [x] Version the AgentScope event schema and provide migrations for replay
+- [x] Version the AgenCope event schema and provide migrations for replay
   bundles, exported transcripts, local state, and older saved sessions.
 - [x] Validate every WebSocket, HTTP, JSON-RPC, import, export, and local-state
   payload at the boundary before it reaches app logic.
@@ -234,7 +234,7 @@ so new Grok docs cannot be ignored.
   client IDs, session IDs, and source labels wherever the source data supports
   them.
 - [x] Store enough metadata to replay sessions deterministically without Grok.
-- [x] Define `.agentscope/` local state schemas, migrations, retention policy,
+- [x] Define `.agencope/` local state schemas, migrations, retention policy,
   corruption recovery, backup/export behavior, and safe deletion behavior.
 - [x] Define browser storage policy for prompt drafts, UI preferences, selected
   panels, recent sessions, and demo fixtures without storing secrets.
@@ -273,7 +273,7 @@ so new Grok docs cannot be ignored.
   calls, memory events, hook events, plugin events, subagent events, model
   changes, compaction, rewind, sharing, and telemetry/status events when Grok
   exposes them.
-- [x] Preserve raw payloads only when `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] Preserve raw payloads only when `AGENCOPE_DEBUG_RAW=1`.
 - [x] Apply size limits, truncation metadata, redaction, and copy/export guards
   to raw payloads, normalized args, command output, stderr, and tool results.
 - [x] Add a typed router for every documented Grok `x.ai/*` extension category:
@@ -282,7 +282,7 @@ so new Grok docs cannot be ignored.
   share session.
 - [x] Add extension-router capability discovery, method allowlists, request
   schemas, response schemas, error schemas, and audit events.
-- [x] For extension methods AgentScope cannot safely execute yet, fail closed
+- [x] For extension methods AgenCope cannot safely execute yet, fail closed
   with a visible timeline event, inspector details, and test coverage.
 - [x] Add multi-client routing support for `_meta.targetClientId`.
 - [x] Ensure multi-client routing prevents cross-client leaks of prompts,
@@ -302,7 +302,7 @@ so new Grok docs cannot be ignored.
   port availability, local bind address, env vars, raw debug mode, and sandbox
   availability.
 - [x] Check supported OS, browser support, filesystem permissions, workspace
-  readability, `.agentscope/` writability when local state is enabled, disk
+  readability, `.agencope/` writability when local state is enabled, disk
   space, lockfile/package integrity, Playwright browser install, and CI/runtime
   parity.
 - [x] Detect missing Grok install and render the official install command from
@@ -325,7 +325,7 @@ so new Grok docs cannot be ignored.
 
 ## UI Vision
 
-AgentScope must feel like a Grok Build ACP cockpit: a dense, beautiful local
+AgenCope must feel like a Grok Build ACP cockpit: a dense, beautiful local
 operations console for live agent runs. The center timeline is the product. The
 side panels explain, steer, and audit the timeline.
 
@@ -449,7 +449,7 @@ side panels explain, steer, and audit the timeline.
 - [x] Load a session from the browser UI with clear failure states.
 - [x] Render session metadata: title, model, timestamps, message count, parent,
   turn count, token usage, and disk footprint.
-- [x] Replay `updates.jsonl` into the AgentScope timeline.
+- [x] Replay `updates.jsonl` into the AgenCope timeline.
 - [x] Replay sessions with stable ordering, deterministic IDs, schema
   migrations, redaction, malformed-entry quarantine, and progress reporting for
   large files.
@@ -485,7 +485,7 @@ side panels explain, steer, and audit the timeline.
   handling.
 - [x] Add `/btw` behavior if ACP exposes it; otherwise record as unsupported.
 - [x] Add `/theme`, `/mcps`, `/hooks`, `/plugins`, `/memory`, `/plan`, and
-  `/terminal-setup` palette actions that open AgentScope panels.
+  `/terminal-setup` palette actions that open AgenCope panels.
 - [x] Add tests for autocomplete, command routing, unsupported commands, and
   keyboard behavior.
 
@@ -578,7 +578,7 @@ side panels explain, steer, and audit the timeline.
   source, status, output, and child session link.
 - [x] Render subagent depth warnings.
 - [x] Represent worktree-isolated subagent sessions without creating worktrees
-  from AgentScope by default.
+  from AgenCope by default.
 - [x] Add tests for priority, conflicts, missing persona fail-closed behavior,
   task completion, task failure, and nested task display.
 
@@ -680,7 +680,7 @@ side panels explain, steer, and audit the timeline.
 
 - [x] Add a normalized event log with filters, search, timestamps, durations,
   sequence numbers, source, severity, and correlation IDs.
-- [x] Add raw payload inspector gated by `AGENTSCOPE_DEBUG_RAW=1`.
+- [x] Add raw payload inspector gated by `AGENCOPE_DEBUG_RAW=1`.
 - [x] Add redaction tests for raw payloads.
 - [x] Add server diagnostics for stdio, WebSocket, HTTP health, process state,
   reconnect attempts, and active clients.
@@ -707,9 +707,9 @@ side panels explain, steer, and audit the timeline.
   WebSocket clients and React state updates.
 - [x] Add bounded retention for in-memory events, local state, debug logs,
   exports, screenshots, and replay fixtures.
-- [x] Add user controls to clear local AgentScope state, prompt history, recent
+- [x] Add user controls to clear local AgenCope state, prompt history, recent
   workspaces, cached diagnostics, demo state, and replay imports.
-- [x] Add `.agentscope/` corruption recovery, schema migration, version
+- [x] Add `.agencope/` corruption recovery, schema migration, version
   rollback handling, and safe deletion.
 - [x] Add browser storage migration, reset, disabled-storage, private browsing,
   quota exceeded, and multi-tab behavior.
@@ -769,9 +769,9 @@ side panels explain, steer, and audit the timeline.
 
 ## Release, Distribution, And Compatibility
 
-- [x] Define AgentScope versioning, release branch/tag policy, changelog format,
+- [x] Define AgenCope versioning, release branch/tag policy, changelog format,
   compatibility matrix, and rollback guidance.
-- [x] Display AgentScope version, Grok version, ACP protocol version, build
+- [x] Display AgenCope version, Grok version, ACP protocol version, build
   mode, and debug/raw state in health output and the UI.
 - [x] Add `docs/release.md` steps for deterministic validation, real-Grok
   smoke, screenshots, audit, changelog, tags, GitHub release notes, and
@@ -888,7 +888,7 @@ These commands must pass before any section is called complete:
 
 - [x] Every local Grok source document listed above is mapped in
   `docs/grok-feature-matrix.json`.
-- [x] Every mapped source row has an AgentScope UI surface, backend surface,
+- [x] Every mapped source row has an AgenCope UI surface, backend surface,
   tests, and docs.
 - [x] Every ACP and documented Grok extension behavior is either implemented or
   fails closed with visible UI and tests.

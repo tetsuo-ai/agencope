@@ -1,10 +1,10 @@
 import { RefreshCcw, Wifi } from "lucide-react";
-import type { AgentScopeState } from "../lib/events";
-import type { AgentScopeDiagnosticsSnapshot } from "../lib/observability";
+import type { AgenCopeState } from "../lib/events";
+import type { AgenCopeDiagnosticsSnapshot } from "../lib/observability";
 
 interface ConnectionRecoveryPanelProps {
-  state: AgentScopeState;
-  diagnostics: AgentScopeDiagnosticsSnapshot | null;
+  state: AgenCopeState;
+  diagnostics: AgenCopeDiagnosticsSnapshot | null;
   loading: boolean;
   error: string;
   onRefresh: () => void;

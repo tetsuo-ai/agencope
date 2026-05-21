@@ -52,12 +52,12 @@ import { TimelineItem, type TimelineEntry } from "../../src/components/TimelineI
 import { ToolCallTimeline } from "../../src/components/ToolCallTimeline";
 import { initialServerState } from "../../src/lib/dashboardState";
 import {
-  AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+  AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
   PROMPT_DRAFT_MAX_CHARS
 } from "../../src/lib/browserStorage";
 import { dadUnavailable } from "../../src/lib/featureFixtures";
 import {
-  AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+  AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION,
   buildHeadlessCommand,
   defaultHeadlessOptions
 } from "../../src/lib/headlessLab";
@@ -72,7 +72,7 @@ import { promptTemplates } from "../../src/lib/promptTemplates";
 import { defaultTimelineControlsState } from "../../src/lib/timeline";
 import type {
   AgentMessageChunkEvent,
-  AgentScopeEvent,
+  AgenCopeEvent,
   AgentThoughtChunkEvent,
   PermissionRequestedEvent,
   ToolCallEvent
@@ -98,7 +98,7 @@ describe("dashboard components", () => {
     expect(container.querySelector(".app-frame")).toHaveClass("density-comfortable");
     expect(container.querySelector(".app-frame")).toHaveClass("theme-dark");
     expect(screen.getByRole("banner")).toHaveTextContent("Header slot");
-    expect(screen.getByRole("navigation", { name: "AgentScope navigation and setup" })).toHaveTextContent("Left rail slot");
+    expect(screen.getByRole("navigation", { name: "AgenCope navigation and setup" })).toHaveTextContent("Left rail slot");
     expect(screen.getByRole("main", { name: "Agent run timeline" })).toHaveTextContent("Timeline slot");
     expect(screen.getByRole("complementary", { name: "Selected event inspector" })).toHaveTextContent("Inspector slot");
     expect(container.querySelector(".inspector-drawer")).toHaveAttribute("open");
@@ -153,13 +153,13 @@ describe("dashboard components", () => {
           localOnly: true,
           session: {
             sessionId: "session-1",
-            workspace: "/home/tetsuo/git/agentscope"
+            workspace: "/home/tetsuo/git/agencope"
           }
         }}
         templates={promptTemplates}
         recentSessionCount={3}
         recentWorkspaces={[{
-          path: "/home/tetsuo/git/agentscope",
+          path: "/home/tetsuo/git/agencope",
           lastSessionId: "session-1",
           updatedAt: "2026-05-18T00:00:00.000Z"
         }]}
@@ -172,7 +172,7 @@ describe("dashboard components", () => {
     );
 
     expect(screen.getByRole("navigation", { name: /primary cockpit navigation/i })).toBeInTheDocument();
-    expect(screen.getAllByText(".../tetsuo/git/agentscope").length).toBeGreaterThan(1);
+    expect(screen.getAllByText(".../tetsuo/git/agencope").length).toBeGreaterThan(1);
     expect(screen.getByLabelText(/recent workspaces/i)).toHaveTextContent("session-1");
     fireEvent.click(screen.getByRole("button", { name: /Sessions/i }));
     fireEvent.click(screen.getByRole("button", { name: /Saved runs/i }));
@@ -450,7 +450,7 @@ describe("dashboard components", () => {
 
   it("maps timeline event metadata, truncates long text, and limits retained events", () => {
     const longMessage = "x".repeat(170);
-    const manyEvents: AgentScopeEvent[] = Array.from({ length: 151 }, (_, index) => ({
+    const manyEvents: AgenCopeEvent[] = Array.from({ length: 151 }, (_, index) => ({
       id: `event-${index}`,
       type: "agent_message_chunk",
       timestamp: new Date().toISOString(),
@@ -1047,7 +1047,7 @@ describe("dashboard components", () => {
       />
     );
     expect(screen.getByText(/2 of 2 sessions shown/i)).toBeInTheDocument();
-    expect(screen.getByText(/Workspace scoped in .agentscope/i)).toBeInTheDocument();
+    expect(screen.getByText(/Workspace scoped in .agencope/i)).toBeInTheDocument();
     expect(screen.getByText(/2 sessions indexed across 1 workspace/i)).toBeInTheDocument();
     expect(screen.getByText(/Recovered local state backup/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
@@ -1722,7 +1722,7 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
     fireEvent.click(screen.getByRole("button", { name: /copy replay json/i }));
     fireEvent.click(screen.getByRole("button", { name: /copy static replay/i }));
-    expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("# AgentScope Transcript"));
+    expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("# AgenCope Transcript"));
     expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("- Transcript schema: 1"));
     expect(onCopyExport).toHaveBeenCalledWith("markdown transcript", expect.stringContaining("- Event schema: 1"));
     expect(onCopyExport).toHaveBeenCalledWith("JSON replay bundle", expect.stringContaining("\"schemaVersion\""));
@@ -1864,7 +1864,7 @@ describe("dashboard components", () => {
       events: allTimelineEvents(),
       localState: localStateSnapshot(),
       browserStorage: {
-        schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+        schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
         promptDraft: { templateId: "repo", text: "draft", updatedAt: "now" },
         promptHistory: [{
           templateId: "repo",
@@ -2370,7 +2370,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("terminal")).toBeInTheDocument();
     expect(screen.getByText(/session: blocked/i)).toBeInTheDocument();
     expect(document.querySelector("[data-icon-role='risk-unknown']")).toBeTruthy();
-    expect(screen.getByText(/Blocked by AgentScope fail-closed policy/i)).toBeInTheDocument();
+    expect(screen.getByText(/Blocked by AgenCope fail-closed policy/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^approve$/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^deny$/i })).toBeDisabled();
   });
@@ -2437,7 +2437,7 @@ describe("dashboard components", () => {
             enabled: true,
             transport: "stdio",
             source: "env",
-            sourcePath: "AGENTSCOPE_MCP_SERVERS_JSON",
+            sourcePath: "AGENCOPE_MCP_SERVERS_JSON",
             env: { API_KEY: "[redacted]" },
             envExpansion: "references",
             headers: { Authorization: "[redacted]" },
@@ -2467,7 +2467,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("mock-mcp")).toBeInTheDocument();
     expect(screen.getByText("read_repo")).toBeInTheDocument();
     expect(screen.getByText("stdio")).toBeInTheDocument();
-    expect(screen.getByText("source AGENTSCOPE_MCP_SERVERS_JSON")).toBeInTheDocument();
+    expect(screen.getByText("source AGENCOPE_MCP_SERVERS_JSON")).toBeInTheDocument();
     expect(screen.getByText("1 env values / 1 headers")).toBeInTheDocument();
     expect(screen.getByText("env expansion references")).toBeInTheDocument();
     expect(screen.getByText("running")).toBeInTheDocument();
@@ -2595,7 +2595,7 @@ describe("dashboard components", () => {
         onRunCommand={onHeadlessRun}
         runError="Run blocked"
         runResult={{
-          schemaVersion: AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+          schemaVersion: AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION,
           ok: true,
           preview: buildHeadlessCommand({ ...defaultHeadlessOptions(), executionMode: "run-safe" }),
           exitCode: 0,
@@ -2732,14 +2732,14 @@ describe("dashboard components", () => {
     expect(screen.getByText("Stdout decision: stdout JSON allow/deny decision is respected")).toBeInTheDocument();
     expect(screen.getByText("Exit codes: 0 allows; 2 denies; other nonzero exits fail open")).toBeInTheDocument();
     expect(screen.getByText("Fail-open errors: timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies")).toBeInTheDocument();
-    expect(screen.getByText("Reload state: manual reload available; AgentScope reload control fails closed")).toBeInTheDocument();
+    expect(screen.getByText("Reload state: manual reload available; AgenCope reload control fails closed")).toBeInTheDocument();
     expect(screen.getByText("Trust state: requires project trust")).toBeInTheDocument();
     expect(screen.getByText("unsigned_or_untrusted")).toBeInTheDocument();
     expect(screen.getByText(/Project Guard has executable components and is not trusted/)).toBeInTheDocument();
     const pluginItem = screen.getByText("Project Guard").closest("li") as HTMLElement;
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^trust$/i }));
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^uninstall$/i }));
-    expect(within(pluginItem).getByText(/Uninstall is irreversible from AgentScope/i)).toBeInTheDocument();
+    expect(within(pluginItem).getByText(/Uninstall is irreversible from AgenCope/i)).toBeInTheDocument();
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^confirm uninstall$/i }));
     fireEvent.change(screen.getByLabelText(/search hooks and plugins/i), {
       target: { value: "safe-shell" }
@@ -2747,7 +2747,7 @@ describe("dashboard components", () => {
     expect(screen.getByText("bin/safe-shell.sh")).toBeInTheDocument();
     const hookItem = screen.getByText("PreToolUse").closest("li") as HTMLElement;
     fireEvent.click(within(hookItem).getByRole("button", { name: /^remove hook$/i }));
-    expect(within(hookItem).getByText(/Removing a hook is irreversible from AgentScope/i)).toBeInTheDocument();
+    expect(within(hookItem).getByText(/Removing a hook is irreversible from AgenCope/i)).toBeInTheDocument();
     fireEvent.click(within(hookItem).getByRole("button", { name: /^confirm remove hook$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^reload hooks$/i }));
     expect(onHookPluginAction).toHaveBeenCalledWith(
@@ -3495,14 +3495,14 @@ describe("dashboard components", () => {
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^update$/i }));
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^uninstall$/i }));
     expect(
-      within(pluginItem).getByText(/Uninstall is irreversible from AgentScope/i)
+      within(pluginItem).getByText(/Uninstall is irreversible from AgenCope/i)
     ).toBeInTheDocument();
     fireEvent.click(within(pluginItem).getByRole("button", { name: /^confirm uninstall$/i }));
 
     const httpHookItem = within(panel).getByText("PostToolUse").closest("li") as HTMLElement;
     fireEvent.click(within(httpHookItem).getByRole("button", { name: /^remove hook$/i }));
     expect(
-      within(httpHookItem).getByText(/Removing a hook is irreversible from AgentScope/i)
+      within(httpHookItem).getByText(/Removing a hook is irreversible from AgenCope/i)
     ).toBeInTheDocument();
     fireEvent.click(within(httpHookItem).getByRole("button", { name: /^confirm remove hook$/i }));
 
@@ -3787,7 +3787,7 @@ describe("dashboard components", () => {
     fireEvent.click(screen.getByRole("button", { name: /copy session id/i }));
     expect(onCopy).toHaveBeenCalled();
     expect(screen.getByText("prompt running")).toBeInTheDocument();
-    expect(screen.getByText("AgentScope v0.0.0")).toBeInTheDocument();
+    expect(screen.getByText("AgenCope v0.0.0")).toBeInTheDocument();
     expect(screen.getByText("build test")).toBeInTheDocument();
     expect(screen.getByText("model grok-build")).toBeInTheDocument();
     expect(screen.getByText("ACP unknown")).toBeInTheDocument();
@@ -3879,7 +3879,7 @@ function permission(status: PermissionRequestedEvent["status"]): PermissionReque
       { scope: "workspace", supported: false, reason: "Current ACP permission bridge only supports one-time approve or deny decisions." },
       { scope: "time-bounded", supported: false, reason: "Current ACP permission bridge only supports one-time approve or deny decisions." }
     ],
-    reason: status === "unsupported" ? "Blocked by AgentScope fail-closed policy." : undefined
+    reason: status === "unsupported" ? "Blocked by AgenCope fail-closed policy." : undefined
   };
 }
 
@@ -3909,7 +3909,7 @@ function localStatePayload(overrides: Record<string, unknown> = {}) {
     sessionIndex: localSessionIndex(recentSessions),
     privacy: {
       scope: "workspace" as const,
-      stateDirectory: ".agentscope",
+      stateDirectory: ".agencope",
       rawPayloads: "disabled" as const,
       clearHistory: "recent-sessions-and-replay-events" as const
     },
@@ -4268,7 +4268,7 @@ function hookPluginApiResponse(overrides: Record<string, unknown> = {}) {
         stdoutDecision: "stdout JSON allow/deny decision is respected",
         exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
         failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
-        reloadState: "manual reload available; AgentScope reload control fails closed",
+        reloadState: "manual reload available; AgenCope reload control fails closed",
         trustState: "requires project trust"
       }
     ],
@@ -4606,7 +4606,7 @@ function configOverviewResponse(overrides: Record<string, unknown> = {}) {
       rawDebugVisible: false,
       defaultPanelLayout: "cockpit",
       localStateReset: "available" as const,
-      source: "AgentScope browser defaults",
+      source: "AgenCope browser defaults",
       redacted: true as const
     },
     actions: {
@@ -4664,7 +4664,7 @@ function localStateSnapshot() {
       sessionIndex: localSessionIndex(recentSessions),
       privacy: {
         scope: "workspace" as const,
-        stateDirectory: ".agentscope",
+        stateDirectory: ".agencope",
         rawPayloads: "disabled" as const,
         clearHistory: "recent-sessions-and-replay-events" as const
       },
@@ -4682,7 +4682,7 @@ function localStateSnapshot() {
   };
 }
 
-function allTimelineEvents(): AgentScopeEvent[] {
+function allTimelineEvents(): AgenCopeEvent[] {
   const timestamp = new Date().toISOString();
   return [
     {

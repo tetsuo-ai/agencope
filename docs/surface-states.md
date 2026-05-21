@@ -1,6 +1,6 @@
 # Surface State Contract
 
-AgentScope treats every component under `src/components/*.tsx` as a user-visible
+AgenCope treats every component under `src/components/*.tsx` as a user-visible
 surface unless the contract is updated. The executable inventory is
 `src/lib/surfaceStates.ts`, and the gate is:
 

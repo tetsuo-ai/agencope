@@ -1,13 +1,13 @@
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import {
-  AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+  AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION,
   buildHeadlessCommand,
   summarizeHeadlessExit,
   type HeadlessCommandOptions,
   type HeadlessRunApiResponse
 } from "../src/lib/headlessLab";
-import type { AgentScopeConfig } from "./config";
+import type { AgenCopeConfig } from "./config";
 
 export interface HeadlessProcessRunOptions {
   cwd: string;
@@ -83,7 +83,7 @@ export function validateHeadlessRunRequest(value: unknown): HeadlessRunValidatio
 }
 
 export async function runHeadlessCommand(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   options: HeadlessCommandOptions,
   runner: HeadlessProcessRunner = runHeadlessProcess
 ): Promise<HeadlessRunResult> {
@@ -106,7 +106,7 @@ export async function runHeadlessCommand(
   return {
     ok: true,
     response: {
-      schemaVersion: AGENTSCOPE_HEADLESS_LAB_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HEADLESS_LAB_SCHEMA_VERSION,
       ok: true,
       preview,
       exitCode: result.exitCode,

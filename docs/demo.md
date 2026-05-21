@@ -1,6 +1,6 @@
 # Demo And Screenshots
 
-AgentScope ships a deterministic demo path for README screenshots, release
+AgenCope ships a deterministic demo path for README screenshots, release
 reviews, and local smoke checks. It uses the mock Grok bridge from the visual
 test harness, fixed doctor output, fixed time, reduced motion, masked timestamps,
 and committed Playwright baselines.
@@ -30,7 +30,7 @@ git status --short
 ```
 
 The prompt wording is demo guidance only. Use Grok permission rules, tool
-filtering, sandboxing, or AgentScope permission controls for enforcement.
+filtering, sandboxing, or AgenCope permission controls for enforcement.
 
 ## Deterministic Screenshot Script
 

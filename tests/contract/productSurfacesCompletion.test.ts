@@ -46,16 +46,16 @@ const productSurfaces: SurfaceEvidence[] = [
     ],
     tests: [
       { path: "tests/server/headlessRun.test.ts", snippets: ["yolo"] },
-      { path: "tests/smoke/app.spec.ts", snippets: ["/yolo is not supported by AgentScope."] }
+      { path: "tests/smoke/app.spec.ts", snippets: ["/yolo is not supported by AgenCope."] }
     ],
     docs: [{ path: "docs/safety.md", snippets: ["--yolo", "high risk"] }]
   },
   {
     surface: "raw debug",
     implementation: [
-      { path: "src/components/EventInspector.tsx", snippets: ["Raw ACP fields are hidden", "AGENTSCOPE_DEBUG_RAW=1"] },
+      { path: "src/components/EventInspector.tsx", snippets: ["Raw ACP fields are hidden", "AGENCOPE_DEBUG_RAW=1"] },
       { path: "src/components/EventLog.tsx", snippets: ["debugRaw", "ExportDialog", "raw allowed"] },
-      { path: "server/config.ts", snippets: ["AGENTSCOPE_DEBUG_RAW", "debugRaw"] }
+      { path: "server/config.ts", snippets: ["AGENCOPE_DEBUG_RAW", "debugRaw"] }
     ],
     tests: [
       { path: "tests/smoke-raw/raw-debug.spec.ts", snippets: ["raw ACP payload"] },
@@ -67,8 +67,8 @@ const productSurfaces: SurfaceEvidence[] = [
     surface: "MCP",
     implementation: [
       { path: "src/components/McpExplorer.tsx", snippets: ["MCP", "Live MCP actions are fail-closed"] },
-      { path: "src/lib/mcp.ts", snippets: ["validateMcpApiResponse", "AGENTSCOPE_MCP_API_SCHEMA_VERSION"] },
-      { path: "server/config.ts", snippets: ["discoverMcpServers", "AGENTSCOPE_MCP_SERVERS_JSON"] }
+      { path: "src/lib/mcp.ts", snippets: ["validateMcpApiResponse", "AGENCOPE_MCP_API_SCHEMA_VERSION"] },
+      { path: "server/config.ts", snippets: ["discoverMcpServers", "AGENCOPE_MCP_SERVERS_JSON"] }
     ],
     tests: [
       { path: "tests/frontend/mcp.test.ts", snippets: ["MCP browser API"] },

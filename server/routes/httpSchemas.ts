@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, NextFunction, Request, Response } from "express";
 
-export const AGENTSCOPE_HTTP_SCHEMA_VERSION = 1;
+export const AGENCOPE_HTTP_SCHEMA_VERSION = 1;
 
 export interface LoadSessionRequest {
   schemaVersion?: number;
@@ -43,7 +43,7 @@ export function validateLoadSessionRequest(value: unknown): HttpValidationResult
 
 export function httpError(code: string, message: string): HttpErrorResponse {
   return {
-    schemaVersion: AGENTSCOPE_HTTP_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_HTTP_SCHEMA_VERSION,
     error: { code, message }
   };
 }
@@ -72,7 +72,7 @@ function schemaVersion(value: Record<string, unknown>): number | undefined {
 }
 
 function isSupportedHttpSchemaVersion(value: unknown): boolean {
-  return value === undefined || value === AGENTSCOPE_HTTP_SCHEMA_VERSION;
+  return value === undefined || value === AGENCOPE_HTTP_SCHEMA_VERSION;
 }
 
 function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {

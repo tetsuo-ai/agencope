@@ -35,17 +35,17 @@ describe("config", () => {
   it("parses request and prompt timeouts", () => {
     const config = loadConfig(
       {
-        AGENTSCOPE_REQUEST_TIMEOUT_MS: "25",
-        AGENTSCOPE_PROMPT_TIMEOUT_MS: "50",
-        AGENTSCOPE_PORT: "6000",
-        AGENTSCOPE_WORKSPACE: ".",
-        AGENTSCOPE_GROK_BIN: "custom-grok",
-        AGENTSCOPE_SESSION_ID: "  existing-session  ",
-        AGENTSCOPE_DEBUG_RAW: "yes",
-        AGENTSCOPE_READ_ONLY_PROMPT: "0",
-        AGENTSCOPE_ENABLE_LOCAL_STATE: "on",
-        AGENTSCOPE_ENABLE_DAD_PANEL: "true",
-        AGENTSCOPE_DEFAULT_PROMPT_MODE: "normal"
+        AGENCOPE_REQUEST_TIMEOUT_MS: "25",
+        AGENCOPE_PROMPT_TIMEOUT_MS: "50",
+        AGENCOPE_PORT: "6000",
+        AGENCOPE_WORKSPACE: ".",
+        AGENCOPE_GROK_BIN: "custom-grok",
+        AGENCOPE_SESSION_ID: "  existing-session  ",
+        AGENCOPE_DEBUG_RAW: "yes",
+        AGENCOPE_READ_ONLY_PROMPT: "0",
+        AGENCOPE_ENABLE_LOCAL_STATE: "on",
+        AGENCOPE_ENABLE_DAD_PANEL: "true",
+        AGENCOPE_DEFAULT_PROMPT_MODE: "normal"
       },
       process.cwd()
     );
@@ -66,11 +66,11 @@ describe("config", () => {
   it("falls back for invalid numeric config and blank booleans", () => {
     const config = loadConfig(
       {
-        AGENTSCOPE_PORT: "70000",
-        AGENTSCOPE_REQUEST_TIMEOUT_MS: "-1",
-        AGENTSCOPE_PROMPT_TIMEOUT_MS: "not-a-number",
-        AGENTSCOPE_DEBUG_RAW: "",
-        AGENTSCOPE_SESSION_ID: "   "
+        AGENCOPE_PORT: "70000",
+        AGENCOPE_REQUEST_TIMEOUT_MS: "-1",
+        AGENCOPE_PROMPT_TIMEOUT_MS: "not-a-number",
+        AGENCOPE_DEBUG_RAW: "",
+        AGENCOPE_SESSION_ID: "   "
       },
       process.cwd()
     );
@@ -86,7 +86,7 @@ describe("config", () => {
 
   it("detects yolo args", () => {
     const config = loadConfig(
-      { AGENTSCOPE_GROK_ARGS: "agent stdio --yolo" },
+      { AGENCOPE_GROK_ARGS: "agent stdio --yolo" },
       process.cwd()
     );
 
@@ -104,7 +104,7 @@ describe("config", () => {
   });
 
   it("infers active Grok model metadata from CLI, env, user config, and defaults", () => {
-    const home = mkdtempSync(join(tmpdir(), "agentscope-model-home-"));
+    const home = mkdtempSync(join(tmpdir(), "agencope-model-home-"));
     mkdirSync(join(home, ".grok"), { recursive: true });
     writeFileSync(join(home, ".grok/config.toml"), `
 [models]
@@ -217,7 +217,7 @@ default = 123
     expect(servers[0]).toMatchObject({
       name: "local",
       source: "env",
-      sourcePath: "AGENTSCOPE_MCP_SERVERS_JSON",
+      sourcePath: "AGENCOPE_MCP_SERVERS_JSON",
       transport: "stdio",
       command: "node",
       args: ["server.js"],
@@ -315,7 +315,7 @@ default = 123
   });
 
   it("discovers project MCP config files with source metadata", () => {
-    const workspace = mkdtempSync(join(tmpdir(), "agentscope-mcp-"));
+    const workspace = mkdtempSync(join(tmpdir(), "agencope-mcp-"));
     try {
       mkdirSync(join(workspace, ".git"));
       mkdirSync(join(workspace, ".grok"));
@@ -391,8 +391,8 @@ Authorization = "Bearer local"
   });
 
   it("discovers global and project Grok MCP config with source priority", () => {
-    const home = mkdtempSync(join(tmpdir(), "agentscope-home-"));
-    const workspace = mkdtempSync(join(tmpdir(), "agentscope-native-mcp-"));
+    const home = mkdtempSync(join(tmpdir(), "agencope-home-"));
+    const workspace = mkdtempSync(join(tmpdir(), "agencope-native-mcp-"));
     const child = join(workspace, "packages/app");
     try {
       mkdirSync(join(home, ".grok"), { recursive: true });
@@ -496,7 +496,7 @@ env = {}
   });
 
   it("ignores missing or malformed project MCP files", () => {
-    const workspace = mkdtempSync(join(tmpdir(), "agentscope-mcp-bad-"));
+    const workspace = mkdtempSync(join(tmpdir(), "agencope-mcp-bad-"));
     try {
       writeFileSync(join(workspace, ".mcp.json"), "{");
       mkdirSync(join(workspace, ".grok/config.toml"), { recursive: true });

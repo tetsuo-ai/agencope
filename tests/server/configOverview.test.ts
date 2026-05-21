@@ -12,7 +12,7 @@ import {
 describe("configuration, auth, models, rules, and themes inspection", () => {
   it("parses config TOML metadata and records malformed lines", () => {
     expect(parseConfigOverviewToml(`
-      title = "AgentScope"
+      title = "AgenCope"
       enabled = true
       count = 3
       bare = unquoted
@@ -28,7 +28,7 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
       unclosed = "secret
     `)).toEqual({
       values: {
-        title: "AgentScope",
+        title: "AgenCope",
         enabled: true,
         count: 3,
         bare: "unquoted",
@@ -48,7 +48,7 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
   });
 
   it("inspects effective config precedence, auth metadata, rules, features, themes, and terminal support", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-config-overview-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-config-overview-"));
     const home = join(root, "home");
     const repo = join(root, "repo");
     const workspace = join(repo, "ignored");
@@ -125,10 +125,10 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
     const config = loadConfig(
       {
         HOME: home,
-        AGENTSCOPE_WORKSPACE: workspace,
-        AGENTSCOPE_GROK_ARGS: "agent stdio --model=cli-model --theme grokday --compact --allow read --deny write --sandbox strict --api-key sk-secret --device-auth --oauth --experimental-memory",
-        AGENTSCOPE_DEBUG_RAW: "1",
-        AGENTSCOPE_ENABLE_LOCAL_STATE: "1",
+        AGENCOPE_WORKSPACE: workspace,
+        AGENCOPE_GROK_ARGS: "agent stdio --model=cli-model --theme grokday --compact --allow read --deny write --sandbox strict --api-key sk-secret --device-auth --oauth --experimental-memory",
+        AGENCOPE_DEBUG_RAW: "1",
+        AGENCOPE_ENABLE_LOCAL_STATE: "1",
         GROK_AUTH_PROVIDER_COMMAND: "~/bin/env-auth",
         XAI_API_KEY: "xai-secret-token",
         GROK_OIDC_ISSUER: "https://issuer.example",
@@ -281,13 +281,13 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
   });
 
   it("reports missing auth, defaults, env precedence, and unavailable terminal state", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-config-overview-min-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-config-overview-min-"));
     const workspace = join(root, "repo");
     mkdirSync(workspace, { recursive: true });
     const config = loadConfig(
       {
-        AGENTSCOPE_WORKSPACE: workspace,
-        AGENTSCOPE_GROK_ARGS: "agent stdio --no-memory",
+        AGENCOPE_WORKSPACE: workspace,
+        AGENCOPE_GROK_ARGS: "agent stdio --no-memory",
         GROK_MODEL: "env-model",
         GROK_THEME: "rosepinemoon",
         GROK_COMPACT_MODE: "0",
@@ -345,7 +345,7 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
   });
 
   it("covers env memory/subagent toggles and unknown memory defaults", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-config-overview-env-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-config-overview-env-"));
     const home = join(root, "home");
     const repo = join(root, "repo");
     const workspace = join(repo, "packages", "app");
@@ -354,17 +354,17 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
     mkdirSync(workspace, { recursive: true });
     writeFileSync(join(home, ".grok", "auth.json"), "{}");
     const envMemory = inspectConfigOverview(
-      loadConfig({ HOME: home, AGENTSCOPE_WORKSPACE: workspace, AGENTSCOPE_GROK_ARGS: "", GROK_MEMORY: "0", GROK_SUBAGENTS: "1", GROK_AUTH_PROVIDER_COMMAND: "/bin/auth" }, workspace),
+      loadConfig({ HOME: home, AGENCOPE_WORKSPACE: workspace, AGENCOPE_GROK_ARGS: "", GROK_MEMORY: "0", GROK_SUBAGENTS: "1", GROK_AUTH_PROVIDER_COMMAND: "/bin/auth" }, workspace),
       { HOME: home, GROK_MEMORY: "0", GROK_SUBAGENTS: "1", GROK_AUTH_PROVIDER_COMMAND: "/bin/auth" },
       Date.UTC(2026, 4, 18)
     );
     const envMemoryEnabled = inspectConfigOverview(
-      loadConfig({ AGENTSCOPE_WORKSPACE: workspace, AGENTSCOPE_GROK_ARGS: "", GROK_MEMORY: "1" }, workspace),
+      loadConfig({ AGENCOPE_WORKSPACE: workspace, AGENCOPE_GROK_ARGS: "", GROK_MEMORY: "1" }, workspace),
       { GROK_MEMORY: "1" },
       Date.UTC(2026, 4, 18)
     );
     const defaultMemory = inspectConfigOverview(
-      loadConfig({ AGENTSCOPE_WORKSPACE: workspace, AGENTSCOPE_GROK_ARGS: "" }, workspace),
+      loadConfig({ AGENCOPE_WORKSPACE: workspace, AGENCOPE_GROK_ARGS: "" }, workspace),
       {},
       Date.UTC(2026, 4, 18)
     );
@@ -381,7 +381,7 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
     mkdirSync(join(repo, ".grok"), { recursive: true });
     writeFileSync(join(repo, ".grok", "config.toml"), "[memory]\nenabled = false\n");
     const configDisabledMemory = inspectConfigOverview(
-      loadConfig({ AGENTSCOPE_WORKSPACE: workspace, AGENTSCOPE_GROK_ARGS: "" }, workspace),
+      loadConfig({ AGENCOPE_WORKSPACE: workspace, AGENCOPE_GROK_ARGS: "" }, workspace),
       {},
       Date.UTC(2026, 4, 18)
     );
@@ -391,7 +391,7 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
   });
 
   it("uses config/default precedence when CLI and env do not override", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-config-overview-default-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-config-overview-default-"));
     const home = join(root, "home");
     const workspace = join(root, "repo");
     mkdirSync(join(home, ".grok"), { recursive: true });
@@ -418,8 +418,8 @@ describe("configuration, auth, models, rules, and themes inspection", () => {
     const config = loadConfig(
       {
         HOME: home,
-        AGENTSCOPE_WORKSPACE: workspace,
-        AGENTSCOPE_GROK_ARGS: ""
+        AGENCOPE_WORKSPACE: workspace,
+        AGENCOPE_GROK_ARGS: ""
       },
       workspace
     );

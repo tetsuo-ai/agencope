@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_MCP_API_SCHEMA_VERSION,
+  AGENCOPE_MCP_API_SCHEMA_VERSION,
   fetchMcpSnapshot,
   validateMcpApiResponse
 } from "../../src/lib/mcp";
@@ -8,12 +8,12 @@ import {
 describe("MCP browser API", () => {
   it("validates MCP snapshots and fetches from the bridge", async () => {
     const snapshot = {
-      schemaVersion: AGENTSCOPE_MCP_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_MCP_API_SCHEMA_VERSION,
       servers: [
         {
           name: "local",
           source: "env",
-          sourcePath: "AGENTSCOPE_MCP_SERVERS_JSON",
+          sourcePath: "AGENCOPE_MCP_SERVERS_JSON",
           transport: "stdio",
           command: "node",
           args: ["server.js"],

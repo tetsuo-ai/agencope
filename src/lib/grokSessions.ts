@@ -1,7 +1,7 @@
 import { httpApiUrl } from "./client";
-import { migrateAgentScopeEvent, type AgentScopeEvent, type PlanEntry } from "./events";
+import { migrateAgenCopeEvent, type AgenCopeEvent, type PlanEntry } from "./events";
 
-export const AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION = 1;
 export const GROK_SESSION_RENDER_LIMIT = 20;
 
 export type GrokSessionSummaryStatus = "ready" | "warning";
@@ -71,12 +71,12 @@ export interface GrokSessionReplayPlanState {
 }
 
 export interface GrokSessionReplaySnapshot {
-  schemaVersion: typeof AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
   sessionKey: string;
   sessionId: string;
   workspace: string;
   status: GrokSessionSummaryStatus;
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   chatHistory: GrokSessionChatEntry[];
   plan: GrokSessionReplayPlanState;
   rewindPoints: GrokSessionRewindPoint[];
@@ -86,7 +86,7 @@ export interface GrokSessionReplaySnapshot {
 }
 
 export interface GrokSessionsApiSnapshot {
-  schemaVersion: typeof AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
   root: string;
   sessions: GrokSessionSummary[];
   warnings: string[];
@@ -102,7 +102,7 @@ type GrokSessionReplayApiResult =
 
 export async function fetchGrokSessionsSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<GrokSessionsApiSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/grok-sessions", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
@@ -121,7 +121,7 @@ export async function fetchGrokSessionsSnapshot(
 export async function fetchGrokSessionReplaySnapshot(
   sessionKey: string,
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<GrokSessionReplaySnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/grok-sessions/replay", configuredWebSocketUrl), {
     method: "POST",
@@ -146,7 +146,7 @@ export function validateGrokSessionsApiResponse(value: unknown): GrokSessionsApi
   if (!isRecord(value) || !hasOnlyKeys(value, ["schemaVersion", "root", "sessions", "warnings"])) {
     return { ok: false, error: "Grok sessions response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION) {
     return { ok: false, error: "Grok sessions response schema is unsupported." };
   }
   if (typeof value.root !== "string" || !stringArray(value.warnings) || !Array.isArray(value.sessions)) {
@@ -161,7 +161,7 @@ export function validateGrokSessionsApiResponse(value: unknown): GrokSessionsApi
   return {
     ok: true,
     snapshot: {
-      schemaVersion: AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
       root: value.root,
       sessions,
       warnings: value.warnings
@@ -186,7 +186,7 @@ export function validateGrokSessionReplayApiResponse(value: unknown): GrokSessio
   ])) {
     return { ok: false, error: "Grok session replay response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION) {
     return { ok: false, error: "Grok session replay response schema is unsupported." };
   }
   if (
@@ -205,7 +205,7 @@ export function validateGrokSessionReplayApiResponse(value: unknown): GrokSessio
     return { ok: false, error: "Grok session replay response fields are malformed." };
   }
 
-  const events = value.events.map((event) => migrateAgentScopeEvent(event));
+  const events = value.events.map((event) => migrateAgenCopeEvent(event));
   if (events.some((event) => event === null)) {
     return { ok: false, error: "Grok session replay events are malformed." };
   }
@@ -219,12 +219,12 @@ export function validateGrokSessionReplayApiResponse(value: unknown): GrokSessio
   return {
     ok: true,
     snapshot: {
-      schemaVersion: AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
       sessionKey: value.sessionKey,
       sessionId: value.sessionId,
       workspace: value.workspace,
       status: value.status,
-      events: events as AgentScopeEvent[],
+      events: events as AgenCopeEvent[],
       chatHistory: value.chatHistory,
       plan: value.plan,
       rewindPoints: value.rewindPoints,

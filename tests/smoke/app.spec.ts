@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { AGENTSCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
+import { AGENCOPE_BROWSER_STORAGE_KEY } from "../../src/lib/browserStorage";
 import {
   DOCTOR_CHECK_IDS,
   type DoctorCheck,
@@ -8,7 +8,7 @@ import {
 
 declare global {
   interface Window {
-    __agentScopeSockets?: WebSocket[];
+    __agenCopeSockets?: WebSocket[];
   }
 }
 
@@ -28,7 +28,7 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await page.addInitScript(() => {
     const OriginalWebSocket = window.WebSocket;
     const sockets: WebSocket[] = [];
-    Object.defineProperty(window, "__agentScopeSockets", {
+    Object.defineProperty(window, "__agenCopeSockets", {
       value: sockets,
       configurable: true
     });
@@ -751,7 +751,7 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   });
   expect(touchTargetIssues).toEqual([]);
   await expect(page.getByRole("banner")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: /AgentScope navigation and setup/i })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: /AgenCope navigation and setup/i })).toBeVisible();
   await expect(page.getByRole("main", { name: /Agent run timeline/i })).toBeVisible();
   await expect(page.getByRole("complementary", { name: /Selected event inspector/i })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
@@ -762,7 +762,7 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
   await expect(page.getByLabel("Prompt dock")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
   await expect(page.getByText("connected").first()).toBeVisible();
-  await expect(page.getByText("AgentScope v0.0.0").first()).toBeVisible();
+  await expect(page.getByText("AgenCope v0.0.0").first()).toBeVisible();
   await expect(page.getByText("build development").first()).toBeVisible();
   await expect(page.getByText("ACP 1").first()).toBeVisible();
   await expect(page.getByText("Grok 0.0.0").first()).toBeVisible();
@@ -773,11 +773,11 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     await expect(page.getByText(/Local history disabled/i)).toBeVisible();
   }
   await expect
-    .poll(() => page.evaluate(() => window.__agentScopeSockets?.length ?? 0))
+    .poll(() => page.evaluate(() => window.__agenCopeSockets?.length ?? 0))
     .toBeGreaterThan(0);
-  await page.evaluate(() => window.__agentScopeSockets?.[0]?.close());
+  await page.evaluate(() => window.__agenCopeSockets?.[0]?.close());
   await expect
-    .poll(() => page.evaluate(() => window.__agentScopeSockets?.length ?? 0))
+    .poll(() => page.evaluate(() => window.__agenCopeSockets?.length ?? 0))
     .toBeGreaterThan(1);
 
   await page.getByRole("button", { name: /send prompt/i }).click();
@@ -796,7 +796,7 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
     .poll(() => page.evaluate((storageKey) => {
       const timeline = JSON.parse(localStorage.getItem(storageKey) ?? "{}")?.ui?.timeline;
       return `${timeline?.query}:${timeline?.followStream}`;
-    }, AGENTSCOPE_BROWSER_STORAGE_KEY))
+    }, AGENCOPE_BROWSER_STORAGE_KEY))
     .toBe("x.ai/fs/list:false");
   await page.getByLabel(/search timeline/i).fill("");
   await page.getByRole("button", { name: /follow stream/i }).click();
@@ -887,7 +887,7 @@ test("streams mocked Grok Build activity into the dashboard", async ({ page }) =
 
   await page.getByLabel(/prompt text/i).fill("/yolo");
   await page.getByRole("button", { name: /send prompt/i }).click();
-  await expect(page.getByText("/yolo is not supported by AgentScope.").first()).toBeVisible();
+  await expect(page.getByText("/yolo is not supported by AgenCope.").first()).toBeVisible();
 
   if (!isTabletLayout) {
     await page.getByLabel(/load session id/i).fill("existing-session-123");

@@ -19,16 +19,16 @@ Release branches and tags:
 
 | Surface | Policy |
 | --- | --- |
-| AgentScope version | Package version from `package.json`, surfaced through health and cockpit release metadata |
+| AgenCope version | Package version from `package.json`, surfaced through health and cockpit release metadata |
 | Grok Build version | `grok --version` and `grok agent stdio` startup checked by `npm run doctor` and `npm run test:real-grok` |
 | ACP protocol | Protocol `1` expected; incompatible versions remain visible in setup diagnostics and state metadata |
 | Node | Node 20 LTS or newer |
 | Package manager | npm |
 | Browser targets | Desktop Chromium and Mobile Chrome smoke coverage |
 | Supported OS families | Linux, macOS, and Windows-style path handling through Node path/platform diagnostics; unsupported sandbox/platform states remain visible |
-| Event schemas | Versioned AgentScope/WebSocket/replay/local-state/browser-storage schemas with fail-closed unsupported versions |
+| Event schemas | Versioned AgenCope/WebSocket/replay/local-state/browser-storage schemas with fail-closed unsupported versions |
 
-Health output and the cockpit header must display AgentScope version, build
+Health output and the cockpit header must display AgenCope version, build
 mode, raw-debug state, ACP protocol version, and Grok ACP server version before
 release.
 
@@ -60,7 +60,7 @@ release.
 - [ ] Fresh clone quick start works.
 - [ ] Safe demo prompt runs.
 - [ ] `git status --short` is clean after the demo prompt.
-- [ ] Health output and cockpit header show AgentScope version, build mode,
+- [ ] Health output and cockpit header show AgenCope version, build mode,
   raw-debug state, ACP protocol version, and Grok ACP server version.
 - [ ] Deterministic screenshots have been regenerated or reviewed for secrets.
 - [ ] README and docs reflect current behavior.
@@ -73,7 +73,7 @@ release.
 
 `npm run check:docs` validates public docs, templates, package scripts, CI, and
 `AGENTS.md` for required files, package-script references, local path
-references, env-var docs, safety claims, and AgentScope event names.
+references, env-var docs, safety claims, and AgenCope event names.
 
 ## Artifacts
 

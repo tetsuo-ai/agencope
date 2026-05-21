@@ -62,7 +62,7 @@ export function BackgroundTasksPanel({
                   </button>
                   <ConfirmedActionButton
                     label="Delete schedule"
-                    warning="Deleting a schedule can stop future Grok-created work; AgentScope keeps this fail-closed until Grok exposes a safe scheduler control surface."
+                    warning="Deleting a schedule can stop future Grok-created work; AgenCope keeps this fail-closed until Grok exposes a safe scheduler control surface."
                     onConfirm={() => onUnsupportedAction("scheduler-delete", task)}
                   />
                 </div>
@@ -71,7 +71,7 @@ export function BackgroundTasksPanel({
                 <div className="button-row">
                   <ConfirmedActionButton
                     label="Kill task"
-                    warning="Killing a task can interrupt command output or leave partial side effects; AgentScope cannot undo it."
+                    warning="Killing a task can interrupt command output or leave partial side effects; AgenCope cannot undo it."
                     onConfirm={() => onUnsupportedAction("kill-task", task)}
                   />
                 </div>

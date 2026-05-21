@@ -24,7 +24,7 @@ describe("normalizeUpdate coverage gaps", () => {
       type: "unsupported_request",
       requestId: "host-1",
       method: "host.shell.run",
-      summary: "Agent requested host method \"host.shell.run\". AgentScope blocks unsupported host requests by default.",
+      summary: "Agent requested host method \"host.shell.run\". AgenCope blocks unsupported host requests by default.",
       risk: "execute",
       extensionCategory: undefined,
       correlationId: "turn-1",

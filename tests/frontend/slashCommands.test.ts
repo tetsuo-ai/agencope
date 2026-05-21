@@ -67,12 +67,12 @@ describe("slash command parsing", () => {
     expect(parsePromptInput("/yolo")).toEqual({
       kind: "unsupported",
       command: "/yolo",
-      reason: "/yolo is not supported by AgentScope."
+      reason: "/yolo is not supported by AgenCope."
     });
     expect(parsePromptInput("/btw")).toEqual({
       kind: "unsupported",
       command: "/btw",
-      reason: "/btw is not supported by AgentScope."
+      reason: "/btw is not supported by AgenCope."
     });
   });
 
@@ -97,7 +97,7 @@ describe("slash command parsing", () => {
     ]);
     expect(slashCommandHints("/load")[0]).toMatchObject({
       argumentHint: "<session-id>",
-      sourceLabel: "AgentScope"
+      sourceLabel: "AgenCope"
     });
   });
 

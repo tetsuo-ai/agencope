@@ -66,7 +66,7 @@ export function LocalStateManager({
         <ConfirmedActionButton
           label="Delete state"
           confirmLabel="Confirm delete state"
-          warning="Deletes this workspace .agentscope state directory."
+          warning="Deletes this workspace .agencope state directory."
           disabled={disabled}
           icon={<Trash2 size={15} />}
           onConfirm={onDelete}
@@ -81,7 +81,7 @@ function localStateSummary(localState: LocalStateApiSnapshot | null): string {
     return "Not loaded yet.";
   }
   if (!localState.enabled) {
-    return "Disabled; enable AGENTSCOPE_ENABLE_LOCAL_STATE=1 for persisted replay metadata.";
+    return "Disabled; enable AGENCOPE_ENABLE_LOCAL_STATE=1 for persisted replay metadata.";
   }
   return `Enabled with retention ${localState.state.retention.maxRecentSessions} sessions / ${localState.state.retention.maxReplayEvents} events.`;
 }
@@ -91,7 +91,7 @@ function privacySummary(localState: LocalStateApiSnapshot | null): string {
     return "Not loaded yet.";
   }
   if (!localState.enabled) {
-    return "Disabled; no workspace-local AgentScope state is being written.";
+    return "Disabled; no workspace-local AgenCope state is being written.";
   }
   return `Workspace scoped in ${localState.state.privacy.stateDirectory}; raw ACP payloads ${localState.state.privacy.rawPayloads}.`;
 }
@@ -119,7 +119,7 @@ function recentSessionSummary(
     return "Loading local history.";
   }
   if (!localState.enabled) {
-    return "Local history disabled unless `.agentscope/` state is enabled.";
+    return "Local history disabled unless `.agencope/` state is enabled.";
   }
   if (localState.state.recentSessions.length === 0) {
     return "No persisted sessions yet.";

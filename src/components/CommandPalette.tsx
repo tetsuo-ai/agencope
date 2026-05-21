@@ -93,7 +93,7 @@ export function CommandPalette({
         >
           <div className="panel-title compact-title">
             <p id="command-palette-description" className="sr-only">
-              Search and run AgentScope commands with keyboard or pointer controls.
+              Search and run AgenCope commands with keyboard or pointer controls.
             </p>
             <button
               type="button"

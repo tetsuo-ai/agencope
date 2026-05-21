@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import type { AgentScopeConfig } from "./config";
+import type { AgenCopeConfig } from "./config";
 import { redactSecrets } from "./config";
 
-export const AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION = 1;
 export const SKILL_PREVIEW_MAX_BYTES = 12 * 1024;
 
 export type SkillScope = "local" | "repo" | "user" | "claude" | "plugin" | "bundled" | "extra";
@@ -169,8 +169,44 @@ const EMPTY_SUBAGENT_CONFIG: SubagentConfig = {
   sources: []
 };
 
+const SKILL_ACTIONS = {
+  previewSkill: "redacted-preview",
+  invokeSkill: "fail-closed",
+  skillify: "fail-closed",
+  createSkill: "fail-closed",
+  spawnSubagent: "fail-closed",
+  resumeSubagent: "fail-closed",
+  createWorktree: "fail-closed",
+  applyWorktree: "fail-closed"
+} as const;
+
+function buildSkillsSettings(skillConfig: SkillConfig, home: string): SkillsSettingsSnapshot {
+  return {
+    configSources: skillConfig.sources.map((source) => displayPath(source, home)),
+    extraSkillPaths: skillConfig.paths.map((path) => displayPath(path, home)),
+    ignoredSkillPaths: skillConfig.ignore.map((path) => displayPath(path, home))
+  };
+}
+
+function buildSubagentsSettings(
+  subagentConfig: SubagentConfig,
+  env: NodeJS.ProcessEnv,
+  home: string
+): SubagentSettingsSnapshot {
+  return {
+    enabled: subagentConfig.enabled !== false && env.GROK_SUBAGENTS !== "0",
+    env: env.GROK_SUBAGENTS === "1" ? "enabled" : env.GROK_SUBAGENTS === "0" ? "disabled" : "unset",
+    configEnabled: subagentConfig.enabled,
+    defaultModel: subagentConfig.defaultModel,
+    depthLimit: subagentConfig.depthLimit,
+    toggles: subagentConfig.toggles,
+    modelOverrides: subagentConfig.models,
+    configSources: subagentConfig.sources.map((source) => displayPath(source, home))
+  };
+}
+
 export function inspectSkillsAgents(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   env: NodeJS.ProcessEnv = process.env
 ): SkillsAgentsApiSnapshot {
   const home = env.HOME || env.USERPROFILE || "";
@@ -196,43 +232,21 @@ export function inspectSkillsAgents(
   ], home);
 
   return {
-    schemaVersion: AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
     skills,
     agents,
     personas,
     settings: {
-      skills: {
-        configSources: skillConfig.sources.map((source) => displayPath(source, home)),
-        extraSkillPaths: skillConfig.paths.map((path) => displayPath(path, home)),
-        ignoredSkillPaths: skillConfig.ignore.map((path) => displayPath(path, home))
-      },
-      subagents: {
-        enabled: subagentConfig.enabled !== false && env.GROK_SUBAGENTS !== "0",
-        env: env.GROK_SUBAGENTS === "1" ? "enabled" : env.GROK_SUBAGENTS === "0" ? "disabled" : "unset",
-        configEnabled: subagentConfig.enabled,
-        defaultModel: subagentConfig.defaultModel,
-        depthLimit: subagentConfig.depthLimit,
-        toggles: subagentConfig.toggles,
-        modelOverrides: subagentConfig.models,
-        configSources: subagentConfig.sources.map((source) => displayPath(source, home))
-      }
+      skills: buildSkillsSettings(skillConfig, home),
+      subagents: buildSubagentsSettings(subagentConfig, env, home)
     },
-    actions: {
-      previewSkill: "redacted-preview",
-      invokeSkill: "fail-closed",
-      skillify: "fail-closed",
-      createSkill: "fail-closed",
-      spawnSubagent: "fail-closed",
-      resumeSubagent: "fail-closed",
-      createWorktree: "fail-closed",
-      applyWorktree: "fail-closed"
-    },
+    actions: SKILL_ACTIONS,
     warnings
   };
 }
 
 export function previewSkillContent(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   skillId: string,
   env: NodeJS.ProcessEnv = process.env
 ): SkillPreviewApiResponse | null {
@@ -248,7 +262,7 @@ export function previewSkillContent(
   const bytes = Buffer.byteLength(redacted, "utf8");
   const truncatedContent = truncateUtf8(redacted, SKILL_PREVIEW_MAX_BYTES);
   return {
-    schemaVersion: AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
     skillId,
     title: skill.name,
     sourcePath: skill.path,

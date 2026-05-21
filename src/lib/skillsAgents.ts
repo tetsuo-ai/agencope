@@ -9,7 +9,7 @@ import type {
 } from "../../server/skillsAgents";
 import { httpApiUrl } from "./client";
 
-export const AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION = 1;
 
 type SkillsAgentsApiResult =
   | { ok: true; snapshot: SkillsAgentsApiSnapshot }
@@ -21,7 +21,7 @@ type SkillPreviewApiResult =
 
 export async function fetchSkillsAgentsSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<SkillsAgentsApiSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/skills-agents", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
@@ -40,7 +40,7 @@ export async function fetchSkillsAgentsSnapshot(
 export async function fetchSkillPreview(
   skillId: string,
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<SkillPreviewApiResponse> {
   const response = await fetchImpl(httpApiUrl("/api/skills-agents/skill-preview", configuredWebSocketUrl), {
     method: "POST",
@@ -73,7 +73,7 @@ export function validateSkillsAgentsApiResponse(value: unknown): SkillsAgentsApi
   ])) {
     return { ok: false, error: "Skills/agents response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION) {
     return { ok: false, error: "Skills/agents response schema is unsupported." };
   }
   const skills = skillList(value.skills);
@@ -86,7 +86,7 @@ export function validateSkillsAgentsApiResponse(value: unknown): SkillsAgentsApi
   return {
     ok: true,
     snapshot: {
-      schemaVersion: AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
       skills,
       agents,
       personas,
@@ -111,7 +111,7 @@ export function validateSkillPreviewApiResponse(value: unknown): SkillPreviewApi
   ])) {
     return { ok: false, error: "Skill preview response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION) {
     return { ok: false, error: "Skill preview response schema is unsupported." };
   }
   if (
@@ -206,7 +206,7 @@ function agentMetadata(value: unknown): AgentRoleMetadata | null {
     typeof value.name === "string" &&
     typeof value.description === "string" &&
     typeof value.path === "string" &&
-    agentScope(value.scope) &&
+    agenCope(value.scope) &&
     typeof value.builtIn === "boolean" &&
     typeof value.enabled === "boolean" &&
     nullableString(value.capabilityMode) &&
@@ -340,7 +340,7 @@ function skillScope(value: unknown): value is SkillMetadata["scope"] {
     value === "extra";
 }
 
-function agentScope(value: unknown): value is AgentRoleMetadata["scope"] {
+function agenCope(value: unknown): value is AgentRoleMetadata["scope"] {
   return value === "built-in" ||
     value === "project" ||
     value === "user" ||

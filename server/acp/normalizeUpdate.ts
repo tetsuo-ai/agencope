@@ -1,9 +1,9 @@
 import type {
   AgentMessageChunkEvent,
-  AgentScopeEventSource,
-  AgentScopeEvent,
+  AgenCopeEventSource,
+  AgenCopeEvent,
   AgentThoughtChunkEvent,
-  BaseAgentScopeEvent,
+  BaseAgenCopeEvent,
   ErrorEvent,
   HookFailureEvent,
   MemoryRuntimeEvent,
@@ -41,16 +41,81 @@ export interface NormalizeOptions {
 }
 
 type AcpEventMetadata = Pick<
-  BaseAgentScopeEvent,
+  BaseAgenCopeEvent,
   "sequence" | "correlationId" | "parentId" | "targetClientId" | "source"
 > & {
   sessionId?: string;
 };
 
+type SessionUpdateHandler = (
+  update: Record<string, unknown>,
+  updateType: string,
+  metadata: AcpEventMetadata,
+  options: NormalizeOptions
+) => AgenCopeEvent;
+
+const RUNTIME_ACTIVITY_UPDATE_TYPES: readonly string[] = [
+  "file_change", "file_changed", "file_created", "file_updated", "file_deleted", "file_renamed",
+  "diff", "git_diff", "patch", "apply_patch",
+  "terminal_task", "terminal_task_update", "terminal_output", "terminal_status", "terminal_command",
+  "background_task", "background_task_update", "background_output",
+  "monitor", "monitor_event", "monitor_update",
+  "volume_stop", "volume_warning",
+  "loop", "loop_task",
+  "scheduler_task", "scheduler_create", "scheduler_list", "scheduler_delete", "scheduled_task",
+  "mcp_tool", "mcp_tool_call", "mcp_tool_result", "mcp_server_status",
+  "hook_event", "hook_update", "hook_result",
+  "plugin_event", "plugin_update", "plugin_status",
+  "subagent_event", "subagent_update", "subagent_status",
+  "model_change", "model_update",
+  "compaction", "compaction_checkpoint",
+  "rewind", "rewind_point",
+  "share", "share_session",
+  "telemetry", "telemetry_status",
+  "status"
+];
+
+const SESSION_UPDATE_HANDLERS: ReadonlyMap<string, SessionUpdateHandler> = (() => {
+  const map = new Map<string, SessionUpdateHandler>();
+  const wrap3 = <T extends AgenCopeEvent>(
+    fn: (u: Record<string, unknown>, m: AcpEventMetadata, o: NormalizeOptions) => T
+  ): SessionUpdateHandler => (update, _updateType, metadata, options) => fn(update, metadata, options);
+  const register = (types: readonly string[], handler: SessionUpdateHandler): void => {
+    for (const type of types) map.set(type, handler);
+  };
+  register(["agent_message_chunk"], wrap3(messageChunk));
+  register(["agent_thought_chunk"], wrap3(thoughtChunk));
+  register(["tool_call", "tool_call_update"], wrap3(toolCall));
+  register(
+    ["permission_request", "permission_requested", "request_permission", "session_request_permission"],
+    wrap3(permissionRequested)
+  );
+  register(["error", "agent_error", "session_error"], errorUpdate);
+  register(
+    [
+      "session_notification", "notification", "available_commands_update", "session_ready",
+      "turn_complete", "approval_required", "task_complete", "diff_review", "retry_state", "auto_compact"
+    ],
+    sessionNotification
+  );
+  register(["hook_error", "hook_failure", "hook_failed"], wrap3(hookFailure));
+  register(
+    [
+      "memory_status", "memory_state", "memory_toggle", "memory_enabled", "memory_disabled",
+      "memory_initial_injection", "memory_first_turn_injection", "memory_post_compaction_search",
+      "memory_compaction_search", "memory_flush", "memory_dream"
+    ],
+    memoryRuntime
+  );
+  register(RUNTIME_ACTIVITY_UPDATE_TYPES, runtimeActivity);
+  register(["plan"], wrap3(planUpdated));
+  return map;
+})();
+
 export function normalizeUpdate(
   message: JsonRpcNotification,
   options: NormalizeOptions
-): AgentScopeEvent[] {
+): AgenCopeEvent[] {
   if (isSessionNotification(message.method)) {
     const params = asRecord(message.params);
     const notification = asRecord(params.notification ?? params.update ?? params);
@@ -86,110 +151,11 @@ export function normalizeUpdate(
   const sessionId = stringOrUndefined(params.sessionId ?? update.sessionId);
   const metadata = eventMetadata(params, update, sessionId, "acp");
 
-  switch (updateType) {
-    case "agent_message_chunk":
-      return [messageChunk(update, metadata, options)];
-    case "agent_thought_chunk":
-      return [thoughtChunk(update, metadata, options)];
-    case "tool_call":
-    case "tool_call_update":
-      return [toolCall(update, metadata, options)];
-    case "permission_request":
-    case "permission_requested":
-    case "request_permission":
-    case "session_request_permission":
-      return [permissionRequested(update, metadata, options)];
-    case "error":
-    case "agent_error":
-    case "session_error":
-      return [errorUpdate(update, updateType, metadata, options)];
-    case "session_notification":
-    case "notification":
-    case "available_commands_update":
-    case "session_ready":
-    case "turn_complete":
-    case "approval_required":
-    case "task_complete":
-    case "diff_review":
-    case "retry_state":
-    case "auto_compact":
-      return [sessionNotification(update, updateType, metadata, options)];
-    case "hook_error":
-    case "hook_failure":
-    case "hook_failed":
-      return [hookFailure(update, metadata, options)];
-    case "memory_status":
-    case "memory_state":
-    case "memory_toggle":
-    case "memory_enabled":
-    case "memory_disabled":
-    case "memory_initial_injection":
-    case "memory_first_turn_injection":
-    case "memory_post_compaction_search":
-    case "memory_compaction_search":
-    case "memory_flush":
-    case "memory_dream":
-      return [memoryRuntime(update, updateType, metadata, options)];
-    case "file_change":
-    case "file_changed":
-    case "file_created":
-    case "file_updated":
-    case "file_deleted":
-    case "file_renamed":
-    case "diff":
-    case "git_diff":
-    case "patch":
-    case "apply_patch":
-    case "terminal_task":
-    case "terminal_task_update":
-    case "terminal_output":
-    case "terminal_status":
-    case "terminal_command":
-    case "background_task":
-    case "background_task_update":
-    case "background_output":
-    case "monitor":
-    case "monitor_event":
-    case "monitor_update":
-    case "volume_stop":
-    case "volume_warning":
-    case "loop":
-    case "loop_task":
-    case "scheduler_task":
-    case "scheduler_create":
-    case "scheduler_list":
-    case "scheduler_delete":
-    case "scheduled_task":
-    case "mcp_tool":
-    case "mcp_tool_call":
-    case "mcp_tool_result":
-    case "mcp_server_status":
-    case "hook_event":
-    case "hook_update":
-    case "hook_result":
-    case "plugin_event":
-    case "plugin_update":
-    case "plugin_status":
-    case "subagent_event":
-    case "subagent_update":
-    case "subagent_status":
-    case "model_change":
-    case "model_update":
-    case "compaction":
-    case "compaction_checkpoint":
-    case "rewind":
-    case "rewind_point":
-    case "share":
-    case "share_session":
-    case "telemetry":
-    case "telemetry_status":
-    case "status":
-      return [runtimeActivity(update, updateType, metadata, options)];
-    case "plan":
-      return [planUpdated(update, metadata, options)];
-    default:
-      return [rawEvent(`unknown session/update: ${updateType}`, message.method, message, options, metadata)];
+  const handler = SESSION_UPDATE_HANDLERS.get(updateType);
+  if (handler) {
+    return [handler(update, updateType, metadata, options)];
   }
+  return [rawEvent(`unknown session/update: ${updateType}`, message.method, message, options, metadata)];
 }
 
 export function normalizeUnsupportedRequest(
@@ -206,8 +172,8 @@ export function normalizeUnsupportedRequest(
     requestId: request.id,
     method: request.method,
     summary: route.namespace === "x.ai"
-      ? `Agent requested Grok ${route.description} extension method "${request.method}". AgentScope blocks unsupported host requests by default.`
-      : `Agent requested host method "${request.method}". AgentScope blocks unsupported host requests by default.`,
+      ? `Agent requested Grok ${route.description} extension method "${request.method}". AgenCope blocks unsupported host requests by default.`
+      : `Agent requested host method "${request.method}". AgenCope blocks unsupported host requests by default.`,
     workspace: options.workspace,
     risk,
     extensionCategory: route.namespace === "x.ai" ? route.category : undefined,
@@ -350,32 +316,19 @@ function permissionRequested(
 ): PermissionRequestedEvent {
   const request = asRecord(update.request);
   const permission = asRecord(update.permission);
-  const method = redactEventText(String(
-    update.method ??
-      update.toolName ??
-      update.tool ??
-      request.method ??
-      request.toolName ??
-      request.tool ??
-      permission.method ??
-      permission.toolName ??
-      permission.tool ??
-      "unknown"
+  const method = redactEventText(String(firstDefined(
+    update.method, update.toolName, update.tool,
+    request.method, request.toolName, request.tool,
+    permission.method, permission.toolName, permission.tool
+  ) ?? "unknown"));
+  const reason = redactEventTextOrUndefined(firstDefined(
+    update.reason, request.reason, permission.reason
   ));
-  const reason = redactEventTextOrUndefined(
-    update.reason ??
-      request.reason ??
-      permission.reason
-  );
-  const explicitSummary = stringOrUndefined(
-    update.summary ??
-      update.message ??
-      update.text ??
-      request.summary ??
-      request.message ??
-      permission.summary ??
-      permission.message
-  );
+  const explicitSummary = stringOrUndefined(firstDefined(
+    update.summary, update.message, update.text,
+    request.summary, request.message,
+    permission.summary, permission.message
+  ));
   const scopeSupport = normalizePermissionScopeSupport(
     update.scopeSupport ??
       update.supportedScopes ??
@@ -388,7 +341,7 @@ function permissionRequested(
       permission.scopes
   );
   const operation = normalizePermissionOperation(
-    update.operation ?? request.operation ?? permission.operation,
+    firstDefined(update.operation, request.operation, permission.operation),
     method
   );
 
@@ -407,7 +360,7 @@ function permissionRequested(
         permission.id
     ),
     method,
-    status: permissionStatus(update.status ?? update.state ?? request.status ?? permission.status),
+    status: permissionStatus(firstDefined(update.status, update.state, request.status, permission.status)),
     operation,
     scopeSupport,
     summary: redactEventText(
@@ -774,6 +727,28 @@ function memoryRuntimeSummary(
   }
 }
 
+const RUNTIME_ACTIVITY_KIND_RULES: ReadonlyArray<{
+  matches: readonly string[];
+  kind: RuntimeActivityKind;
+}> = [
+  { matches: ["volume_stop", "volume stop", "volume_warning", "volume-warning", "volume warning"], kind: "volume_stop" },
+  { matches: ["monitor"], kind: "monitor" },
+  { matches: ["loop"], kind: "loop" },
+  { matches: ["scheduler", "scheduled"], kind: "scheduler" },
+  { matches: ["file", "rename", "create", "delete"], kind: "file_change" },
+  { matches: ["diff", "patch"], kind: "diff" },
+  { matches: ["terminal", "shell", "command"], kind: "terminal_task" },
+  { matches: ["background"], kind: "background_task" },
+  { matches: ["mcp"], kind: "mcp_tool" },
+  { matches: ["hook"], kind: "hook" },
+  { matches: ["plugin"], kind: "plugin" },
+  { matches: ["subagent", "child agent", "agent_task"], kind: "subagent" },
+  { matches: ["model"], kind: "model_change" },
+  { matches: ["compact"], kind: "compaction" },
+  { matches: ["rewind"], kind: "rewind" },
+  { matches: ["share"], kind: "sharing" }
+];
+
 function runtimeActivityKind(
   updateType: string,
   update: Record<string, unknown>
@@ -791,59 +766,10 @@ function runtimeActivityKind(
     update.toolName
   ].map((entry) => String(entry ?? "").toLowerCase()).join(" ");
 
-  if (
-    value.includes("volume_stop") ||
-    value.includes("volume stop") ||
-    value.includes("volume_warning") ||
-    value.includes("volume-warning") ||
-    value.includes("volume warning")
-  ) {
-    return "volume_stop";
-  }
-  if (value.includes("monitor")) {
-    return "monitor";
-  }
-  if (value.includes("loop")) {
-    return "loop";
-  }
-  if (value.includes("scheduler") || value.includes("scheduled")) {
-    return "scheduler";
-  }
-  if (value.includes("file") || value.includes("rename") || value.includes("create") || value.includes("delete")) {
-    return "file_change";
-  }
-  if (value.includes("diff") || value.includes("patch")) {
-    return "diff";
-  }
-  if (value.includes("terminal") || value.includes("shell") || value.includes("command")) {
-    return "terminal_task";
-  }
-  if (value.includes("background")) {
-    return "background_task";
-  }
-  if (value.includes("mcp")) {
-    return "mcp_tool";
-  }
-  if (value.includes("hook")) {
-    return "hook";
-  }
-  if (value.includes("plugin")) {
-    return "plugin";
-  }
-  if (value.includes("subagent") || value.includes("child agent") || value.includes("agent_task")) {
-    return "subagent";
-  }
-  if (value.includes("model")) {
-    return "model_change";
-  }
-  if (value.includes("compact")) {
-    return "compaction";
-  }
-  if (value.includes("rewind")) {
-    return "rewind";
-  }
-  if (value.includes("share")) {
-    return "sharing";
+  for (const rule of RUNTIME_ACTIVITY_KIND_RULES) {
+    if (rule.matches.some((needle) => value.includes(needle))) {
+      return rule.kind;
+    }
   }
   return "telemetry_status";
 }
@@ -1290,7 +1216,7 @@ function rawEvent(
   payload: unknown,
   options: NormalizeOptions,
   metadata: Pick<
-    BaseAgentScopeEvent,
+    BaseAgenCopeEvent,
     "sequence" | "correlationId" | "parentId" | "targetClientId" | "source"
   > & { sessionId?: string } = { source: "acp" }
 ): RawAcpEvent {
@@ -1350,7 +1276,7 @@ function eventMetadata(
   params: Record<string, unknown>,
   update: Record<string, unknown>,
   sessionId: string | undefined,
-  source: AgentScopeEventSource
+  source: AgenCopeEventSource
 ): AcpEventMetadata {
   const paramsMeta = asRecord(params._meta);
   const updateMeta = asRecord(update._meta);
@@ -1370,8 +1296,8 @@ function eventMetadata(
 
 function requestMetadata(
   params: unknown,
-  source: AgentScopeEventSource
-): Pick<BaseAgentScopeEvent, "correlationId" | "parentId" | "targetClientId" | "source"> {
+  source: AgenCopeEventSource
+): Pick<BaseAgenCopeEvent, "correlationId" | "parentId" | "targetClientId" | "source"> {
   const requestParams = asRecord(params);
   const meta = asRecord(requestParams._meta);
   return {
@@ -1388,6 +1314,15 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 function stringOrUndefined(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function firstDefined(...candidates: unknown[]): unknown {
+  for (const candidate of candidates) {
+    if (candidate !== null && candidate !== undefined) {
+      return candidate;
+    }
+  }
+  return undefined;
 }
 
 function numberOrUndefined(value: unknown): number | undefined {

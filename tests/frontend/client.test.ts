@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_CLIENT_ID_STORAGE_KEY,
-  connectAgentScope,
+  AGENCOPE_CLIENT_ID_STORAGE_KEY,
+  connectAgenCope,
   httpApiUrl,
-  stableAgentScopeClientId,
+  stableAgenCopeClientId,
   websocketUrl,
   withClientId
 } from "../../src/lib/client";
-import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeState } from "../../src/lib/events";
+import { AGENCOPE_RELEASE_SCHEMA_VERSION, type AgenCopeState } from "../../src/lib/events";
 
 describe("client websocketUrl", () => {
   it("connects directly to the backend port during local Vite development", () => {
@@ -59,10 +59,10 @@ describe("client reconnect identity", () => {
     storedClientId = null;
     vi.stubGlobal("localStorage", {
       getItem: vi.fn((key: string) =>
-        key === AGENTSCOPE_CLIENT_ID_STORAGE_KEY ? storedClientId : null
+        key === AGENCOPE_CLIENT_ID_STORAGE_KEY ? storedClientId : null
       ),
       setItem: vi.fn((key: string, value: string) => {
-        if (key === AGENTSCOPE_CLIENT_ID_STORAGE_KEY) {
+        if (key === AGENCOPE_CLIENT_ID_STORAGE_KEY) {
           storedClientId = value;
         }
       })
@@ -84,19 +84,19 @@ describe("client reconnect identity", () => {
 
   it("generates and reuses stable client IDs when browser storage is empty", () => {
     storedClientId = "not-a-valid-id";
-    const first = stableAgentScopeClientId();
+    const first = stableAgenCopeClientId();
     expect(first).toMatch(/^client-/);
     expect(first).not.toBe("not-a-valid-id");
     expect(storedClientId).toBe(first);
 
     storedClientId = null;
-    expect(stableAgentScopeClientId()).toBe(first);
+    expect(stableAgenCopeClientId()).toBe(first);
   });
 
   it("persists stable client IDs for reconnect continuity", () => {
     storedClientId = "client-existing-123";
 
-    expect(stableAgentScopeClientId()).toBe("client-existing-123");
+    expect(stableAgenCopeClientId()).toBe("client-existing-123");
   });
 
   it("falls back to memory when browser storage is unavailable", async () => {
@@ -108,16 +108,16 @@ describe("client reconnect identity", () => {
       })
     });
     vi.stubGlobal("crypto", {});
-    const { stableAgentScopeClientId: freshStableAgentScopeClientId } =
+    const { stableAgenCopeClientId: freshStableAgenCopeClientId } =
       await import("../../src/lib/client");
 
-    const first = freshStableAgentScopeClientId();
+    const first = freshStableAgenCopeClientId();
     expect(first).toMatch(/^client-/);
-    expect(freshStableAgentScopeClientId()).toBe(first);
+    expect(freshStableAgenCopeClientId()).toBe(first);
   });
 });
 
-describe("connectAgentScope", () => {
+describe("connectAgenCope", () => {
   beforeEach(() => {
     FakeWebSocket.instances = [];
     vi.stubGlobal("WebSocket", FakeWebSocket);
@@ -134,7 +134,7 @@ describe("connectAgentScope", () => {
     const onClose = vi.fn();
     const onError = vi.fn();
 
-    connectAgentScope(
+    connectAgenCope(
       { onState, onEvent, onOpen, onClose, onError },
       "ws://127.0.0.1:5179/ws"
     );
@@ -171,7 +171,7 @@ describe("connectAgentScope", () => {
   });
 
   it("sends serialized client messages only while open", () => {
-    const connection = connectAgentScope(
+    const connection = connectAgenCope(
       { onState: vi.fn(), onEvent: vi.fn() },
       "ws://127.0.0.1:5179/ws"
     );
@@ -222,14 +222,14 @@ class FakeWebSocket {
   }
 }
 
-function connectedState(): AgentScopeState {
+function connectedState(): AgenCopeState {
   return {
     connection: "connected",
     promptStatus: "idle",
     session: { sessionId: "s1", workspace: "/repo" },
     release: {
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: "0.0.0",
       buildMode: "test",
       debugRaw: false,

@@ -1,7 +1,7 @@
 import { ShieldAlert } from "lucide-react";
-import type { AgentScopeState } from "../lib/events";
+import type { AgenCopeState } from "../lib/events";
 
-export function SafetyBanner({ state }: { state: AgentScopeState }) {
+export function SafetyBanner({ state }: { state: AgenCopeState }) {
   return (
     <section className={`panel safety ${state.yoloWarning ? "danger" : ""}`}>
       <div className="panel-title">

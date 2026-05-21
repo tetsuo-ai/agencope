@@ -58,7 +58,7 @@ export const dadUnavailable: DadState = {
     stop: "fail-closed"
   },
   safetyBoundaries: [
-    "AgentScope does not start DAD automatically.",
+    "AgenCope does not start DAD automatically.",
     "Browser controls remain fail-closed until a safe DAD runtime contract exists."
   ],
   validation: ["Install DAD and run /dad doctor before enabling supervision."]

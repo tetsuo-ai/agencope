@@ -1,7 +1,7 @@
 import type { MemoryApiSnapshot, MemoryMetadataItem, MemoryPreviewApiResponse } from "../../server/memory";
 import { httpApiUrl } from "./client";
 
-export const AGENTSCOPE_MEMORY_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_MEMORY_API_SCHEMA_VERSION = 1;
 
 type MemoryApiResult =
   | { ok: true; snapshot: MemoryApiSnapshot }
@@ -13,7 +13,7 @@ type MemoryPreviewApiResult =
 
 export async function fetchMemorySnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<MemoryApiSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/memory", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
@@ -32,7 +32,7 @@ export async function fetchMemorySnapshot(
 export async function fetchMemoryPreview(
   itemId: string,
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<MemoryPreviewApiResponse> {
   const response = await fetchImpl(httpApiUrl("/api/memory/preview", configuredWebSocketUrl), {
     method: "POST",
@@ -69,7 +69,7 @@ export function validateMemoryApiResponse(value: unknown): MemoryApiResult {
   ])) {
     return { ok: false, error: "Memory response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_MEMORY_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_MEMORY_API_SCHEMA_VERSION) {
     return { ok: false, error: "Memory response schema is unsupported." };
   }
   if (
@@ -103,7 +103,7 @@ export function validateMemoryPreviewApiResponse(value: unknown): MemoryPreviewA
   ])) {
     return { ok: false, error: "Memory preview response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_MEMORY_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_MEMORY_API_SCHEMA_VERSION) {
     return { ok: false, error: "Memory preview response schema is unsupported." };
   }
   if (

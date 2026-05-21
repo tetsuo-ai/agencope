@@ -2,17 +2,17 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App, copySessionToClipboard } from "../../src/App";
 import {
-  AGENTSCOPE_BROWSER_STORAGE_KEY,
-  AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION
+  AGENCOPE_BROWSER_STORAGE_KEY,
+  AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION
 } from "../../src/lib/browserStorage";
-import { connectAgentScope, type AgentScopeClientHandlers } from "../../src/lib/client";
-import { AGENTSCOPE_RELEASE_SCHEMA_VERSION, type AgentScopeEvent, type AgentScopeState } from "../../src/lib/events";
+import { connectAgenCope, type AgenCopeClientHandlers } from "../../src/lib/client";
+import { AGENCOPE_RELEASE_SCHEMA_VERSION, type AgenCopeEvent, type AgenCopeState } from "../../src/lib/events";
 import { buildHeadlessCommand, defaultHeadlessOptions, summarizeHeadlessExit } from "../../src/lib/headlessLab";
 import { createReplayBundle } from "../../src/lib/observability";
 import type { DoctorReport } from "../../src/lib/setupDoctor";
 
 const client = vi.hoisted(() => ({
-  handlers: undefined as AgentScopeClientHandlers | undefined,
+  handlers: undefined as AgenCopeClientHandlers | undefined,
   send: vi.fn(),
   close: vi.fn()
 }));
@@ -20,7 +20,7 @@ const client = vi.hoisted(() => ({
 let testLocalStorage: ReturnType<typeof memoryLocalStorage>;
 
 vi.mock("../../src/lib/client", () => ({
-  connectAgentScope: vi.fn((handlers: AgentScopeClientHandlers) => {
+  connectAgenCope: vi.fn((handlers: AgenCopeClientHandlers) => {
     client.handlers = handlers;
     return {
       send: client.send,
@@ -35,7 +35,7 @@ describe("App", () => {
     client.handlers = undefined;
     client.send.mockReset();
     client.close.mockReset();
-    vi.mocked(connectAgentScope).mockClear();
+    vi.mocked(connectAgenCope).mockClear();
     testLocalStorage = memoryLocalStorage();
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
@@ -69,7 +69,7 @@ describe("App", () => {
       text: "Say hello.\nSecond line.",
       parts: [{ type: "text", text: "Say hello.\nSecond line." }]
     });
-    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}")).toMatchObject({
+    expect(JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}")).toMatchObject({
       promptHistory: [{
         text: "Say hello.\nSecond line."
       }],
@@ -240,7 +240,7 @@ describe("App", () => {
     });
 
     expect(client.close).toHaveBeenCalledOnce();
-    expect(connectAgentScope).toHaveBeenCalledOnce();
+    expect(connectAgenCope).toHaveBeenCalledOnce();
   });
 
   it("routes prompt slash commands locally and blocks unsupported commands", async () => {
@@ -276,7 +276,7 @@ describe("App", () => {
     const sendCount = client.send.mock.calls.length;
     submitComposerText("/yolo");
     expect(client.send).toHaveBeenCalledTimes(sendCount);
-    expect(screen.getAllByText("/yolo is not supported by AgentScope.").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("/yolo is not supported by AgenCope.").length).toBeGreaterThan(0);
   });
 
   it("handles WebSocket errors, new sessions, permission decisions, and copy feedback", () => {
@@ -350,7 +350,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: /copy selected event json/i }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("copy-event"));
     fireEvent.click(screen.getByRole("button", { name: /copy markdown/i }));
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("# AgentScope Transcript"));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("# AgenCope Transcript"));
 
     fireEvent.change(screen.getByLabelText(/search timeline/i), {
       target: { value: "Copy" }
@@ -365,7 +365,7 @@ describe("App", () => {
     });
     fireEvent.scroll(list);
     const storedTimeline = JSON.parse(
-      localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}"
+      localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}"
     ).ui.timeline;
     expect(storedTimeline).toMatchObject({
       query: "Copy",
@@ -403,7 +403,7 @@ describe("App", () => {
     });
     fireEvent.click(within(palette).getByRole("button", { name: /Open memory browser/i }));
     expect(document.activeElement).toHaveAttribute("data-panel-target", "memory");
-    const storedAfterCommand = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
+    const storedAfterCommand = JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}");
     expect(storedAfterCommand.ui.selectedPanel).toBe("memory");
     expect(storedAfterCommand.commandHistory[0]).toMatchObject({
       id: "open-panel:memory",
@@ -415,7 +415,7 @@ describe("App", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
     expect(document.activeElement).toHaveAttribute("data-panel-target", "mcps");
-    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").ui.selectedPanel).toBe("mcps");
+    expect(JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}").ui.selectedPanel).toBe("mcps");
 
     fireEvent.click(screen.getByRole("button", { name: /^clear run$/i }));
     expect(screen.getByText(/Clearing the run removes the current browser timeline/i)).toBeInTheDocument();
@@ -456,12 +456,12 @@ describe("App", () => {
     emitState(connectedState());
 
     act(() => client.handlers?.onClose?.());
-    expect(connectAgentScope).toHaveBeenCalledTimes(1);
+    expect(connectAgenCope).toHaveBeenCalledTimes(1);
 
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(connectAgentScope).toHaveBeenCalledTimes(2);
+    expect(connectAgenCope).toHaveBeenCalledTimes(2);
 
     emitState(connectedState({
       session: { sessionId: "reconnected-session", workspace: "/repo" }
@@ -472,8 +472,8 @@ describe("App", () => {
 
   it("restores the last browser session when reconnecting without an active server session", () => {
     vi.useFakeTimers();
-    localStorage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+    localStorage.setItem(AGENCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: null,
       ui: {
         density: "comfortable",
@@ -516,7 +516,7 @@ describe("App", () => {
       target: { value: "Persist this draft." }
     });
 
-    const stored = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
+    const stored = JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}");
     expect(stored.promptDraft).toMatchObject({
       text: "Persist this draft."
     });
@@ -531,10 +531,10 @@ describe("App", () => {
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Persist this draft.");
     fireEvent.click(screen.getByRole("button", { name: /clear draft/i }));
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("");
-    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptDraft).toBeNull();
+    expect(JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptDraft).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /restore draft/i }));
     expect(screen.getByLabelText(/prompt text/i)).toHaveValue("Persist this draft.");
-    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptDraft).toMatchObject({
+    expect(JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptDraft).toMatchObject({
       text: "Persist this draft."
     });
   });
@@ -547,11 +547,11 @@ describe("App", () => {
       target: { value: "api_key=sk-secret" }
     });
 
-    const stored = JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}");
+    const stored = JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}");
     expect(stored.promptDraft).toBeNull();
     expect(screen.getAllByText(/looks sensitive/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
-    expect(JSON.parse(localStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptHistory).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY) ?? "{}").promptHistory).toEqual([]);
   });
 
   it("loads and refreshes setup doctor diagnostics", async () => {
@@ -897,7 +897,7 @@ describe("App", () => {
   });
 
   it("renders performance diagnostics and resets browser state", async () => {
-    testLocalStorage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
+    testLocalStorage.setItem(AGENCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
       schemaVersion: 2,
       promptDraft: { templateId: "repo", text: "draft", updatedAt: "now" },
       ui: {
@@ -977,8 +977,8 @@ describe("App", () => {
     expect(diagnosticsCalls()).toBe(beforeOnlineDiagnostics + 2);
     expect(localStateCalls()).toBe(beforeOnlineLocalState + 2);
     act(() => {
-      testLocalStorage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
-        schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      testLocalStorage.setItem(AGENCOPE_BROWSER_STORAGE_KEY, JSON.stringify({
+        schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
         promptDraft: null,
         promptHistory: [],
         commandHistory: [],
@@ -1016,7 +1016,7 @@ describe("App", () => {
         }],
         demoFixtures: false
       }));
-      window.dispatchEvent(new StorageEvent("storage", { key: AGENTSCOPE_BROWSER_STORAGE_KEY }));
+      window.dispatchEvent(new StorageEvent("storage", { key: AGENCOPE_BROWSER_STORAGE_KEY }));
     });
     expect(document.querySelector(".app-frame")).toHaveClass("density-comfortable");
     expect(screen.getByPlaceholderText(/search timeline/i)).toHaveValue("synced");
@@ -1026,8 +1026,8 @@ describe("App", () => {
       headers: { accept: "application/json" }
     });
     fireEvent.click(within(performancePanel).getByRole("button", { name: /reset browser state/i }));
-    expect(testLocalStorage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY)).toBeNull();
-    expect(await within(performancePanel).findByText("Browser AgentScope state was reset.")).toBeInTheDocument();
+    expect(testLocalStorage.getItem(AGENCOPE_BROWSER_STORAGE_KEY)).toBeNull();
+    expect(await within(performancePanel).findByText("Browser AgenCope state was reset.")).toBeInTheDocument();
     expect(await within(performancePanel).findByText(/0 clients \/ 0 dropped sends/i)).toBeInTheDocument();
   });
 
@@ -1135,7 +1135,7 @@ describe("App", () => {
     fireEvent.click(within(hookPanel).getByRole("button", { name: /^trust$/i }));
     expect(await screen.findAllByText(/Hook\/plugin trust plugin is unsupported for Project Guard/i)).not.toHaveLength(0);
     fireEvent.click(within(hookPanel).getByRole("button", { name: /^remove hook$/i }));
-    expect(within(hookPanel).getByText(/Removing a hook is irreversible from AgentScope/i)).toBeInTheDocument();
+    expect(within(hookPanel).getByText(/Removing a hook is irreversible from AgenCope/i)).toBeInTheDocument();
     fireEvent.click(within(hookPanel).getByRole("button", { name: /^confirm remove hook$/i }));
     expect(await screen.findAllByText(/Hook\/plugin remove hook is unsupported for PreToolUse/i)).not.toHaveLength(0);
     fireEvent.click(within(hookPanel).getByRole("button", { name: /^add hook$/i }));
@@ -1395,11 +1395,11 @@ describe("App", () => {
   });
 });
 
-function emitState(state: AgentScopeState): void {
+function emitState(state: AgenCopeState): void {
   act(() => client.handlers?.onState(state));
 }
 
-function emitEvent(event: AgentScopeEvent): void {
+function emitEvent(event: AgenCopeEvent): void {
   act(() => client.handlers?.onEvent(event));
 }
 
@@ -1410,7 +1410,7 @@ function submitComposerText(text: string): void {
   fireEvent.click(screen.getByRole("button", { name: /send prompt/i }));
 }
 
-function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeState {
+function connectedState(overrides: Partial<AgenCopeState> = {}): AgenCopeState {
   return {
     connection: "connected",
     promptStatus: "idle",
@@ -1420,8 +1420,8 @@ function connectedState(overrides: Partial<AgentScopeState> = {}): AgentScopeSta
       createdAt: new Date().toISOString()
     },
     release: {
-      schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-      name: "AgentScope",
+      schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+      name: "AgenCope",
       version: "0.0.0",
       buildMode: "test",
       debugRaw: false,
@@ -1482,7 +1482,7 @@ function localStateApiResponse({ deleted = false }: { deleted?: boolean } = {}) 
       sessionIndex: localStateSessionIndex(recentSessions),
       privacy: {
         scope: "workspace",
-        stateDirectory: ".agentscope",
+        stateDirectory: ".agencope",
         rawPayloads: "disabled",
         clearHistory: "recent-sessions-and-replay-events"
       },
@@ -1670,7 +1670,7 @@ function configOverviewApiResponse(
         source: compact ? "CLI compact flag" : "default",
         precedence: compact ? 100 : 0,
         redacted: true,
-        details: ["Grok compact mode is read-only from AgentScope"]
+        details: ["Grok compact mode is read-only from AgenCope"]
       },
       {
         id: "ui.density",
@@ -1791,7 +1791,7 @@ function configOverviewApiResponse(
       rawDebugVisible: false,
       defaultPanelLayout: "cockpit",
       localStateReset: "available",
-      source: "AgentScope browser defaults",
+      source: "AgenCope browser defaults",
       redacted: true
     },
     actions: {
@@ -1947,7 +1947,7 @@ function hookPluginApiResponse(name = "Project Guard") {
         stdoutDecision: "stdout JSON allow/deny decision is respected",
         exitCodeBehavior: "0 allows; 2 denies; other nonzero exits fail open",
         failOpenBehavior: "timeouts, crashes, malformed output, and missing env fail open unless stdout explicitly denies",
-        reloadState: "manual reload available; AgentScope reload control fails closed",
+        reloadState: "manual reload available; AgenCope reload control fails closed",
         trustState: "requires project trust"
       }
     ],

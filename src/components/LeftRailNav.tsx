@@ -8,12 +8,12 @@ import {
   Stethoscope,
   Tags
 } from "lucide-react";
-import type { AgentScopeState } from "../lib/events";
+import type { AgenCopeState } from "../lib/events";
 import type { BrowserRecentWorkspace, BrowserSelectedPanel } from "../lib/browserStorage";
 import type { PromptTemplate } from "../lib/promptTemplates";
 
 interface LeftRailNavProps {
-  state: AgentScopeState;
+  state: AgenCopeState;
   templates: PromptTemplate[];
   recentSessionCount: number;
   recentWorkspaces?: BrowserRecentWorkspace[];

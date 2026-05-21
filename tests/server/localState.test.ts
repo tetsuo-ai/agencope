@@ -8,9 +8,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { AgentScopeEvent } from "../../src/lib/events";
+import type { AgenCopeEvent } from "../../src/lib/events";
 import {
-  AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+  AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
   LOCAL_STATE_REPLAY_EVENT_LIMIT,
   LOCAL_STATE_RECENT_SESSION_LIMIT,
   LocalStateStore,
@@ -86,7 +86,7 @@ describe("local state store", () => {
     });
     expect(loaded.state.privacy).toEqual({
       scope: "workspace",
-      stateDirectory: ".agentscope",
+      stateDirectory: ".agencope",
       rawPayloads: "disabled",
       clearHistory: "recent-sessions-and-replay-events"
     });
@@ -130,7 +130,7 @@ describe("local state store", () => {
     }));
 
     const result = normalizeLocalState({
-      schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
       updatedAt: 1,
       retention: {
         maxRecentSessions: 2,
@@ -180,11 +180,11 @@ describe("local state store", () => {
   it("migrates legacy state and rejects unsupported shapes", () => {
     expect(normalizeLocalState(null, now())).toEqual({
       state: defaultLocalState(now()),
-      warnings: ["Local AgentScope state was not an object."]
+      warnings: ["Local AgenCope state was not an object."]
     });
     expect(normalizeLocalState({ schemaVersion: 99 }, now())).toEqual({
       state: defaultLocalState(now()),
-      warnings: ["Local AgentScope state schema is unsupported."]
+      warnings: ["Local AgenCope state schema is unsupported."]
     });
     expect(normalizeLocalState({
       schemaVersion: 0,
@@ -209,7 +209,7 @@ describe("local state store", () => {
           { id: "legacy-event", type: "agent_message_chunk", timestamp: "legacy-time" }
         ]
       },
-      warnings: ["Local AgentScope state was migrated from schema version 0."]
+      warnings: ["Local AgenCope state was migrated from schema version 0."]
     });
     expect(normalizeLocalState({ schemaVersion: 0 }, now()).state).toMatchObject({
       recentSessions: [],
@@ -230,16 +230,16 @@ describe("local state store", () => {
       ]
     }, now())).toMatchObject({
       state: {
-        schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+        schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
         sessionIndex: {
           totalSessions: 1,
           workspaces: [{ workspace: "/repo", sessionIds: ["v1-session"] }]
         }
       },
-      warnings: ["Local AgentScope state was migrated from schema version 1."]
+      warnings: ["Local AgenCope state was migrated from schema version 1."]
     });
     expect(normalizeLocalState({
-      schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
       retention: {
         maxRecentSessions: -1,
         maxReplayEvents: LOCAL_STATE_REPLAY_EVENT_LIMIT + 1
@@ -251,7 +251,7 @@ describe("local state store", () => {
       maxReplayEvents: LOCAL_STATE_REPLAY_EVENT_LIMIT
     });
     expect(normalizeLocalState({
-      schemaVersion: AGENTSCOPE_LOCAL_STATE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_LOCAL_STATE_SCHEMA_VERSION,
       recentSessions: [],
       replayEvents: []
     }, now()).state.retention).toEqual({
@@ -275,7 +275,7 @@ describe("local state store", () => {
 
     expect(loaded).toMatchObject({
       state: defaultLocalState(now()),
-      warnings: ["Local AgentScope state was corrupt and has been reset."]
+      warnings: ["Local AgenCope state was corrupt and has been reset."]
     });
     expect(loaded.backupPath).toContain("corrupt");
     expect(readFileSync(loaded.backupPath as string, "utf8")).toBe("{");
@@ -284,17 +284,17 @@ describe("local state store", () => {
 });
 
 function tempWorkspace(): string {
-  const workspace = mkdtempSync(join(tmpdir(), "agentscope-local-state-"));
+  const workspace = mkdtempSync(join(tmpdir(), "agencope-local-state-"));
   workspaces.push(workspace);
   return workspace;
 }
 
-function event(overrides: Partial<AgentScopeEvent> = {}): AgentScopeEvent {
+function event(overrides: Partial<AgenCopeEvent> = {}): AgenCopeEvent {
   return {
     id: "event-1",
     type: "agent_message_chunk",
     timestamp: "2026-05-18T00:00:02.000Z",
     text: "hello",
     ...overrides
-  } as AgentScopeEvent;
+  } as AgenCopeEvent;
 }

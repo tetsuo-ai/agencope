@@ -1,9 +1,9 @@
 import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
 import type { Dirent, Stats } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { redactSecrets, type AgentScopeConfig } from "./config";
+import { redactSecrets, type AgenCopeConfig } from "./config";
 
-export const AGENTSCOPE_MEMORY_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_MEMORY_API_SCHEMA_VERSION = 1;
 export const MEMORY_PREVIEW_MAX_BYTES = 12 * 1024;
 
 export type MemoryStatus = "enabled" | "disabled" | "unknown";
@@ -109,7 +109,7 @@ const EMPTY_TOML_SETTINGS: MemoryTomlSettings = {
 const MEMORY_STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function inspectMemory(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   env: NodeJS.ProcessEnv = memoryEnvFromConfig(config)
 ): MemoryApiSnapshot {
   const home = env.HOME || env.USERPROFILE || "";
@@ -128,7 +128,7 @@ export function inspectMemory(
   const itemSources = root ? discoverMemoryItemSources(root, home, warnings) : [];
 
   return {
-    schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_MEMORY_API_SCHEMA_VERSION,
     enabled,
     status: disabledReasons.length > 0 ? "disabled" : enabled ? "enabled" : "unknown",
     root: root ? displayPath(root, home) : null,
@@ -170,7 +170,7 @@ export function inspectMemory(
 }
 
 export function previewMemoryContent(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   itemId: string,
   env: NodeJS.ProcessEnv = memoryEnvFromConfig(config)
 ): MemoryPreviewApiResponse | null {
@@ -189,7 +189,7 @@ export function previewMemoryContent(
   }
   const redactedContent = redactMemoryPreview(preview.content, home, config.workspace);
   return {
-    schemaVersion: AGENTSCOPE_MEMORY_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_MEMORY_API_SCHEMA_VERSION,
     itemId,
     title: source.item.title,
     sourcePath: source.item.path,
@@ -201,7 +201,7 @@ export function previewMemoryContent(
   };
 }
 
-function memoryEnvFromConfig(config: AgentScopeConfig): NodeJS.ProcessEnv {
+function memoryEnvFromConfig(config: AgenCopeConfig): NodeJS.ProcessEnv {
   return {
     HOME: config.home,
     USERPROFILE: config.home,

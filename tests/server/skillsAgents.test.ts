@@ -71,7 +71,7 @@ describe("skills, agents, subagents, and personas inspection", () => {
   });
 
   it("discovers prioritized skills, roles, personas, plugin metadata, and redacted previews", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-skills-agents-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-skills-agents-"));
     const home = join(root, "home");
     const repo = join(root, "repo");
     const workspace = join(repo, "packages", "app");
@@ -210,8 +210,8 @@ Body
         {
           HOME: home,
           GROK_SUBAGENTS: "0",
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: `agent stdio --plugin-dir ${cliPlugin}`
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: `agent stdio --plugin-dir ${cliPlugin}`
         },
         workspace
       );
@@ -316,7 +316,7 @@ Body
   });
 
   it("surfaces malformed plugin metadata and missing home safely", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-skills-agents-bad-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-skills-agents-bad-"));
     const workspace = join(root, "repo");
     const plugin = join(workspace, ".grok", "plugins", "bad-plugin");
     mkdirSync(join(workspace, ".git"), { recursive: true });
@@ -330,8 +330,8 @@ Body
     try {
       const config = loadConfig(
         {
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         workspace
       );
@@ -353,7 +353,7 @@ Body
   });
 
   it("handles missing repo roots, unreadable config paths, and unreadable plugin roots", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-skills-agents-edge-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-skills-agents-edge-"));
     const home = join(root, "home");
     const workspace = join(root, "workspace");
     const pluginFile = join(root, "not-a-plugin-dir");
@@ -374,8 +374,8 @@ Body
       const config = loadConfig(
         {
           HOME: home,
-          AGENTSCOPE_WORKSPACE: workspace,
-          AGENTSCOPE_GROK_ARGS: "agent stdio"
+          AGENCOPE_WORKSPACE: workspace,
+          AGENCOPE_GROK_ARGS: "agent stdio"
         },
         workspace
       );
@@ -395,7 +395,7 @@ Body
   });
 
   it("surfaces unreadable gitignore files without dropping skill discovery", () => {
-    const root = mkdtempSync(join(tmpdir(), "agentscope-skills-agents-gitignore-"));
+    const root = mkdtempSync(join(tmpdir(), "agencope-skills-agents-gitignore-"));
     const workspace = join(root, "repo");
     mkdirSync(join(workspace, ".git"), { recursive: true });
     mkdirSync(join(workspace, ".gitignore"), { recursive: true });
@@ -406,7 +406,7 @@ Body
     });
 
     try {
-      const config = loadConfig({ AGENTSCOPE_WORKSPACE: workspace }, workspace);
+      const config = loadConfig({ AGENCOPE_WORKSPACE: workspace }, workspace);
       const snapshot = inspectSkillsAgents(config, {});
       expect(snapshot.skills).toEqual([
         expect.objectContaining({ name: "safe" })

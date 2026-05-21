@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report something that is broken in AgentScope
+about: Report something that is broken in AgenCope
 title: "bug: "
 labels: bug
 ---
@@ -22,7 +22,7 @@ labels: bug
 - OS:
 - Node version:
 - Grok Build version:
-- AgentScope commit:
+- AgenCope commit:
 
 ## Safety / Privacy
 

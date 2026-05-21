@@ -1,4 +1,4 @@
-import type { AcpConnectionMetadata, AgentScopeEvent } from "../../src/lib/events";
+import type { AcpConnectionMetadata, AgenCopeEvent } from "../../src/lib/events";
 
 export type JsonRpcId = string | number | null;
 
@@ -123,4 +123,4 @@ export interface CreateOrLoadSessionOptions {
   mcpServers: McpServerConfig[];
 }
 
-export type AgentScopeEventCallback = (event: AgentScopeEvent) => void;
+export type AgenCopeEventCallback = (event: AgenCopeEvent) => void;

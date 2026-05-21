@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { redactSecretValue } from "../src/lib/redaction";
 import type { McpSchemaSummary, McpServerConfig } from "./acp/AcpTypes";
 
-export interface AgentScopeConfig {
+export interface AgenCopeConfig {
   host: string;
   port: number;
   workspace: string;
@@ -38,23 +38,23 @@ export const DISPLAY_VALUE_MAX_BYTES = 32 * 1024;
 export function loadConfig(
   env: NodeJS.ProcessEnv = process.env,
   cwd = process.cwd()
-): AgentScopeConfig {
+): AgenCopeConfig {
   const host = "127.0.0.1";
-  const port = parsePort(env.AGENTSCOPE_PORT, 5179);
-  const workspace = resolve(env.AGENTSCOPE_WORKSPACE || cwd);
+  const port = parsePort(env.AGENCOPE_PORT, 5179);
+  const workspace = resolve(env.AGENCOPE_WORKSPACE || cwd);
   const home = env.HOME || env.USERPROFILE || "";
-  const grokBin = env.AGENTSCOPE_GROK_BIN || "grok";
-  const grokArgs = parseArgs(env.AGENTSCOPE_GROK_ARGS || "agent stdio");
+  const grokBin = env.AGENCOPE_GROK_BIN || "grok";
+  const grokArgs = parseArgs(env.AGENCOPE_GROK_ARGS || "agent stdio");
   const model = inferGrokModel(grokArgs, home, env);
-  const debugRaw = parseBoolean(env.AGENTSCOPE_DEBUG_RAW, false);
-  const readOnlyPrompt = parseBoolean(env.AGENTSCOPE_READ_ONLY_PROMPT, true);
-  const requestTimeoutMs = parsePositiveInteger(env.AGENTSCOPE_REQUEST_TIMEOUT_MS, 30_000);
-  const promptTimeoutMs = parsePositiveInteger(env.AGENTSCOPE_PROMPT_TIMEOUT_MS, 10 * 60_000);
-  const enableLocalState = parseBoolean(env.AGENTSCOPE_ENABLE_LOCAL_STATE, false);
-  const enableDadPanel = parseBoolean(env.AGENTSCOPE_ENABLE_DAD_PANEL, false);
+  const debugRaw = parseBoolean(env.AGENCOPE_DEBUG_RAW, false);
+  const readOnlyPrompt = parseBoolean(env.AGENCOPE_READ_ONLY_PROMPT, true);
+  const requestTimeoutMs = parsePositiveInteger(env.AGENCOPE_REQUEST_TIMEOUT_MS, 30_000);
+  const promptTimeoutMs = parsePositiveInteger(env.AGENCOPE_PROMPT_TIMEOUT_MS, 10 * 60_000);
+  const enableLocalState = parseBoolean(env.AGENCOPE_ENABLE_LOCAL_STATE, false);
+  const enableDadPanel = parseBoolean(env.AGENCOPE_ENABLE_DAD_PANEL, false);
   const defaultPromptMode =
-    env.AGENTSCOPE_DEFAULT_PROMPT_MODE === "normal" ? "normal" : "readonly";
-  const sessionId = env.AGENTSCOPE_SESSION_ID?.trim() || null;
+    env.AGENCOPE_DEFAULT_PROMPT_MODE === "normal" ? "normal" : "readonly";
+  const sessionId = env.AGENCOPE_SESSION_ID?.trim() || null;
   const allowedOrigins = [
     "http://127.0.0.1:5173",
     "http://localhost:5173",
@@ -119,14 +119,14 @@ export function discoverMcpServers(
     ...discoverProjectCompatibilityMcpServers(workspace),
     ...(home ? parseGrokMcpConfigFile(join(home, ".grok/config.toml"), "grok-user-toml") : []),
     ...discoverProjectGrokMcpServers(workspace),
-    ...parseMcpServers(env.AGENTSCOPE_MCP_SERVERS_JSON)
+    ...parseMcpServers(env.AGENCOPE_MCP_SERVERS_JSON)
   ]);
 }
 
 export function parseMcpServers(
   value: string | undefined,
   source = "env",
-  sourcePath = "AGENTSCOPE_MCP_SERVERS_JSON"
+  sourcePath = "AGENCOPE_MCP_SERVERS_JSON"
 ): McpServerConfig[] {
   if (!value) {
     return [];

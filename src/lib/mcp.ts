@@ -1,7 +1,7 @@
 import type { McpServerConfig, McpToolSummary } from "../../server/acp/AcpTypes";
 import { httpApiUrl } from "./client";
 
-export const AGENTSCOPE_MCP_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_MCP_API_SCHEMA_VERSION = 1;
 
 export interface McpApiSnapshot {
   schemaVersion: number;
@@ -14,7 +14,7 @@ type McpApiResult =
 
 export async function fetchMcpSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<McpApiSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/mcp", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
@@ -34,7 +34,7 @@ export function validateMcpApiResponse(value: unknown): McpApiResult {
   if (!isRecord(value) || !hasOnlyKeys(value, ["schemaVersion", "servers"])) {
     return { ok: false, error: "MCP response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_MCP_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_MCP_API_SCHEMA_VERSION) {
     return { ok: false, error: "MCP response schema is unsupported." };
   }
   const servers = mcpServers(value.servers);
@@ -44,7 +44,7 @@ export function validateMcpApiResponse(value: unknown): McpApiResult {
   return {
     ok: true,
     snapshot: {
-      schemaVersion: AGENTSCOPE_MCP_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_MCP_API_SCHEMA_VERSION,
       servers
     }
   };

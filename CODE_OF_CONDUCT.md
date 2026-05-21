@@ -1,6 +1,6 @@
 # Code Of Conduct
 
-AgentScope contributors are expected to keep project spaces useful, direct, and
+AgenCope contributors are expected to keep project spaces useful, direct, and
 respectful.
 
 ## Expected Behavior

@@ -10,13 +10,13 @@ import {
 import { createHash } from "node:crypto";
 import type { Dirent, Stats } from "node:fs";
 import { join } from "node:path";
-import type { AgentScopeEvent, PlanEntry } from "../src/lib/events";
-import { migrateAgentScopeEvent } from "../src/lib/events";
-import { redactSecrets, sanitizeForDisplay, type AgentScopeConfig } from "./config";
+import type { AgenCopeEvent, PlanEntry } from "../src/lib/events";
+import { migrateAgenCopeEvent } from "../src/lib/events";
+import { redactSecrets, sanitizeForDisplay, type AgenCopeConfig } from "./config";
 import type { JsonRpcNotification } from "./acp/AcpTypes";
 import { normalizeUpdate } from "./acp/normalizeUpdate";
 
-export const AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION = 1;
 export const GROK_SESSION_SUMMARY_MAX_BYTES = 128 * 1024;
 export const GROK_SESSION_SIGNALS_MAX_BYTES = 64 * 1024;
 export const GROK_SESSION_DISCOVERY_LIMIT = 200;
@@ -96,12 +96,12 @@ export interface GrokSessionReplayPlanState {
 }
 
 export interface GrokSessionReplaySnapshot {
-  schemaVersion: typeof AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
   sessionKey: string;
   sessionId: string;
   workspace: string;
   status: GrokSessionSummaryStatus;
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   chatHistory: GrokSessionChatEntry[];
   plan: GrokSessionReplayPlanState;
   rewindPoints: GrokSessionRewindPoint[];
@@ -115,7 +115,7 @@ export type GrokSessionReplayRequestValidation =
   | { ok: false; error: string };
 
 export interface GrokSessionsApiSnapshot {
-  schemaVersion: typeof AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
+  schemaVersion: typeof AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION;
   root: string;
   sessions: GrokSessionSummary[];
   warnings: string[];
@@ -177,7 +177,7 @@ const nodeFileSystem: GrokSessionFileSystem = {
 };
 
 export function inspectGrokSessions(
-  config: Pick<AgentScopeConfig, "home">,
+  config: Pick<AgenCopeConfig, "home">,
   fileSystem: GrokSessionFileSystem = nodeFileSystem
 ): GrokSessionsApiSnapshot {
   const root = config.home ? join(config.home, ".grok", "sessions") : "";
@@ -210,7 +210,7 @@ export function validateGrokSessionReplayRequest(value: unknown): GrokSessionRep
 }
 
 export function inspectGrokSessionReplay(
-  config: Pick<AgentScopeConfig, "home">,
+  config: Pick<AgenCopeConfig, "home">,
   sessionKey: string,
   fileSystem: GrokSessionFileSystem = nodeFileSystem
 ): GrokSessionReplaySnapshot | null {
@@ -242,7 +242,7 @@ export function inspectGrokSessionReplay(
   ].map(safeDisplayString);
 
   return {
-    schemaVersion: AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
     sessionKey,
     sessionId: safeDisplayString(session.sessionId),
     workspace: session.workspace,
@@ -280,7 +280,7 @@ function snapshot(
   warnings: string[]
 ): GrokSessionsApiSnapshot {
   return {
-    schemaVersion: AGENTSCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_GROK_SESSIONS_API_SCHEMA_VERSION,
     root,
     sessions,
     warnings
@@ -366,7 +366,7 @@ function summarizeSession(
 }
 
 function findReplaySession(
-  config: Pick<AgentScopeConfig, "home">,
+  config: Pick<AgenCopeConfig, "home">,
   sessionKey: string,
   fileSystem: GrokSessionFileSystem
 ): ReplaySessionEntry | null {
@@ -405,7 +405,7 @@ function readUpdateReplay(
   session: ReplaySessionEntry,
   fileSystem: GrokSessionFileSystem
 ): {
-  events: AgentScopeEvent[];
+  events: AgenCopeEvent[];
   progress: GrokSessionReplayProgress;
   quarantine: GrokSessionReplayQuarantineEntry[];
   warnings: string[];
@@ -417,7 +417,7 @@ function readUpdateReplay(
     GROK_SESSION_REPLAY_MAX_LINES,
     fileSystem
   );
-  const events: AgentScopeEvent[] = [];
+  const events: AgenCopeEvent[] = [];
   const quarantine = [...lines.quarantine];
 
   for (const line of lines.lines) {
@@ -451,13 +451,13 @@ function normalizeReplayEntry(
   value: unknown,
   session: ReplaySessionEntry,
   lineNumber: number
-): AgentScopeEvent[] {
+): AgenCopeEvent[] {
   const migrated = migrateReplayEvent(value) ?? migrateReplayEvent(asRecord(value).event);
   if (migrated) {
     return [redactReplayEvent(migrated)];
   }
-  if (isUnsupportedAgentScopeEvent(value) || isUnsupportedAgentScopeEvent(asRecord(value).event)) {
-    throw new Error("Unsupported AgentScope replay event schema version.");
+  if (isUnsupportedAgenCopeEvent(value) || isUnsupportedAgenCopeEvent(asRecord(value).event)) {
+    throw new Error("Unsupported AgenCope replay event schema version.");
   }
 
   const notification = replayNotification(value, session.sessionId);
@@ -490,12 +490,12 @@ function replayNotification(value: unknown, sessionId: string): JsonRpcNotificat
   throw new Error("Unsupported update entry shape.");
 }
 
-function migrateReplayEvent(value: unknown): AgentScopeEvent | null {
-  const event = migrateAgentScopeEvent(value);
+function migrateReplayEvent(value: unknown): AgenCopeEvent | null {
+  const event = migrateAgenCopeEvent(value);
   return event ? redactReplayEvent(event) : null;
 }
 
-function isUnsupportedAgentScopeEvent(value: unknown): boolean {
+function isUnsupportedAgenCopeEvent(value: unknown): boolean {
   const record = asRecord(value);
   return typeof record.type === "string" &&
     typeof record.id === "string" &&
@@ -504,12 +504,12 @@ function isUnsupportedAgentScopeEvent(value: unknown): boolean {
 }
 
 function stabilizeReplayEvent(
-  event: AgentScopeEvent,
+  event: AgenCopeEvent,
   session: ReplaySessionEntry,
   lineNumber: number,
   eventIndex: number,
   source: unknown
-): AgentScopeEvent {
+): AgenCopeEvent {
   const timestamp = replayTimestamp(source, event.timestamp, lineNumber);
   return {
     ...event,
@@ -540,8 +540,8 @@ function replayTimestamp(source: unknown, eventTimestamp: string, lineNumber: nu
   return new Date(lineNumber).toISOString();
 }
 
-function redactReplayEvent(event: AgentScopeEvent): AgentScopeEvent {
-  const redacted = redactSecrets(event) as AgentScopeEvent;
+function redactReplayEvent(event: AgenCopeEvent): AgenCopeEvent {
+  const redacted = redactSecrets(event) as AgenCopeEvent;
   if (redacted.type === "raw_acp_event") {
     return {
       ...redacted,
@@ -672,13 +672,13 @@ function readRewindPoints(
 
 function replayPlanState(
   session: ReplaySessionEntry,
-  events: AgentScopeEvent[],
+  events: AgenCopeEvent[],
   fileSystem: GrokSessionFileSystem
 ): GrokSessionReplayPlanState & {
   warnings: string[];
   quarantine: GrokSessionReplayQuarantineEntry[];
 } {
-  const fromEvents = [...events].reverse().find((event): event is AgentScopeEvent & { type: "plan_updated" } =>
+  const fromEvents = [...events].reverse().find((event): event is AgenCopeEvent & { type: "plan_updated" } =>
     event.type === "plan_updated"
   );
   if (fromEvents) {

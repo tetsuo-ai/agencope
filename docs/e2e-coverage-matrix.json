@@ -207,7 +207,7 @@
       "section": "Release, Distribution, And Compatibility",
       "userFacing": false,
       "nonBrowserContractTest": "tests/foundation.test.ts",
-      "manualVerification": ["Run release checklist, compatibility, artifacts, and post-release verification; verify health output and cockpit header show AgentScope version, build mode, raw-debug state, ACP protocol, and Grok ACP server version."]
+      "manualVerification": ["Run release checklist, compatibility, artifacts, and post-release verification; verify health output and cockpit header show AgenCope version, build mode, raw-debug state, ACP protocol, and Grok ACP server version."]
     },
     {
       "section": "Accessibility",
@@ -365,7 +365,7 @@
           "tests": ["tests/smoke-raw/raw-debug.spec.ts", "tests/contract/redaction-surfaces.test.ts"],
           "projects": ["raw-debug-chromium"],
           "viewports": ["desktop"],
-          "assertions": ["The raw-debug smoke flow starts the bridge with AGENTSCOPE_DEBUG_RAW=1 and verifies gated raw ACP details."]
+          "assertions": ["The raw-debug smoke flow starts the bridge with AGENCOPE_DEBUG_RAW=1 and verifies gated raw ACP details."]
         },
         {
           "name": "MCP",

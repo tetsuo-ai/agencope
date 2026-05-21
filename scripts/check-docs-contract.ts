@@ -207,7 +207,7 @@ function validateEventNames(eventNames: string[], errors: string[]): void {
   );
   for (const eventName of eventNames) {
     if (!knownEvents.has(eventName)) {
-      errors.push(`Docs contract references missing AgentScope event '${eventName}'`);
+      errors.push(`Docs contract references missing AgenCope event '${eventName}'`);
     }
   }
 }

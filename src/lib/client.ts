@@ -1,31 +1,31 @@
 import type {
-  AgentScopeClientMessage,
-  AgentScopeEvent,
-  AgentScopeState
+  AgenCopeClientMessage,
+  AgenCopeEvent,
+  AgenCopeState
 } from "./events";
 import { parseServerMessageJson, serializeClientMessage } from "./events";
 
-export interface AgentScopeClientHandlers {
-  onState: (state: AgentScopeState) => void;
-  onEvent: (event: AgentScopeEvent) => void;
+export interface AgenCopeClientHandlers {
+  onState: (state: AgenCopeState) => void;
+  onEvent: (event: AgenCopeEvent) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onError?: (message: string) => void;
 }
 
-export interface AgentScopeConnection {
-  send: (message: AgentScopeClientMessage) => void;
+export interface AgenCopeConnection {
+  send: (message: AgenCopeClientMessage) => void;
   close: () => void;
 }
 
-export const AGENTSCOPE_CLIENT_ID_STORAGE_KEY = "agentscope.clientId";
+export const AGENCOPE_CLIENT_ID_STORAGE_KEY = "agencope.clientId";
 let inMemoryClientId: string | null = null;
 
-export function connectAgentScope(
-  handlers: AgentScopeClientHandlers,
+export function connectAgenCope(
+  handlers: AgenCopeClientHandlers,
   url = websocketUrl()
-): AgentScopeConnection {
-  const ws = new WebSocket(withClientId(url, stableAgentScopeClientId()));
+): AgenCopeConnection {
+  const ws = new WebSocket(withClientId(url, stableAgenCopeClientId()));
 
   ws.addEventListener("open", () => handlers.onOpen?.());
   ws.addEventListener("close", () => handlers.onClose?.());
@@ -55,7 +55,7 @@ export function connectAgentScope(
   };
 }
 
-export function stableAgentScopeClientId(): string {
+export function stableAgenCopeClientId(): string {
   const existing = readStoredClientId();
   if (existing) {
     inMemoryClientId = existing;
@@ -68,7 +68,7 @@ export function stableAgentScopeClientId(): string {
   const next = createClientId();
   inMemoryClientId = next;
   try {
-    globalThis.localStorage?.setItem(AGENTSCOPE_CLIENT_ID_STORAGE_KEY, next);
+    globalThis.localStorage?.setItem(AGENCOPE_CLIENT_ID_STORAGE_KEY, next);
   } catch {
     // Private browsing or disabled storage still gets a stable ID for this connection.
   }
@@ -90,7 +90,7 @@ interface BrowserLocationParts {
 
 export function websocketUrl(
   location: BrowserLocationParts = window.location,
-  configured = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configured = import.meta.env.VITE_AGENCOPE_WS_URL
 ): string {
   if (configured) {
     return configured;
@@ -108,7 +108,7 @@ export function websocketUrl(
 
 export function httpApiUrl(
   path: string,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): string {
   if (!configuredWebSocketUrl) {
     return path;
@@ -124,7 +124,7 @@ export function httpApiUrl(
 
 function readStoredClientId(): string | null {
   try {
-    const existing = globalThis.localStorage?.getItem(AGENTSCOPE_CLIENT_ID_STORAGE_KEY) ?? null;
+    const existing = globalThis.localStorage?.getItem(AGENCOPE_CLIENT_ID_STORAGE_KEY) ?? null;
     return existing && /^client-[a-zA-Z0-9._-]{6,120}$/.test(existing)
       ? existing
       : null;

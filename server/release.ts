@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import type {
   AcpConnectionMetadata,
-  AgentScopeBuildMode,
-  AgentScopeReleaseMetadata
+  AgenCopeBuildMode,
+  AgenCopeReleaseMetadata
 } from "../src/lib/events";
-import { AGENTSCOPE_RELEASE_SCHEMA_VERSION } from "../src/lib/events";
-import type { AgentScopeConfig } from "./config";
+import { AGENCOPE_RELEASE_SCHEMA_VERSION } from "../src/lib/events";
+import type { AgenCopeConfig } from "./config";
 
 interface PackageMetadata {
   version: string;
@@ -15,11 +15,11 @@ const packageMetadata = JSON.parse(
   readFileSync("package.json", "utf8")
 ) as PackageMetadata;
 
-export function agentScopePackageVersion(): string {
+export function agenCopePackageVersion(): string {
   return packageMetadata.version;
 }
 
-export function buildModeFromEnv(env: NodeJS.ProcessEnv = process.env): AgentScopeBuildMode {
+export function buildModeFromEnv(env: NodeJS.ProcessEnv = process.env): AgenCopeBuildMode {
   if (env.NODE_ENV === "production") {
     return "production";
   }
@@ -30,14 +30,14 @@ export function buildModeFromEnv(env: NodeJS.ProcessEnv = process.env): AgentSco
 }
 
 export function createReleaseMetadata(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   acp: AcpConnectionMetadata | null,
   env: NodeJS.ProcessEnv = process.env
-): AgentScopeReleaseMetadata {
+): AgenCopeReleaseMetadata {
   return {
-    schemaVersion: AGENTSCOPE_RELEASE_SCHEMA_VERSION,
-    name: "AgentScope",
-    version: agentScopePackageVersion(),
+    schemaVersion: AGENCOPE_RELEASE_SCHEMA_VERSION,
+    name: "AgenCope",
+    version: agenCopePackageVersion(),
     buildMode: buildModeFromEnv(env),
     debugRaw: config.debugRaw,
     acpProtocolVersion: acp?.protocolVersion ?? null,

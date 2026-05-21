@@ -444,7 +444,7 @@ describe("Grok session summary discovery", () => {
       ]),
       quarantine: expect.arrayContaining([
         expect.objectContaining({ file: "updates.jsonl", line: 2, reason: expect.stringMatching(/JSON|property|token/i) }),
-        expect.objectContaining({ file: "updates.jsonl", line: 3, reason: "Unsupported AgentScope replay event schema version." }),
+        expect.objectContaining({ file: "updates.jsonl", line: 3, reason: "Unsupported AgenCope replay event schema version." }),
         expect.objectContaining({ file: "updates.jsonl", line: 4, reason: "Unsupported update entry shape." }),
         expect.objectContaining({ file: "chat_history.jsonl", line: 1, reason: "Chat history entry could not be parsed." }),
         expect.objectContaining({ file: "plan.json", line: null, reason: "plan.json did not contain supported plan entries." })
@@ -644,7 +644,7 @@ describe("Grok session summary discovery", () => {
 });
 
 function tempHome(): string {
-  const root = mkdtempSync(join(tmpdir(), "agentscope-grok-sessions-"));
+  const root = mkdtempSync(join(tmpdir(), "agencope-grok-sessions-"));
   roots.push(root);
   mkdirSync(root, { recursive: true });
   return root;

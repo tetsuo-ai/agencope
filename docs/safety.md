@@ -1,6 +1,6 @@
 # Safety
 
-AgentScope controls a local Grok Build process. Treat it as a local developer
+AgenCope controls a local Grok Build process. Treat it as a local developer
 tool, not a hosted service.
 
 ## Defaults
@@ -14,14 +14,14 @@ tool, not a hosted service.
 - HTTP JSON bodies, WebSocket client messages, WebSocket frames, and replay
   imports are bounded before parsing.
 - `--yolo` is not enabled by default.
-- Raw ACP payloads are disabled unless `AGENTSCOPE_DEBUG_RAW=1`.
+- Raw ACP payloads are disabled unless `AGENCOPE_DEBUG_RAW=1`.
 - Raw debug payloads, normalized tool arguments, and tool output are redacted
   and size-limited before display.
 - Unsupported host permission/request messages fail closed.
-- `.agentscope/` runtime data is ignored by git.
+- `.agencope/` runtime data is ignored by git.
 - Browser storage is schema-versioned and refuses secret-looking or oversized
   prompt drafts and history/workspace convenience records.
-- Optional `.agentscope/` local state is schema-versioned, redacted, retained
+- Optional `.agencope/` local state is schema-versioned, redacted, retained
   within fixed limits, backed up before corruption reset, and deletable through
   the local API.
 - Dashboard event, Event Log, timeline, permission, audit, process, and error
@@ -53,7 +53,7 @@ writability when enabled, local bind, Grok command shape, Grok binary
 availability, `grok --version`, `grok agent stdio` initialize, ACP
 protocol/capabilities, Grok auth file presence/freshness, raw-debug mode,
 `--yolo`, MCP JSON, `.envrc`, public browser/server hostnames, invalid or
-secret-looking AgentScope env values, supported platform, sandbox status,
+secret-looking AgenCope env values, supported platform, sandbox status,
 browser smoke configuration, Playwright browser cache, TODO source presence,
 validation-script parity, and CLI bridge/Vite port conflicts. Current doctor
 check IDs are typed in the shared browser/server schema and covered by unit,
@@ -68,7 +68,7 @@ ACP metadata, while the CLI doctor performs direct process startup checks.
 
 ## Permissions
 
-ACP includes permission handling. AgentScope first blocks unsupported host
+ACP includes permission handling. AgenCope first blocks unsupported host
 requests and renders them in the permission panel. Known request types should
 only get approve/deny controls after they are mapped, tested, and documented.
 Unsupported requests render with their fail-closed reason and no approve/deny
@@ -89,7 +89,7 @@ Permission and tool risk labels use visible text, color, and an icon together
 for `read`, `write`, `execute`, `network`, and `unknown` risk levels.
 Tool argument/result copy actions and raw payload copy actions use the same
 redaction checks before placing text on the clipboard.
-When Grok launch arguments include CLI permission rules, AgentScope displays
+When Grok launch arguments include CLI permission rules, AgenCope displays
 redacted `--allow` and `--deny` values in the permission panel so reviewers can
 see active policy context without exposing secret-looking text. Deny rules are
 shown as taking precedence. Policy editing, session-scoped approvals,
@@ -116,8 +116,8 @@ host control surface with schema validation and audit coverage.
 
 ## MCP
 
-MCP servers can expose external tools and credentials. AgentScope starts with no
-MCP servers unless `AGENTSCOPE_MCP_SERVERS_JSON`, user/project
+MCP servers can expose external tools and credentials. AgenCope starts with no
+MCP servers unless `AGENCOPE_MCP_SERVERS_JSON`, user/project
 Claude-compatible JSON, project `.mcp.json`, global `~/.grok/config.toml`, or
 project `.grok/config.toml` provides read-only config. It redacts env/header
 values and credential-bearing URLs before rendered config or ACP session setup,
@@ -132,7 +132,7 @@ actions until a safe ACP control surface is mapped and tested.
 ## Config, Auth, Rules, And Themes
 
 Grok configuration can reference credentials, providers, local paths, and
-project instructions. AgentScope exposes only a read-only overview through
+project instructions. AgenCope exposes only a read-only overview through
 `/api/config-overview`: config source precedence, effective settings, auth
 method/freshness metadata, model catalog, project rule discovery order, `.grok/`
 feature presence, themes, notifications, terminal support, and browser support
@@ -147,14 +147,14 @@ schema validation, tests, confirmation/audit behavior, and docs.
 ## Headless Lab
 
 Headless mode can run tools, write files, and execute commands through
-`grok -p`. AgentScope keeps the Headless Lab command-builder driven: users edit
+`grok -p`. AgenCope keeps the Headless Lab command-builder driven: users edit
 structured fields for prompt, output format, session/resume mode, tool filters,
 max turns, effort, permission mode, allow/deny rules, yolo, and run mode. The
 browser shows copy-only and dry-run previews, session ID extraction,
 CI/pre-commit examples, and output parsing for plain, JSON, and streaming-JSON
 responses.
 
-AgentScope does not expose an arbitrary shell endpoint for headless commands.
+AgenCope does not expose an arbitrary shell endpoint for headless commands.
 `/api/headless/run` accepts only structured read-risk `run-safe` requests in
 the configured workspace. Malformed, non-run-safe, write-capable,
 execute-capable, yolo, and cross-workspace requests fail closed before Grok is
@@ -167,9 +167,9 @@ execution.
 
 Event logs, diagnostics, transcripts, replay bundles, and screenshots can
 contain private prompts, paths, tool arguments, raw ACP payloads, command
-output, or secrets. AgentScope treats observability data as local and bounded:
+output, or secrets. AgenCope treats observability data as local and bounded:
 the Event Log renders normalized metadata first, raw details only when
-`AGENTSCOPE_DEBUG_RAW=1`, and copied exports are redacted before leaving the
+`AGENCOPE_DEBUG_RAW=1`, and copied exports are redacted before leaving the
 app surface. Markdown transcripts carry transcript/event schema versions and
 omit raw payloads. JSON replay bundles carry schema versions, omit raw payloads
 by default, redact secret-looking values, bound exported event counts, and
@@ -204,8 +204,8 @@ WebSocket reliability counters. It does not upload diagnostics or reveal raw
 ACP payloads.
 
 Browser-state reset is intentionally scoped to `localStorage` data owned by
-AgentScope plus browser-only cached diagnostics and imported replay state. It
-does not delete `.agentscope/`, Grok sessions, workspace files, or user/project
+AgenCope plus browser-only cached diagnostics and imported replay state. It
+does not delete `.agencope/`, Grok sessions, workspace files, or user/project
 configuration. Disabled storage, private browsing, quota failures, and multi-tab
 storage changes are surfaced as visible browser-state warnings.
 
@@ -232,7 +232,7 @@ posts an opaque `sessionKey` to `/api/grok-sessions/replay`; the server
 rediscovers the local session, reads bounded `updates.jsonl`, `chat_history.jsonl`,
 `plan.json`, and `rewind_points.jsonl` files, and never exposes the raw encoded
 workspace directory. Replayed events get deterministic IDs, migrate supported
-legacy AgentScope event rows, omit raw payloads, redact secret-looking values,
+legacy AgenCope event rows, omit raw payloads, redact secret-looking values,
 quarantine malformed or unsupported entries, and report large-file progress.
 Missing files, unsupported chat schemas, corrupt plan files, partial huge lines,
 and permission errors are recoverable warnings. Rewind points are visible only
@@ -241,7 +241,7 @@ rewind control surface.
 
 ## Memory
 
-Grok memory can contain private project and session context. AgentScope inspects
+Grok memory can contain private project and session context. AgenCope inspects
 memory enablement and file metadata only by default: CLI flags, `GROK_MEMORY`,
 `[memory]` config, `~/.grok/memory/MEMORY.md`, workspace memory directories,
 session-log counts, and index file stats. Memory previews require an explicit
@@ -259,7 +259,7 @@ metadata snapshot rather than memory file contents.
 ## Hooks And Plugins
 
 Hooks and plugins can execute local commands, call HTTP endpoints, and expose
-MCP servers. AgentScope only reads metadata from documented hook and plugin
+MCP servers. AgenCope only reads metadata from documented hook and plugin
 locations: hook JSON, plugin manifests, component directory names, config
 plugin paths, installed-plugin registry metadata, and marketplace source
 settings. It does not read hook script bodies, does not run plugin code, and
@@ -274,7 +274,7 @@ copy before the blocked action is recorded.
 ## Skills And Subagents
 
 Skills, agents, personas, and subagent settings can reveal local paths, command
-allowlists, model choices, and workflow structure. AgentScope reads metadata
+allowlists, model choices, and workflow structure. AgenCope reads metadata
 from documented locations only, applies `.gitignore` and configured skill
 ignore paths for project scopes, redacts secret-looking values, and does not
 invoke skills or spawn subagents from the browser.
@@ -301,21 +301,21 @@ lines before applying size limits. Oversized raw/debug values are exposed as
 truncation metadata with a bounded preview, not as the full payload.
 
 Browser-local prompt drafts, prompt history, command history, and recent
-workspaces are convenience state, not a secret store. AgentScope refuses drafts
+workspaces are convenience state, not a secret store. AgenCope refuses drafts
 and history entries that look like tokens, API keys, bearer values, passwords,
 or authorization headers, and drops malformed or unsupported stored payloads
 during normalization. Prompt controls let users reload recent safe prompts,
 clear or restore the last draft, and large pasted text is truncated before draft
-autosave. `@file` references in the prompt dock are text-only; AgentScope does
+autosave. `@file` references in the prompt dock are text-only; AgenCope does
 not read or upload the referenced file.
 
-Workspace-local `.agentscope/state.json` is disabled by default. When enabled,
+Workspace-local `.agencope/state.json` is disabled by default. When enabled,
 it stores recent sessions and replay event metadata only after normalization and
 redaction, derives a workspace-scoped session index, and records that raw ACP
 payload persistence is disabled. Corrupt state is copied into
-`.agentscope/backups/` before reset. Clear history removes recent sessions and
+`.agencope/backups/` before reset. Clear history removes recent sessions and
 replay events while preserving the state directory and backups; delete state
-removes only the current workspace `.agentscope/` tree.
+removes only the current workspace `.agencope/` tree.
 
 Source basis: Grok Build sandbox docs, ACP permission handling, and plugin trust
 model in the local Grok docs.

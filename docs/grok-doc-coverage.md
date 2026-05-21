@@ -1,6 +1,6 @@
 # Grok Doc Coverage
 
-This document tracks the local Grok sources that must map into AgentScope
+This document tracks the local Grok sources that must map into AgenCope
 surfaces, tests, and docs. The source snapshot is
 `docs/grok-docs-inventory.json`. The executable matrix is
 `docs/grok-feature-matrix.json`; `npm run check:grok-docs` verifies that every
@@ -23,9 +23,9 @@ npm run check:grok-docs:snapshot
 
 Review `docs/grok-docs-inventory.json` for source availability, line counts,
 and hashes. Review `docs/grok-feature-matrix.json` for each new heading's
-AgentScope behavior, UI surface, server surface, tests, docs, status, and
+AgenCope behavior, UI surface, server surface, tests, docs, status, and
 notes before marking related TODO rows complete. The coverage checker rejects
-generic UI/server mappings, so new headings need concrete AgentScope surfaces
+generic UI/server mappings, so new headings need concrete AgenCope surfaces
 rather than catch-all descriptions. Missing local docs must remain visible as
 source availability metadata instead of being removed from the matrix.
 

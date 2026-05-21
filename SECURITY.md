@@ -1,6 +1,6 @@
 # Security Policy
 
-AgentScope is a local developer tool that controls a local Grok Build process.
+AgenCope is a local developer tool that controls a local Grok Build process.
 That process may have filesystem, terminal, MCP, and other tool capabilities
 depending on the user's Grok configuration.
 
@@ -20,9 +20,9 @@ using the private channel listed by the repository owner.
 
 ## Local Process Risk Model
 
-AgentScope binds to `127.0.0.1` by default, refuses non-localhost origins by
+AgenCope binds to `127.0.0.1` by default, refuses non-localhost origins by
 default, does not use `--yolo` by default, and keeps raw ACP payloads disabled
-unless `AGENTSCOPE_DEBUG_RAW=1`. HTTP responses set a local
+unless `AGENCOPE_DEBUG_RAW=1`. HTTP responses set a local
 `Content-Security-Policy`, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`, and
 a restrictive `Permissions-Policy`.
@@ -32,7 +32,7 @@ imports are bounded before parsing. Unsupported browser messages, unsupported
 ACP permission/request messages, unsupported replay versions, and malformed
 schema payloads fail closed with visible errors.
 
-When raw payloads are enabled, AgentScope redacts obvious token, password,
+When raw payloads are enabled, AgenCope redacts obvious token, password,
 authorization, cookie, and API key fields before exposing payloads in app-owned
 events. Raw payloads and normalized tool arguments also pass through display
 size limits; oversized values are replaced with truncation metadata and a
@@ -47,4 +47,4 @@ Review `docs/threat-model.md` and `docs/security-review.md` before release
 candidates.
 
 Read-only prompts are not enforcement. Use Grok permission rules, tool filters,
-sandboxing, or AgentScope's permission control surface for stronger controls.
+sandboxing, or AgenCope's permission control surface for stronger controls.

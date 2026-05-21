@@ -1,9 +1,9 @@
 import { Copy, FolderOpen, RefreshCcw } from "lucide-react";
 import { useState } from "react";
-import type { AgentScopeState } from "../lib/events";
+import type { AgenCopeState } from "../lib/events";
 
 interface SessionControlsProps {
-  state: AgentScopeState;
+  state: AgenCopeState;
   onNewSession: () => void;
   onLoadSession: (sessionId: string) => void;
   onCopySession: () => void;

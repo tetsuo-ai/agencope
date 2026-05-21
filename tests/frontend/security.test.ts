@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  AGENTSCOPE_CONTENT_SECURITY_POLICY,
-  AGENTSCOPE_HTTP_JSON_LIMIT_BYTES,
-  AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES,
-  AGENTSCOPE_SECURITY_SCHEMA_VERSION,
-  AGENTSCOPE_WS_MAX_PAYLOAD_BYTES,
-  AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES,
+  AGENCOPE_CONTENT_SECURITY_POLICY,
+  AGENCOPE_HTTP_JSON_LIMIT_BYTES,
+  AGENCOPE_REPLAY_IMPORT_MAX_BYTES,
+  AGENCOPE_SECURITY_SCHEMA_VERSION,
+  AGENCOPE_WS_MAX_PAYLOAD_BYTES,
+  AGENCOPE_WS_MESSAGE_LIMIT_BYTES,
   encodedBytes,
   safetyAuditRisk,
   securityHeaders,
@@ -14,26 +14,26 @@ import {
 
 describe("security contract", () => {
   it("defines bounded schema and payload limits", () => {
-    expect(AGENTSCOPE_SECURITY_SCHEMA_VERSION).toBe(1);
-    expect(AGENTSCOPE_HTTP_JSON_LIMIT_BYTES).toBe(128 * 1024);
-    expect(AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES).toBe(128 * 1024);
-    expect(AGENTSCOPE_WS_MAX_PAYLOAD_BYTES).toBe(512 * 1024);
-    expect(AGENTSCOPE_REPLAY_IMPORT_MAX_BYTES).toBe(512 * 1024);
+    expect(AGENCOPE_SECURITY_SCHEMA_VERSION).toBe(1);
+    expect(AGENCOPE_HTTP_JSON_LIMIT_BYTES).toBe(128 * 1024);
+    expect(AGENCOPE_WS_MESSAGE_LIMIT_BYTES).toBe(128 * 1024);
+    expect(AGENCOPE_WS_MAX_PAYLOAD_BYTES).toBe(512 * 1024);
+    expect(AGENCOPE_REPLAY_IMPORT_MAX_BYTES).toBe(512 * 1024);
     expect(encodedBytes("a")).toBe(1);
     expect(encodedBytes("ok")).toBe(2);
   });
 
   it("builds local browser hardening headers", () => {
     expect(securityHeaders()).toEqual({
-      "Content-Security-Policy": AGENTSCOPE_CONTENT_SECURITY_POLICY,
+      "Content-Security-Policy": AGENCOPE_CONTENT_SECURITY_POLICY,
       "Cross-Origin-Opener-Policy": "same-origin",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff"
     });
-    expect(AGENTSCOPE_CONTENT_SECURITY_POLICY).toContain("default-src 'self'");
-    expect(AGENTSCOPE_CONTENT_SECURITY_POLICY).toContain("connect-src 'self'");
-    expect(AGENTSCOPE_CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'none'");
+    expect(AGENCOPE_CONTENT_SECURITY_POLICY).toContain("default-src 'self'");
+    expect(AGENCOPE_CONTENT_SECURITY_POLICY).toContain("connect-src 'self'");
+    expect(AGENCOPE_CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'none'");
   });
 
   it("classifies safety audit actions conservatively", () => {

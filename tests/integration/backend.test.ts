@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { createApp } from "../../server/app";
 import { loadConfig } from "../../server/config";
-import type { AgentScopeRuntime } from "../../server/runtime";
-import type { AgentScopeServerMessage } from "../../src/lib/events";
-import { AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES } from "../../src/lib/security";
+import type { AgenCopeRuntime } from "../../server/runtime";
+import type { AgenCopeServerMessage } from "../../src/lib/events";
+import { AGENCOPE_WS_MESSAGE_LIMIT_BYTES } from "../../src/lib/security";
 
-const messageBuffers = new WeakMap<WebSocket, AgentScopeServerMessage[]>();
+const messageBuffers = new WeakMap<WebSocket, AgenCopeServerMessage[]>();
 
 describe("backend integration", () => {
   const apps: TestApp[] = [];
@@ -30,7 +30,7 @@ describe("backend integration", () => {
       grokConnected: true,
       debugRaw: false,
       release: {
-        name: "AgentScope",
+        name: "AgenCope",
         buildMode: "test",
         debugRaw: false,
         acpProtocolVersion: "1",
@@ -339,7 +339,7 @@ describe("backend integration", () => {
         message.event.type === "error" &&
         message.event.message === "WebSocket message is too large."
     );
-    ws.send("x".repeat(AGENTSCOPE_WS_MESSAGE_LIMIT_BYTES + 1));
+    ws.send("x".repeat(AGENCOPE_WS_MESSAGE_LIMIT_BYTES + 1));
     await expect(largeError).resolves.toMatchObject({
       event: { type: "error", code: "CLIENT_MESSAGE_INVALID" }
     });
@@ -388,7 +388,7 @@ describe("backend integration", () => {
       event: {
         type: "error",
         code: "PROMPT_ATTACHMENTS_UNSUPPORTED",
-        message: "Prompt attachments are not uploaded by AgentScope yet. Add @file references as prompt text instead."
+        message: "Prompt attachments are not uploaded by AgenCope yet. Add @file references as prompt text instead."
       }
     });
 
@@ -629,25 +629,25 @@ interface StartOptions {
 interface TestApp {
   httpUrl: string;
   wsUrl: string;
-  runtime: AgentScopeRuntime;
+  runtime: AgenCopeRuntime;
   server: Server;
   sockets: WebSocket[];
   close: () => Promise<void>;
 }
 
 async function startTestApp(options: StartOptions = {}): Promise<TestApp> {
-  const previousMode = process.env.AGENTSCOPE_FAKE_GROK_MODE;
+  const previousMode = process.env.AGENCOPE_FAKE_GROK_MODE;
   if (options.fakeMode) {
-    process.env.AGENTSCOPE_FAKE_GROK_MODE = options.fakeMode;
+    process.env.AGENCOPE_FAKE_GROK_MODE = options.fakeMode;
   } else {
-    delete process.env.AGENTSCOPE_FAKE_GROK_MODE;
+    delete process.env.AGENCOPE_FAKE_GROK_MODE;
   }
 
   const config = loadConfig(
     {
-      AGENTSCOPE_GROK_BIN: process.execPath,
-      AGENTSCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs",
-      AGENTSCOPE_DEBUG_RAW: options.debugRaw ? "1" : "0"
+      AGENCOPE_GROK_BIN: process.execPath,
+      AGENCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs",
+      AGENCOPE_DEBUG_RAW: options.debugRaw ? "1" : "0"
     },
     process.cwd()
   );
@@ -656,9 +656,9 @@ async function startTestApp(options: StartOptions = {}): Promise<TestApp> {
   await runtime.start();
 
   if (previousMode === undefined) {
-    delete process.env.AGENTSCOPE_FAKE_GROK_MODE;
+    delete process.env.AGENCOPE_FAKE_GROK_MODE;
   } else {
-    process.env.AGENTSCOPE_FAKE_GROK_MODE = previousMode;
+    process.env.AGENCOPE_FAKE_GROK_MODE = previousMode;
   }
 
   const address = server.address() as AddressInfo;
@@ -688,10 +688,10 @@ async function connectWebSocket(
   origin = "http://127.0.0.1:5173"
 ): Promise<WebSocket> {
   const ws = new WebSocket(url, { headers: { Origin: origin } });
-  const buffer: AgentScopeServerMessage[] = [];
+  const buffer: AgenCopeServerMessage[] = [];
   messageBuffers.set(ws, buffer);
   ws.on("message", (data) => {
-    buffer.push(JSON.parse(data.toString()) as AgentScopeServerMessage);
+    buffer.push(JSON.parse(data.toString()) as AgenCopeServerMessage);
   });
   await new Promise<void>((resolve, reject) => {
     ws.once("open", () => resolve());
@@ -707,7 +707,7 @@ function waitForEvent(
   ws: WebSocket,
   eventType: string,
   timeoutMs?: number
-): Promise<AgentScopeServerMessage> {
+): Promise<AgenCopeServerMessage> {
   return waitForMessage(
     ws,
     (message) => message.type === "event" && message.event.type === eventType,
@@ -717,9 +717,9 @@ function waitForEvent(
 
 function waitForMessage(
   ws: WebSocket,
-  predicate: (message: AgentScopeServerMessage) => boolean,
+  predicate: (message: AgenCopeServerMessage) => boolean,
   timeoutMs = 5_000
-): Promise<AgentScopeServerMessage> {
+): Promise<AgenCopeServerMessage> {
   const buffer = messageBuffers.get(ws) ?? [];
   const existingIndex = buffer.findIndex(predicate);
   if (existingIndex >= 0) {
@@ -733,7 +733,7 @@ function waitForMessage(
       reject(new Error("Timed out waiting for WebSocket message"));
     }, timeoutMs);
     const onMessage = (data: WebSocket.RawData) => {
-      const message = JSON.parse(data.toString()) as AgentScopeServerMessage;
+      const message = JSON.parse(data.toString()) as AgenCopeServerMessage;
       if (!predicate(message)) {
         return;
       }

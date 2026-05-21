@@ -1,6 +1,6 @@
-# AgentScope
+# AgenCope
 
-AgentScope is a starter kit for building ACP-powered Grok Build agent apps.
+AgenCope is a starter kit for building ACP-powered Grok Build agent apps.
 
 It is a free and open-source React + Node reference app for embedding Grok
 Build through `grok agent stdio`, streaming ACP activity into a browser UI, and
@@ -29,7 +29,7 @@ grok agent stdio
 ```
 
 The browser never owns the local stdio process. The Node bridge starts Grok,
-tracks ACP sessions, normalizes streamed events, and forwards only AgentScope's
+tracks ACP sessions, normalizes streamed events, and forwards only AgenCope's
 local API to the UI.
 
 ## Quick Start
@@ -49,11 +49,11 @@ npm run dev
 The Vite UI normally runs on `127.0.0.1:5173`. The bridge server runs on
 `127.0.0.1:5179`. Both dev servers fail clearly if their configured port is
 busy. Pass a different Vite port with `npm run dev:web -- --port 5174` and set
-`VITE_AGENTSCOPE_WS_URL` if you move the backend port.
+`VITE_AGENCOPE_WS_URL` if you move the backend port.
 
 In development, the browser connects directly to `ws://127.0.0.1:5179/ws` to
 avoid noisy WebSocket proxy shutdown errors from Vite. If you change
-`AGENTSCOPE_PORT`, set `VITE_AGENTSCOPE_WS_URL` as well; browser HTTP calls such
+`AGENCOPE_PORT`, set `VITE_AGENCOPE_WS_URL` as well; browser HTTP calls such
 as `/api/doctor` derive their backend origin from that WebSocket URL.
 The bridge handles SIGINT/SIGTERM by closing WebSockets, stopping HTTP,
 cancelling active prompts, rejecting pending JSON-RPC requests, clearing runtime
@@ -62,22 +62,22 @@ pollers, and terminating the local Grok child process.
 Useful environment variables:
 
 ```bash
-AGENTSCOPE_WORKSPACE=/path/to/repo
-AGENTSCOPE_GROK_BIN=grok
-AGENTSCOPE_GROK_ARGS="agent stdio"
-AGENTSCOPE_PORT=5179
-AGENTSCOPE_READ_ONLY_PROMPT=1
-AGENTSCOPE_SESSION_ID=
-AGENTSCOPE_DEBUG_RAW=0
-AGENTSCOPE_MCP_SERVERS_JSON=[]
-AGENTSCOPE_REQUEST_TIMEOUT_MS=30000
-AGENTSCOPE_PROMPT_TIMEOUT_MS=600000
-AGENTSCOPE_DEFAULT_PROMPT_MODE=readonly
-AGENTSCOPE_ENABLE_LOCAL_STATE=0
-AGENTSCOPE_ENABLE_DAD_PANEL=0
-AGENTSCOPE_REAL_GROK_TIMEOUT_MS=120000
-AGENTSCOPE_VITE_PORT=5173
-VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:5179/ws
+AGENCOPE_WORKSPACE=/path/to/repo
+AGENCOPE_GROK_BIN=grok
+AGENCOPE_GROK_ARGS="agent stdio"
+AGENCOPE_PORT=5179
+AGENCOPE_READ_ONLY_PROMPT=1
+AGENCOPE_SESSION_ID=
+AGENCOPE_DEBUG_RAW=0
+AGENCOPE_MCP_SERVERS_JSON=[]
+AGENCOPE_REQUEST_TIMEOUT_MS=30000
+AGENCOPE_PROMPT_TIMEOUT_MS=600000
+AGENCOPE_DEFAULT_PROMPT_MODE=readonly
+AGENCOPE_ENABLE_LOCAL_STATE=0
+AGENCOPE_ENABLE_DAD_PANEL=0
+AGENCOPE_REAL_GROK_TIMEOUT_MS=120000
+AGENCOPE_VITE_PORT=5173
+VITE_AGENCOPE_WS_URL=ws://127.0.0.1:5179/ws
 ```
 
 `npm run doctor` prints a versioned JSON setup report. The running app also
@@ -97,7 +97,7 @@ tests so new outcomes cannot land without matching evidence. The doctor never
 reads private Grok credential contents; it only checks presence/timestamps and
 renders remediation commands or local docs references.
 
-MCP config is read-only. AgentScope discovers `AGENTSCOPE_MCP_SERVERS_JSON`,
+MCP config is read-only. AgenCope discovers `AGENCOPE_MCP_SERVERS_JSON`,
 user/project Claude-compatible JSON, workspace `.mcp.json`, global
 `~/.grok/config.toml`, and workspace `.grok/config.toml`, redacts env/header
 values and credential-bearing URLs, preserves documented native TOML source
@@ -117,7 +117,7 @@ ACP-backed control surface is implemented. Runtime MCP `search_tool` and
 and sanitized tool timeline rows.
 
 New ACP sessions are created with the configured workspace and the sanitized
-MCP stdio launch descriptors above. AgentScope records active model metadata
+MCP stdio launch descriptors above. AgenCope records active model metadata
 from `--model`, `GROK_MODEL`, user `~/.grok/config.toml` `[models].default`,
 or the `grok-build` fallback, and includes that model in the initial
 `session_ready` event, runtime state, WebSocket snapshots, local-state session
@@ -126,18 +126,18 @@ records, and the session header.
 Prompts are sent to ACP as typed `session/prompt` text parts. The browser keeps
 the legacy text field for compatibility, but the WebSocket validator also
 normalizes text parts and placeholder file references. Placeholder attachments
-are rejected with a visible recoverable error until AgentScope has a safe
-upload/read contract. AgentScope uses a conservative prompt queue policy:
+are rejected with a visible recoverable error until AgenCope has a safe
+upload/read contract. AgenCope uses a conservative prompt queue policy:
 `reject-while-running`, one in-flight prompt, manual retry, and active-state
 restore after reconnect. Runtime state changes to `running` immediately after a
 prompt starts, then to `complete` or `error` after the final ACP result,
 cancellation, or failure. A `prompt_result` event records the final status and
-request ID; raw result payloads remain gated behind `AGENTSCOPE_DEBUG_RAW=1`.
+request ID; raw result payloads remain gated behind `AGENCOPE_DEBUG_RAW=1`.
 The browser includes a stable local client ID in the WebSocket URL so reconnects
 during an in-flight prompt keep receiving targeted prompt events without
 replaying the prompt.
 
-Configuration metadata is read-only. AgentScope inspects local Grok config
+Configuration metadata is read-only. AgenCope inspects local Grok config
 precedence, effective settings, auth metadata, model catalog, project rules,
 `.grok/` features, theme settings, notifications, terminal support, and browser
 support defaults through `/api/config-overview`. It never reads private Grok
@@ -146,7 +146,7 @@ credential contents, redacts secret-like values, and validates the response in
 switch controls are visible but fail closed until Grok exposes a safe control
 surface.
 
-Memory metadata is read-only. AgentScope inspects `--experimental-memory`,
+Memory metadata is read-only. AgenCope inspects `--experimental-memory`,
 `--no-memory`, `GROK_MEMORY`, `[memory]` config, runtime memory events, and
 `~/.grok/memory/` file metadata without reading memory file bodies by default.
 The Memory panel shows global, workspace, session-summary, and index metadata with
@@ -164,7 +164,7 @@ other destructive and import/rebuild controls stay fail-closed with clear
 irreversible warnings, and export is metadata-only until a safe trust workflow is
 implemented.
 
-Hooks and plugins are metadata-only. AgentScope discovers global and project
+Hooks and plugins are metadata-only. AgenCope discovers global and project
 hook JSON, Claude-compatible settings hooks, user/project/CLI/config plugin
 directories, installed-plugin registry entries, and marketplace source config
 without reading hook script bodies or running plugin code. The Hooks & Plugins
@@ -188,7 +188,7 @@ checks, `/dad` commands, modes, runtime data, event traces, evidence gates,
 pause/resume/repair/stop control policy, safety boundaries, and validation
 notes. When DAD is unavailable, every runtime control is shown as fail-closed.
 
-Skills and subagents are metadata-only by default. AgentScope discovers local,
+Skills and subagents are metadata-only by default. AgenCope discovers local,
 repo, user, Claude-compatible, plugin, bundled, and extra skill directories,
 respects `.gitignore` and configured ignore paths, parses skill frontmatter,
 discovers built-in/custom agents and personas, and renders task lineage from
@@ -198,7 +198,7 @@ user action, receives a redacted bounded preview, and keeps `/skillify`,
 `/create-skill`, spawn, and worktree controls fail-closed until safe workflows
 exist.
 
-Headless Lab is command-builder driven. AgentScope builds documented `grok -p`
+Headless Lab is command-builder driven. AgenCope builds documented `grok -p`
 commands with structured fields for output format, session/resume mode, tool
 allowlist, disallowed tools, max turns, effort, permission mode, allow/deny
 rules, yolo, copy-only, dry-run, and read-risk `run-safe` mode. It shows plain,
@@ -211,7 +211,7 @@ closed before Grok is spawned.
 Observability is versioned and redacted. The Event Log renders searchable
 normalized entries with timestamps, durations, sequence numbers, source labels,
 severity, correlation IDs, and raw-debug details only when
-`AGENTSCOPE_DEBUG_RAW=1`. `ExportDialog.tsx` can copy a Markdown transcript, a
+`AGENCOPE_DEBUG_RAW=1`. `ExportDialog.tsx` can copy a Markdown transcript, a
 schema-versioned JSON replay bundle, or static replay HTML. Transcript exports
 carry transcript and event schema versions. Replay imports are validated before
 live replay; legacy replay bundles and markdown transcripts migrate into the
@@ -233,7 +233,7 @@ blocked until Grok exposes a safe mutation contract. The top-level
 `PermissionCockpit.tsx` composes the permission request, scope support, policy
 editor, and rule surface used by the dashboard.
 
-Performance diagnostics are visible in the cockpit. AgentScope defines shared
+Performance diagnostics are visible in the cockpit. AgenCope defines shared
 dashboard retention limits and performance budgets, uses those limits for
 timeline/event-log state, retained message/thought/tool panels, raw JSON
 previews, replay details, and session lists, validates `/api/diagnostics`
@@ -247,7 +247,7 @@ drains.
 active clients, rejected/dropped WebSocket counters, and the last server error
 from the same validated diagnostics surface.
 
-Terminal diagnostics are visible as a dedicated panel. AgentScope reports
+Terminal diagnostics are visible as a dedicated panel. AgenCope reports
 truecolor, tmux, SSH, clipboard, OSC 52, alternate-screen, Zellij, Byobu, known
 terminal brand, and `TERM` metadata from environment signals without probing the
 terminal interactively.
@@ -259,17 +259,17 @@ Project rule metadata is split into `RulesInspector.tsx`, which shows
 discovery order, precedence, ignored/truncated state, token and byte estimates,
 and source paths without rendering private rule file bodies.
 
-Release metadata is visible in health output and the cockpit header. AgentScope
+Release metadata is visible in health output and the cockpit header. AgenCope
 reports its package version, build mode, raw-debug state, negotiated ACP
 protocol version, and Grok ACP server version through the shared WebSocket state
 contract.
 
 ## Safety Model
 
-AgentScope starts a local Grok process that may have filesystem and terminal
+AgenCope starts a local Grok process that may have filesystem and terminal
 capabilities through Grok itself. The app is local-only by default, does not use
 `--yolo` by default, keeps raw ACP payloads disabled unless
-`AGENTSCOPE_DEBUG_RAW=1`, and fails closed on unsupported ACP permission/request
+`AGENCOPE_DEBUG_RAW=1`, and fails closed on unsupported ACP permission/request
 messages. Raw debug payloads, normalized tool arguments, and tool output are
 redacted before display; tool output also strips ANSI/control characters,
 redacts binary-looking strings, and truncates long lines. Oversized values are
@@ -288,17 +288,17 @@ Destructive browser actions use explicit confirmation and plain-language
 irreversible warnings. Reversible local-only actions expose restore controls,
 including prompt draft restore and replay import draft restore.
 
-Workspace-local `.agentscope/state.json` persistence is disabled by default.
-When `AGENTSCOPE_ENABLE_LOCAL_STATE=1`, AgentScope stores redacted replay
+Workspace-local `.agencope/state.json` persistence is disabled by default.
+When `AGENCOPE_ENABLE_LOCAL_STATE=1`, AgenCope stores redacted replay
 metadata and recent ACP sessions with retention limits, a derived workspace
 session index, workspace-scoped privacy metadata, corrupt-state backups, schema
 migration, JSON export support, a clear-history route for sessions/events, and
-a local delete route for the current workspace `.agentscope/` directory.
+a local delete route for the current workspace `.agencope/` directory.
 
 The Setup Doctor flags unsafe local configuration before a prompt is sent. It
 warns about missing Grok install/auth presence or stale auth, incompatible Grok
 versions, ACP protocol/capabilities, Grok extension method mismatches, invalid
-MCP JSON, public bind/browser URLs, invalid or secret-looking AgentScope env
+MCP JSON, public bind/browser URLs, invalid or secret-looking AgenCope env
 values, raw debug mode, `--yolo`, workspace readability, local-state
 writability, platform/sandbox support, Playwright browser availability, and
 occupied bridge/Vite ports when run from the CLI.
@@ -315,7 +315,7 @@ Do not edit files.
 ```
 
 That prompt is guidance, not hard enforcement. True enforcement needs Grok
-permission rules, tool filtering, sandboxing, or AgentScope's permission control
+permission rules, tool filtering, sandboxing, or AgenCope's permission control
 surface.
 
 ## Demo Mode And Screenshots
@@ -332,9 +332,9 @@ The visual gate uses mocked Grok ACP activity, fixed doctor output, reduced
 motion, masked timestamps, and committed Playwright baselines. The current
 desktop baselines are:
 
-![AgentScope cockpit desktop screenshot](tests/visual/app.visual.spec.ts-snapshots/cockpit-visual-desktop-visual-desktop-linux.png)
+![AgenCope cockpit desktop screenshot](tests/visual/app.visual.spec.ts-snapshots/cockpit-visual-desktop-visual-desktop-linux.png)
 
-![AgentScope command palette desktop screenshot](tests/visual/app.visual.spec.ts-snapshots/command-palette-visual-desktop-visual-desktop-linux.png)
+![AgenCope command palette desktop screenshot](tests/visual/app.visual.spec.ts-snapshots/command-palette-visual-desktop-visual-desktop-linux.png)
 
 The full demo script, tablet/mobile screenshot paths, and release review notes
 are in [Demo and screenshots](docs/demo.md).
@@ -343,12 +343,12 @@ are in [Demo and screenshots](docs/demo.md).
 
 - Backend: `server/config.ts`, `server/acp/*`, and `server/routes/*`.
 - Event model: `src/lib/events.ts` and `server/acp/normalizeUpdate.ts`. Shared
-  validators version WebSocket envelopes and streamed AgentScope events; runtime
+  validators version WebSocket envelopes and streamed AgenCope events; runtime
   fanout adds sequence/source/correlation metadata and target-client routing.
   The normalizer maps documented `session/update` message, thought, tool,
   tool-update, runtime-activity, plan, permission, error,
-  session-notification, and unknown variants into stable AgentScope events,
-  with raw payloads gated behind `AGENTSCOPE_DEBUG_RAW=1`.
+  session-notification, and unknown variants into stable AgenCope events,
+  with raw payloads gated behind `AGENCOPE_DEBUG_RAW=1`.
 - Grok extension routing: `server/acp/ExtensionRouter.ts` classifies documented
   `x.ai/*` host method categories while keeping unsupported extension requests
   fail-closed by default. It also records capability discovery rows, method
@@ -402,7 +402,7 @@ are in [Demo and screenshots](docs/demo.md).
   retention limits, render-strategy hints, local/browser state counters,
   reliability counters, and browser-state reset controls.
 - Release compatibility: `server/release.ts`, `/health`, `src/lib/events.ts`,
-  and `src/components/SessionHeader.tsx` expose AgentScope version, build mode,
+  and `src/components/SessionHeader.tsx` expose AgenCope version, build mode,
   raw-debug state, ACP protocol, and Grok ACP server version.
 - React cockpit: `src/components/AppShell.tsx`, `LeftRailNav.tsx`,
   `RunTimeline.tsx`, `TimelineItem.tsx`, `InspectorRail.tsx`,
@@ -444,7 +444,7 @@ are in [Demo and screenshots](docs/demo.md).
   Click actions are implemented with native buttons so mouse actions remain
   keyboard-activatable by default, and a contract test fails if a new `onClick`
   handler is added to a non-native control. The command
-  palette merges built-in AgentScope
+  palette merges built-in AgenCope
   actions with discovered user-invocable Grok skills and keeps skill invocation
   fail-closed until Grok exposes a safe control surface. Slash autocomplete
   shows command names, argument hints, sources, and conflict warnings, including
@@ -524,7 +524,7 @@ tests across desktop/tablet/mobile projects, raw debug browser e2e tests, and
 production build.
 
 `npm run check:grok-docs` verifies the local Grok documentation inventory,
-heading snapshot, source hashes, coverage matrix, concrete AgentScope UI/server
+heading snapshot, source hashes, coverage matrix, concrete AgenCope UI/server
 surface mappings, tests, and docs. `npm run check:grok-docs:snapshot` confirms
 the committed inventory, feature matrix, and generated coverage report match the
 current local Grok docs snapshot.
@@ -537,7 +537,7 @@ manual verification notes; and no completion evidence from fixture-only data,
 hidden registries, or TODO/FIXME comments in required implementation files.
 
 The deterministic mock Grok fixture contract covers every normalized
-`AgentScopeEvent` type in replay fixtures and every fake Grok behavior/error
+`AgenCopeEvent` type in replay fixtures and every fake Grok behavior/error
 mode used by the runtime tests, including the all-event stream and startup,
 session, prompt, timeout, cancellation, malformed JSON, and process-exit paths.
 
@@ -545,7 +545,7 @@ session, prompt, timeout, cancellation, malformed JSON, and process-exit paths.
 contracted loading, empty, success, error, disconnected, permission-denied,
 unsupported, and raw-debug-off behavior with mapped tests and docs.
 
-`npm run test:real-grok` starts AgentScope against the installed Grok Build CLI,
+`npm run test:real-grok` starts AgenCope against the installed Grok Build CLI,
 opens a WebSocket client, verifies setup doctor, session load, reconnect, MCP
 status, memory disabled/enabled metadata probes, permission-decision handling,
 fail-closed unsupported browser requests, sends a harmless sentinel prompt,

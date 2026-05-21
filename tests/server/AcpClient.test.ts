@@ -8,7 +8,7 @@ describe("AcpClient", () => {
   it("initializes, authenticates, and creates sessions with sanitized MCP config", async () => {
     const child = fakeChild();
     const client = new AcpClient({
-      config: loadConfig({ AGENTSCOPE_GROK_ARGS: "agent stdio --model grok-cli" }, process.cwd()),
+      config: loadConfig({ AGENCOPE_GROK_ARGS: "agent stdio --model grok-cli" }, process.cwd()),
       streamOptions: {
         childFactory: () => child
       }
@@ -31,7 +31,7 @@ describe("AcpClient", () => {
       params: {
         protocolVersion: "1",
         clientInfo: {
-          name: "AgentScope",
+          name: "AgenCope",
           version: "0.0.0"
         },
         capabilities: {
@@ -292,7 +292,7 @@ describe("AcpClient", () => {
   it("emits known permission requests without ids and falls back to unknown audits", async () => {
     const child = fakeChild();
     const client = new AcpClient({
-      config: loadConfig({ AGENTSCOPE_DEBUG_RAW: "1" }, process.cwd()),
+      config: loadConfig({ AGENCOPE_DEBUG_RAW: "1" }, process.cwd()),
       streamOptions: {
         childFactory: () => child
       }
@@ -369,7 +369,7 @@ describe("AcpClient", () => {
   it("includes redacted raw payloads for unsupported host requests in debug mode", () => {
     const child = fakeChild();
     const client = new AcpClient({
-      config: loadConfig({ AGENTSCOPE_DEBUG_RAW: "1" }, process.cwd()),
+      config: loadConfig({ AGENCOPE_DEBUG_RAW: "1" }, process.cwd()),
       streamOptions: {
         childFactory: () => child
       }
@@ -404,7 +404,7 @@ describe("AcpClient", () => {
         {
           scope: "one-time",
           supported: false,
-          reason: "Unsupported permission request blocked by AgentScope fail-closed policy."
+          reason: "Unsupported permission request blocked by AgenCope fail-closed policy."
         }
       ]),
       raw: { params: { API_KEY: "[redacted]" } }

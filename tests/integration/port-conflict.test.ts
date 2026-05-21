@@ -31,9 +31,9 @@ function runServerEntrypoint(port: number): Promise<{
       env: {
         ...process.env,
         NODE_ENV: "development",
-        AGENTSCOPE_PORT: String(port),
-        AGENTSCOPE_GROK_BIN: process.execPath,
-        AGENTSCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs"
+        AGENCOPE_PORT: String(port),
+        AGENCOPE_GROK_BIN: process.execPath,
+        AGENCOPE_GROK_ARGS: "tests/fixtures/mock-grok-agent.mjs"
       },
       stdio: ["ignore", "pipe", "pipe"]
     });

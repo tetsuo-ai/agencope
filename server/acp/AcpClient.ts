@@ -1,5 +1,5 @@
 import type {
-  AgentScopeEvent,
+  AgenCopeEvent,
   ErrorEvent,
   ExtensionAuditEvent,
   PermissionRequestedEvent,
@@ -12,13 +12,13 @@ import {
   normalizePermissionScopeSupport,
   unsupportedPermissionScopeSupport
 } from "../../src/lib/permissionModel";
-import { redactSecrets, sanitizeForDisplay, type AgentScopeConfig } from "../config";
+import { redactSecrets, sanitizeForDisplay, type AgenCopeConfig } from "../config";
 import type {
   AcpSession,
   AcpNegotiation,
   AcpPromptPart,
   AcpPromptResult,
-  AgentScopeEventCallback,
+  AgenCopeEventCallback,
   CreateOrLoadSessionOptions,
   JsonRpcRequest,
   McpServerConfig
@@ -28,13 +28,13 @@ import { classifyToolRisk, normalizeUnsupportedRequest, normalizeUpdate } from "
 import { discoverGrokExtensionCapabilities, routeGrokExtensionMethod } from "./ExtensionRouter";
 
 export interface AcpClientOptions {
-  config: AgentScopeConfig;
+  config: AgenCopeConfig;
   streamOptions?: Partial<JsonRpcStreamOptions>;
 }
 
 export class AcpClient {
   private readonly stream: JsonRpcStream;
-  private readonly callbacks = new Set<AgentScopeEventCallback>();
+  private readonly callbacks = new Set<AgenCopeEventCallback>();
   private readonly pendingPermissionRequests = new Map<
     string | number,
     PermissionRequestedEvent
@@ -117,7 +117,7 @@ export class AcpClient {
     const result = await this.stream.request("initialize", {
       protocolVersion: "1",
       clientInfo: {
-        name: "AgentScope",
+        name: "AgenCope",
         version: "0.0.0"
       },
       capabilities: {
@@ -241,7 +241,7 @@ export class AcpClient {
     });
   }
 
-  onUpdate(callback: AgentScopeEventCallback): () => void {
+  onUpdate(callback: AgenCopeEventCallback): () => void {
     this.callbacks.add(callback);
     return () => this.callbacks.delete(callback);
   }
@@ -298,7 +298,7 @@ export class AcpClient {
       workspace: this.options.config.workspace,
       risk: unsupported.risk,
       extensionCategory: unsupported.extensionCategory,
-      reason: "Unsupported ACP host request. Blocked by AgentScope fail-closed policy.",
+      reason: "Unsupported ACP host request. Blocked by AgenCope fail-closed policy.",
       source: "acp",
       targetClientId: unsupported.targetClientId,
       correlationId: unsupported.correlationId,
@@ -308,7 +308,7 @@ export class AcpClient {
     this.stream.respondError(
       request.id,
       -32601,
-      `AgentScope does not support host method "${request.method}" yet. Request blocked.`
+      `AgenCope does not support host method "${request.method}" yet. Request blocked.`
     );
   }
 
@@ -365,7 +365,7 @@ export class AcpClient {
     });
   }
 
-  private emit(event: AgentScopeEvent): void {
+  private emit(event: AgenCopeEvent): void {
     for (const callback of this.callbacks) {
       callback(event);
     }

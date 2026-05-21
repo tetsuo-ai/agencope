@@ -6,11 +6,11 @@ import {
 import type { PanelCommandTarget } from "./commandRegistry";
 import { isSecretLikeText as containsSecretLikeText } from "./redaction";
 
-export const AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 3;
-export const AGENTSCOPE_BROWSER_STORAGE_KEY = "agentscope.browserState.v3";
-export const AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS = [
-  "agentscope.browserState.v2",
-  "agentscope.browserState.v1"
+export const AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION = 3;
+export const AGENCOPE_BROWSER_STORAGE_KEY = "agencope.browserState.v3";
+export const AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS = [
+  "agencope.browserState.v2",
+  "agencope.browserState.v1"
 ];
 export const PROMPT_DRAFT_MAX_CHARS = 4_000;
 export const RECENT_SESSIONS_LIMIT = 10;
@@ -81,7 +81,7 @@ export interface BrowserStorageResult {
 type BrowserStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const defaultState: BrowserStorageState = {
-  schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+  schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
   promptDraft: null,
   promptHistory: [],
   commandHistory: [],
@@ -131,7 +131,7 @@ export function saveBrowserStorage(
   }
 
   try {
-    storage.setItem(AGENTSCOPE_BROWSER_STORAGE_KEY, JSON.stringify(result.state));
+    storage.setItem(AGENCOPE_BROWSER_STORAGE_KEY, JSON.stringify(result.state));
   } catch (error) {
     return {
       state: result.state,
@@ -147,8 +147,8 @@ export function saveBrowserStorage(
 
 export function deleteBrowserStorage(storage: BrowserStorage | null | undefined = browserStorage()): void {
   try {
-    storage?.removeItem(AGENTSCOPE_BROWSER_STORAGE_KEY);
-    for (const key of AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS) {
+    storage?.removeItem(AGENCOPE_BROWSER_STORAGE_KEY);
+    for (const key of AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS) {
       storage?.removeItem(key);
     }
   } catch {
@@ -230,7 +230,7 @@ export function normalizeBrowserStorage(value: unknown): BrowserStorageResult {
   if (value.schemaVersion === 2) {
     return migrateBrowserStorageV2(value, warnings);
   }
-  if (value.schemaVersion !== AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION) {
     return {
       state: defaultBrowserStorageState(),
       warnings: ["Browser storage schema is unsupported."]
@@ -239,7 +239,7 @@ export function normalizeBrowserStorage(value: unknown): BrowserStorageResult {
 
   return {
     state: {
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: normalizePromptDraft(value.promptDraft, warnings),
       promptHistory: normalizePromptHistory(value.promptHistory),
       commandHistory: normalizeCommandHistory(value.commandHistory),
@@ -296,7 +296,7 @@ function migrateBrowserStorageV1(
   const record = isRecord(value.ui) ? value.ui : {};
   return {
     state: {
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: normalizePromptDraft(value.promptDraft, warnings),
       promptHistory: [],
       commandHistory: [],
@@ -319,7 +319,7 @@ function migrateBrowserStorageV2(
 ): BrowserStorageResult {
   return {
     state: {
-      schemaVersion: AGENTSCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_BROWSER_STORAGE_SCHEMA_VERSION,
       promptDraft: normalizePromptDraft(value.promptDraft, warnings),
       promptHistory: normalizePromptHistory(value.promptHistory),
       commandHistory: normalizeCommandHistory(value.commandHistory),
@@ -517,11 +517,11 @@ function browserStorage(): BrowserStorage | undefined {
 }
 
 function readStoredBrowserState(storage: BrowserStorage): string | null {
-  const current = storage.getItem(AGENTSCOPE_BROWSER_STORAGE_KEY);
+  const current = storage.getItem(AGENCOPE_BROWSER_STORAGE_KEY);
   if (current) {
     return current;
   }
-  for (const key of AGENTSCOPE_BROWSER_STORAGE_LEGACY_KEYS) {
+  for (const key of AGENCOPE_BROWSER_STORAGE_LEGACY_KEYS) {
     const legacy = storage.getItem(key);
     if (legacy) {
       return legacy;

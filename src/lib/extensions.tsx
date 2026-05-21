@@ -1,16 +1,16 @@
 import type { ComponentType } from "react";
-import type { AgentScopeEvent } from "./events";
+import type { AgenCopeEvent } from "./events";
 import { promptTemplates, type PromptTemplate } from "./promptTemplates";
 
-export const AGENTSCOPE_EXTENSION_API_VERSION = 1;
-export const AGENTSCOPE_EXTENSION_API_CAPABILITIES = [
+export const AGENCOPE_EXTENSION_API_VERSION = 1;
+export const AGENCOPE_EXTENSION_API_CAPABILITIES = [
   "panels",
   "promptTemplates",
   "eventHandlers",
   "timelineRenderers"
 ] as const;
 
-export type ExtensionCapability = typeof AGENTSCOPE_EXTENSION_API_CAPABILITIES[number];
+export type ExtensionCapability = typeof AGENCOPE_EXTENSION_API_CAPABILITIES[number];
 
 export interface ExtensionDeprecation {
   reason: string;
@@ -25,14 +25,14 @@ export interface ExtensionManifest {
 }
 
 export interface ExtensionApiInfo {
-  version: typeof AGENTSCOPE_EXTENSION_API_VERSION;
+  version: typeof AGENCOPE_EXTENSION_API_VERSION;
   capabilities: ExtensionCapability[];
 }
 
 export type ExtensionNegotiationResult =
   | {
       ok: true;
-      version: typeof AGENTSCOPE_EXTENSION_API_VERSION;
+      version: typeof AGENCOPE_EXTENSION_API_VERSION;
       capabilities: ExtensionCapability[];
       warnings: string[];
     }
@@ -61,20 +61,20 @@ export interface PanelRegistration<Props = Record<string, never>> {
 }
 
 export interface TimelineRendererProps {
-  event: AgentScopeEvent;
+  event: AgenCopeEvent;
   selected: boolean;
   debugRaw: boolean;
 }
 
 export interface TimelineRendererRegistration {
   id: string;
-  eventType: AgentScopeEvent["type"] | "*";
+  eventType: AgenCopeEvent["type"] | "*";
   component: ComponentType<TimelineRendererProps>;
   priority: number;
   deprecated?: ExtensionDeprecation;
 }
 
-type EventHandler = (event: AgentScopeEvent) => void;
+type EventHandler = (event: AgenCopeEvent) => void;
 type PromptTemplateRegistration = PromptTemplate & { deprecated?: ExtensionDeprecation };
 
 const panels = new Map<string, PanelRegistration>();
@@ -86,16 +86,16 @@ const timelineRenderers = new Map<string, TimelineRendererRegistration>();
 
 export function getExtensionApiInfo(): ExtensionApiInfo {
   return {
-    version: AGENTSCOPE_EXTENSION_API_VERSION,
-    capabilities: [...AGENTSCOPE_EXTENSION_API_CAPABILITIES]
+    version: AGENCOPE_EXTENSION_API_VERSION,
+    capabilities: [...AGENCOPE_EXTENSION_API_CAPABILITIES]
   };
 }
 
 export function negotiateExtensionCapabilities(manifest: ExtensionManifest): ExtensionNegotiationResult {
-  if ((manifest.minApiVersion ?? 1) > AGENTSCOPE_EXTENSION_API_VERSION) {
+  if ((manifest.minApiVersion ?? 1) > AGENCOPE_EXTENSION_API_VERSION) {
     return {
       ok: false,
-      error: `Extension '${manifest.id}' requires AgentScope extension API ${manifest.minApiVersion}.`,
+      error: `Extension '${manifest.id}' requires AgenCope extension API ${manifest.minApiVersion}.`,
       unsupportedCapabilities: []
     };
   }
@@ -114,10 +114,10 @@ export function negotiateExtensionCapabilities(manifest: ExtensionManifest): Ext
 
   return {
     ok: true,
-    version: AGENTSCOPE_EXTENSION_API_VERSION,
+    version: AGENCOPE_EXTENSION_API_VERSION,
     capabilities: requested.length > 0
       ? requested.filter(isExtensionCapability)
-      : [...AGENTSCOPE_EXTENSION_API_CAPABILITIES],
+      : [...AGENCOPE_EXTENSION_API_CAPABILITIES],
     warnings: []
   };
 }
@@ -141,7 +141,7 @@ export function getRegisteredPanels(): PanelRegistration[] {
 }
 
 export function registerEventHandler(
-  type: AgentScopeEvent["type"] | "*",
+  type: AgenCopeEvent["type"] | "*",
   handler: EventHandler
 ): () => void {
   const existing = handlers.get(type) ?? new Set<EventHandler>();
@@ -150,7 +150,7 @@ export function registerEventHandler(
   return () => existing.delete(handler);
 }
 
-export function dispatchRegisteredEventHandlers(event: AgentScopeEvent): void {
+export function dispatchRegisteredEventHandlers(event: AgenCopeEvent): void {
   for (const handler of handlers.get("*") ?? []) {
     handler(event);
   }
@@ -187,7 +187,7 @@ export function registerTimelineRenderer(
   return successfulRegistration(registration);
 }
 
-export function getTimelineRenderers(eventType?: AgentScopeEvent["type"]): TimelineRendererRegistration[] {
+export function getTimelineRenderers(eventType?: AgenCopeEvent["type"]): TimelineRendererRegistration[] {
   return [...timelineRenderers.values()]
     .filter((renderer) => !eventType || renderer.eventType === "*" || renderer.eventType === eventType)
     .sort((left, right) => right.priority - left.priority || left.id.localeCompare(right.id));
@@ -237,7 +237,7 @@ function duplicateRegistration<T>(id: string): RegistrationResult<T> {
 }
 
 function isExtensionCapability(value: string): value is ExtensionCapability {
-  return (AGENTSCOPE_EXTENSION_API_CAPABILITIES as readonly string[]).includes(value);
+  return (AGENCOPE_EXTENSION_API_CAPABILITIES as readonly string[]).includes(value);
 }
 
 function deprecationWarning(

@@ -73,7 +73,7 @@ export function EventInspector({ entry, entries = [], debugRaw, onCopy }: EventI
           <p className="eyebrow">{debugRaw ? "Raw debug JSON" : "Redacted event JSON"}</p>
           <pre className="json-preview">{visiblePayload}</pre>
           {!debugRaw && (
-            <p className="empty-state">Raw ACP fields are hidden. Enable AGENTSCOPE_DEBUG_RAW=1 to inspect raw payloads.</p>
+            <p className="empty-state">Raw ACP fields are hidden. Enable AGENCOPE_DEBUG_RAW=1 to inspect raw payloads.</p>
           )}
         </div>
       ) : (

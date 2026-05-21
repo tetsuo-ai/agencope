@@ -1,9 +1,9 @@
 import { RotateCcw, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import type { AgentScopeState } from "../lib/events";
+import type { AgenCopeState } from "../lib/events";
 
 interface PromptDockProps {
-  state: AgentScopeState;
+  state: AgenCopeState;
   children: ReactNode;
 }
 

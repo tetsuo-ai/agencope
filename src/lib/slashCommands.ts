@@ -1,7 +1,7 @@
 import type { SkillMetadata } from "../../server/skillsAgents";
 import type { PanelCommandTarget } from "./commandRegistry";
 
-export const AGENTSCOPE_SLASH_COMMAND_SCHEMA_VERSION = 1;
+export const AGENCOPE_SLASH_COMMAND_SCHEMA_VERSION = 1;
 export const SLASH_COMMAND_NAME_MAX_CHARS = 64;
 export const SLASH_COMMAND_ARG_MAX_CHARS = 200;
 
@@ -10,7 +10,7 @@ export interface SlashCommandDefinition {
   description: string;
   usage: string;
   argumentHint: string;
-  source: "agentscope" | "skill";
+  source: "agencope" | "skill";
   sourceLabel: string;
   conflict?: string;
 }
@@ -31,96 +31,96 @@ export const SLASH_COMMANDS: SlashCommandDefinition[] = [
     description: "Start a fresh ACP session.",
     usage: "/new",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "load",
     description: "Load an existing ACP session ID.",
     usage: "/load <session-id>",
     argumentHint: "<session-id>",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "doctor",
     description: "Refresh local setup diagnostics.",
     usage: "/doctor",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "copy-session",
     description: "Copy the active session ID.",
     usage: "/copy-session",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "stop",
     description: "Cancel the active prompt turn.",
     usage: "/stop",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "theme",
     description: "Open theme settings.",
     usage: "/theme",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "mcps",
     description: "Open the MCP explorer.",
     usage: "/mcps",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "hooks",
     description: "Open hook metadata.",
     usage: "/hooks",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "plugins",
     description: "Open plugin metadata.",
     usage: "/plugins",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "memory",
     description: "Open the memory browser.",
     usage: "/memory",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "plan",
     description: "Open the plan panel.",
     usage: "/plan",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   },
   {
     name: "terminal-setup",
     description: "Open terminal setup diagnostics.",
     usage: "/terminal-setup",
     argumentHint: "No arguments",
-    source: "agentscope",
-    sourceLabel: "AgentScope"
+    source: "agencope",
+    sourceLabel: "AgenCope"
   }
 ];
 
@@ -172,7 +172,7 @@ export function parsePromptInput(
       return noArgs(command, args) ?? { kind: "openPanel", panel: command };
     default:
       return skillCommandUnsupported(command, commands) ??
-        unsupported(`/${command}`, `/${command} is not supported by AgentScope.`);
+        unsupported(`/${command}`, `/${command} is not supported by AgenCope.`);
   }
 }
 
@@ -236,7 +236,7 @@ function skillConflictReason(
     conflicts.push("another skill with the same command name");
   }
   if (builtInNames.has(skill.name.toLowerCase())) {
-    conflicts.push("a built-in AgentScope command");
+    conflicts.push("a built-in AgenCope command");
   }
   if (!skill.active) {
     conflicts.push(`overridden by ${skill.overriddenBy ?? "a higher-priority skill"}`);
@@ -257,8 +257,8 @@ function skillCommandUnsupported(
     return null;
   }
   const reason = definition.conflict
-    ? `${definition.usage} is a Grok skill command, but ${definition.conflict} AgentScope keeps skill invocation fail-closed until Grok exposes a safe control surface.`
-    : `${definition.usage} is a Grok skill command. AgentScope keeps skill invocation fail-closed until Grok exposes a safe control surface.`;
+    ? `${definition.usage} is a Grok skill command, but ${definition.conflict} AgenCope keeps skill invocation fail-closed until Grok exposes a safe control surface.`
+    : `${definition.usage} is a Grok skill command. AgenCope keeps skill invocation fail-closed until Grok exposes a safe control surface.`;
   return unsupported(`/${command}`, reason);
 }
 

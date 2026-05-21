@@ -107,7 +107,7 @@ export function SubagentsPanel({
           <span>model {snapshot.settings.subagents.defaultModel ?? "inherit"}</span>
         </div>
       )}
-      <p className="muted">Skill previews are redacted on demand; subagent spawning and worktree creation stay fail-closed from AgentScope.</p>
+      <p className="muted">Skill previews are redacted on demand; subagent spawning and worktree creation stay fail-closed from AgenCope.</p>
       <label className="field-label" htmlFor={searchId}>Search skills, roles, personas, and tasks</label>
       <input
         id={searchId}
@@ -287,13 +287,13 @@ function SubagentTaskItem({
           <>
             <ConfirmedActionButton
               label="Apply worktree"
-              warning="Applying a worktree can overwrite local files and cannot be undone by AgentScope."
+              warning="Applying a worktree can overwrite local files and cannot be undone by AgenCope."
               icon={<GitBranch size={15} aria-hidden="true" />}
               onConfirm={() => onUnsupportedAction?.("apply-worktree", task)}
             />
             <ConfirmedActionButton
               label="Remove worktree"
-              warning="Removing a worktree can discard files and cannot be undone by AgentScope."
+              warning="Removing a worktree can discard files and cannot be undone by AgenCope."
               icon={<Trash2 size={15} aria-hidden="true" />}
               onConfirm={() => onUnsupportedAction?.("remove-worktree", task)}
             />

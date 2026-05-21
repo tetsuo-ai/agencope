@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
+  AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
   fetchSkillPreview,
   fetchSkillsAgentsSnapshot,
   validateSkillPreviewApiResponse,
@@ -148,7 +148,7 @@ describe("skills/agents browser API client", () => {
 
 function skillsAgentsResponse() {
   return {
-    schemaVersion: AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
     skills: [
       {
         id: "skill:local:review",
@@ -235,7 +235,7 @@ function skillsAgentsResponse() {
 
 function skillPreviewResponse() {
   return {
-    schemaVersion: AGENTSCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_SKILLS_AGENTS_API_SCHEMA_VERSION,
     skillId: "skill:local:review",
     title: "review",
     sourcePath: "/repo/.grok/skills/review/SKILL.md",

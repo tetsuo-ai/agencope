@@ -11,14 +11,14 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "AGENTSCOPE_PORT=6279 AGENTSCOPE_DEBUG_RAW=1 AGENTSCOPE_GROK_BIN=node AGENTSCOPE_GROK_ARGS=tests/fixtures/mock-grok-agent.mjs npm run dev:server",
+        "AGENCOPE_PORT=6279 AGENCOPE_DEBUG_RAW=1 AGENCOPE_GROK_BIN=node AGENCOPE_GROK_ARGS=tests/fixtures/mock-grok-agent.mjs npm run dev:server",
       url: "http://127.0.0.1:6279/health",
       reuseExistingServer: false,
       timeout: 30_000
     },
     {
       command:
-        "VITE_AGENTSCOPE_WS_URL=ws://127.0.0.1:6279/ws npm run dev:web -- --port 6273",
+        "VITE_AGENCOPE_WS_URL=ws://127.0.0.1:6279/ws npm run dev:web -- --port 6273",
       url: "http://127.0.0.1:6273",
       reuseExistingServer: false,
       timeout: 30_000

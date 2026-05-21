@@ -165,7 +165,7 @@ export function HookPluginInspector({
                     </button>
                     <ConfirmedActionButton
                       label="Uninstall"
-                      warning="Uninstall is irreversible from AgentScope; restore by reinstalling the plugin from its source."
+                      warning="Uninstall is irreversible from AgenCope; restore by reinstalling the plugin from its source."
                       onConfirm={() => onUnsupportedAction?.("uninstall-plugin", plugin)}
                     />
                   </div>
@@ -207,7 +207,7 @@ export function HookPluginInspector({
                   <p className="muted">Trust state: {hook.trustState}</p>
                   <ConfirmedActionButton
                     label="Remove hook"
-                    warning="Removing a hook is irreversible from AgentScope; restore it from hook configuration or source control."
+                    warning="Removing a hook is irreversible from AgenCope; restore it from hook configuration or source control."
                     icon={<Trash2 size={14} aria-hidden="true" />}
                     onConfirm={() => onUnsupportedAction?.("remove-hook", hook)}
                   />

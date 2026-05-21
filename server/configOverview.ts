@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import type { AgentScopeConfig } from "./config";
+import type { AgenCopeConfig } from "./config";
 import { redactSecrets } from "./config";
 
-export const AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION = 1;
 export const PROJECT_RULE_MAX_CHARS = 10_000;
 
 export type ConfigSourceKind = "default" | "cli" | "env" | "user-config" | "project-config" | "remote" | "runtime";
@@ -215,7 +215,7 @@ const BUILT_IN_THEMES = [
 const PROJECT_RULE_FILENAMES = ["Agents.md", "Claude.md", "AGENT.md", "AGENTS.md", "CLAUDE.md"];
 
 export function inspectConfigOverview(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   env: NodeJS.ProcessEnv = process.env,
   nowMs = Date.now()
 ): ConfigOverviewSnapshot {
@@ -231,7 +231,7 @@ export function inspectConfigOverview(
   const density = stringEntry(configFiles, ["ui.density", "density"], "normal");
 
   return {
-    schemaVersion: AGENTSCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_CONFIG_OVERVIEW_API_SCHEMA_VERSION,
     sources: [
       defaultSource(),
       cliSource(config.grokArgs),
@@ -259,7 +259,7 @@ export function inspectConfigOverview(
       rawDebugVisible: config.debugRaw,
       defaultPanelLayout: "cockpit",
       localStateReset: config.enableLocalState ? "available" : "disabled",
-      source: "AgentScope browser defaults",
+      source: "AgenCope browser defaults",
       redacted: true
     },
     actions: {
@@ -309,7 +309,7 @@ export function parseConfigOverviewToml(value: string): ParsedToml {
 }
 
 function effectiveSettings(
-  config: AgentScopeConfig,
+  config: AgenCopeConfig,
   files: ConfigFileSnapshot[],
   cli: CliFlags,
   env: NodeJS.ProcessEnv,
@@ -333,19 +333,19 @@ function effectiveSettings(
       "Built-in and custom web themes are reported separately"
     ]),
     setting("ui.compact", "Compact mode", "ui", compact.value, compact.source, compact.precedence, [
-      "Grok compact mode is read-only from AgentScope"
+      "Grok compact mode is read-only from AgenCope"
     ]),
     setting("ui.density", "Browser density", "ui", density.value, density.source, density.precedence, [
       "Browser setting is currently display-only"
     ]),
-    setting("features.rawDebug", "Raw debug", "features", config.debugRaw, "AgentScope env", 90, [
-      "Raw ACP payloads stay hidden unless AGENTSCOPE_DEBUG_RAW=1"
+    setting("features.rawDebug", "Raw debug", "features", config.debugRaw, "AgenCope env", 90, [
+      "Raw ACP payloads stay hidden unless AGENCOPE_DEBUG_RAW=1"
     ]),
-    setting("features.localState", "Local state", "features", config.enableLocalState, "AgentScope env", 90, [
+    setting("features.localState", "Local state", "features", config.enableLocalState, "AgenCope env", 90, [
       "Local reset uses the existing local-state API when enabled"
     ]),
-    setting("session.workspace", "Workspace", "session", displayPath(config.workspace, env.HOME || env.USERPROFILE || ""), "AgentScope env/default", 90, []),
-    setting("session.promptMode", "Default prompt mode", "session", config.defaultPromptMode, "AgentScope env/default", 90, []),
+    setting("session.workspace", "Workspace", "session", displayPath(config.workspace, env.HOME || env.USERPROFILE || ""), "AgenCope env/default", 90, []),
+    setting("session.promptMode", "Default prompt mode", "session", config.defaultPromptMode, "AgenCope env/default", 90, []),
     setting("tools.allow", "Allow rules", "tools", cli.values.allow?.length ?? 0, "CLI flags", 100, cli.values.allow ?? []),
     setting("tools.deny", "Deny rules", "tools", cli.values.deny?.length ?? 0, "CLI flags", 100, cli.values.deny ?? []),
     setting("tools.sandbox", "Sandbox profile", "tools", cliValue(cli, "sandbox") ?? "off", cliValue(cli, "sandbox") ? "CLI flags" : "default", cliValue(cli, "sandbox") ? 100 : 0, []),
@@ -379,12 +379,12 @@ function authOverview(
   const oauth = cli.booleans.has("oauth");
   const methods: AuthMethodMetadata[] = [
     authMethod("api-key", "API key", apiKeyConfigured ? "active" : "missing", apiKeyConfigured ? "env/CLI" : "not configured", ["Token value is never displayed."]),
-    authMethod("oidc", "OIDC silent refresh", oidcConfigured ? "configured" : "available", oidcConfigured ? "env/config" : "not configured", ["Refresh tokens are not read by AgentScope."]),
+    authMethod("oidc", "OIDC silent refresh", oidcConfigured ? "configured" : "available", oidcConfigured ? "env/config" : "not configured", ["Refresh tokens are not read by AgenCope."]),
     authMethod("external-provider", "External auth provider", providerCommand ? "configured" : "available", providerCommand ? "env/config" : "not configured", providerLabel ? [`Label ${redactDisplay(String(providerLabel), home)}`] : []),
     authMethod("browser", "Browser login", authStat ? stale ? "stale" : "active" : "missing", authPath ? displayPath(authPath, home) : "no home directory", ["Credential file contents were not read."]),
     authMethod("device-code", "Device code", deviceAuth ? "configured" : "available", deviceAuth ? "CLI --device-auth" : "manual login flow", []),
     authMethod("oauth", "OAuth login", oauth ? "configured" : "available", oauth ? "CLI --oauth" : "manual login flow", []),
-    authMethod("hot-reload", "Auth hot reload", authStat ? "available" : "missing", authPath ? displayPath(authPath, home) : "no home directory", ["Grok picks up auth.json changes; AgentScope only reports metadata."]),
+    authMethod("hot-reload", "Auth hot reload", authStat ? "available" : "missing", authPath ? displayPath(authPath, home) : "no home directory", ["Grok picks up auth.json changes; AgenCope only reports metadata."]),
     authMethod("auto-refresh", "Automatic refresh", providerCommand || oidcConfigured ? "configured" : "available", providerCommand || oidcConfigured ? "auth provider/OIDC" : "browser token lifecycle", [])
   ];
   const failureStates = [
@@ -562,14 +562,32 @@ function notifications(files: ConfigFileSnapshot[]): NotificationMetadata[] {
   }];
 }
 
+interface TerminalEnvFlags {
+  term: string;
+  colorterm: string;
+  insideTmux: boolean;
+  insideSsh: boolean;
+  insideZellij: boolean;
+  insideByobu: boolean;
+  byobuBackend: string | undefined;
+  brand: { label: string; source: string } | null;
+}
+
+function readTerminalFlags(env: NodeJS.ProcessEnv): TerminalEnvFlags {
+  return {
+    term: env.TERM ?? "",
+    colorterm: env.COLORTERM ?? "",
+    insideTmux: Boolean(env.TMUX),
+    insideSsh: Boolean(env.SSH_TTY || env.SSH_CONNECTION),
+    insideZellij: Boolean(env.ZELLIJ || env.ZELLIJ_SESSION_NAME),
+    insideByobu: Boolean(env.BYOBU_BACKEND || env.BYOBU_WINDOW_NAME),
+    byobuBackend: env.BYOBU_BACKEND,
+    brand: detectedTerminalBrand(env)
+  };
+}
+
 function terminalSupport(env: NodeJS.ProcessEnv): TerminalSupportMetadata[] {
-  const term = env.TERM ?? "";
-  const colorterm = env.COLORTERM ?? "";
-  const insideTmux = Boolean(env.TMUX);
-  const insideSsh = Boolean(env.SSH_TTY || env.SSH_CONNECTION);
-  const insideZellij = Boolean(env.ZELLIJ || env.ZELLIJ_SESSION_NAME);
-  const insideByobu = Boolean(env.BYOBU_BACKEND || env.BYOBU_WINDOW_NAME);
-  const brand = detectedTerminalBrand(env);
+  const { term, colorterm, insideTmux, insideSsh, insideZellij, insideByobu, byobuBackend, brand } = readTerminalFlags(env);
   return [
     terminal(
       "truecolor",
@@ -620,9 +638,9 @@ function terminalSupport(env: NodeJS.ProcessEnv): TerminalSupportMetadata[] {
     terminal(
       "byobu",
       "Byobu",
-      insideByobu ? env.BYOBU_BACKEND === "tmux" ? "supported" : "unknown" : "unavailable",
+      insideByobu ? byobuBackend === "tmux" ? "supported" : "unknown" : "unavailable",
       "BYOBU_BACKEND/BYOBU_WINDOW_NAME",
-      [insideByobu ? `backend ${env.BYOBU_BACKEND ?? "unknown"}` : "not detected"]
+      [insideByobu ? `backend ${byobuBackend ?? "unknown"}` : "not detected"]
     ),
     terminal(
       "terminal-brand",
@@ -757,7 +775,7 @@ function defaultSource(): ConfigSourceMetadata {
     status: "active",
     precedence: 0,
     redacted: true,
-    message: "Built-in AgentScope and Grok defaults"
+    message: "Built-in AgenCope and Grok defaults"
   };
 }
 
@@ -770,12 +788,12 @@ function cliSource(args: string[]): ConfigSourceMetadata {
     status: "active",
     precedence: 100,
     redacted: true,
-    message: "Parsed AGENTSCOPE_GROK_ARGS"
+    message: "Parsed AGENCOPE_GROK_ARGS"
   };
 }
 
 function envSource(env: NodeJS.ProcessEnv): ConfigSourceMetadata {
-  const count = Object.keys(env).filter((key) => key.startsWith("AGENTSCOPE_") || key.startsWith("GROK_")).length;
+  const count = Object.keys(env).filter((key) => key.startsWith("AGENCOPE_") || key.startsWith("GROK_")).length;
   return {
     id: "env",
     label: "Environment",
@@ -784,7 +802,7 @@ function envSource(env: NodeJS.ProcessEnv): ConfigSourceMetadata {
     status: count > 0 ? "active" : "missing",
     precedence: 90,
     redacted: true,
-    message: `${count} AgentScope/Grok env values detected`
+    message: `${count} AgenCope/Grok env values detected`
   };
 }
 
@@ -797,7 +815,7 @@ function remoteSource(): ConfigSourceMetadata {
     status: "unavailable",
     precedence: 40,
     redacted: true,
-    message: "Remote settings are not exposed through a safe AgentScope API yet"
+    message: "Remote settings are not exposed through a safe AgenCope API yet"
   };
 }
 

@@ -1,4 +1,4 @@
-import type { AgentScopeState } from "../lib/events";
+import type { AgenCopeState } from "../lib/events";
 import type {
   GrokSessionReplaySnapshot,
   GrokSessionRewindPoint,
@@ -15,7 +15,7 @@ import { LocalStateManager } from "./LocalStateManager";
 import { SessionBrowser, type SessionUnsupportedAction } from "./SessionBrowser";
 
 interface SessionsPanelProps {
-  state: AgentScopeState;
+  state: AgenCopeState;
   localState: LocalStateApiSnapshot | null;
   grokSessions?: GrokSessionsApiSnapshot | null;
   grokSessionReplay?: GrokSessionReplaySnapshot | null;

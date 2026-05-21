@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { AgentScopeEvent } from "../../src/lib/events";
+import type { AgenCopeEvent } from "../../src/lib/events";
 import { defaultBrowserStorageState } from "../../src/lib/browserStorage";
 import { defaultLocalState } from "../../server/localState";
 import {
-  AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION,
+  AGENCOPE_PERFORMANCE_SCHEMA_VERSION,
   PERFORMANCE_BUDGETS,
   PERFORMANCE_LIMITS,
   appendBoundedEvents,
@@ -13,7 +13,7 @@ import {
   truncatePreviewText
 } from "../../src/lib/performance";
 import {
-  AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+  AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
   fetchDiagnosticsSnapshot,
   validateDiagnosticsSnapshot
 } from "../../src/lib/observability";
@@ -73,7 +73,7 @@ describe("performance and reliability policy", () => {
     });
 
     expect(snapshot).toMatchObject({
-      schemaVersion: AGENTSCOPE_PERFORMANCE_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_PERFORMANCE_SCHEMA_VERSION,
       generatedAt: "2026-05-18T00:00:00.000Z",
       budgets: PERFORMANCE_BUDGETS,
       eventBacklog: PERFORMANCE_LIMITS.dashboardEvents,
@@ -186,7 +186,7 @@ describe("performance and reliability policy", () => {
   });
 });
 
-function event(index: number, text = "hello"): AgentScopeEvent {
+function event(index: number, text = "hello"): AgenCopeEvent {
   return {
     id: `event-${index}`,
     type: "agent_message_chunk",
@@ -197,7 +197,7 @@ function event(index: number, text = "hello"): AgentScopeEvent {
 
 function diagnostics() {
   return {
-    schemaVersion: AGENTSCOPE_OBSERVABILITY_SCHEMA_VERSION,
+    schemaVersion: AGENCOPE_OBSERVABILITY_SCHEMA_VERSION,
     generatedAt: "2026-05-18T00:00:00.000Z",
     startedAt: "2026-05-18T00:00:00.000Z",
     process: {

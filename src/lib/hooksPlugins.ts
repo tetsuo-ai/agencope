@@ -8,7 +8,7 @@ import type {
 } from "../../server/hooksPlugins";
 import { httpApiUrl } from "./client";
 
-export const AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION = 1;
+export const AGENCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION = 1;
 
 type HookPluginApiResult =
   | { ok: true; snapshot: HookPluginApiSnapshot }
@@ -16,7 +16,7 @@ type HookPluginApiResult =
 
 export async function fetchHookPluginSnapshot(
   fetchImpl: typeof fetch = fetch,
-  configuredWebSocketUrl = import.meta.env.VITE_AGENTSCOPE_WS_URL
+  configuredWebSocketUrl = import.meta.env.VITE_AGENCOPE_WS_URL
 ): Promise<HookPluginApiSnapshot> {
   const response = await fetchImpl(httpApiUrl("/api/hooks-plugins", configuredWebSocketUrl), {
     headers: { accept: "application/json" }
@@ -45,7 +45,7 @@ export function validateHookPluginApiResponse(value: unknown): HookPluginApiResu
   ])) {
     return { ok: false, error: "Hooks/plugins response has an unsupported shape." };
   }
-  if (value.schemaVersion !== AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION) {
+  if (value.schemaVersion !== AGENCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION) {
     return { ok: false, error: "Hooks/plugins response schema is unsupported." };
   }
   const hooks = hookList(value.hooks);
@@ -59,7 +59,7 @@ export function validateHookPluginApiResponse(value: unknown): HookPluginApiResu
   return {
     ok: true,
     snapshot: {
-      schemaVersion: AGENTSCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
+      schemaVersion: AGENCOPE_HOOK_PLUGIN_API_SCHEMA_VERSION,
       hooks,
       plugins,
       marketplaceSources,
