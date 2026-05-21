@@ -36,6 +36,7 @@ const DEFAULT_TESTS = ["tests/frontend/components.test.tsx"];
 const DEFAULT_DOCS = ["docs/surface-states.md"];
 
 const SURFACE_DESCRIPTORS: SurfaceDescriptor[] = [
+  ["App Cockpit", "AppCockpit"],
   ["App Shell", "AppShell"],
   ["Background Tasks Panel", "BackgroundTasksPanel"],
   ["Command Palette", "CommandPalette"],
